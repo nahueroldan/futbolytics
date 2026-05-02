@@ -3,8 +3,12 @@
   "files": {
     "includes": ["**/*.{css,js,jsx,json,jsonc,ts,tsx}", "!node_modules/**/*", "!.next/**/*"]
   },
-  "organizeImports": {
-    "enabled": true
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
   },
   "linter": {
     "enabled": true,
@@ -31,7 +35,7 @@
   "javascript": {
     "formatter": {
       "quoteStyle": "double",
-      "trailingCommas": "es2017",
+      "trailingCommas": "all",
       "semicolons": "always"
     }
   },
