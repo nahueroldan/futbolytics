@@ -1,0 +1,12 @@
+{
+  "Home": {
+    "title": "Resultados de Fútbol en Vivo",
+    "description": "Resultados y actualizaciones de partidos en tiempo real.",
+    "welcome": "Bienvenido a Futbolytics"
+  },
+  "Navigation": {
+    "home": "Inicio",
+    "matches": "Partidos",
+    "standings": "Clasificación"
+  }
+}
