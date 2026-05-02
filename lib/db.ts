@@ -20,12 +20,9 @@ export function getSupabase(): SupabaseClient<Database> {
 }
 
 // Keep backward compat export — proxies to lazy-initialized client
-export const supabase: SupabaseClient<Database> = new Proxy(
-  {} as SupabaseClient<Database>,
-  {
-    get(_target, prop) {
-      const client = getSupabase();
-      return Reflect.get(client, prop);
-    },
+export const supabase: SupabaseClient<Database> = new Proxy({} as SupabaseClient<Database>, {
+  get(_target, prop) {
+    const client = getSupabase();
+    return Reflect.get(client, prop);
   },
-);
+});

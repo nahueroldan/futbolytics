@@ -1,7 +1,7 @@
-import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import leagues from "./routes/leagues";
 import teams from "./routes/teams";
 
@@ -45,19 +45,12 @@ api.doc("/doc.json", {
   info: {
     title: "Futbolytics API",
     version: "0.1.0",
-    description:
-      "Football analytics API — leagues, teams, seasons, and fixtures",
+    description: "Football analytics API — leagues, teams, seasons, and fixtures",
   },
 });
 
 api.get("/docs", (c) => {
-  const indexHtml = readFileSync(
-    join(swaggerUiDistPath, "index.html"),
-    "utf-8",
-  );
-  const html = indexHtml.replace(
-    "https://petstore.swagger.io/v2/swagger.json",
-    "/api/doc.json",
-  );
+  const indexHtml = readFileSync(join(swaggerUiDistPath, "index.html"), "utf-8");
+  const html = indexHtml.replace("https://petstore.swagger.io/v2/swagger.json", "/api/doc.json");
   return c.html(html);
 });
