@@ -1,5 +1,5 @@
-import { Hono } from "hono";
 import type { Context } from "hono";
+import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { supabase } from "@/lib/db";
 import type { League, LeagueTranslation, Season } from "@/lib/types";
@@ -55,10 +55,7 @@ function parsePagination(c: Context): {
   perPage: number;
 } {
   const page = Math.max(1, Number.parseInt(c.req.query("page") ?? "1", 10));
-  const perPage = Math.min(
-    100,
-    Math.max(1, Number.parseInt(c.req.query("per_page") ?? "20", 10)),
-  );
+  const perPage = Math.min(100, Math.max(1, Number.parseInt(c.req.query("per_page") ?? "20", 10)));
   return { page, perPage };
 }
 
@@ -79,10 +76,7 @@ function resolveName(
   return fallbackSlug;
 }
 
-function resolveDescription(
-  translations: LeagueTranslation[],
-  locale: string,
-): string | null {
+function resolveDescription(translations: LeagueTranslation[], locale: string): string | null {
   const preferred = translations.find((t) => t.locale === locale);
   if (preferred) return preferred.description;
 
@@ -183,11 +177,7 @@ leagues.get("/", async (c) => {
   }
 
   const mapped = leaguesData.map((league) =>
-    mapLeagueWithTranslations(
-      league,
-      translationsByLeague.get(league.id) ?? [],
-      locale,
-    ),
+    mapLeagueWithTranslations(league, translationsByLeague.get(league.id) ?? [], locale),
   );
 
   return c.json<PaginatedResponse<LeagueWithTranslations>>({
@@ -203,11 +193,7 @@ leagues.get("/:slug", async (c) => {
   const locale = resolveLocale(c);
   const slug = c.req.param("slug");
 
-  const leagueResult = await supabase
-    .from("leagues")
-    .select("*")
-    .eq("slug", slug)
-    .single();
+  const leagueResult = await supabase.from("leagues").select("*").eq("slug", slug).single();
   const league = leagueResult.data as League | null;
   const error = leagueResult.error;
 
@@ -233,11 +219,7 @@ leagues.get("/:slug", async (c) => {
     throw new HTTPException(500, { message: translationsError.message });
   }
 
-  const mapped = mapLeagueWithTranslations(
-    league,
-    translationsData ?? [],
-    locale,
-  );
+  const mapped = mapLeagueWithTranslations(league, translationsData ?? [], locale);
 
   return c.json<ApiResponse<LeagueWithTranslations>>({ data: mapped });
 });
@@ -248,11 +230,7 @@ leagues.get("/:slug", async (c) => {
 leagues.get("/:slug/seasons", async (c) => {
   const slug = c.req.param("slug");
 
-  const leagueResult = await supabase
-    .from("leagues")
-    .select("id")
-    .eq("slug", slug)
-    .single();
+  const leagueResult = await supabase.from("leagues").select("id").eq("slug", slug).single();
   const league = leagueResult.data as Pick<League, "id"> | null;
   const leagueError = leagueResult.error;
 

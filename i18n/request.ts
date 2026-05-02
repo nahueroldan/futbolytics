@@ -1,6 +1,6 @@
 import { getRequestConfig } from "next-intl/server";
-import { routing } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
+import { routing } from "@/lib/i18n";
 
 export default getRequestConfig(async ({ requestLocale }) => {
   const awaited = await requestLocale;

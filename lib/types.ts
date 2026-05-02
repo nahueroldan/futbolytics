@@ -9,12 +9,7 @@ type Timestamp = string;
 
 // ── Enums ────────────────────────────────────────────────────────────────────
 export type LeagueType = "league" | "cup";
-export type FixtureStatus =
-  | "scheduled"
-  | "live"
-  | "finished"
-  | "postponed"
-  | "cancelled";
+export type FixtureStatus = "scheduled" | "live" | "finished" | "postponed" | "cancelled";
 
 // ── Tables ───────────────────────────────────────────────────────────────────
 
@@ -100,18 +95,13 @@ export interface Database {
         Row: League;
         Insert: Omit<League, "id" | "created_at" | "updated_at"> &
           Partial<Pick<League, "id" | "created_at" | "updated_at">>;
-        Update: Partial<
-          Omit<League, "id" | "created_at" | "updated_at"> &
-            Pick<League, "id">
-        >;
+        Update: Partial<Omit<League, "id" | "created_at" | "updated_at"> & Pick<League, "id">>;
       };
       teams: {
         Row: Team;
         Insert: Omit<Team, "id" | "created_at" | "updated_at"> &
           Partial<Pick<Team, "id" | "created_at" | "updated_at">>;
-        Update: Partial<
-          Omit<Team, "id" | "created_at" | "updated_at"> & Pick<Team, "id">
-        >;
+        Update: Partial<Omit<Team, "id" | "created_at" | "updated_at"> & Pick<Team, "id">>;
       };
       translations: {
         Row: Translation;
@@ -130,18 +120,14 @@ export interface Database {
       };
       seasons: {
         Row: Season;
-        Insert: Omit<Season, "id" | "created_at"> &
-          Partial<Pick<Season, "id" | "created_at">>;
+        Insert: Omit<Season, "id" | "created_at"> & Partial<Pick<Season, "id" | "created_at">>;
         Update: Partial<Omit<Season, "id" | "created_at"> & Pick<Season, "id">>;
       };
       fixtures: {
         Row: Fixture;
         Insert: Omit<Fixture, "id" | "created_at" | "updated_at"> &
           Partial<Pick<Fixture, "id" | "created_at" | "updated_at">>;
-        Update: Partial<
-          Omit<Fixture, "id" | "created_at" | "updated_at"> &
-            Pick<Fixture, "id">
-        >;
+        Update: Partial<Omit<Fixture, "id" | "created_at" | "updated_at"> & Pick<Fixture, "id">>;
       };
     };
     Views: Record<string, never>;
