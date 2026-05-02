@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "biome check .",
+    "format": "biome check --write .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -19,16 +20,10 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.5",
-    "@eslint/js": "^10.0.1",
-    "@next/eslint-plugin-next": "^16.2.4",
+    "@biomejs/biome": "^2.4.14",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "eslint": "^9.39.4",
-    "eslint-config-next": "^15.5.15",
-    "globals": "^17.6.0",
-    "typescript": "^5.8.0",
-    "typescript-eslint": "^8.59.1"
+    "typescript": "^5.8.0"
   }
 }

@@ -46,7 +46,7 @@ jobs:
         run: npm ci
 
       - name: Lint
-        run: npm run lint || true
+        run: npx biome ci .
 
   build:
     name: Build
