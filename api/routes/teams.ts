@@ -1,5 +1,5 @@
-import { Hono } from "hono";
 import type { Context } from "hono";
+import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { supabase } from "@/lib/db";
 import type { Fixture, League, Season, Team, TeamTranslation } from "@/lib/types";
@@ -57,10 +57,7 @@ function parsePagination(c: Context): {
   perPage: number;
 } {
   const page = Math.max(1, Number.parseInt(c.req.query("page") ?? "1", 10));
-  const perPage = Math.min(
-    100,
-    Math.max(1, Number.parseInt(c.req.query("per_page") ?? "20", 10)),
-  );
+  const perPage = Math.min(100, Math.max(1, Number.parseInt(c.req.query("per_page") ?? "20", 10)));
   return { page, perPage };
 }
 
@@ -81,10 +78,7 @@ function resolveName(
   return fallbackSlug;
 }
 
-function resolveShortName(
-  translations: TeamTranslation[],
-  locale: string,
-): string | null {
+function resolveShortName(translations: TeamTranslation[], locale: string): string | null {
   const preferred = translations.find((t) => t.locale === locale);
   if (preferred) return preferred.short_name;
 
@@ -180,11 +174,7 @@ teams.get("/", async (c) => {
   }
 
   const mapped = teamsData.map((team) =>
-    mapTeamWithTranslations(
-      team,
-      translationsByTeam.get(team.id) ?? [],
-      locale,
-    ),
+    mapTeamWithTranslations(team, translationsByTeam.get(team.id) ?? [], locale),
   );
 
   return c.json<PaginatedResponse<TeamWithTranslations>>({
@@ -200,11 +190,7 @@ teams.get("/:slug", async (c) => {
   const locale = resolveLocale(c);
   const slug = c.req.param("slug");
 
-  const teamResult = await supabase
-    .from("teams")
-    .select("*")
-    .eq("slug", slug)
-    .single();
+  const teamResult = await supabase.from("teams").select("*").eq("slug", slug).single();
   const team = teamResult.data as Team | null;
   const error = teamResult.error;
 
@@ -242,11 +228,7 @@ teams.get("/:slug", async (c) => {
 teams.get("/:slug/leagues", async (c) => {
   const slug = c.req.param("slug");
 
-  const teamResult = await supabase
-    .from("teams")
-    .select("id")
-    .eq("slug", slug)
-    .single();
+  const teamResult = await supabase.from("teams").select("id").eq("slug", slug).single();
   const team = teamResult.data as Pick<Team, "id"> | null;
   const teamError = teamResult.error;
 
@@ -279,10 +261,7 @@ teams.get("/:slug/leagues", async (c) => {
 
   const seasonIds = [...new Set(fixtures.map((f) => f.season_id))];
 
-  const seasonsResult = await supabase
-    .from("seasons")
-    .select("league_id")
-    .in("id", seasonIds);
+  const seasonsResult = await supabase.from("seasons").select("league_id").in("id", seasonIds);
   const seasons = seasonsResult.data as Pick<Season, "league_id">[] | null;
   const seasonsError = seasonsResult.error;
 

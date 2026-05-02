@@ -118,10 +118,7 @@ export const cacheMiddleware: MiddlewareHandler = async (c, next) => {
     const newHeaders = new Headers(c.res.headers);
     newHeaders.set("X-Cache", "MISS");
     newHeaders.set("X-Cache-TTL", String(ttl));
-    newHeaders.set(
-      "Cache-Control",
-      `public, s-maxage=${ttl}, stale-while-revalidate=86400`,
-    );
+    newHeaders.set("Cache-Control", `public, s-maxage=${ttl}, stale-while-revalidate=86400`);
 
     c.res = new Response(c.res.body, {
       status: c.res.status,
