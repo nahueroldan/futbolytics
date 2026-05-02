@@ -1,10 +1,14 @@
+import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
-// reason: swagger-ui-dist ships no .d.ts; we only need absolutePath()
-import { absolutePath } from "swagger-ui-dist";
 import leagues from "./routes/leagues";
 import teams from "./routes/teams";
+
+// swagger-ui-dist's absolutePath() resolves incorrectly in Next.js server
+// environment; resolve the package directory directly instead.
+const require = createRequire(import.meta.url);
+const swaggerUiDistPath = dirname(require.resolve("swagger-ui-dist/package.json"));
 
 export const api = new OpenAPIHono();
 
@@ -47,9 +51,10 @@ api.doc("/doc.json", {
 });
 
 api.get("/docs", (c) => {
-  // reason: swagger-ui-dist ships no .d.ts; absolutePath returns string
-  const indexPath = absolutePath() as string;
-  const indexHtml = readFileSync(join(indexPath, "index.html"), "utf-8");
+  const indexHtml = readFileSync(
+    join(swaggerUiDistPath, "index.html"),
+    "utf-8",
+  );
   const html = indexHtml.replace(
     "https://petstore.swagger.io/v2/swagger.json",
     "/api/doc.json",
