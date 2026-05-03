@@ -26,8 +26,8 @@ jobs:
 
       - name: Deploy preview (PR)
         if: ${{ github.event_name == 'pull_request' }}
-        run: vercel deploy --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy --yes --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Deploy to production (push)
         if: ${{ github.event_name == 'push' }}
-        run: vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy --yes --prod --token=${{ secrets.VERCEL_TOKEN }}
