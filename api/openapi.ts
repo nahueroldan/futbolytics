@@ -1,68 +1,178 @@
-import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import leagues from "./routes/leagues";
-import teams from "./routes/teams";
+import { Hono } from "hono";
+import leagues from "./modules/leagues/routes";
+import teams from "./modules/teams/routes";
 
-export const api = new OpenAPIHono();
+const routes = new Hono();
 
-// ── Health check ─────────────────────────────────────────────────────────────
+const openApiSpec = {
+	openapi: "3.0.0",
+	info: {
+		title: "Futbolytics API",
+		version: "0.1.0",
+		description: "API for football analytics data",
+	},
+	servers: [{ url: "/api" }],
+	paths: {
+		"/health": {
+			get: {
+				summary: "Health check",
+				responses: {
+					"200": {
+						description: "OK",
+						content: {
+							"application/json": {
+								schema: {
+									type: "object",
+									properties: { status: { type: "string" } },
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		"/leagues": {
+			get: {
+				summary: "List leagues",
+				parameters: [
+					{ name: "country_code", in: "query", schema: { type: "string" } },
+					{ name: "tier", in: "query", schema: { type: "integer" } },
+					{
+						name: "page",
+						in: "query",
+						schema: { type: "integer", default: 1 },
+					},
+					{
+						name: "per_page",
+						in: "query",
+						schema: { type: "integer", default: 20 },
+					},
+					{ name: "locale", in: "query", schema: { type: "string" } },
+				],
+				responses: {
+					"200": { description: "Paginated list of leagues" },
+				},
+			},
+		},
+		"/leagues/{slug}": {
+			get: {
+				summary: "Get league by slug",
+				parameters: [
+					{
+						name: "slug",
+						in: "path",
+						required: true,
+						schema: { type: "string" },
+					},
+				],
+				responses: {
+					"200": { description: "League details" },
+					"404": { description: "League not found" },
+				},
+			},
+		},
+		"/leagues/{slug}/seasons": {
+			get: {
+				summary: "Get seasons for a league",
+				parameters: [
+					{
+						name: "slug",
+						in: "path",
+						required: true,
+						schema: { type: "string" },
+					},
+				],
+				responses: {
+					"200": { description: "List of seasons" },
+					"404": { description: "League not found" },
+				},
+			},
+		},
+		"/teams": {
+			get: {
+				summary: "List teams",
+				parameters: [
+					{ name: "country_code", in: "query", schema: { type: "string" } },
+					{
+						name: "page",
+						in: "query",
+						schema: { type: "integer", default: 1 },
+					},
+					{
+						name: "per_page",
+						in: "query",
+						schema: { type: "integer", default: 20 },
+					},
+					{ name: "locale", in: "query", schema: { type: "string" } },
+				],
+				responses: {
+					"200": { description: "Paginated list of teams" },
+				},
+			},
+		},
+		"/teams/{slug}": {
+			get: {
+				summary: "Get team by slug",
+				parameters: [
+					{
+						name: "slug",
+						in: "path",
+						required: true,
+						schema: { type: "string" },
+					},
+				],
+				responses: {
+					"200": { description: "Team details" },
+					"404": { description: "Team not found" },
+				},
+			},
+		},
+		"/teams/{slug}/leagues": {
+			get: {
+				summary: "Get leagues for a team",
+				parameters: [
+					{
+						name: "slug",
+						in: "path",
+						required: true,
+						schema: { type: "string" },
+					},
+				],
+				responses: {
+					"200": { description: "List of leagues" },
+					"404": { description: "Team not found" },
+				},
+			},
+		},
+	},
+};
 
-api.openapi(
-  createRoute({
-    method: "get",
-    path: "/health",
-    tags: ["Health"],
-    responses: {
-      200: {
-        description: "Health check",
-        content: {
-          "application/json": {
-            schema: z.object({ status: z.string() }),
-          },
-        },
-      },
-    },
-  }),
-  (c) => c.json({ status: "ok" }),
-);
-
-// ── Mount resource routers ───────────────────────────────────────────────────
-
-api.route("/leagues", leagues);
-api.route("/teams", teams);
-
-// ── OpenAPI document & Swagger UI ────────────────────────────────────────────
-
-api.doc("/doc.json", {
-  openapi: "3.1.0",
-  info: {
-    title: "Futbolytics API",
-    version: "0.1.0",
-    description: "Football analytics API — leagues, teams, seasons, and fixtures",
-  },
-});
-
-api.get("/docs", (c) => {
-  const html = `<!DOCTYPE html>
+const swaggerHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
   <title>Futbolytics API Docs</title>
-  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
 </head>
 <body>
   <div id="swagger-ui"></div>
-  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js" crossorigin></script>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
   <script>
     window.onload = () => {
       SwaggerUIBundle({
-        url: "/api/doc.json",
-        dom_id: "#swagger-ui",
-        presets: [SwaggerUIBundle.presets.apis],
+        url: '/api/doc.json',
+        dom_id: '#swagger-ui',
+        presets: [SwaggerUIBundle.presets.apis, SwaggerUIBundle.presets.standalone],
       });
     };
   </script>
 </body>
 </html>`;
-  return c.html(html);
-});
+
+routes.get("/doc.json", (c) => c.json(openApiSpec));
+routes.get("/docs", (c) => c.html(swaggerHtml));
+
+routes.route("/leagues", leagues);
+routes.route("/teams", teams);
+
+export default routes;

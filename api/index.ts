@@ -1,14 +1,15 @@
-import { OpenAPIHono } from "@hono/zod-openapi";
+import { Hono } from "hono";
 import { cacheMiddleware } from "./middleware/cache";
-import { api } from "./openapi";
+import routes from "./openapi";
 
-export const app = new OpenAPIHono().basePath("/api");
+export const app = new Hono().basePath("/api");
+
+app.get("/health", (c) => c.json({ status: "ok" }));
 
 // Apply cache middleware to all API routes (middleware internally
 // filters to GET + cacheable path prefixes only)
-app.use("/api/*", cacheMiddleware);
+app.use("/*", cacheMiddleware);
 
-// Mount OpenAPI routes (health, leagues, teams, docs, doc.json)
-app.route("/", api);
+app.route("/", routes);
 
 export type AppType = typeof app;

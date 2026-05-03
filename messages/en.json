@@ -1,12 +1,12 @@
 {
-  "Home": {
-    "title": "Live Football Scores",
-    "description": "Real-time football scores and match updates.",
-    "welcome": "Welcome to Futbolytics"
-  },
-  "Navigation": {
-    "home": "Home",
-    "matches": "Matches",
-    "standings": "Standings"
-  }
+	"Home": {
+		"title": "Live Football Scores",
+		"description": "Real-time football scores and match updates.",
+		"welcome": "Welcome to Futbolytics"
+	},
+	"Navigation": {
+		"home": "Home",
+		"matches": "Matches",
+		"standings": "Standings"
+	}
 }
