@@ -1,17 +1,10 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { resolveLocale } from "@/api/modules/shared/helpers";
 import type { ApiResponse } from "@/api/modules/shared/types";
-import type {
-	Fixture,
-	League,
-	Season,
-	Team,
-	TeamTranslation,
-} from "@/lib/types";
+import type { Fixture, League, Season, Team } from "@/lib/types";
 import { listTeams } from "./handlers";
 import * as repository from "./repository";
-import { mapTeamWithTranslations } from "./service";
+import { mapTeam } from "./service";
 import type { TeamWithTranslations } from "./types";
 
 const teams = new Hono();
@@ -19,7 +12,6 @@ const teams = new Hono();
 teams.get("/", listTeams);
 
 teams.get("/:slug", async (c) => {
-	const locale = resolveLocale(c);
 	const slug = c.req.param("slug");
 
 	const teamResult = await repository.getTeamBySlug(slug);
@@ -37,17 +29,7 @@ teams.get("/:slug", async (c) => {
 		throw new HTTPException(404, { message: "Team not found" });
 	}
 
-	const translationsResult = await repository.getTeamTranslationsByTeamId(
-		team.id,
-	);
-	const translationsData = translationsResult.data as TeamTranslation[] | null;
-	const translationsError = translationsResult.error;
-
-	if (translationsError) {
-		throw new HTTPException(500, { message: translationsError.message });
-	}
-
-	const mapped = mapTeamWithTranslations(team, translationsData ?? [], locale);
+	const mapped = mapTeam(team);
 
 	return c.json<ApiResponse<TeamWithTranslations>>({ data: mapped });
 });

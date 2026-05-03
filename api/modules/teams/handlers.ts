@@ -1,14 +1,13 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { parsePagination, resolveLocale } from "@/api/modules/shared/helpers";
+import { parsePagination } from "@/api/modules/shared/helpers";
 import type { PaginatedResponse } from "@/api/modules/shared/types";
-import type { Team, TeamTranslation } from "@/lib/types";
+import type { Team } from "@/lib/types";
 import * as repository from "./repository";
-import { groupTranslationsByTeam, mapTeamWithTranslations } from "./service";
+import { mapTeam } from "./service";
 import type { TeamWithTranslations } from "./types";
 
 export async function listTeams(c: Context) {
-	const locale = resolveLocale(c);
 	const { page, perPage } = parsePagination(c);
 	const countryCode = c.req.query("country_code") ?? null;
 
@@ -28,26 +27,7 @@ export async function listTeams(c: Context) {
 		});
 	}
 
-	const teamIds = teamsData.map((t) => t.id);
-	const translationsResult =
-		await repository.getTeamTranslationsByTeamIds(teamIds);
-	const translationsData = translationsResult.data as TeamTranslation[] | null;
-	const translationsError = translationsResult.error;
-
-	if (translationsError) {
-		throw new HTTPException(500, { message: translationsError.message });
-	}
-
-	const translationsByTeam = groupTranslationsByTeam(
-		(translationsData as TeamTranslation[] | null) ?? [],
-	);
-	const mapped = teamsData.map((team) =>
-		mapTeamWithTranslations(
-			team,
-			translationsByTeam.get(team.id) ?? [],
-			locale,
-		),
-	);
+	const mapped = teamsData.map((team) => mapTeam(team));
 
 	return c.json<PaginatedResponse<TeamWithTranslations>>({
 		data: mapped,
