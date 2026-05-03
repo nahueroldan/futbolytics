@@ -1,5 +1,5 @@
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
-import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { supabase } from "@/lib/db";
 import type { Fixture, League, Season, Team, TeamTranslation } from "@/lib/types";
@@ -36,6 +36,67 @@ export interface PaginatedResponse<T> {
 export interface ApiResponse<T> {
   data: T;
 }
+
+// ── Zod schemas ──────────────────────────────────────────────────────────────
+
+const teamTranslationSchema = z.object({
+  locale: z.string(),
+  name: z.string(),
+  short_name: z.string().nullable(),
+});
+
+const teamWithTranslationsSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  short_code: z.string(),
+  country_code: z.string(),
+  founded_year: z.number().nullable(),
+  stadium_name: z.string().nullable(),
+  stadium_capacity: z.number().nullable(),
+  logo_url: z.string().nullable(),
+  name: z.string(),
+  short_name: z.string().nullable(),
+  translations: z.array(teamTranslationSchema),
+});
+
+const paginatedTeamResponseSchema = z.object({
+  data: z.array(teamWithTranslationsSchema),
+  meta: z.object({
+    total: z.number(),
+    page: z.number(),
+    per_page: z.number(),
+  }),
+});
+
+const apiResponseTeamSchema = z.object({
+  data: teamWithTranslationsSchema,
+});
+
+const leagueSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  country_code: z.string(),
+  tier: z.number(),
+  type: z.enum(["league", "cup"]),
+  logo_url: z.string().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+const apiResponseLeaguesSchema = z.object({
+  data: z.array(leagueSchema),
+});
+
+const teamQuerySchema = z.object({
+  locale: z.string().optional(),
+  country_code: z.string().optional(),
+  page: z.coerce.number().optional(),
+  per_page: z.coerce.number().optional(),
+});
+
+const teamPathParamSchema = z.object({
+  slug: z.string(),
+});
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -114,180 +175,255 @@ function mapTeamWithTranslations(
 
 // ── Router ───────────────────────────────────────────────────────────────────
 
-const teams = new Hono();
+const teams = new OpenAPIHono();
 
 /**
  * GET /api/teams
  * Query params: ?locale=es&country_code=AR&page=1&per_page=20
  */
-teams.get("/", async (c) => {
-  const locale = resolveLocale(c);
-  const { page, perPage } = parsePagination(c);
-  const countryCode = c.req.query("country_code");
+teams.openapi(
+  createRoute({
+    method: "get",
+    path: "/",
+    tags: ["Teams"],
+    request: {
+      query: teamQuerySchema,
+    },
+    responses: {
+      200: {
+        description: "Paginated list of teams with translations",
+        content: {
+          "application/json": {
+            schema: paginatedTeamResponseSchema,
+          },
+        },
+      },
+      500: {
+        description: "Internal server error",
+      },
+    },
+  }),
+  async (c) => {
+    const locale = resolveLocale(c);
+    const { page, perPage } = parsePagination(c);
+    const countryCode = c.req.query("country_code");
 
-  let query = supabase.from("teams").select("*", { count: "exact" });
+    let query = supabase.from("teams").select("*", { count: "exact" });
 
-  if (countryCode) {
-    query = query.eq("country_code", countryCode);
-  }
+    if (countryCode) {
+      query = query.eq("country_code", countryCode);
+    }
 
-  const from = (page - 1) * perPage;
-  const to = from + perPage - 1;
+    const from = (page - 1) * perPage;
+    const to = from + perPage - 1;
 
-  const result = await query.order("slug").range(from, to);
-  const teamsData = result.data as Team[] | null;
-  const count = result.count;
-  const error = result.error;
+    const result = await query.order("slug").range(from, to);
+    const teamsData = result.data as Team[] | null;
+    const count = result.count;
+    const error = result.error;
 
-  if (error) {
-    throw new HTTPException(500, { message: error.message });
-  }
+    if (error) {
+      throw new HTTPException(500, { message: error.message });
+    }
 
-  if (!teamsData || teamsData.length === 0) {
+    if (!teamsData || teamsData.length === 0) {
+      return c.json<PaginatedResponse<TeamWithTranslations>>({
+        data: [],
+        meta: { total: count ?? 0, page, per_page: perPage },
+      });
+    }
+
+    const teamIds = teamsData.map((t) => t.id);
+
+    const translationsResult = await supabase
+      .from("team_translations")
+      .select("*")
+      .in("team_id", teamIds);
+    const translationsData = translationsResult.data as TeamTranslation[] | null;
+    const translationsError = translationsResult.error;
+
+    if (translationsError) {
+      throw new HTTPException(500, { message: translationsError.message });
+    }
+
+    const translationsByTeam = new Map<string, TeamTranslation[]>();
+    for (const t of translationsData ?? []) {
+      const existing = translationsByTeam.get(t.team_id);
+      if (existing) {
+        existing.push(t);
+      } else {
+        translationsByTeam.set(t.team_id, [t]);
+      }
+    }
+
+    const mapped = teamsData.map((team) =>
+      mapTeamWithTranslations(team, translationsByTeam.get(team.id) ?? [], locale),
+    );
+
     return c.json<PaginatedResponse<TeamWithTranslations>>({
-      data: [],
+      data: mapped,
       meta: { total: count ?? 0, page, per_page: perPage },
     });
-  }
-
-  const teamIds = teamsData.map((t) => t.id);
-
-  const translationsResult = await supabase
-    .from("team_translations")
-    .select("*")
-    .in("team_id", teamIds);
-  const translationsData = translationsResult.data as TeamTranslation[] | null;
-  const translationsError = translationsResult.error;
-
-  if (translationsError) {
-    throw new HTTPException(500, { message: translationsError.message });
-  }
-
-  const translationsByTeam = new Map<string, TeamTranslation[]>();
-  for (const t of translationsData ?? []) {
-    const existing = translationsByTeam.get(t.team_id);
-    if (existing) {
-      existing.push(t);
-    } else {
-      translationsByTeam.set(t.team_id, [t]);
-    }
-  }
-
-  const mapped = teamsData.map((team) =>
-    mapTeamWithTranslations(team, translationsByTeam.get(team.id) ?? [], locale),
-  );
-
-  return c.json<PaginatedResponse<TeamWithTranslations>>({
-    data: mapped,
-    meta: { total: count ?? 0, page, per_page: perPage },
-  });
-});
+  },
+);
 
 /**
  * GET /api/teams/:slug
  */
-teams.get("/:slug", async (c) => {
-  const locale = resolveLocale(c);
-  const slug = c.req.param("slug");
+teams.openapi(
+  createRoute({
+    method: "get",
+    path: "/{slug}",
+    tags: ["Teams"],
+    request: {
+      params: teamPathParamSchema,
+    },
+    responses: {
+      200: {
+        description: "Team details with translations",
+        content: {
+          "application/json": {
+            schema: apiResponseTeamSchema,
+          },
+        },
+      },
+      404: {
+        description: "Team not found",
+      },
+      500: {
+        description: "Internal server error",
+      },
+    },
+  }),
+  async (c) => {
+    const locale = resolveLocale(c);
+    const slug = c.req.param("slug");
 
-  const teamResult = await supabase.from("teams").select("*").eq("slug", slug).single();
-  const team = teamResult.data as Team | null;
-  const error = teamResult.error;
+    const teamResult = await supabase.from("teams").select("*").eq("slug", slug).single();
+    const team = teamResult.data as Team | null;
+    const error = teamResult.error;
 
-  if (error) {
-    if (error.code === "PGRST116") {
+    if (error) {
+      if (error.code === "PGRST116") {
+        throw new HTTPException(404, { message: "Team not found" });
+      }
+      throw new HTTPException(500, { message: error.message });
+    }
+
+    if (!team) {
       throw new HTTPException(404, { message: "Team not found" });
     }
-    throw new HTTPException(500, { message: error.message });
-  }
 
-  if (!team) {
-    throw new HTTPException(404, { message: "Team not found" });
-  }
+    const translationsResult = await supabase
+      .from("team_translations")
+      .select("*")
+      .eq("team_id", team.id);
+    const translationsData = translationsResult.data as TeamTranslation[] | null;
+    const translationsError = translationsResult.error;
 
-  const translationsResult = await supabase
-    .from("team_translations")
-    .select("*")
-    .eq("team_id", team.id);
-  const translationsData = translationsResult.data as TeamTranslation[] | null;
-  const translationsError = translationsResult.error;
+    if (translationsError) {
+      throw new HTTPException(500, { message: translationsError.message });
+    }
 
-  if (translationsError) {
-    throw new HTTPException(500, { message: translationsError.message });
-  }
+    const mapped = mapTeamWithTranslations(team, translationsData ?? [], locale);
 
-  const mapped = mapTeamWithTranslations(team, translationsData ?? [], locale);
-
-  return c.json<ApiResponse<TeamWithTranslations>>({ data: mapped });
-});
+    return c.json<ApiResponse<TeamWithTranslations>>({ data: mapped });
+  },
+);
 
 /**
  * GET /api/teams/:slug/leagues
  * Logic: Leagues where the team participated (JOIN fixtures → seasons → leagues).
  */
-teams.get("/:slug/leagues", async (c) => {
-  const slug = c.req.param("slug");
+teams.openapi(
+  createRoute({
+    method: "get",
+    path: "/{slug}/leagues",
+    tags: ["Teams"],
+    request: {
+      params: teamPathParamSchema,
+    },
+    responses: {
+      200: {
+        description: "Leagues where the team participated",
+        content: {
+          "application/json": {
+            schema: apiResponseLeaguesSchema,
+          },
+        },
+      },
+      404: {
+        description: "Team not found",
+      },
+      500: {
+        description: "Internal server error",
+      },
+    },
+  }),
+  async (c) => {
+    const slug = c.req.param("slug");
 
-  const teamResult = await supabase.from("teams").select("id").eq("slug", slug).single();
-  const team = teamResult.data as Pick<Team, "id"> | null;
-  const teamError = teamResult.error;
+    const teamResult = await supabase.from("teams").select("id").eq("slug", slug).single();
+    const team = teamResult.data as Pick<Team, "id"> | null;
+    const teamError = teamResult.error;
 
-  if (teamError) {
-    if (teamError.code === "PGRST116") {
+    if (teamError) {
+      if (teamError.code === "PGRST116") {
+        throw new HTTPException(404, { message: "Team not found" });
+      }
+      throw new HTTPException(500, { message: teamError.message });
+    }
+
+    if (!team) {
       throw new HTTPException(404, { message: "Team not found" });
     }
-    throw new HTTPException(500, { message: teamError.message });
-  }
 
-  if (!team) {
-    throw new HTTPException(404, { message: "Team not found" });
-  }
+    // Find distinct season_ids where this team has fixtures
+    const fixturesResult = await supabase
+      .from("fixtures")
+      .select("season_id")
+      .or(`home_team_id.eq.${team.id},away_team_id.eq.${team.id}`);
+    const fixtures = fixturesResult.data as Pick<Fixture, "season_id">[] | null;
+    const fixturesError = fixturesResult.error;
 
-  // Find distinct season_ids where this team has fixtures
-  const fixturesResult = await supabase
-    .from("fixtures")
-    .select("season_id")
-    .or(`home_team_id.eq.${team.id},away_team_id.eq.${team.id}`);
-  const fixtures = fixturesResult.data as Pick<Fixture, "season_id">[] | null;
-  const fixturesError = fixturesResult.error;
+    if (fixturesError) {
+      throw new HTTPException(500, { message: fixturesError.message });
+    }
 
-  if (fixturesError) {
-    throw new HTTPException(500, { message: fixturesError.message });
-  }
+    if (!fixtures || fixtures.length === 0) {
+      return c.json<ApiResponse<League[]>>({ data: [] });
+    }
 
-  if (!fixtures || fixtures.length === 0) {
-    return c.json<ApiResponse<League[]>>({ data: [] });
-  }
+    const seasonIds = [...new Set(fixtures.map((f) => f.season_id))];
 
-  const seasonIds = [...new Set(fixtures.map((f) => f.season_id))];
+    const seasonsResult = await supabase.from("seasons").select("league_id").in("id", seasonIds);
+    const seasons = seasonsResult.data as Pick<Season, "league_id">[] | null;
+    const seasonsError = seasonsResult.error;
 
-  const seasonsResult = await supabase.from("seasons").select("league_id").in("id", seasonIds);
-  const seasons = seasonsResult.data as Pick<Season, "league_id">[] | null;
-  const seasonsError = seasonsResult.error;
+    if (seasonsError) {
+      throw new HTTPException(500, { message: seasonsError.message });
+    }
 
-  if (seasonsError) {
-    throw new HTTPException(500, { message: seasonsError.message });
-  }
+    if (!seasons || seasons.length === 0) {
+      return c.json<ApiResponse<League[]>>({ data: [] });
+    }
 
-  if (!seasons || seasons.length === 0) {
-    return c.json<ApiResponse<League[]>>({ data: [] });
-  }
+    const leagueIds = [...new Set(seasons.map((s) => s.league_id))];
 
-  const leagueIds = [...new Set(seasons.map((s) => s.league_id))];
+    const leaguesResult = await supabase
+      .from("leagues")
+      .select("*")
+      .in("id", leagueIds)
+      .order("slug");
+    const leaguesData = leaguesResult.data as League[] | null;
+    const leaguesError = leaguesResult.error;
 
-  const leaguesResult = await supabase
-    .from("leagues")
-    .select("*")
-    .in("id", leagueIds)
-    .order("slug");
-  const leaguesData = leaguesResult.data as League[] | null;
-  const leaguesError = leaguesResult.error;
+    if (leaguesError) {
+      throw new HTTPException(500, { message: leaguesError.message });
+    }
 
-  if (leaguesError) {
-    throw new HTTPException(500, { message: leaguesError.message });
-  }
-
-  return c.json<ApiResponse<League[]>>({ data: leaguesData ?? [] });
-});
+    return c.json<ApiResponse<League[]>>({ data: leaguesData ?? [] });
+  },
+);
 
 export default teams;
