@@ -1,14 +1,6 @@
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import leagues from "./routes/leagues";
 import teams from "./routes/teams";
-
-// swagger-ui-dist's absolutePath() resolves incorrectly in Next.js server
-// environment; resolve the package directory directly instead.
-const require = createRequire(import.meta.url);
-const swaggerUiDistPath = dirname(require.resolve("swagger-ui-dist/package.json"));
 
 export const api = new OpenAPIHono();
 
@@ -50,7 +42,27 @@ api.doc("/doc.json", {
 });
 
 api.get("/docs", (c) => {
-  const indexHtml = readFileSync(join(swaggerUiDistPath, "index.html"), "utf-8");
-  const html = indexHtml.replace("https://petstore.swagger.io/v2/swagger.json", "/api/doc.json");
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Futbolytics API Docs</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js" crossorigin></script>
+  <script>
+    window.onload = () => {
+      SwaggerUIBundle({
+        url: "/api/doc.json",
+        dom_id: "#swagger-ui",
+        presets: [SwaggerUIBundle.presets.apis],
+      });
+    };
+  </script>
+</body>
+</html>`;
   return c.html(html);
 });
