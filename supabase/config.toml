@@ -1,0 +1,19 @@
+# For detailed config reference, run: supabase init --profile <profile>
+# or visit: https://supabase.com/docs/guides/local-development/cli/config
+
+project_id = "yxvssxrtpvljpsgvxnxd"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://127.0.0.1"
