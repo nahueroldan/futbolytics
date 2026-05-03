@@ -21,14 +21,6 @@ export function getTeamBySlug(slug: string) {
 	return supabase.from("teams").select("*").eq("slug", slug).single();
 }
 
-export function getTeamTranslationsByTeamIds(teamIds: string[]) {
-	return supabase.from("team_translations").select("*").in("team_id", teamIds);
-}
-
-export function getTeamTranslationsByTeamId(teamId: string) {
-	return supabase.from("team_translations").select("*").eq("team_id", teamId);
-}
-
 export function getFixturesByTeamId(teamId: string) {
 	return supabase
 		.from("fixtures")

@@ -32,6 +32,7 @@ export interface League {
 export interface Team {
 	id: UUID;
 	slug: string;
+	name: string | null;
 	short_code: string;
 	country_code: string;
 	founded_year: number | null;
@@ -53,13 +54,6 @@ export interface LeagueTranslation {
 	locale: string;
 	name: string;
 	description: string | null;
-}
-
-export interface TeamTranslation {
-	team_id: UUID;
-	locale: string;
-	name: string;
-	short_name: string | null;
 }
 
 export interface Season {
@@ -107,7 +101,9 @@ export interface Database {
 			teams: {
 				Row: Team;
 				Insert: Omit<Team, "id" | "created_at" | "updated_at"> &
-					Partial<Pick<Team, "id" | "created_at" | "updated_at">>;
+					Partial<
+						Pick<Team, "id" | "created_at" | "updated_at" | "name">
+					>;
 				Update: Partial<
 					Omit<Team, "id" | "created_at" | "updated_at"> & Pick<Team, "id">
 				>;
@@ -121,11 +117,6 @@ export interface Database {
 				Row: LeagueTranslation;
 				Insert: LeagueTranslation;
 				Update: Partial<LeagueTranslation>;
-			};
-			team_translations: {
-				Row: TeamTranslation;
-				Insert: TeamTranslation;
-				Update: Partial<TeamTranslation>;
 			};
 			seasons: {
 				Row: Season;
