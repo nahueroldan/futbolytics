@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import leagues from "./modules/leagues/routes";
 import teams from "./modules/teams/routes";
+import players from "./modules/players/routes";
 
 const routes = new Hono();
 
@@ -144,6 +145,40 @@ const openApiSpec = {
 				},
 			},
 		},
+		"/teams/{slug}/squad": {
+			get: {
+				summary: "Get current squad for a team",
+				parameters: [
+					{
+						name: "slug",
+						in: "path",
+						required: true,
+						schema: { type: "string" },
+					},
+				],
+				responses: {
+					"200": { description: "Team squad with player details" },
+					"404": { description: "Team not found" },
+				},
+			},
+		},
+		"/players/{slug}": {
+			get: {
+				summary: "Get player details by slug",
+				parameters: [
+					{
+						name: "slug",
+						in: "path",
+						required: true,
+						schema: { type: "string" },
+					},
+				],
+				responses: {
+					"200": { description: "Player details with team info" },
+					"404": { description: "Player not found" },
+				},
+			},
+		},
 	},
 };
 
@@ -174,5 +209,6 @@ routes.get("/docs", (c) => c.html(swaggerHtml));
 
 routes.route("/leagues", leagues);
 routes.route("/teams", teams);
+routes.route("/", players);
 
 export default routes;

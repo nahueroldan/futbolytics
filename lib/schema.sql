@@ -37,7 +37,25 @@ CREATE TABLE IF NOT EXISTS teams (
 );
 
 -- ============================================================================
--- 3. translations (generic key/value i18n table)
+-- 3. countries
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS countries (
+    code        VARCHAR(2) PRIMARY KEY,
+    name        VARCHAR(100) NOT NULL,
+    flag_url    VARCHAR(255)
+);
+
+-- ============================================================================
+-- 4. positions
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS positions (
+    code        VARCHAR(5) PRIMARY KEY,
+    label       VARCHAR(50) NOT NULL,
+    sort_order  INT NOT NULL
+);
+
+-- ============================================================================
+-- 5. translations (generic key/value i18n table)
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS translations (
     key     VARCHAR(255) NOT NULL,
@@ -47,7 +65,7 @@ CREATE TABLE IF NOT EXISTS translations (
 );
 
 -- ============================================================================
--- 4. league_translations
+-- 6. league_translations
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS league_translations (
     league_id   UUID         NOT NULL REFERENCES leagues(id) ON DELETE CASCADE,
@@ -58,7 +76,7 @@ CREATE TABLE IF NOT EXISTS league_translations (
 );
 
 -- ============================================================================
--- 5. team_translations
+-- 7. team_translations
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS team_translations (
     team_id     UUID         NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
@@ -69,7 +87,7 @@ CREATE TABLE IF NOT EXISTS team_translations (
 );
 
 -- ============================================================================
--- 6. seasons
+-- 8. seasons
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS seasons (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -83,7 +101,7 @@ CREATE TABLE IF NOT EXISTS seasons (
 );
 
 -- ============================================================================
--- 7. fixtures
+-- 9. fixtures
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS fixtures (
     id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -100,6 +118,35 @@ CREATE TABLE IF NOT EXISTS fixtures (
     created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT fixtures_different_teams CHECK (home_team_id != away_team_id)
+);
+
+-- ============================================================================
+-- 10. players
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS players (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    slug            VARCHAR(100) NOT NULL UNIQUE,
+    name            VARCHAR(100) NOT NULL,
+    date_of_birth   DATE,
+    nationality     VARCHAR(2) NOT NULL REFERENCES countries(code),
+    height_cm       INT,
+    weight_kg       INT,
+    photo_url       VARCHAR(255),
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================================
+-- 11. player_team_seasons
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS player_team_seasons (
+    player_id       UUID NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    team_id         UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+    season_id       UUID NOT NULL REFERENCES seasons(id) ON DELETE CASCADE,
+    shirt_number    INT,
+    position_code   VARCHAR(5) NOT NULL REFERENCES positions(code),
+    is_current      BOOLEAN NOT NULL DEFAULT false,
+    PRIMARY KEY (player_id, team_id, season_id)
 );
 
 -- ============================================================================
@@ -134,6 +181,15 @@ CREATE INDEX IF NOT EXISTS idx_team_translations_locale ON team_translations (lo
 CREATE INDEX IF NOT EXISTS idx_seasons_league ON seasons (league_id);
 CREATE INDEX IF NOT EXISTS idx_seasons_current ON seasons (is_current) WHERE is_current = true;
 
+-- players
+CREATE INDEX IF NOT EXISTS idx_players_slug ON players (slug);
+CREATE INDEX IF NOT EXISTS idx_players_nationality ON players (nationality);
+
+-- player_team_seasons
+CREATE INDEX IF NOT EXISTS idx_pts_team ON player_team_seasons (team_id);
+CREATE INDEX IF NOT EXISTS idx_pts_player ON player_team_seasons (player_id);
+CREATE INDEX IF NOT EXISTS idx_pts_current ON player_team_seasons (is_current) WHERE is_current = true;
+
 -- ============================================================================
 -- updated_at trigger helper
 -- ============================================================================
@@ -155,6 +211,10 @@ CREATE TRIGGER trg_teams_updated_at
 
 CREATE TRIGGER trg_fixtures_updated_at
     BEFORE UPDATE ON fixtures
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER trg_players_updated_at
+    BEFORE UPDATE ON players
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================================
@@ -293,8 +353,91 @@ INSERT INTO fixtures (id, season_id, home_team_id, away_team_id, match_date, rou
      'b0000000-0000-0000-0000-000000000004',  -- Real Madrid (away) — friendly example
      '2025-08-16T15:00:00Z', 1, 'finished', 3, 0),
 
-    ('d0000000-0000-0000-0000-000000000004',
-     'c0000000-0000-0000-0000-000000000002',
-     'b0000000-0000-0000-0000-000000000004',  -- Real Madrid (home)
-     'b0000000-0000-0000-0000-000000000005',  -- Barcelona (away)
-     '2025-10-25T20:00:00Z', 9, 'scheduled', NULL, NULL);
+     ('d0000000-0000-0000-0000-000000000004',
+      'c0000000-0000-0000-0000-000000000002',
+      'b0000000-0000-0000-0000-000000000004',  -- Real Madrid (home)
+      'b0000000-0000-0000-0000-000000000005',  -- Barcelona (away)
+      '2025-10-25T20:00:00Z', 9, 'scheduled', NULL, NULL);
+
+-- --- Countries ---
+INSERT INTO countries (code, name, flag_url) VALUES
+    ('AR', 'Argentina', '/flags/ar.png'),
+    ('GB', 'United Kingdom', '/flags/gb.png'),
+    ('ES', 'Spain', '/flags/es.png'),
+    ('IT', 'Italy', '/flags/it.png'),
+    ('BR', 'Brazil', '/flags/br.png'),
+    ('FR', 'France', '/flags/fr.png'),
+    ('DE', 'Germany', '/flags/de.png'),
+    ('UY', 'Uruguay', '/flags/uy.png'),
+    ('CO', 'Colombia', '/flags/co.png'),
+    ('CL', 'Chile', '/flags/cl.png'),
+    ('PY', 'Paraguay', '/flags/py.png');
+
+-- --- Positions ---
+INSERT INTO positions (code, label, sort_order) VALUES
+    ('GK', 'Goalkeeper', 1),
+    ('CB', 'Centre-Back', 2),
+    ('LB', 'Left-Back', 3),
+    ('RB', 'Right-Back', 4),
+    ('DM', 'Defensive Midfielder', 5),
+    ('CM', 'Central Midfielder', 6),
+    ('AM', 'Attacking Midfielder', 7),
+    ('LW', 'Left Winger', 8),
+    ('RW', 'Right Winger', 9),
+    ('ST', 'Striker', 10);
+
+-- --- Players (River Plate squad - 25 players sample) ---
+INSERT INTO players (id, slug, name, date_of_birth, nationality, height_cm, weight_kg, photo_url) VALUES
+    ('e0000000-0000-0000-0000-000000000001', 'franco-armani', 'Franco Armani', '1986-12-18', 'AR', 189, 88, '/players/franco-armani.png'),
+    ('e0000000-0000-0000-0000-000000000002', 'german-lux', 'Germán Lux', '1982-06-07', 'AR', 190, 85, '/players/german-lux.png'),
+    ('e0000000-0000-0000-0000-000000000003', 'ezequiel-bulliaude', 'Ezequiel Bulliaude', '1999-12-08', 'AR', 183, 78, '/players/ezequiel-bulliaude.png'),
+    ('e0000000-0000-0000-0000-000000000004', 'miguel-borja', 'Miguel Borja', '1993-01-26', 'CO', 176, 78, '/players/miguel-borja.png'),
+    ('e0000000-0000-0000-0000-000000000005', 'pablo-solares', 'Pablo Solares', '2001-03-22', 'AR', 175, 70, '/players/pablo-solares.png'),
+    ('e0000000-0000-0000-0000-000000000006', 'ignacio-scocco', 'Ignacio Scocco', '1985-12-04', 'AR', 180, 79, '/players/ignacio-scocco.png'),
+    ('e0000000-0000-0000-0000-000000000007', 'nicolas-de-la-cruz', 'Nicolás de la Cruz', '1997-06-01', 'UY', 173, 68, '/players/nicolas-de-la-cruz.png'),
+    ('e0000000-0000-0000-0000-000000000008', 'enzo-diaz', 'Enzo Díaz', '1995-12-13', 'AR', 175, 72, '/players/enzo-diaz.png'),
+    ('e0000000-0000-0000-0000-000000000009', 'marco-di-cecco', 'Marco Di Cécco', '2000-02-14', 'AR', 178, 74, '/players/marco-di-cecco.png'),
+    ('e0000000-0000-0000-0000-000000000010', 'agustin-sant-anna', 'Agustín Sant''Anna', '2002-04-18', 'UY', 176, 70, '/players/agustin-sant-anna.png'),
+    ('e0000000-0000-0000-0000-000000000011', 'robert-rojas', 'Robert Rojas', '1996-04-22', 'PY', 182, 78, '/players/robert-rojas.png'),
+    ('e0000000-0000-0000-0000-000000000012', 'pablo-maia', 'Pablo Maia', '2002-01-10', 'BR', 180, 75, '/players/pablo-maia.png'),
+    ('e0000000-0000-0000-0000-000000000013', 'matias-kranevitter', 'Matías Kranevitter', '1993-05-21', 'AR', 185, 78, '/players/matias-kranevitter.png'),
+    ('e0000000-0000-0000-0000-000000000014', 'facundo-colidio', 'Facundo Colidio', '2000-01-04', 'AR', 178, 73, '/players/facundo-colidio.png'),
+    ('e0000000-0000-0000-0000-000000000015', 'manuel-lanzini', 'Manuel Lanzini', '1993-02-12', 'AR', 170, 65, '/players/manuel-lanzini.png'),
+    ('e0000000-0000-0000-0000-000000000016', 'javier-pinola', 'Javier Pinola', '1983-02-24', 'AR', 180, 76, '/players/javier-pinola.png'),
+    ('e0000000-0000-0000-0000-000000000017', 'leandro-gonzalez-pirez', 'Leandro González Pírez', '1992-02-24', 'AR', 186, 82, '/players/leandro-gonzalez-pirez.png'),
+    ('e0000000-0000-0000-0000-000000000018', 'enrique-borja', 'Enrique Borja', '1998-08-15', 'AR', 184, 80, '/players/enrique-borja.png'),
+    ('e0000000-0000-0000-0000-000000000019', 'santiago-simon', 'Santiago Simón', '2001-06-14', 'AR', 172, 67, '/players/santiago-simon.png'),
+    ('e0000000-0000-0000-0000-000000000020', 'claudio-ecuria', 'Claudio Ecuría', '1998-03-09', 'AR', 177, 73, '/players/claudio-ecuria.png'),
+    ('e0000000-0000-0000-0000-000000000021', 'andres-herrera', 'Andrés Herrera', '1996-07-22', 'CO', 174, 70, '/players/andres-herrera.png'),
+    ('e0000000-0000-0000-0000-000000000022', 'miguel-tapias', 'Miguel Tapias', '1997-09-13', 'AR', 183, 79, '/players/miguel-tapias.png'),
+    ('e0000000-0000-0000-0000-000000000023', 'rodrigo-aliendro', 'Rodrigo Aliendro', '1991-03-15', 'AR', 178, 74, '/players/rodrigo-aliendro.png'),
+    ('e0000000-0000-0000-0000-000000000024', 'matias-suarez', 'Matías Suárez', '1988-05-09', 'AR', 174, 70, '/players/matias-suarez.png'),
+    ('e0000000-0000-0000-0000-000000000025', 'salomon-rodriguez', 'Salomón Rodríguez', '1999-01-28', 'UY', 180, 76, '/players/salomon-rodriguez.png');
+
+-- --- Player Team Seasons (River Plate 2025 squad) ---
+INSERT INTO player_team_seasons (player_id, team_id, season_id, shirt_number, position_code, is_current) VALUES
+    ('e0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 1, 'GK', true),
+    ('e0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 25, 'GK', true),
+    ('e0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 30, 'GK', true),
+    ('e0000000-0000-0000-0000-000000000017', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 2, 'CB', true),
+    ('e0000000-0000-0000-0000-000000000018', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 3, 'CB', true),
+    ('e0000000-0000-0000-0000-000000000011', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 4, 'CB', true),
+    ('e0000000-0000-0000-0000-000000000022', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 6, 'CB', true),
+    ('e0000000-0000-0000-0000-000000000008', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 13, 'LB', true),
+    ('e0000000-0000-0000-0000-000000000021', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 15, 'RB', true),
+    ('e0000000-0000-0000-0000-000000000020', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 16, 'LB', true),
+    ('e0000000-0000-0000-0000-000000000013', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 5, 'DM', true),
+    ('e0000000-0000-0000-0000-000000000012', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 8, 'CM', true),
+    ('e0000000-0000-0000-0000-000000000023', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 10, 'CM', true),
+    ('e0000000-0000-0000-0000-000000000007', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 11, 'AM', true),
+    ('e0000000-0000-0000-0000-000000000019', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 14, 'CM', true),
+    ('e0000000-0000-0000-0000-000000000015', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 18, 'AM', true),
+    ('e0000000-0000-0000-0000-000000000009', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 20, 'CM', true),
+    ('e0000000-0000-0000-0000-000000000010', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 22, 'RB', true),
+    ('e0000000-0000-0000-0000-000000000005', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 7, 'RW', true),
+    ('e0000000-0000-0000-0000-000000000024', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 9, 'ST', true),
+    ('e0000000-0000-0000-0000-000000000004', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 19, 'ST', true),
+    ('e0000000-0000-0000-0000-000000000006', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 21, 'ST', true),
+    ('e0000000-0000-0000-0000-000000000014', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 23, 'LW', true),
+    ('e0000000-0000-0000-0000-000000000025', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 24, 'RW', true),
+    ('e0000000-0000-0000-0000-000000000016', 'b0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000001', 26, 'CB', true);
