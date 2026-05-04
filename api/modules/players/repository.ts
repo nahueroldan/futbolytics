@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/db";
 import type { Team } from "@/lib/types";
-import type { SquadPlayerRow, PlayerDetailRow } from "./types";
+import type { SquadPlayerRow } from "./types";
 
 export async function getSquadByTeamSlug(
 	slug: string,

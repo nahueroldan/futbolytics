@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ApiResponse } from "@/api/modules/shared/types";
-import type { PlayerWithDetails, PlayerDetail, SquadResponse } from "./types";
+import type { PlayerDetail, SquadResponse } from "./types";
 import { getSquad, getPlayer } from "./service";
 
 export async function handleGetSquad(c: Context) {

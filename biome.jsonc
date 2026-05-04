@@ -5,5 +5,12 @@
 			"!node_modules/**/*",
 			"!.next/**/*"
 		]
+	},
+	"linter": {
+		"rules": {
+			"correctness": {
+				"noUnusedImports": "error"
+			}
+		}
 	}
 }

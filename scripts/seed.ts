@@ -198,7 +198,7 @@ async function seedTeams(
     leagues: Record<string, { teams_folder: string }>
   }>('_config.json')
 
-  for (const [leagueKey, leagueId] of leagueIds) {
+  for (const [leagueKey, _leagueId] of leagueIds) {
     const teamsFolder = config.leagues[leagueKey].teams_folder
     const teamsDir = join(SEED_DIR, teamsFolder)
 
