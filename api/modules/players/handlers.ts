@@ -1,8 +1,8 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { ApiResponse } from "@/api/modules/shared/types";
+import { getPlayer, getSquad } from "./service";
 import type { PlayerDetail, SquadResponse } from "./types";
-import { getSquad, getPlayer } from "./service";
 
 export async function handleGetSquad(c: Context) {
 	const slug = c.req.param("slug");

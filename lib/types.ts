@@ -135,9 +135,7 @@ export interface Database {
 			teams: {
 				Row: Team;
 				Insert: Omit<Team, "id" | "created_at" | "updated_at"> &
-					Partial<
-						Pick<Team, "id" | "created_at" | "updated_at" | "name">
-					>;
+					Partial<Pick<Team, "id" | "created_at" | "updated_at" | "name">>;
 				Update: Partial<
 					Omit<Team, "id" | "created_at" | "updated_at"> & Pick<Team, "id">
 				>;

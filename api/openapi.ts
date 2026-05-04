@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import leagues from "./modules/leagues/routes";
-import teams from "./modules/teams/routes";
 import players from "./modules/players/routes";
+import teams from "./modules/teams/routes";
 
 const routes = new Hono();
 

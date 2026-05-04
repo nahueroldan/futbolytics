@@ -1,11 +1,11 @@
+import { getPlayerBySlug, getSquadByTeamSlug } from "./repository";
 import type {
-	PlayerWithDetails,
 	PlayerDetail,
-	SquadResponse,
-	SquadPlayerRow,
 	PlayerDetailRow,
+	PlayerWithDetails,
+	SquadPlayerRow,
+	SquadResponse,
 } from "./types";
-import { getSquadByTeamSlug, getPlayerBySlug } from "./repository";
 
 function mapPlayerWithDetails(row: SquadPlayerRow): PlayerWithDetails {
 	return {
