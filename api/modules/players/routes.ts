@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { handleGetSquad, handleGetPlayer } from "./handlers";
+import { handleGetPlayer, handleGetSquad } from "./handlers";
 
 const players = new Hono();
 

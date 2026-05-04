@@ -2,15 +2,21 @@ import { supabase } from "@/lib/db";
 import type { Team } from "@/lib/types";
 import type { SquadPlayerRow } from "./types";
 
-export async function getSquadByTeamSlug(
-	slug: string,
-): Promise<{ team: { id: string; slug: string; name: string; short_code: string | null } | null; players: SquadPlayerRow[] }> {
+export async function getSquadByTeamSlug(slug: string): Promise<{
+	team: {
+		id: string;
+		slug: string;
+		name: string;
+		short_code: string | null;
+	} | null;
+	players: SquadPlayerRow[];
+}> {
 	// Step 1: Look up team by slug
-	const { data: team, error: teamError } = await supabase
+	const { data: team, error: teamError } = (await supabase
 		.from("teams")
 		.select("id, slug, name, short_code")
 		.eq("slug", slug)
-		.single() as { data: Team | null; error: { message: string } | null };
+		.single()) as { data: Team | null; error: { message: string } | null };
 
 	if (teamError || !team) {
 		return { team: null, players: [] };
@@ -35,7 +41,12 @@ export async function getSquadByTeamSlug(
 	if (error) throw error;
 
 	return {
-		team: { id: team.id, slug: team.slug, name: team.name ?? "", short_code: team.short_code },
+		team: {
+			id: team.id,
+			slug: team.slug,
+			name: team.name ?? "",
+			short_code: team.short_code,
+		},
 		players: (data || []) as SquadPlayerRow[],
 	};
 }

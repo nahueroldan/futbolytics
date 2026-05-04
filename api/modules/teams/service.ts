@@ -1,5 +1,5 @@
-import type { TeamWithTranslations } from "./types";
 import type { Team } from "@/lib/types";
+import type { TeamWithTranslations } from "./types";
 
 export function mapTeam(team: Team): TeamWithTranslations {
 	return {
