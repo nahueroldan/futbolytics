@@ -1,5 +1,5 @@
 -- ============================================================================
--- futbolytics — Supabase schema + seed data
+-- futbolytics — Supabase schema
 -- Run in Supabase SQL Editor or via `supabase db push`
 -- ============================================================================
 
@@ -37,7 +37,25 @@ CREATE TABLE IF NOT EXISTS teams (
 );
 
 -- ============================================================================
--- 3. translations (generic key/value i18n table)
+-- 3. countries
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS countries (
+    code        VARCHAR(2) PRIMARY KEY,
+    name        VARCHAR(100) NOT NULL,
+    flag_url    VARCHAR(255)
+);
+
+-- ============================================================================
+-- 4. positions
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS positions (
+    code        VARCHAR(5) PRIMARY KEY,
+    label       VARCHAR(50) NOT NULL,
+    sort_order  INT NOT NULL
+);
+
+-- ============================================================================
+-- 5. translations (generic key/value i18n table)
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS translations (
     key     VARCHAR(255) NOT NULL,
@@ -47,7 +65,7 @@ CREATE TABLE IF NOT EXISTS translations (
 );
 
 -- ============================================================================
--- 4. league_translations
+-- 6. league_translations
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS league_translations (
     league_id   UUID         NOT NULL REFERENCES leagues(id) ON DELETE CASCADE,
@@ -58,7 +76,7 @@ CREATE TABLE IF NOT EXISTS league_translations (
 );
 
 -- ============================================================================
--- 5. team_translations
+-- 7. team_translations
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS team_translations (
     team_id     UUID         NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
@@ -69,7 +87,7 @@ CREATE TABLE IF NOT EXISTS team_translations (
 );
 
 -- ============================================================================
--- 6. seasons
+-- 8. seasons
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS seasons (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -83,7 +101,7 @@ CREATE TABLE IF NOT EXISTS seasons (
 );
 
 -- ============================================================================
--- 7. fixtures
+-- 9. fixtures
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS fixtures (
     id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -100,6 +118,35 @@ CREATE TABLE IF NOT EXISTS fixtures (
     created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT fixtures_different_teams CHECK (home_team_id != away_team_id)
+);
+
+-- ============================================================================
+-- 10. players
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS players (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    slug            VARCHAR(100) NOT NULL UNIQUE,
+    name            VARCHAR(100) NOT NULL,
+    date_of_birth   DATE,
+    nationality     VARCHAR(2) NOT NULL REFERENCES countries(code),
+    height_cm       INT,
+    weight_kg       INT,
+    photo_url       VARCHAR(255),
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================================
+-- 11. player_team_seasons
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS player_team_seasons (
+    player_id       UUID NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    team_id         UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+    season_id       UUID NOT NULL REFERENCES seasons(id) ON DELETE CASCADE,
+    shirt_number    INT,
+    position_code   VARCHAR(5) NOT NULL REFERENCES positions(code),
+    is_current      BOOLEAN NOT NULL DEFAULT false,
+    PRIMARY KEY (player_id, team_id, season_id)
 );
 
 -- ============================================================================
@@ -134,6 +181,15 @@ CREATE INDEX IF NOT EXISTS idx_team_translations_locale ON team_translations (lo
 CREATE INDEX IF NOT EXISTS idx_seasons_league ON seasons (league_id);
 CREATE INDEX IF NOT EXISTS idx_seasons_current ON seasons (is_current) WHERE is_current = true;
 
+-- players
+CREATE INDEX IF NOT EXISTS idx_players_slug ON players (slug);
+CREATE INDEX IF NOT EXISTS idx_players_nationality ON players (nationality);
+
+-- player_team_seasons
+CREATE INDEX IF NOT EXISTS idx_pts_team ON player_team_seasons (team_id);
+CREATE INDEX IF NOT EXISTS idx_pts_player ON player_team_seasons (player_id);
+CREATE INDEX IF NOT EXISTS idx_pts_current ON player_team_seasons (is_current) WHERE is_current = true;
+
 -- ============================================================================
 -- updated_at trigger helper
 -- ============================================================================
@@ -157,6 +213,10 @@ CREATE TRIGGER trg_fixtures_updated_at
     BEFORE UPDATE ON fixtures
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+CREATE TRIGGER trg_players_updated_at
+    BEFORE UPDATE ON players
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
 -- ============================================================================
 -- RLS policies (placeholder — enable per-table when auth is configured)
 -- ============================================================================
@@ -171,130 +231,3 @@ CREATE TRIGGER trg_fixtures_updated_at
 -- Example public-read policy (uncomment when ready):
 -- CREATE POLICY "leagues_public_read" ON leagues FOR SELECT USING (true);
 
--- ============================================================================
--- SEED DATA
--- ============================================================================
-
--- --- Leagues ---
-INSERT INTO leagues (id, slug, country_code, tier, type, logo_url) VALUES
-    ('a0000000-0000-0000-0000-000000000001', 'liga-profesional', 'AR', 1, 'league', '/logos/liga-profesional.png'),
-    ('a0000000-0000-0000-0000-000000000002', 'premier-league',   'GB', 1, 'league', '/logos/premier-league.png'),
-    ('a0000000-0000-0000-0000-000000000003', 'la-liga',          'ES', 1, 'league', '/logos/la-liga.png');
-
--- --- Teams ---
-INSERT INTO teams (id, slug, short_code, country_code, founded_year, stadium_name, stadium_capacity, logo_url) VALUES
-    ('b0000000-0000-0000-0000-000000000001', 'boca-juniors',   'BOC', 'AR', 1905, 'La Bombonera',       54000, '/logos/boca-juniors.png'),
-    ('b0000000-0000-0000-0000-000000000002', 'river-plate',    'RIV', 'AR', 1901, 'El Monumental',      83196, '/logos/river-plate.png'),
-    ('b0000000-0000-0000-0000-000000000003', 'manchester-city','MCI', 'GB', 1880, 'Etihad Stadium',     53400, '/logos/manchester-city.png'),
-    ('b0000000-0000-0000-0000-000000000004', 'real-madrid',    'RMA', 'ES', 1902, 'Santiago Bernabeu',  81044, '/logos/real-madrid.png'),
-    ('b0000000-0000-0000-0000-000000000005', 'barcelona',      'BAR', 'ES', 1899, 'Camp Nou',           99354, '/logos/barcelona.png'),
-    ('b0000000-0000-0000-0000-000000000006', 'juventus',       'JUV', 'IT', 1897, 'Allianz Stadium',    41507, '/logos/juventus.png');
-
--- --- League translations ---
-INSERT INTO league_translations (league_id, locale, name, description) VALUES
-    -- Liga Profesional Argentina
-    ('a0000000-0000-0000-0000-000000000001', 'es', 'Liga Profesional',   'Primera división del fútbol argentino'),
-    ('a0000000-0000-0000-0000-000000000001', 'en', 'Professional League', 'Top division of Argentine football'),
-    ('a0000000-0000-0000-0000-000000000001', 'pt', 'Liga Profissional',  'Primeira divisão do futebol argentino'),
-    -- Premier League
-    ('a0000000-0000-0000-0000-000000000002', 'es', 'Premier League',     'Primera división del fútbol inglés'),
-    ('a0000000-0000-0000-0000-000000000002', 'en', 'Premier League',     'Top division of English football'),
-    ('a0000000-0000-0000-0000-000000000002', 'pt', 'Premier League',     'Primeira divisão do futebol inglês'),
-    -- La Liga
-    ('a0000000-0000-0000-0000-000000000003', 'es', 'La Liga',            'Primera división del fútbol español'),
-    ('a0000000-0000-0000-0000-000000000003', 'en', 'La Liga',            'Top division of Spanish football'),
-    ('a0000000-0000-0000-0000-000000000003', 'pt', 'La Liga',            'Primeira divisão do futebol espanhol');
-
--- --- Team translations ---
-INSERT INTO team_translations (team_id, locale, name, short_name) VALUES
-    -- Boca Juniors
-    ('b0000000-0000-0000-0000-000000000001', 'es', 'Boca Juniors', 'Boca'),
-    ('b0000000-0000-0000-0000-000000000001', 'en', 'Boca Juniors', 'Boca'),
-    ('b0000000-0000-0000-0000-000000000001', 'pt', 'Boca Juniors', 'Boca'),
-    -- River Plate
-    ('b0000000-0000-0000-0000-000000000002', 'es', 'River Plate', 'River'),
-    ('b0000000-0000-0000-0000-000000000002', 'en', 'River Plate', 'River'),
-    ('b0000000-0000-0000-0000-000000000002', 'pt', 'River Plate', 'River'),
-    -- Manchester City
-    ('b0000000-0000-0000-0000-000000000003', 'es', 'Manchester City', 'Man City'),
-    ('b0000000-0000-0000-0000-000000000003', 'en', 'Manchester City', 'Man City'),
-    ('b0000000-0000-0000-0000-000000000003', 'pt', 'Manchester City', 'Man City'),
-    -- Real Madrid
-    ('b0000000-0000-0000-0000-000000000004', 'es', 'Real Madrid', 'Real Madrid'),
-    ('b0000000-0000-0000-0000-000000000004', 'en', 'Real Madrid', 'Real Madrid'),
-    ('b0000000-0000-0000-0000-000000000004', 'pt', 'Real Madrid', 'Real Madrid'),
-    -- Barcelona
-    ('b0000000-0000-0000-0000-000000000005', 'es', 'Barcelona', 'Barça'),
-    ('b0000000-0000-0000-0000-000000000005', 'en', 'Barcelona', 'Barça'),
-    ('b0000000-0000-0000-0000-000000000005', 'pt', 'Barcelona', 'Barça'),
-    -- Juventus
-    ('b0000000-0000-0000-0000-000000000006', 'es', 'Juventus', 'Juve'),
-    ('b0000000-0000-0000-0000-000000000006', 'en', 'Juventus', 'Juve'),
-    ('b0000000-0000-0000-0000-000000000006', 'pt', 'Juventus', 'Juve');
-
--- --- Generic translations ---
-INSERT INTO translations (key, locale, value) VALUES
-    ('common.home',       'es', 'Inicio'),
-    ('common.home',       'en', 'Home'),
-    ('common.home',       'pt', 'Início'),
-    ('common.leagues',    'es', 'Ligas'),
-    ('common.leagues',    'en', 'Leagues'),
-    ('common.leagues',    'pt', 'Ligas'),
-    ('common.teams',      'es', 'Equipos'),
-    ('common.teams',      'en', 'Teams'),
-    ('common.teams',      'pt', 'Equipes'),
-    ('common.fixtures',   'es', 'Partidos'),
-    ('common.fixtures',   'en', 'Fixtures'),
-    ('common.fixtures',   'pt', 'Jogos'),
-    ('common.standings',  'es', 'Tabla de posiciones'),
-    ('common.standings',  'en', 'Standings'),
-    ('common.standings',  'pt', 'Classificação'),
-    ('status.scheduled',  'es', 'Programado'),
-    ('status.scheduled',  'en', 'Scheduled'),
-    ('status.scheduled',  'pt', 'Agendado'),
-    ('status.live',       'es', 'En vivo'),
-    ('status.live',       'en', 'Live'),
-    ('status.live',       'pt', 'Ao vivo'),
-    ('status.finished',   'es', 'Finalizado'),
-    ('status.finished',   'en', 'Finished'),
-    ('status.finished',   'pt', 'Finalizado'),
-    ('status.postponed',  'es', 'Postergado'),
-    ('status.postponed',  'en', 'Postponed'),
-    ('status.postponed',  'pt', 'Adiado'),
-    ('status.cancelled',  'es', 'Cancelado'),
-    ('status.cancelled',  'en', 'Cancelled'),
-    ('status.cancelled',  'pt', 'Cancelado');
-
--- --- Seasons (one current per league) ---
-INSERT INTO seasons (id, league_id, name, year_start, year_end, is_current) VALUES
-    ('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', '2025', 2025, 2025, true),
-    ('c0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000002', '2025-2026', 2025, 2026, true),
-    ('c0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000003', '2025-2026', 2025, 2026, true);
-
--- --- Fixtures (4 sample matches) ---
-INSERT INTO fixtures (id, season_id, home_team_id, away_team_id, match_date, round, status, home_score, away_score) VALUES
-    -- Liga Profesional — Jornada 1
-    ('d0000000-0000-0000-0000-000000000001',
-     'c0000000-0000-0000-0000-000000000001',
-     'b0000000-0000-0000-0000-000000000001',  -- Boca Juniors (home)
-     'b0000000-0000-0000-0000-000000000002',  -- River Plate (away)
-     '2025-07-20T21:00:00Z', 1, 'finished', 2, 1),
-
-    ('d0000000-0000-0000-0000-000000000002',
-     'c0000000-0000-0000-0000-000000000001',
-     'b0000000-0000-0000-0000-000000000002',  -- River Plate (home)
-     'b0000000-0000-0000-0000-000000000001',  -- Boca Juniors (away)
-     '2025-12-14T19:30:00Z', 18, 'scheduled', NULL, NULL),
-
-    -- Premier League — Jornada 1
-    ('d0000000-0000-0000-0000-000000000003',
-     'c0000000-0000-0000-0000-000000000002',
-     'b0000000-0000-0000-0000-000000000003',  -- Man City (home)
-     'b0000000-0000-0000-0000-000000000004',  -- Real Madrid (away) — friendly example
-     '2025-08-16T15:00:00Z', 1, 'finished', 3, 0),
-
-    ('d0000000-0000-0000-0000-000000000004',
-     'c0000000-0000-0000-0000-000000000002',
-     'b0000000-0000-0000-0000-000000000004',  -- Real Madrid (home)
-     'b0000000-0000-0000-0000-000000000005',  -- Barcelona (away)
-     '2025-10-25T20:00:00Z', 9, 'scheduled', NULL, NULL);

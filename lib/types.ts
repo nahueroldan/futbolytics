@@ -43,6 +43,40 @@ export interface Team {
 	updated_at: Timestamp;
 }
 
+export interface Country {
+	code: string;
+	name: string;
+	flag_url: string | null;
+}
+
+export interface Position {
+	code: string;
+	label: string;
+	sort_order: number;
+}
+
+export interface Player {
+	id: UUID;
+	slug: string;
+	name: string;
+	date_of_birth: string | null;
+	nationality: string; // FK → countries.code
+	height_cm: number | null;
+	weight_kg: number | null;
+	photo_url: string | null;
+	created_at: Timestamp;
+	updated_at: Timestamp;
+}
+
+export interface PlayerTeamSeason {
+	player_id: UUID;
+	team_id: UUID;
+	season_id: UUID;
+	shirt_number: number | null;
+	position_code: string; // FK → positions.code
+	is_current: boolean;
+}
+
 export interface Translation {
 	key: string;
 	locale: string;
@@ -107,6 +141,29 @@ export interface Database {
 				Update: Partial<
 					Omit<Team, "id" | "created_at" | "updated_at"> & Pick<Team, "id">
 				>;
+			};
+			countries: {
+				Row: Country;
+				Insert: Country;
+				Update: Partial<Country>;
+			};
+			positions: {
+				Row: Position;
+				Insert: Position;
+				Update: Partial<Position>;
+			};
+			players: {
+				Row: Player;
+				Insert: Omit<Player, "id" | "created_at" | "updated_at"> &
+					Partial<Pick<Player, "id" | "created_at" | "updated_at">>;
+				Update: Partial<
+					Omit<Player, "id" | "created_at" | "updated_at"> & Pick<Player, "id">
+				>;
+			};
+			player_team_seasons: {
+				Row: PlayerTeamSeason;
+				Insert: PlayerTeamSeason;
+				Update: Partial<PlayerTeamSeason>;
 			};
 			translations: {
 				Row: Translation;
