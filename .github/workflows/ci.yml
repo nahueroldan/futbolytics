@@ -71,7 +71,7 @@ jobs:
     name: E2E Tests (Playwright)
     runs-on: ubuntu-latest
     needs: [build]
-    if: github.event_name == 'pull_request'
+    if: false # Disabled: no E2E tests yet. Re-enable when tests/e2e/ has actual tests.
     steps:
       - name: Checkout
         uses: actions/checkout@v4
