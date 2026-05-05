@@ -72,6 +72,7 @@ export function groupTranslationsByLeague(
 export async function getStandings(
 	leagueSlug: string,
 	seasonId?: string,
+	group?: string,
 ): Promise<StandingRow[] | null> {
 	let targetSeasonId = seasonId;
 
@@ -86,14 +87,19 @@ export async function getStandings(
 
 	if (!targetSeasonId) return null;
 
-	const { data, error } =
-		await repository.getStandingsBySeasonId(targetSeasonId);
+	// "acumulado" means no group filter — show all teams combined
+	const groupName = group === "acumulado" ? undefined : group;
+	const { data, error } = await repository.getStandingsBySeasonId(
+		targetSeasonId,
+		groupName,
+	);
 	if (error) throw new Error(error.message);
 	if (!data) return [];
 
 	// reason: Supabase join result (`team:teams(...)`) lacks a precise TS type
 	return data.map((row: any, index: number) => ({
 		position: index + 1,
+		group: row.group_name ?? null,
 		team: {
 			id: row.team?.id ?? "",
 			name: row.team?.name ?? "",

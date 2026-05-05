@@ -16,6 +16,7 @@ export interface LeagueWithTranslations {
 
 export interface StandingRow {
 	position: number;
+	group: string | null;
 	team: {
 		id: string;
 		name: string;

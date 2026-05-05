@@ -47,11 +47,30 @@ export function getSeasonsByLeagueId(leagueId: string) {
 		.order("year_start", { ascending: false });
 }
 
-export function getStandingsBySeasonId(seasonId: string) {
+export function getStandingsBySeasonId(seasonId: string, groupName?: string) {
+	let query = supabase
+		.from("team_season_stats")
+		.select(`
+			points, played, won, drawn, lost, goals_for, goals_against, goal_difference, form, group_name,
+			team:teams(id, name, slug, logo_url, short_code)
+		`)
+		.eq("season_id", seasonId);
+
+	if (groupName) {
+		query = query.eq("group_name", groupName);
+	}
+
+	return query
+		.order("points", { ascending: false })
+		.order("goal_difference", { ascending: false })
+		.order("goals_for", { ascending: false });
+}
+
+export function getStandingsBySeasonIdAllGroups(seasonId: string) {
 	return supabase
 		.from("team_season_stats")
 		.select(`
-			points, played, won, drawn, lost, goals_for, goals_against, goal_difference, form,
+			points, played, won, drawn, lost, goals_for, goals_against, goal_difference, form, group_name,
 			team:teams(id, name, slug, logo_url, short_code)
 		`)
 		.eq("season_id", seasonId)

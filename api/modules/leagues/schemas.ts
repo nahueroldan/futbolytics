@@ -55,10 +55,12 @@ export const SeasonsResponseSchema = z.object({
 
 export const standingsQuerySchema = z.object({
 	season: z.string().uuid().optional(),
+	group: z.enum(["A", "B", "acumulado"]).optional(),
 });
 
 export const standingRowSchema = z.object({
 	position: z.number().int(),
+	group: z.string().nullable(),
 	team: z.object({
 		id: z.string().uuid(),
 		name: z.string(),

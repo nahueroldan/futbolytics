@@ -583,6 +583,7 @@ describe("handleGetStandings", () => {
 		expect(service.getStandings).toHaveBeenCalledWith(
 			"liga-profesional",
 			"abc-123",
+			undefined,
 		);
 	});
 });

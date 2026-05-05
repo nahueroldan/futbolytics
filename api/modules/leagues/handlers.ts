@@ -155,7 +155,8 @@ export async function handleGetStandings(c: Context) {
 	}
 
 	const seasonId = c.req.query("season");
-	const standings = await getStandings(slug, seasonId);
+	const group = c.req.query("group");
+	const standings = await getStandings(slug, seasonId, group);
 
 	if (!standings) {
 		throw new HTTPException(404, { message: "League not found" });

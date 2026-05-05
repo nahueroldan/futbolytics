@@ -48,6 +48,22 @@ interface EspnStandingsResponse {
 }
 
 // ---------------------------------------------------------------------------
+// Team name mapping — ESPN uses full/parenthetical names, DB uses slugs
+// ---------------------------------------------------------------------------
+const TEAM_NAME_MAP: Record<string, string> = {
+	"Talleres (Córdoba)": "talleres",
+	"Unión (Santa Fe)": "union",
+	"Instituto (Córdoba)": "instituto",
+	"Belgrano (Córdoba)": "belgrano",
+	"Sarmiento (Junín)": "sarmiento",
+	"Central Córdoba (Santiago del Estero)": "central-cordoba",
+	"Estudiantes de La Plata": "estudiantes",
+	"Newell's Old Boys": "newells",
+	"Gimnasia La Plata": "gimnasia-lp",
+	"Gimnasia (Mendoza)": "gimnasia-de-mendoza",
+};
+
+// ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 async function fetchJson<T>(url: string): Promise<T> {
@@ -98,77 +114,89 @@ async function syncStandings() {
 		console.log("Fetching ESPN standings...");
 		const espnData = await fetchJson<EspnStandingsResponse>(ESPN_STANDINGS_URL);
 
-		const group = espnData.children[0];
-		if (!group?.standings?.entries) {
+		if (!espnData.children?.length) {
 			console.error("No standings data found in ESPN response");
 			process.exit(1);
 		}
 
-		const entries = group.standings.entries;
-		console.log(`Found ${entries.length} teams in standings`);
-
-		// Step 3: Upsert each team's stats
+		// Step 3: Upsert each team's stats (process all groups)
 		let updated = 0;
 		let skipped = 0;
 
-		for (const entry of entries) {
-			const teamName = entry.team.name;
-			const teamSlug = slugify(teamName);
+		for (const child of espnData.children) {
+			const groupName = child.name.includes("Group A")
+				? "A"
+				: child.name.includes("Group B")
+					? "B"
+					: null;
+			if (!groupName) continue;
 
-			// Look up team by slug or name
-			const { rows: teams } = await client.query(
-				"SELECT id FROM teams WHERE slug = $1 OR name ILIKE $2",
-				[teamSlug, `%${teamName}%`],
-			);
+			console.log(`\nProcessing Group ${groupName}...`);
+			const entries = child.standings.entries;
 
-			if (teams.length === 0) {
-				console.log(`  Skipping: team not found (${teamName})`);
-				skipped++;
-				continue;
+			for (const entry of entries) {
+				const espnName = entry.team.name;
+
+				// Resolve slug: check mapping table first, then fall back to slugify
+				const mappedSlug = TEAM_NAME_MAP[espnName];
+				const teamSlug = mappedSlug ?? slugify(espnName);
+
+				// Look up team by slug or name
+				const { rows: teams } = await client.query(
+					"SELECT id FROM teams WHERE slug = $1 OR name ILIKE $2",
+					[teamSlug, `%${espnName}%`],
+				);
+
+				if (teams.length === 0) {
+					console.log(`  Skipping: team not found (${espnName})`);
+					skipped++;
+					continue;
+				}
+
+				const teamId = teams[0].id;
+				const stats = entry.stats;
+
+				// Extract stats
+				const played = getStat(stats, "gamesPlayed");
+				const won = getStat(stats, "wins");
+				const drawn = getStat(stats, "ties");
+				const lost = getStat(stats, "losses");
+				const points = getStat(stats, "points");
+				const goalsFor = getStat(stats, "pointsFor");
+				const goalsAgainst = getStat(stats, "pointsAgainst");
+
+				// Upsert into team_season_stats (includes group_name)
+				await client.query(
+					`INSERT INTO team_season_stats (team_id, season_id, group_name, points, played, won, drawn, lost, goals_for, goals_against)
+					 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+					 ON CONFLICT (team_id, season_id, group_name) DO UPDATE SET
+						points = EXCLUDED.points,
+						played = EXCLUDED.played,
+						won = EXCLUDED.won,
+						drawn = EXCLUDED.drawn,
+						lost = EXCLUDED.lost,
+						goals_for = EXCLUDED.goals_for,
+						goals_against = EXCLUDED.goals_against,
+						updated_at = NOW()`,
+					[
+						teamId,
+						seasonId,
+						groupName,
+						points,
+						played,
+						won,
+						drawn,
+						lost,
+						goalsFor,
+						goalsAgainst,
+					],
+				);
+
+				updated++;
+				console.log(
+					`  [${groupName}] ${espnName}: ${points} pts (${played}P ${won}W ${drawn}D ${lost}L)`,
+				);
 			}
-
-			const teamId = teams[0].id;
-			const stats = entry.stats;
-
-			// Extract stats
-			const played = getStat(stats, "gamesPlayed");
-			const won = getStat(stats, "wins");
-			const drawn = getStat(stats, "ties");
-			const lost = getStat(stats, "losses");
-			const points = getStat(stats, "points");
-			const goalsFor = getStat(stats, "pointsFor");
-			const goalsAgainst = getStat(stats, "pointsAgainst");
-
-			// Upsert into team_season_stats
-			await client.query(
-				`INSERT INTO team_season_stats (team_id, season_id, points, played, won, drawn, lost, goals_for, goals_against)
-				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-				 ON CONFLICT (team_id, season_id) DO UPDATE SET
-					points = EXCLUDED.points,
-					played = EXCLUDED.played,
-					won = EXCLUDED.won,
-					drawn = EXCLUDED.drawn,
-					lost = EXCLUDED.lost,
-					goals_for = EXCLUDED.goals_for,
-					goals_against = EXCLUDED.goals_against,
-					updated_at = NOW()`,
-				[
-					teamId,
-					seasonId,
-					points,
-					played,
-					won,
-					drawn,
-					lost,
-					goalsFor,
-					goalsAgainst,
-				],
-			);
-
-			updated++;
-			console.log(
-				`  ${teamName}: ${points} pts (${played}P ${won}W ${drawn}D ${lost}L)`,
-			);
 		}
 
 		console.log(`\n✅ Sync complete: ${updated} updated, ${skipped} skipped`);
