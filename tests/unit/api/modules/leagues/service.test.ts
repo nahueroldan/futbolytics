@@ -1,11 +1,19 @@
-import { describe, expect, it } from "vitest";
+import type { Mock } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import * as repository from "@/api/modules/leagues/repository";
 import {
+	getStandings,
 	groupTranslationsByLeague,
 	mapLeagueWithTranslations,
 	resolveDescription,
 	resolveName,
 } from "@/api/modules/leagues/service";
 import type { League, LeagueTranslation } from "@/lib/types";
+
+vi.mock("@/api/modules/leagues/repository", () => ({
+	getCurrentSeasonByLeagueSlug: vi.fn(),
+	getStandingsBySeasonId: vi.fn(),
+}));
 
 describe("leagues service", () => {
 	describe("resolveName", () => {
@@ -208,5 +216,107 @@ describe("leagues service", () => {
 			expect(result.size).toBe(1);
 			expect(result.get("l1")).toHaveLength(1);
 		});
+	});
+});
+
+describe("getStandings", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("returns null when league not found", async () => {
+		(repository.getCurrentSeasonByLeagueSlug as Mock).mockResolvedValue({
+			data: null,
+			error: { message: "Not found" },
+		});
+
+		const result = await getStandings("unknown");
+		expect(result).toBeNull();
+	});
+
+	it("returns mapped standings with positions", async () => {
+		(repository.getCurrentSeasonByLeagueSlug as Mock).mockResolvedValue({
+			data: [{ id: "season-1" }],
+			error: null,
+		});
+
+		(repository.getStandingsBySeasonId as Mock).mockResolvedValue({
+			data: [
+				{
+					team: {
+						id: "team-1",
+						name: "River Plate",
+						slug: "river-plate",
+						logo_url: null,
+						short_code: "RIV",
+					},
+					points: 30,
+					played: 12,
+					won: 9,
+					drawn: 3,
+					lost: 0,
+					goals_for: 25,
+					goals_against: 8,
+					goal_difference: 17,
+					form: ["W", "W", "D"],
+				},
+			],
+			error: null,
+		});
+
+		const result = await getStandings("liga-profesional");
+		expect(result).toHaveLength(1);
+		expect(result![0].position).toBe(1);
+		expect(result![0].team.name).toBe("River Plate");
+	});
+
+	it("handles empty form array", async () => {
+		(repository.getCurrentSeasonByLeagueSlug as Mock).mockResolvedValue({
+			data: [{ id: "season-1" }],
+			error: null,
+		});
+
+		(repository.getStandingsBySeasonId as Mock).mockResolvedValue({
+			data: [
+				{
+					team: {
+						id: "team-1",
+						name: "Test",
+						slug: "test",
+						logo_url: null,
+						short_code: "TST",
+					},
+					points: 0,
+					played: 0,
+					won: 0,
+					drawn: 0,
+					lost: 0,
+					goals_for: 0,
+					goals_against: 0,
+					goal_difference: 0,
+					form: null,
+				},
+			],
+			error: null,
+		});
+
+		const result = await getStandings("liga-profesional");
+		expect(result![0].form).toEqual([]);
+	});
+
+	it("throws error when repository returns error", async () => {
+		(repository.getCurrentSeasonByLeagueSlug as Mock).mockResolvedValue({
+			data: [{ id: "season-1" }],
+			error: null,
+		});
+
+		(repository.getStandingsBySeasonId as Mock).mockResolvedValue({
+			data: null,
+			error: { message: "Database connection failed" },
+		});
+
+		await expect(getStandings("liga-profesional")).rejects.toThrow(
+			"Database connection failed",
+		);
 	});
 });

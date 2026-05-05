@@ -101,6 +101,32 @@ const openApiSpec = {
 				},
 			},
 		},
+		"/leagues/{slug}/standings": {
+			get: {
+				tags: ["Leagues"],
+				summary: "Get standings for a league",
+				parameters: [
+					{
+						name: "slug",
+						in: "path",
+						required: true,
+						schema: { type: "string" },
+					},
+					{
+						name: "season",
+						in: "query",
+						schema: { type: "string", format: "uuid" },
+						description:
+							"Season ID. If omitted, uses the current season for the league.",
+					},
+				],
+				responses: {
+					"200": { description: "League standings with team info" },
+					"400": { description: "Missing league slug" },
+					"404": { description: "League not found" },
+				},
+			},
+		},
 		"/teams": {
 			get: {
 				tags: ["Teams"],

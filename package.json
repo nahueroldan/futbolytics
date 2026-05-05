@@ -15,6 +15,7 @@
 		"test:e2e": "playwright test",
 		"test:e2e:ui": "playwright test --ui",
 		"sync:fixtures": "npx tsx scripts/sync-fixtures.ts",
+		"sync:standings": "npx tsx scripts/sync-standings.ts",
 		"prepare": "husky"
 	},
 	"lint-staged": {
