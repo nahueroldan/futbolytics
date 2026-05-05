@@ -4,9 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	getLeagueDetail,
 	getLeagueSeasons,
+	handleGetStandings,
 	listLeagues,
 } from "@/api/modules/leagues/handlers";
 import * as repository from "@/api/modules/leagues/repository";
+import * as service from "@/api/modules/leagues/service";
 
 vi.mock("@/api/modules/leagues/repository", () => ({
 	getLeagues: vi.fn(),
@@ -14,12 +16,24 @@ vi.mock("@/api/modules/leagues/repository", () => ({
 	getLeagueTranslationsByLeagueIds: vi.fn(),
 	getLeagueTranslationsByLeagueId: vi.fn(),
 	getSeasonsByLeagueId: vi.fn(),
+	getStandingsBySeasonId: vi.fn(),
+	getCurrentSeasonByLeagueSlug: vi.fn(),
 }));
+
+vi.mock("@/api/modules/leagues/service", async (importOriginal) => {
+	const actual =
+		await importOriginal<typeof import("@/api/modules/leagues/service")>();
+	return {
+		...actual,
+		getStandings: vi.fn(),
+	};
+});
 
 const app = new Hono();
 app.get("/leagues", listLeagues);
 app.get("/leagues/:slug", getLeagueDetail);
 app.get("/leagues/:slug/seasons", getLeagueSeasons);
+app.get("/leagues/:slug/standings", handleGetStandings);
 
 describe("listLeagues handler", () => {
 	beforeEach(() => {
@@ -499,5 +513,77 @@ describe("getLeagueSeasons handler", () => {
 
 		const body = await res.text();
 		expect(body).toContain("Seasons query timeout");
+	});
+});
+
+describe("handleGetStandings", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("returns 400 when slug is missing", async () => {
+		const mockC = {
+			req: {
+				param: vi.fn().mockReturnValue(""),
+				query: vi.fn(),
+			},
+		} as unknown as Parameters<typeof handleGetStandings>[0];
+
+		await expect(handleGetStandings(mockC)).rejects.toThrow();
+		try {
+			await handleGetStandings(mockC);
+		} catch (e: any) {
+			expect(e.status).toBe(400);
+			expect(e.message).toContain("League slug is required");
+		}
+	});
+
+	it("returns 404 when league not found", async () => {
+		(service.getStandings as Mock).mockResolvedValue(null);
+		const res = await app.request("/leagues/unknown/standings");
+		expect(res.status).toBe(404);
+	});
+
+	it("returns 200 with standings data", async () => {
+		const mockStandings = [
+			{
+				position: 1,
+				team: {
+					id: "team-1",
+					name: "River Plate",
+					slug: "river-plate",
+					logo_url: null,
+					short_code: "RIV",
+				},
+				points: 30,
+				played: 12,
+				won: 9,
+				drawn: 3,
+				lost: 0,
+				goals_for: 25,
+				goals_against: 8,
+				goal_difference: 17,
+				form: ["W", "W", "D", "W", "L"],
+			},
+		];
+
+		(service.getStandings as Mock).mockResolvedValue(mockStandings);
+		const res = await app.request("/leagues/liga-profesional/standings");
+		expect(res.status).toBe(200);
+
+		const body = await res.json();
+		expect(body.data).toHaveLength(1);
+		expect(body.data[0].position).toBe(1);
+		expect(body.data[0].team.name).toBe("River Plate");
+	});
+
+	it("passes season query param to service", async () => {
+		(service.getStandings as Mock).mockResolvedValue([]);
+		await app.request("/leagues/liga-profesional/standings?season=abc-123");
+		expect(service.getStandings).toHaveBeenCalledWith(
+			"liga-profesional",
+			"abc-123",
+			undefined,
+		);
 	});
 });

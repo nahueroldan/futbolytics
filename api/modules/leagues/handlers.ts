@@ -8,10 +8,11 @@ import type {
 import type { League, LeagueTranslation } from "@/lib/types";
 import * as repository from "./repository";
 import {
+	getStandings,
 	groupTranslationsByLeague,
 	mapLeagueWithTranslations,
 } from "./service";
-import type { LeagueWithTranslations } from "./types";
+import type { LeagueWithTranslations, StandingRow } from "./types";
 
 export async function listLeagues(c: Context) {
 	const locale = resolveLocale(c);
@@ -145,4 +146,21 @@ export async function getLeagueSeasons(c: Context) {
 	return c.json<ApiResponse<LeagueWithTranslations[]>>({
 		data: seasons ?? [],
 	});
+}
+
+export async function handleGetStandings(c: Context) {
+	const slug = c.req.param("slug");
+	if (!slug) {
+		throw new HTTPException(400, { message: "League slug is required" });
+	}
+
+	const seasonId = c.req.query("season");
+	const group = c.req.query("group");
+	const standings = await getStandings(slug, seasonId, group);
+
+	if (!standings) {
+		throw new HTTPException(404, { message: "League not found" });
+	}
+
+	return c.json<ApiResponse<StandingRow[]>>({ data: standings });
 }

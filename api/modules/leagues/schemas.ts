@@ -52,3 +52,29 @@ export const LeagueResponseSchema = z.object({
 export const SeasonsResponseSchema = z.object({
 	data: z.array(SeasonSchema),
 });
+
+export const standingsQuerySchema = z.object({
+	season: z.string().uuid().optional(),
+	group: z.enum(["A", "B", "acumulado"]).optional(),
+});
+
+export const standingRowSchema = z.object({
+	position: z.number().int(),
+	group: z.string().nullable(),
+	team: z.object({
+		id: z.string().uuid(),
+		name: z.string(),
+		slug: z.string(),
+		logo_url: z.string().nullable(),
+		short_code: z.string().nullable(),
+	}),
+	points: z.number().int(),
+	played: z.number().int(),
+	won: z.number().int(),
+	drawn: z.number().int(),
+	lost: z.number().int(),
+	goals_for: z.number().int(),
+	goals_against: z.number().int(),
+	goal_difference: z.number().int(),
+	form: z.array(z.enum(["W", "D", "L"])),
+});
