@@ -1,4 +1,4 @@
-import path from "path";
+import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -35,6 +35,7 @@ export default defineConfig({
 				"api/index.ts", // App entry point
 				"api/openapi.ts", // OpenAPI spec (static)
 				"scripts/seed.ts", // Seed script (separate testing)
+				"scripts/sync-*.ts", // Sync scripts (tested via manual runs)
 			],
 		},
 	},

@@ -1,8 +1,8 @@
-import { readdirSync, readFileSync } from "fs";
-import { dirname, join } from "path";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { PoolClient } from "pg";
 import { Pool } from "pg";
-import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SEED_DIR = join(__dirname, "..", "supabase", "seed");
