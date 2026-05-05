@@ -220,8 +220,8 @@ async function syncFixtures() {
 
 				// Check if fixture exists using natural key
 				const matchDateStr = event.date.split("T")[0];
-				const homeScore = Number.parseInt(homeComp.score) || null;
-				const awayScore = Number.parseInt(awayComp.score) || null;
+				const homeScore = Number.parseInt(homeComp.score, 10) || null;
+				const awayScore = Number.parseInt(awayComp.score, 10) || null;
 
 				const { rows: existing } = await client.query(
 					`SELECT id FROM fixtures

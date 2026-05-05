@@ -261,9 +261,9 @@ describe("getFixtureDetail", () => {
 		const result = await getFixtureDetail("fixture-1");
 
 		expect(result).not.toBeNull();
-		expect(result!.id).toBe("fixture-1");
+		expect(result?.id).toBe("fixture-1");
 
-		expect(result!.events).toEqual([
+		expect(result?.events).toEqual([
 			{
 				id: "event-1",
 				type: "goal",
@@ -276,7 +276,7 @@ describe("getFixtureDetail", () => {
 			},
 		]);
 
-		expect(result!.lineups).toEqual([
+		expect(result?.lineups).toEqual([
 			{
 				id: "lineup-1",
 				team_id: "team-1",
@@ -326,8 +326,8 @@ describe("getFixtureDetail", () => {
 		const result = await getFixtureDetail("fixture-1");
 
 		expect(result).not.toBeNull();
-		expect(result!.events).toEqual([]);
-		expect(result!.lineups).toEqual([]);
+		expect(result?.events).toEqual([]);
+		expect(result?.lineups).toEqual([]);
 	});
 
 	it("maps event with null player names gracefully", async () => {
@@ -354,8 +354,8 @@ describe("getFixtureDetail", () => {
 
 		const result = await getFixtureDetail("fixture-1");
 
-		expect(result!.events[0].player_name).toBeNull();
-		expect(result!.events[0].assist_player_name).toBeNull();
-		expect(result!.events[0].detail).toBeNull();
+		expect(result?.events[0].player_name).toBeNull();
+		expect(result?.events[0].assist_player_name).toBeNull();
+		expect(result?.events[0].detail).toBeNull();
 	});
 });
