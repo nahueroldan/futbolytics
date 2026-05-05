@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import fixtures from "./modules/fixtures/routes";
 import leagues from "./modules/leagues/routes";
 import players from "./modules/players/routes";
 import teams from "./modules/teams/routes";
@@ -179,6 +180,52 @@ const openApiSpec = {
 				},
 			},
 		},
+		"/fixtures": {
+			get: {
+				summary: "List fixtures",
+				parameters: [
+					{ name: "status", in: "query", schema: { type: "string" } },
+					{ name: "round", in: "query", schema: { type: "string" } },
+					{
+						name: "date",
+						in: "query",
+						schema: { type: "string", format: "date" },
+					},
+					{ name: "team", in: "query", schema: { type: "string" } },
+					{ name: "season", in: "query", schema: { type: "string" } },
+					{
+						name: "page",
+						in: "query",
+						schema: { type: "integer", default: 1 },
+					},
+					{
+						name: "per_page",
+						in: "query",
+						schema: { type: "integer", default: 20 },
+					},
+				],
+				responses: {
+					"200": { description: "Paginated list of fixtures with team info" },
+				},
+			},
+		},
+		"/fixtures/{id}": {
+			get: {
+				summary: "Get fixture detail with events and lineups",
+				parameters: [
+					{
+						name: "id",
+						in: "path",
+						required: true,
+						schema: { type: "string" },
+					},
+				],
+				responses: {
+					"200": { description: "Fixture detail with events and lineups" },
+					"404": { description: "Fixture not found" },
+				},
+			},
+		},
 	},
 };
 
@@ -209,6 +256,7 @@ routes.get("/docs", (c) => c.html(swaggerHtml));
 
 routes.route("/leagues", leagues);
 routes.route("/teams", teams);
+routes.route("/fixtures", fixtures);
 routes.route("/", players);
 
 export default routes;
