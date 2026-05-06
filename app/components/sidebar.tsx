@@ -6,9 +6,9 @@ import {
 	ChevronRight,
 	LayoutDashboard,
 	Settings,
-	Trophy,
 	Users,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -77,12 +77,18 @@ export function Sidebar() {
 						!expanded && "justify-center",
 					)}
 				>
-					<div className="size-10 rounded-xl bg-linear-to-br from-primary to-emerald-700 flex items-center justify-center text-lg font-bold text-white shadow-lg shadow-primary/20 shrink-0">
-						<Trophy className="size-5" />
+					<div className="size-10 rounded-xl bg-linear-to-br from-primary to-emerald-700 flex items-center justify-center shadow-lg shadow-primary/20 shrink-0 overflow-hidden">
+						<Image
+							src="/logo.png"
+							alt="Futbolytics"
+							width={40}
+							height={40}
+							className="size-full object-contain"
+						/>
 					</div>
 					{expanded && (
 						<div className="overflow-hidden text-left">
-							<h2 className="text-lg font-bold text-sidebar-foreground truncate">
+							<h2 className="text-lg font-[900] tracking-tighter uppercase text-sidebar-foreground truncate">
 								Futbolytics
 							</h2>
 							<p className="text-xs text-sidebar-foreground/60 truncate">

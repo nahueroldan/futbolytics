@@ -44,11 +44,12 @@
 	--radius-2xl: calc(var(--radius) * 1.8);
 	--radius-3xl: calc(var(--radius) * 2.2);
 	--radius-4xl: calc(var(--radius) * 2.6);
-	--font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-	--font-heading: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+	--font-sans: var(--font-futbolytics), sans-serif;
+	--font-heading: var(--font-futbolytics), sans-serif;
 }
 
 :root {
+	--font-futbolytics: "Geom", sans-serif;
 	--radius: 0.75rem;
 	--background: #f1f5f2;
 	--foreground: #0f172a;

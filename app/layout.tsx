@@ -1,18 +1,26 @@
-import { Geist } from "next/font/google";
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "@/app/globals.css";
 import { SplashScreen } from "@/app/components/splash-screen";
 import { ThemeProvider } from "@/app/components/theme-provider";
 
-const geist = Geist({
-	subsets: ["latin"],
-	variable: "--font-geist",
-});
+export const metadata: Metadata = {
+	icons: {
+		icon: "/pelota.png",
+		apple: "/pelota.png",
+	},
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
 		<html lang="es" suppressHydrationWarning>
-			<body className={`${geist.variable} font-sans antialiased`}>
+			<head>
+				<link
+					href="https://fonts.googleapis.com/css2?family=Geom:ital,wght@0,300..900;1,300..900&display=swap"
+					rel="stylesheet"
+				/>
+			</head>
+			<body className="font-sans antialiased">
 				<SplashScreen>
 					<ThemeProvider>{children}</ThemeProvider>
 				</SplashScreen>

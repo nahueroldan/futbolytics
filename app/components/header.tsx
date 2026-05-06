@@ -1,16 +1,25 @@
-import { getTranslations } from "next-intl/server";
+import Image from "next/image";
 
-export async function Header() {
-	const t = await getTranslations("Header");
-
+export function Header() {
 	return (
 		<header className="sticky top-0 z-30 flex items-center justify-between px-4 lg:px-8 py-4 border-b border-white/5 bg-sidebar backdrop-blur-md shadow-md shadow-black/20">
 			<div className="flex items-center gap-4">
-				<div>
-					<h1 className="text-xl lg:text-2xl font-bold tracking-tight text-white">
-						{t("subtitle")}
-					</h1>
-				</div>
+				<Image
+					src="/banner.png"
+					alt="Futbolytics"
+					width={180}
+					height={40}
+					className="hidden md:block"
+					priority
+				/>
+				<Image
+					src="/pelota.png"
+					alt="Futbolytics"
+					width={32}
+					height={32}
+					className="md:hidden"
+					priority
+				/>
 			</div>
 			<div className="flex items-center gap-2">
 				<span className="relative flex size-2.5">
