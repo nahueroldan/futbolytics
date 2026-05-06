@@ -85,3 +85,38 @@ export interface SquadResponse {
 	team: { id: string; slug: string; name: string };
 	squad: PlayerWithDetails[];
 }
+
+export type TopPlayerRow = {
+	value: number;
+	player: {
+		id: string;
+		name: string;
+		slug: string;
+		photo_url: string | null;
+		team: {
+			team: {
+				id: string;
+				name: string;
+				slug: string;
+				logo_url: string | null;
+			};
+		}[];
+	} | null;
+};
+
+export interface TopPlayer {
+	position: number;
+	player: {
+		id: string;
+		name: string;
+		slug: string;
+		photo_url: string | null;
+	};
+	team: {
+		id: string;
+		name: string;
+		slug: string;
+		logo_url: string | null;
+	} | null;
+	value: number;
+}

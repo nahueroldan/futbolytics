@@ -1,15 +1,21 @@
 import type { Mock } from "vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as repository from "@/api/modules/players/repository";
-import { getPlayer, getSquad } from "@/api/modules/players/service";
+import {
+	getPlayer,
+	getSquad,
+	getTopPlayers,
+} from "@/api/modules/players/service";
 import type {
 	PlayerDetailRow,
 	SquadPlayerRow,
+	TopPlayerRow,
 } from "@/api/modules/players/types";
 
 vi.mock("@/api/modules/players/repository", () => ({
 	getSquadByTeamSlug: vi.fn(),
 	getPlayerBySlug: vi.fn(),
+	getTopPlayers: vi.fn(),
 }));
 
 describe("players service", () => {
@@ -302,6 +308,150 @@ describe("players service", () => {
 				flag_url: null,
 			});
 			expect(result?.shirt_number).toBe(99);
+		});
+	});
+
+	describe("getTopPlayers", () => {
+		it("returns mapped top players with position index starting at 1", async () => {
+			const mockRows: TopPlayerRow[] = [
+				{
+					value: 12,
+					player: {
+						id: "p1",
+						name: "Goal Machine",
+						slug: "goal-machine",
+						photo_url: "https://example.com/p1.png",
+						team: [
+							{
+								team: {
+									id: "t1",
+									name: "Team Alpha",
+									slug: "team-alpha",
+									logo_url: "https://example.com/t1.png",
+								},
+							},
+						],
+					},
+				},
+				{
+					value: 9,
+					player: {
+						id: "p2",
+						name: "Net Buster",
+						slug: "net-buster",
+						photo_url: "https://example.com/p2.png",
+						team: [
+							{
+								team: {
+									id: "t2",
+									name: "Team Beta",
+									slug: "team-beta",
+									logo_url: null,
+								},
+							},
+						],
+					},
+				},
+			];
+
+			(repository.getTopPlayers as Mock).mockResolvedValue({
+				data: mockRows,
+				error: null,
+			});
+
+			const result = await getTopPlayers("season-1", "goals");
+
+			expect(result).toEqual([
+				{
+					position: 1,
+					player: {
+						id: "p1",
+						name: "Goal Machine",
+						slug: "goal-machine",
+						photo_url: "https://example.com/p1.png",
+					},
+					team: {
+						id: "t1",
+						name: "Team Alpha",
+						slug: "team-alpha",
+						logo_url: "https://example.com/t1.png",
+					},
+					value: 12,
+				},
+				{
+					position: 2,
+					player: {
+						id: "p2",
+						name: "Net Buster",
+						slug: "net-buster",
+						photo_url: "https://example.com/p2.png",
+					},
+					team: {
+						id: "t2",
+						name: "Team Beta",
+						slug: "team-beta",
+						logo_url: null,
+					},
+					value: 9,
+				},
+			]);
+
+			expect(repository.getTopPlayers).toHaveBeenCalledWith(
+				"season-1",
+				"goals",
+			);
+		});
+
+		it("handles null player and team gracefully", async () => {
+			const mockRows: TopPlayerRow[] = [
+				{
+					value: 5,
+					player: null,
+				},
+			];
+
+			(repository.getTopPlayers as Mock).mockResolvedValue({
+				data: mockRows,
+				error: null,
+			});
+
+			const result = await getTopPlayers("season-1", "assists");
+
+			expect(result).toEqual([
+				{
+					position: 1,
+					player: {
+						id: "",
+						name: "",
+						slug: "",
+						photo_url: null,
+					},
+					team: null,
+					value: 5,
+				},
+			]);
+		});
+
+		it("returns empty array when repository returns null data", async () => {
+			(repository.getTopPlayers as Mock).mockResolvedValue({
+				data: null,
+				error: null,
+			});
+
+			const result = await getTopPlayers("season-1", "yellow_cards");
+
+			expect(result).toEqual([]);
+		});
+
+		it("returns empty array when repository returns empty data", async () => {
+			(repository.getTopPlayers as Mock).mockResolvedValue({
+				data: [],
+				error: null,
+			});
+
+			const result = await getTopPlayers("season-1", "goals");
+
+			expect(result).toEqual([]);
 		});
 	});
 });

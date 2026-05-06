@@ -1,10 +1,16 @@
-import { getPlayerBySlug, getSquadByTeamSlug } from "./repository";
+import {
+	getPlayerBySlug,
+	getSquadByTeamSlug,
+	getTopPlayers as getTopPlayersFromRepo,
+} from "./repository";
 import type {
 	PlayerDetail,
 	PlayerDetailRow,
 	PlayerWithDetails,
 	SquadPlayerRow,
 	SquadResponse,
+	TopPlayer,
+	TopPlayerRow,
 } from "./types";
 
 function mapPlayerWithDetails(row: SquadPlayerRow): PlayerWithDetails {
@@ -55,6 +61,29 @@ function mapPlayerDetail(row: PlayerDetailRow): PlayerDetail {
 		weight_kg: row.weight_kg,
 		photo_url: row.photo_url,
 	};
+}
+
+function mapTopPlayer(row: TopPlayerRow, index: number): TopPlayer {
+	return {
+		position: index + 1,
+		player: {
+			id: row.player?.id ?? "",
+			name: row.player?.name ?? "",
+			slug: row.player?.slug ?? "",
+			photo_url: row.player?.photo_url ?? null,
+		},
+		team: row.player?.team?.[0]?.team ?? null,
+		value: row.value ?? 0,
+	};
+}
+
+export async function getTopPlayers(
+	seasonId: string,
+	statType: string,
+): Promise<TopPlayer[]> {
+	const result = await getTopPlayersFromRepo(seasonId, statType);
+	const rows = (result.data ?? []) as TopPlayerRow[];
+	return rows.map(mapTopPlayer);
 }
 
 export async function getSquad(slug: string): Promise<SquadResponse | null> {
