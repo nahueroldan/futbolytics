@@ -1,5 +1,5 @@
 import { fadeInUp } from "@/app/lib/animations";
-import { getStandings } from "@/app/lib/data";
+import { getAnnualStandings, getStandings } from "@/app/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,7 +9,7 @@ export async function StandingsCard() {
 		getStandings("A"),
 		getStandings("B"),
 		getStandings("Promedios - Relegation"),
-		getStandings("Tabla Anual - Tabla Anual"),
+		getAnnualStandings(),
 	]);
 
 	return (

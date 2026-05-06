@@ -139,6 +139,26 @@ export async function getFixtures(
 	return { rounds, fixtures: (data as FixtureRow[]) || [] };
 }
 
+/**
+ * Returns the combined "Anual" table (Zona A + Zona B), re-sorted by
+ * points → goal difference → goals for, with positions recalculated.
+ */
+export async function getAnnualStandings() {
+	const [zonaA, zonaB] = await Promise.all([
+		getStandings("A"),
+		getStandings("B"),
+	]);
+
+	return [...zonaA, ...zonaB]
+		.sort((a, b) => {
+			if (b.points !== a.points) return b.points - a.points;
+			if (b.goal_difference !== a.goal_difference)
+				return b.goal_difference - a.goal_difference;
+			return b.goals_for - a.goals_for;
+		})
+		.map((row, i) => ({ ...row, position: i + 1 }));
+}
+
 export async function getTopPlayers(
 	statType: "goals" | "assists" | "yellow_cards",
 ) {

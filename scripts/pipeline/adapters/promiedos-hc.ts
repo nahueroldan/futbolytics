@@ -83,11 +83,10 @@ interface PromiedosResponse {
 			}>;
 		}>;
 	};
-	players_statistics?: Record<
-		string,
-		{
-			title: string;
-			values: Array<{
+	players_statistics?: {
+		tables: Array<{
+			name: string;
+			rows: Array<{
 				num: number;
 				entity: {
 					type: number;
@@ -99,8 +98,8 @@ interface PromiedosResponse {
 				};
 				values: Array<{ key: string; value: string }>;
 			}>;
-		}
-	>;
+		}>;
+	};
 }
 
 function parsePromiedosDate(dateStr: string): string {
@@ -303,7 +302,7 @@ export async function syncPromiedosHC(
 			}
 
 			// Process player statistics
-			if (data.players_statistics) {
+			if (data.players_statistics?.tables) {
 				const statTypeMap: Record<string, string> = {
 					Goles: "goals",
 					Asistencias: "assists",
@@ -312,15 +311,11 @@ export async function syncPromiedosHC(
 					"Barridas ganadas": "tackles",
 				};
 
-				for (const [tableName, table] of Object.entries(
-					data.players_statistics,
-				)) {
-					const statType = statTypeMap[tableName];
-					if (!statType || !table.values) continue;
+				for (const table of data.players_statistics.tables) {
+					const statType = statTypeMap[table.name];
+					if (!statType || !table.rows) continue;
 
-					const { values } = table;
-
-					for (const row of values) {
+					for (const row of table.rows) {
 						const playerName = row.entity.object.name;
 						const statValue = parseInt(row.values[0].value, 10) || 0;
 
