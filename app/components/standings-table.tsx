@@ -67,7 +67,7 @@ function FormBadge({ result }: { result: string }) {
 	return (
 		<div
 			className={cn(
-				"size-5 rounded-full flex items-center justify-center text-[10px] font-bold",
+				"size-16 flex items-center justify-center text-[10px] font-bold",
 				config.className,
 			)}
 		>
@@ -183,7 +183,7 @@ export function StandingsTable({
 																<img
 																	src={row.team.logo_url}
 																	alt={row.team.name}
-																	className="size-5 object-contain"
+																	className="size-16 object-contain"
 																/>
 															)}
 															<span className="font-medium truncate max-w-[120px]">

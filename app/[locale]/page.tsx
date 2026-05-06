@@ -6,6 +6,7 @@ import { Sidebar } from "@/app/components/sidebar";
 import { StandingsCard } from "@/app/components/standings-card";
 import { StatsOverview } from "@/app/components/stats-overview";
 import { TopScorers } from "@/app/components/top-scorers";
+import { getLeader } from "@/app/lib/data";
 import { routing } from "@/lib/i18n";
 
 export const dynamic = "force-static";
@@ -15,6 +16,8 @@ export function generateStaticParams() {
 }
 
 export default async function DashboardPage() {
+	const leader = await getLeader();
+
 	return (
 		<div className="flex h-screen bg-background">
 			<Sidebar />
@@ -23,7 +26,7 @@ export default async function DashboardPage() {
 				<LiveTicker />
 				<div className="flex-1 overflow-y-auto p-4 lg:p-6">
 					<div className="max-w-7xl mx-auto space-y-6">
-						<StatsOverview />
+						<StatsOverview leader={leader} />
 						<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
 							<div className="lg:col-span-2">
 								<StandingsCard />

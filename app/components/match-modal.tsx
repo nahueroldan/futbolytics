@@ -12,7 +12,7 @@ import {
 	X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 interface TeamInfo {
 	name: string;
@@ -63,6 +63,9 @@ export function MatchModal({
 	events = [],
 }: MatchModalProps) {
 	const t = useTranslations("Match");
+
+	const [homeLogoError, setHomeLogoError] = useState(false);
+	const [awayLogoError, setAwayLogoError] = useState(false);
 
 	useEffect(() => {
 		if (open) {
@@ -134,11 +137,12 @@ export function MatchModal({
 							<div className="flex items-center justify-center gap-6">
 								{/* Home */}
 								<div className="flex flex-col items-center gap-3 min-w-0 flex-1">
-									{homeTeam.logo_url ? (
+									{homeTeam.logo_url && !homeLogoError ? (
 										<img
 											src={homeTeam.logo_url}
 											alt={homeTeam.name}
 											className="size-16 object-contain"
+											onError={() => setHomeLogoError(true)}
 										/>
 									) : (
 										<div className="size-16 rounded-full bg-muted flex items-center justify-center">
@@ -181,11 +185,12 @@ export function MatchModal({
 
 								{/* Away */}
 								<div className="flex flex-col items-center gap-3 min-w-0 flex-1">
-									{awayTeam.logo_url ? (
+									{awayTeam.logo_url && !awayLogoError ? (
 										<img
 											src={awayTeam.logo_url}
 											alt={awayTeam.name}
 											className="size-16 object-contain"
+											onError={() => setAwayLogoError(true)}
 										/>
 									) : (
 										<div className="size-16 rounded-full bg-muted flex items-center justify-center">

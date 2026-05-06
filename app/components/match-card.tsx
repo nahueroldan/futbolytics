@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 interface MatchCardProps {
@@ -36,6 +37,8 @@ export function MatchCard({
 	const t = useTranslations("Fixtures");
 	const isLive = status === "live";
 	const isFinished = status === "finished";
+	const [homeLogoError, setHomeLogoError] = useState(false);
+	const [awayLogoError, setAwayLogoError] = useState(false);
 	const time = new Date(date).toLocaleTimeString("es-AR", {
 		hour: "2-digit",
 		minute: "2-digit",
@@ -56,12 +59,13 @@ export function MatchCard({
 		>
 			{/* Home team */}
 			<div className="flex flex-col items-center gap-1.5 min-w-0 flex-1">
-				<div className="size-11 rounded-full bg-muted/80 flex items-center justify-center overflow-hidden shrink-0">
-					{homeTeam.logo_url ? (
+				<div className="size-16 flex items-center justify-center overflow-hidden shrink-0">
+					{homeTeam.logo_url && !homeLogoError ? (
 						<img
 							src={homeTeam.logo_url}
 							alt={homeTeam.name}
-							className="size-11 object-contain"
+							className="size-16 object-contain"
+							onError={() => setHomeLogoError(true)}
 						/>
 					) : (
 						<span className="text-base font-bold text-muted-foreground">
@@ -112,12 +116,13 @@ export function MatchCard({
 
 			{/* Away team */}
 			<div className="flex flex-col items-center gap-1.5 min-w-0 flex-1">
-				<div className="size-11 rounded-full bg-muted/80 flex items-center justify-center overflow-hidden shrink-0">
-					{awayTeam.logo_url ? (
+				<div className="size-16 flex items-center justify-center overflow-hidden shrink-0">
+					{awayTeam.logo_url && !awayLogoError ? (
 						<img
 							src={awayTeam.logo_url}
 							alt={awayTeam.name}
-							className="size-11 object-contain"
+							className="size-16 object-contain"
+							onError={() => setAwayLogoError(true)}
 						/>
 					) : (
 						<span className="text-base font-bold text-muted-foreground">

@@ -159,6 +159,20 @@ export async function getAnnualStandings() {
 		.map((row, i) => ({ ...row, position: i + 1 }));
 }
 
+/**
+ * Returns the team with the most points across both zones.
+ */
+export async function getLeader() {
+	const annual = await getAnnualStandings();
+	const top = annual[0];
+	if (!top) return null;
+	return {
+		short_code: top.team.short_code,
+		logo_url: top.team.logo_url,
+		points: top.points,
+	};
+}
+
 export async function getTopPlayers(
 	statType: "goals" | "assists" | "yellow_cards",
 ) {
