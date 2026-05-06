@@ -1,37 +1,57 @@
 import { getTranslations } from "next-intl/server";
 import { fadeInUp } from "@/app/lib/animations";
 import { getAnnualStandings, getStandings } from "@/app/lib/data";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 function PositionIndicator({ position }: { position: number }) {
-	const variant: "default" | "secondary" | "destructive" | "outline" =
-		"outline";
 	let className = "";
 
 	if (position <= 4) {
-		className = "bg-primary/15 text-primary border-primary/20 font-bold";
-	} else if (position <= 6) {
-		className = "bg-chart-4/15 text-chart-4 border-chart-4/20 font-bold";
-	} else if (position >= 25) {
 		className =
-			"bg-destructive/15 text-destructive border-destructive/20 font-bold";
+			"bg-primary text-primary-foreground font-bold shadow-sm shadow-primary/20";
+	} else if (position <= 6) {
+		className = "bg-chart-2 text-white font-bold";
+	} else if (position >= 25) {
+		className = "bg-destructive text-destructive-foreground font-bold";
 	} else {
-		className = "bg-muted text-muted-foreground border-transparent";
+		className = "bg-muted text-muted-foreground";
 	}
 
 	return (
-		<Badge
-			variant={variant}
+		<div
 			className={cn(
-				"w-7 h-7 rounded-full flex items-center justify-center p-0 text-xs",
+				"size-7 rounded-full flex items-center justify-center text-xs",
 				className,
 			)}
 		>
 			{position}
-		</Badge>
+		</div>
+	);
+}
+
+function FormBadge({ result }: { result: string }) {
+	const map: Record<string, { label: string; className: string }> = {
+		W: { label: "W", className: "bg-green-500 text-white" },
+		D: { label: "D", className: "bg-gray-400 text-white" },
+		L: { label: "L", className: "bg-red-500 text-white" },
+	};
+	const r = result?.toUpperCase() || "";
+	const config = map[r] || {
+		label: r,
+		className: "bg-muted text-muted-foreground",
+	};
+
+	return (
+		<div
+			className={cn(
+				"size-5 rounded-full flex items-center justify-center text-[10px] font-bold",
+				config.className,
+			)}
+		>
+			{config.label}
+		</div>
 	);
 }
 
@@ -67,7 +87,7 @@ export async function StandingsCard() {
 							<TabsTrigger
 								key={tab.key}
 								value={tab.key}
-								className="flex-1 text-xs font-medium rounded-md data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-foreground transition-all"
+								className="flex-1 text-xs font-medium rounded-full data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm transition-all"
 							>
 								{tab.label}
 							</TabsTrigger>
@@ -91,6 +111,7 @@ export async function StandingsCard() {
 											<th className="text-center py-2.5 w-10">
 												{t("goalDifference")}
 											</th>
+											<th className="text-center py-2.5 w-28">Forma</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -99,7 +120,7 @@ export async function StandingsCard() {
 												key={row.team.id}
 												className={cn(
 													"border-b border-border/50 transition-colors duration-200",
-													"hover:bg-muted/60",
+													"hover:bg-secondary/50",
 													idx % 2 === 0 && "bg-card",
 													idx % 2 === 1 && "bg-muted/20",
 												)}
@@ -121,8 +142,10 @@ export async function StandingsCard() {
 														</span>
 													</div>
 												</td>
-												<td className="text-center font-bold text-foreground">
-													{row.points}
+												<td className="text-center">
+													<span className="text-lg font-bold text-foreground">
+														{row.points}
+													</span>
 												</td>
 												<td className="text-center text-muted-foreground">
 													{row.played}
@@ -137,19 +160,26 @@ export async function StandingsCard() {
 													{row.lost}
 												</td>
 												<td className="text-center">
-													<Badge
-														variant={
-															row.goal_difference > 0
-																? "default"
-																: row.goal_difference < 0
-																	? "destructive"
-																	: "secondary"
-														}
-														className="text-xs font-semibold"
+													<span
+														className={cn(
+															"text-xs font-semibold",
+															row.goal_difference > 0 && "text-green-600",
+															row.goal_difference < 0 && "text-red-500",
+															row.goal_difference === 0 &&
+																"text-muted-foreground",
+														)}
 													>
 														{row.goal_difference > 0 ? "+" : ""}
 														{row.goal_difference}
-													</Badge>
+													</span>
+												</td>
+												<td className="text-center">
+													<div className="flex items-center justify-center gap-1">
+														{row.form?.slice(-5).map((r: string, i: number) => (
+															// biome-ignore lint/suspicious/noArrayIndexKey: Form badges are static W/D/L strings
+															<FormBadge key={`form-${i}`} result={r} />
+														))}
+													</div>
 												</td>
 											</tr>
 										))}

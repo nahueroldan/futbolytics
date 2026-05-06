@@ -14,7 +14,7 @@ function getStatIcon(statType: "goals" | "assists" | "yellow_cards") {
 		case "goals":
 			return <Target className="size-5 text-primary" />;
 		case "assists":
-			return <CircleDot className="size-5 text-chart-4" />;
+			return <CircleDot className="size-5 text-chart-2" />;
 		case "yellow_cards":
 			return (
 				<RectangleHorizontal className="size-5 text-yellow-500 fill-yellow-500" />
@@ -27,7 +27,7 @@ function getStatColor(statType: "goals" | "assists" | "yellow_cards") {
 		case "goals":
 			return "bg-primary/10 text-primary border-primary/20";
 		case "assists":
-			return "bg-chart-4/10 text-chart-4 border-chart-4/20";
+			return "bg-chart-2/10 text-chart-2 border-chart-2/20";
 		case "yellow_cards":
 			return "bg-yellow-500/10 text-yellow-600 border-yellow-500/20";
 	}
@@ -59,8 +59,8 @@ export async function TopScorers({ statType }: TopScorersProps) {
 						<div
 							key={p.player.id}
 							className={cn(
-								"flex items-center gap-3 p-2.5 rounded-xl transition-all duration-200",
-								"hover:bg-muted/60 hover:shadow-sm",
+								"flex items-center gap-3 p-2.5 rounded-xl transition-all duration-200 group",
+								"hover:bg-secondary/50 hover:translate-x-1",
 								idx === 0 && "bg-primary/5",
 							)}
 						>
@@ -70,11 +70,7 @@ export async function TopScorers({ statType }: TopScorersProps) {
 									"flex items-center justify-center size-8 rounded-full text-xs font-bold shrink-0",
 									idx === 0
 										? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-										: idx === 1
-											? "bg-muted-foreground/20 text-muted-foreground"
-											: idx === 2
-												? "bg-chart-4/20 text-chart-4"
-												: "bg-muted text-muted-foreground",
+										: "bg-primary/15 text-primary",
 								)}
 							>
 								{p.position}
