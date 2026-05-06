@@ -2,21 +2,48 @@ import { supabase } from "@/lib/db";
 
 /**
  * Get the current season ID for Liga Profesional.
- * Uses a raw filter on the leagues join that isn't modeled in the Database type.
+ * Resolves the league by slug first, then finds the most recent marked
+ * season that actually has fixture data, falling back to the latest
+ * season if none have data yet.
  */
 async function getCurrentSeasonId(): Promise<string | null> {
-	// reason: leagues is a foreign relation not in the typed Database schema
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const { data, error } = await (supabase.from("seasons") as any)
+	// Resolve league by slug
+	const { data: league } = (await supabase
+		.from("leagues")
 		.select("id")
-		.eq("is_current", true)
-		.eq("leagues.slug", "liga-profesional")
-		.order("year_start", { ascending: false })
-		.limit(1)
-		.single();
+		.eq("slug", "liga-profesional")
+		.single()) as { data: { id: string } | null; error: unknown };
 
-	if (error || !data) return null;
-	return data.id as string;
+	if (!league) return null;
+
+	// Get seasons for this league, sorted most-recent first
+	const { data: seasons } = (await supabase
+		.from("seasons")
+		.select("id")
+		.eq("league_id", league.id)
+		.eq("is_current", true)
+		.order("year_start", { ascending: false })) as {
+		data: { id: string }[] | null;
+		error: unknown;
+	};
+
+	if (!seasons || seasons.length === 0) return null;
+
+	// Prefer the first season that has actual fixture data
+	for (const season of seasons) {
+		const { count } = (await supabase
+			.from("fixtures")
+			.select("*", { count: "exact", head: true })
+			.eq("season_id", season.id)) as {
+			count: number | null;
+			error: unknown;
+		};
+
+		if (count && count > 0) return season.id;
+	}
+
+	// Fallback: return the most recent season even if empty
+	return seasons[0].id;
 }
 
 export async function getStandings(group?: string) {
@@ -35,7 +62,10 @@ export async function getStandings(group?: string) {
 
 	if (group) query = query.eq("group_name", group);
 
-	const { data } = await query;
+	const { data } = (await query) as {
+		data: Record<string, unknown>[] | null;
+		error: unknown;
+	};
 	return (data || []).map(
 		(
 			// reason: Supabase join return type is complex and not worth deriving from Database type
@@ -85,14 +115,20 @@ export async function getFixtures(
 
 	if (round) query = query.eq("round", round);
 
-	const { data } = await query;
+	const { data } = (await query) as {
+		data: Record<string, unknown>[] | null;
+		error: unknown;
+	};
 
 	// Get available rounds
-	const { data: roundsData } = await supabase
+	const { data: roundsData } = (await supabase
 		.from("fixtures")
 		.select("round")
 		.eq("season_id", seasonId)
-		.order("round");
+		.order("round")) as {
+		data: { round: number | null }[] | null;
+		error: unknown;
+	};
 
 	// reason: Supabase select returns unknown shape for group-by queries
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -109,13 +145,16 @@ export async function getTopPlayers(
 	const seasonId = await getCurrentSeasonId();
 	if (!seasonId) return [];
 
-	const { data } = await supabase
+	const { data } = (await supabase
 		.from("player_stats")
 		.select("value, player:players(id, name, slug, photo_url)")
 		.eq("season_id", seasonId)
 		.eq("stat_type", statType)
 		.order("value", { ascending: false })
-		.limit(5);
+		.limit(5)) as {
+		data: Record<string, unknown>[] | null;
+		error: unknown;
+	};
 
 	return (data || []).map(
 		(
