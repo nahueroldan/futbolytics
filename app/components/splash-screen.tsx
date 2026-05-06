@@ -53,7 +53,7 @@ export function SplashScreen({ children }: SplashScreenProps) {
 							}}
 						>
 							<Image
-								src="/pelota.png"
+								src="/logos/logo-ball.png"
 								alt="Futbolytics"
 								width={96}
 								height={96}

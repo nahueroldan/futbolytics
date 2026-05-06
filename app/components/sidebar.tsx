@@ -79,7 +79,7 @@ export function Sidebar() {
 				>
 					<div className="size-10 rounded-xl bg-linear-to-br from-primary to-emerald-700 flex items-center justify-center shadow-lg shadow-primary/20 shrink-0 overflow-hidden">
 						<Image
-							src="/logo.png"
+							src="/logos/logo-short.png"
 							alt="Futbolytics"
 							width={40}
 							height={40}

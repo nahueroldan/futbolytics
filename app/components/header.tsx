@@ -5,7 +5,7 @@ export function Header() {
 		<header className="sticky top-0 z-30 flex items-center justify-between px-4 lg:px-8 py-4 border-b border-white/5 bg-sidebar backdrop-blur-md shadow-md shadow-black/20">
 			<div className="flex items-center gap-4">
 				<Image
-					src="/banner.png"
+					src="/logos/logo-large.png"
 					alt="Futbolytics"
 					width={180}
 					height={40}
@@ -13,7 +13,7 @@ export function Header() {
 					priority
 				/>
 				<Image
-					src="/pelota.png"
+					src="/logos/logo-ball.png"
 					alt="Futbolytics"
 					width={32}
 					height={32}

@@ -6,8 +6,8 @@ import { ThemeProvider } from "@/app/components/theme-provider";
 
 export const metadata: Metadata = {
 	icons: {
-		icon: "/pelota.png",
-		apple: "/pelota.png",
+		icon: "/logos/logo-ball.png",
+		apple: "/logos/logo-ball.png",
 	},
 };
 
