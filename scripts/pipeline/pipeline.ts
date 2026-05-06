@@ -1,3 +1,7 @@
+import dotenv from "dotenv";
+
+dotenv.config({ path: ".env.local" });
+
 import { syncPromiedosHC } from "./adapters/promiedos-hc";
 import { getPool } from "./lib/db";
 

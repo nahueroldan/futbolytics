@@ -40,15 +40,18 @@ export async function handleTopPlayers(c: Context, statType: string) {
 	let seasonId = season;
 
 	if (!seasonId) {
-		const { data: currentSeason } = (await supabase
+		const { data: currentSeason, error: seasonError } = await supabase
 			.from("seasons")
-			.select("id")
-			.eq("is_current", true)
+			.select("id, leagues(slug)")
 			.eq("leagues.slug", "liga-profesional")
+			.eq("is_current", true)
 			.order("year_start", { ascending: false })
-			.limit(1)
-			.single()) as { data: { id: string } | null; error: unknown };
-		seasonId = currentSeason?.id;
+			.limit(1);
+		// reason: Supabase join select lacks a precise TS type
+		const typedSeason = currentSeason as unknown as Array<{ id: string }>;
+		if (!seasonError && typedSeason && typedSeason.length > 0) {
+			seasonId = typedSeason[0].id;
+		}
 	}
 
 	if (!seasonId) {
