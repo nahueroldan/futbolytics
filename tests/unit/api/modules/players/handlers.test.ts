@@ -19,7 +19,14 @@ const { supabaseSingleMock, supabaseChainMock } = vi.hoisted(() => {
 	const chain = {
 		eq: vi.fn().mockReturnThis(),
 		order: vi.fn().mockReturnThis(),
-		limit: vi.fn().mockReturnThis(),
+		limit: vi.fn().mockImplementation(() => {
+			return single().then((result: any) => {
+				if (result.data === null) {
+					return { data: [], error: result.error };
+				}
+				return { data: [result.data], error: result.error };
+			});
+		}),
 		single,
 	};
 	return { supabaseSingleMock: single, supabaseChainMock: chain };
@@ -34,11 +41,11 @@ vi.mock("@/lib/db", () => ({
 }));
 
 const app = new Hono();
+app.get("/players/top-scorers", (c) => handleTopPlayers(c, "goals"));
+app.get("/players/top-assists", (c) => handleTopPlayers(c, "assists"));
+app.get("/players/top-cards", (c) => handleTopPlayers(c, "yellow_cards"));
 app.get("/players/:slug", handleGetPlayer);
 app.get("/teams/:slug/squad", handleGetSquad);
-app.get("/players/top/:statType", (c) =>
-	handleTopPlayers(c, c.req.param("statType")),
-);
 
 describe("handleGetPlayer handler", () => {
 	beforeEach(() => {
@@ -323,7 +330,7 @@ describe("handleTopPlayers handler", () => {
 			error: null,
 		});
 
-		const res = await app.request("/players/top/goals?season=season-abc");
+		const res = await app.request("/players/top-scorers?season=season-abc");
 		expect(res.status).toBe(200);
 
 		const body = await res.json();
@@ -358,7 +365,7 @@ describe("handleTopPlayers handler", () => {
 			error: null,
 		});
 
-		const res = await app.request("/players/top/goals");
+		const res = await app.request("/players/top-scorers");
 		expect(res.status).toBe(404);
 
 		const body = await res.text();
@@ -396,7 +403,7 @@ describe("handleTopPlayers handler", () => {
 			error: null,
 		});
 
-		const res = await app.request("/players/top/assists");
+		const res = await app.request("/players/top-assists");
 		expect(res.status).toBe(200);
 
 		const body = await res.json();
@@ -421,7 +428,7 @@ describe("handleTopPlayers handler", () => {
 			error: null,
 		});
 
-		const res = await app.request("/players/top/yellow_cards");
+		const res = await app.request("/players/top-cards");
 		expect(res.status).toBe(200);
 
 		const body = await res.json();
@@ -438,7 +445,7 @@ describe("handleTopPlayers handler", () => {
 			new Error("Database connection failed"),
 		);
 
-		const res = await app.request("/players/top/goals");
+		const res = await app.request("/players/top-scorers");
 		expect(res.status).toBe(500);
 
 		const body = await res.text();
