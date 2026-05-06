@@ -1,7 +1,7 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 interface MatchCardProps {
@@ -20,6 +20,7 @@ interface MatchCardProps {
 	status: string;
 	date: string;
 	minute?: number | null;
+	onClick?: () => void;
 }
 
 export function MatchCard({
@@ -30,6 +31,7 @@ export function MatchCard({
 	status,
 	date,
 	minute,
+	onClick,
 }: MatchCardProps) {
 	const t = useTranslations("Fixtures");
 	const isLive = status === "live";
@@ -40,62 +42,93 @@ export function MatchCard({
 	});
 
 	return (
-		<div
+		<motion.button
+			type="button"
+			whileHover={{ scale: 1.02, y: -2 }}
+			whileTap={{ scale: 0.98 }}
+			onClick={onClick}
 			className={cn(
-				"flex items-center justify-between p-3.5 rounded-xl border transition-all duration-200",
-				"bg-card hover:shadow-lg hover:-translate-y-0.5 hover:border-border/80",
-				isLive
-					? "border-l-[3px] border-l-primary shadow-sm shadow-primary/10"
-					: "border-border/60",
+				"w-full flex items-center justify-between p-4 rounded-2xl border transition-colors text-left",
+				"bg-card/90 backdrop-blur-sm border-border/50 shadow-sm",
+				"hover:shadow-md hover:border-border/80",
+				isLive && "ring-1 ring-primary/30 shadow-primary/5",
 			)}
 		>
-			<div className="flex-1 flex items-center justify-end gap-2.5 mr-3 min-w-0">
-				<p className="font-medium text-sm truncate text-right">
+			{/* Home team */}
+			<div className="flex flex-col items-center gap-1.5 min-w-0 flex-1">
+				<div className="size-11 rounded-full bg-muted/80 flex items-center justify-center overflow-hidden shrink-0">
+					{homeTeam.logo_url ? (
+						<img
+							src={homeTeam.logo_url}
+							alt={homeTeam.name}
+							className="size-11 object-contain"
+						/>
+					) : (
+						<span className="text-base font-bold text-muted-foreground">
+							{homeTeam.short_code?.charAt(0) || homeTeam.name.charAt(0)}
+						</span>
+					)}
+				</div>
+				<p className="font-extrabold text-xs tracking-tight text-center leading-tight text-foreground max-w-[80px] truncate">
 					{homeTeam.short_code || homeTeam.name}
 				</p>
-				{homeTeam.logo_url && (
-					<img
-						src={homeTeam.logo_url}
-						alt={homeTeam.name}
-						className="size-5 object-contain shrink-0"
-					/>
-				)}
 			</div>
-			<div className="flex flex-col items-center min-w-[80px]">
+
+			{/* Score / Time */}
+			<div className="flex flex-col items-center min-w-[90px] shrink-0">
+				{/* Versus gradient bar */}
+				<div className="w-full h-1 rounded-full bg-linear-to-r from-primary via-muted-foreground/20 to-chart-2 mb-2" />
+
+				{(isFinished || isLive) && homeScore != null && awayScore != null ? (
+					<span
+						className={cn(
+							"text-xl font-bold tabular-nums",
+							isLive ? "text-primary" : "text-foreground",
+						)}
+					>
+						{homeScore} - {awayScore}
+					</span>
+				) : (
+					<span className="text-sm font-medium text-muted-foreground">
+						{time}
+					</span>
+				)}
+
 				<span
 					className={cn(
-						"text-lg font-bold tabular-nums",
-						isLive ? "text-primary" : "text-foreground",
-					)}
-				>
-					{isFinished ? `${homeScore} - ${awayScore}` : time}
-				</span>
-				<Badge
-					variant={isLive ? "default" : "secondary"}
-					className={cn(
-						"text-[10px] mt-1 font-semibold tracking-wide",
-						isLive && "animate-pulse-live",
+						"text-[10px] font-semibold px-2 py-0.5 rounded-full mt-1.5",
+						isLive && "bg-primary/15 text-primary",
+						isFinished && "bg-muted text-muted-foreground",
+						!isLive && !isFinished && "bg-secondary text-secondary-foreground",
 					)}
 				>
 					{isLive
-						? `${minute || 0}'`
+						? `${minute ?? 0}'`
 						: isFinished
 							? t("finished")
 							: t("scheduled")}
-				</Badge>
+				</span>
 			</div>
-			<div className="flex-1 flex items-center justify-start gap-2.5 ml-3 min-w-0">
-				{awayTeam.logo_url && (
-					<img
-						src={awayTeam.logo_url}
-						alt={awayTeam.name}
-						className="size-5 object-contain shrink-0"
-					/>
-				)}
-				<p className="font-medium text-sm truncate">
+
+			{/* Away team */}
+			<div className="flex flex-col items-center gap-1.5 min-w-0 flex-1">
+				<div className="size-11 rounded-full bg-muted/80 flex items-center justify-center overflow-hidden shrink-0">
+					{awayTeam.logo_url ? (
+						<img
+							src={awayTeam.logo_url}
+							alt={awayTeam.name}
+							className="size-11 object-contain"
+						/>
+					) : (
+						<span className="text-base font-bold text-muted-foreground">
+							{awayTeam.short_code?.charAt(0) || awayTeam.name.charAt(0)}
+						</span>
+					)}
+				</div>
+				<p className="font-extrabold text-xs tracking-tight text-center leading-tight text-foreground max-w-[80px] truncate">
 					{awayTeam.short_code || awayTeam.name}
 				</p>
 			</div>
-		</div>
+		</motion.button>
 	);
 }

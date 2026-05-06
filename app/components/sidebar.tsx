@@ -1,12 +1,11 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import {
-	Calendar,
 	ChevronLeft,
 	ChevronRight,
 	LayoutDashboard,
 	Settings,
-	Shield,
 	Trophy,
 	Users,
 } from "lucide-react";
@@ -23,25 +22,14 @@ export function Sidebar() {
 	const pathname = usePathname();
 	const [expanded, setExpanded] = useState(true);
 	const [settingsOpen, setSettingsOpen] = useState(false);
+	const [competitionsOpen, setCompetitionsOpen] = useState(false);
 
 	const items = [
 		{
 			icon: LayoutDashboard,
-			label: t("dashboard"),
+			label: t("home"),
 			href: "/",
-			id: "dashboard",
-		},
-		{
-			icon: Calendar,
-			label: t("matches"),
-			href: "/partidos",
-			id: "matches",
-		},
-		{
-			icon: Shield,
-			label: t("standings"),
-			href: "/clasificacion",
-			id: "standings",
+			id: "home",
 		},
 		{
 			icon: Users,
@@ -51,11 +39,18 @@ export function Sidebar() {
 		},
 	];
 
+	const competitions = [
+		{ label: t("ligaProfesional"), active: true },
+		{ label: t("copaArgentina"), active: false },
+		{ label: t("libertadores"), active: false },
+	];
+
 	return (
-		<aside
+		<motion.aside
+			animate={{ width: expanded ? 256 : 64 }}
+			transition={{ duration: 0.3, ease: "easeInOut" }}
 			className={cn(
-				"relative flex flex-col h-screen bg-gradient-to-b from-sidebar via-sidebar to-sidebar-accent transition-all duration-300",
-				expanded ? "w-64" : "w-16",
+				"relative flex flex-col h-screen bg-sidebar shrink-0 overflow-hidden",
 			)}
 		>
 			{/* Toggle */}
@@ -72,26 +67,60 @@ export function Sidebar() {
 				)}
 			</button>
 
-			{/* Logo */}
-			<div
-				className={cn(
-					"flex items-center gap-3 px-4 py-5",
-					!expanded && "justify-center px-2",
-				)}
-			>
-				<div className="size-10 rounded-xl bg-gradient-to-br from-primary to-chart-3 flex items-center justify-center text-lg font-bold text-primary-foreground shadow-lg shadow-primary/20 shrink-0">
-					<Trophy className="size-5" />
-				</div>
-				{expanded && (
-					<div className="overflow-hidden">
-						<h2 className="text-lg font-bold text-sidebar-foreground truncate">
-							Futbolytics
-						</h2>
-						<p className="text-xs text-sidebar-foreground/60 truncate">
-							Liga Profesional
-						</p>
+			{/* Logo + Competition selector */}
+			<div className={cn("px-4 py-5", !expanded && "px-2")}>
+				<button
+					type="button"
+					onClick={() => setCompetitionsOpen((v) => !v)}
+					className={cn(
+						"flex items-center gap-3 w-full transition-colors",
+						!expanded && "justify-center",
+					)}
+				>
+					<div className="size-10 rounded-xl bg-linear-to-br from-primary to-emerald-700 flex items-center justify-center text-lg font-bold text-white shadow-lg shadow-primary/20 shrink-0">
+						<Trophy className="size-5" />
 					</div>
-				)}
+					{expanded && (
+						<div className="overflow-hidden text-left">
+							<h2 className="text-lg font-bold text-sidebar-foreground truncate">
+								Futbolytics
+							</h2>
+							<p className="text-xs text-sidebar-foreground/60 truncate">
+								{t("competitions")}
+							</p>
+						</div>
+					)}
+				</button>
+
+				{/* Competitions dropdown */}
+				<AnimatePresence>
+					{competitionsOpen && expanded && (
+						<motion.div
+							initial={{ height: 0, opacity: 0 }}
+							animate={{ height: "auto", opacity: 1 }}
+							exit={{ height: 0, opacity: 0 }}
+							transition={{ duration: 0.25 }}
+							className="overflow-hidden"
+						>
+							<div className="mt-3 space-y-0.5">
+								{competitions.map((comp) => (
+									<button
+										key={comp.label}
+										type="button"
+										className={cn(
+											"w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-all",
+											comp.active
+												? "bg-primary/20 text-primary"
+												: "text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
+										)}
+									>
+										{comp.label}
+									</button>
+								))}
+							</div>
+						</motion.div>
+					)}
+				</AnimatePresence>
 			</div>
 
 			{/* Nav items */}
@@ -105,24 +134,16 @@ export function Sidebar() {
 							href={item.href}
 							className={cn(
 								"flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group relative",
-								"text-sidebar-foreground/80 hover:text-sidebar-foreground hover:scale-105 hover:shadow-lg",
+								"text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
 								isActive &&
-									"bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-md",
+									"bg-linear-to-r from-primary to-primary/80 text-primary-foreground shadow-md",
 							)}
 							title={!expanded ? item.label : undefined}
 						>
-							<Icon
-								className={cn(
-									"size-[18px] shrink-0 transition-transform",
-									!isActive && "group-hover:scale-110",
-								)}
-							/>
+							<Icon className="size-[18px] shrink-0" />
 							{expanded && <span className="truncate">{item.label}</span>}
-							{isActive && expanded && (
-								<span className="ml-auto size-2 rounded-full bg-primary-foreground animate-pulse-dot" />
-							)}
-							{!expanded && isActive && (
-								<span className="absolute right-1.5 top-1/2 -translate-y-1/2 size-2 rounded-full bg-primary-foreground animate-pulse-dot" />
+							{isActive && !expanded && (
+								<span className="absolute right-1.5 top-1/2 -translate-y-1/2 size-2 rounded-full bg-primary-foreground" />
 							)}
 						</Link>
 					);
@@ -130,25 +151,20 @@ export function Sidebar() {
 			</nav>
 
 			{/* Settings + ColorPicker */}
-			<div className="px-2 py-3 border-t border-sidebar-border/30">
+			<div className="px-2 py-3 border-t border-white/10">
 				<button
 					type="button"
 					onClick={() => setSettingsOpen((v) => !v)}
 					className={cn(
 						"flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 w-full",
-						"text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent",
-						settingsOpen && "bg-sidebar-accent text-sidebar-accent-foreground",
+						"text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
+						settingsOpen &&
+							"bg-sidebar-accent/80 text-sidebar-accent-foreground",
 						!expanded && "justify-center",
 					)}
 					title={!expanded ? t("settings") : undefined}
 				>
-					<Settings
-						className={cn(
-							"size-[18px] shrink-0",
-							settingsOpen && "animate-spin",
-						)}
-						style={{ animationDuration: "3s" }}
-					/>
+					<Settings className="size-[18px] shrink-0" />
 					{expanded && <span>{t("settings")}</span>}
 				</button>
 
@@ -162,6 +178,6 @@ export function Sidebar() {
 				)}
 				{!expanded && <ColorPicker expanded={false} />}
 			</div>
-		</aside>
+		</motion.aside>
 	);
 }
