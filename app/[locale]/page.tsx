@@ -7,6 +7,8 @@ import { StandingsCard } from "@/app/components/standings-card";
 import { StatsOverview } from "@/app/components/stats-overview";
 import { TopScorers } from "@/app/components/top-scorers";
 
+export const dynamic = "force-static";
+
 export default async function DashboardPage() {
 	return (
 		<div className="flex h-screen bg-background">

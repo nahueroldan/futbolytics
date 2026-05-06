@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +22,7 @@ interface MatchCardProps {
 	minute?: number | null;
 }
 
-export async function MatchCard({
+export function MatchCard({
 	homeTeam,
 	awayTeam,
 	homeScore,
@@ -29,7 +31,7 @@ export async function MatchCard({
 	date,
 	minute,
 }: MatchCardProps) {
-	const t = await getTranslations("Fixtures");
+	const t = useTranslations("Fixtures");
 	const isLive = status === "live";
 	const isFinished = status === "finished";
 	const time = new Date(date).toLocaleTimeString("es-AR", {
