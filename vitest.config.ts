@@ -36,6 +36,8 @@ export default defineConfig({
 				"api/openapi.ts", // OpenAPI spec (static)
 				"scripts/seed.ts", // Seed script (separate testing)
 				"scripts/sync-*.ts", // Sync scripts (tested via manual runs)
+				"scripts/generate-schema.ts", // Schema generation script (no unit tests)
+				"scripts/pipeline/**/*.ts",
 			],
 		},
 	},
