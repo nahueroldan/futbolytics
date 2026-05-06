@@ -83,6 +83,24 @@ interface PromiedosResponse {
 			}>;
 		}>;
 	};
+	players_statistics?: Record<
+		string,
+		{
+			title: string;
+			values: Array<{
+				num: number;
+				entity: {
+					type: number;
+					object: {
+						name: string;
+						sname: string;
+						team_id: string;
+					};
+				};
+				values: Array<{ key: string; value: string }>;
+			}>;
+		}
+	>;
 }
 
 function parsePromiedosDate(dateStr: string): string {
@@ -116,7 +134,7 @@ function getStatValue(
 		const [gf] = found.value.split(":").map(Number);
 		return gf || 0;
 	}
-	return parseInt(found.value) || 0;
+	return parseInt(found.value, 10) || 0;
 }
 
 function getGoalsAgainst(
@@ -228,7 +246,7 @@ export async function syncPromiedosHC(
 							);
 
 							const roundName = game.stage_round_name || filter.name;
-							const roundNum = parseInt(roundName.replace(/\D/g, "")) || 1;
+							const roundNum = parseInt(roundName.replace(/\D/g, ""), 10) || 1;
 							const date = parsePromiedosDate(game.start_time);
 							const status = mapStatus(game.status.enum);
 							const homeScore = game.scores?.[0] ?? null;
@@ -278,6 +296,55 @@ export async function syncPromiedosHC(
 							const e = _e as Error;
 							console.log(
 								`  Skipping game ${home.name} vs ${away.name}: ${e.message}`,
+							);
+						}
+					}
+				}
+			}
+
+			// Process player statistics
+			if (data.players_statistics) {
+				const statTypeMap: Record<string, string> = {
+					Goles: "goals",
+					Asistencias: "assists",
+					"Tarjetas Amarillas": "yellow_cards",
+					"Tarjetas Rojas": "red_cards",
+					"Barridas ganadas": "tackles",
+				};
+
+				for (const [tableName, table] of Object.entries(
+					data.players_statistics,
+				)) {
+					const statType = statTypeMap[tableName];
+					if (!statType || !table.values) continue;
+
+					const { values } = table;
+
+					for (const row of values) {
+						const playerName = row.entity.object.name;
+						const statValue = parseInt(row.values[0].value, 10) || 0;
+
+						// Find player by name
+						const { rows: players } = await client.query(
+							`SELECT id FROM players WHERE name ILIKE $1 LIMIT 1`,
+							[`%${playerName}%`],
+						);
+
+						if (players.length > 0) {
+							await client.query(
+								`INSERT INTO player_stats (player_id, season_id, stat_type, value)
+                 VALUES ($1, $2, $3, $4)
+                 ON CONFLICT (player_id, season_id, stat_type) DO UPDATE SET
+                   value = EXCLUDED.value,
+                   updated_at = now()`,
+								[players[0].id, seasonId, statType, statValue],
+							);
+
+							// Map player to source_mappings if not already
+							await client.query(
+								`INSERT INTO source_mappings (source, entity_type, external_id, internal_id)
+                 VALUES ('promiedos', 'player', $1, $2) ON CONFLICT DO NOTHING`,
+								[`${row.entity.object.team_id}_${playerName}`, players[0].id],
 							);
 						}
 					}

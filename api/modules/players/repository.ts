@@ -51,6 +51,21 @@ export async function getSquadByTeamSlug(slug: string): Promise<{
 	};
 }
 
+export function getTopPlayers(seasonId: string, statType: string) {
+	return supabase
+		.from("player_stats")
+		.select(`
+			value,
+			player:players(id, name, slug, photo_url,
+				team:player_team_seasons(team:teams(id, name, slug, logo_url))
+			)
+		`)
+		.eq("season_id", seasonId)
+		.eq("stat_type", statType)
+		.order("value", { ascending: false })
+		.limit(20);
+}
+
 export function getPlayerBySlug(slug: string) {
 	return supabase
 		.from("players")

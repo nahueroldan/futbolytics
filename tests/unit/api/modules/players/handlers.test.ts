@@ -4,17 +4,41 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	handleGetPlayer,
 	handleGetSquad,
+	handleTopPlayers,
 } from "@/api/modules/players/handlers";
 import * as repository from "@/api/modules/players/repository";
 
 vi.mock("@/api/modules/players/repository", () => ({
 	getSquadByTeamSlug: vi.fn(),
 	getPlayerBySlug: vi.fn(),
+	getTopPlayers: vi.fn(),
+}));
+
+const { supabaseSingleMock, supabaseChainMock } = vi.hoisted(() => {
+	const single = vi.fn();
+	const chain = {
+		eq: vi.fn().mockReturnThis(),
+		order: vi.fn().mockReturnThis(),
+		limit: vi.fn().mockReturnThis(),
+		single,
+	};
+	return { supabaseSingleMock: single, supabaseChainMock: chain };
+});
+
+vi.mock("@/lib/db", () => ({
+	supabase: {
+		from: vi.fn().mockReturnValue({
+			select: vi.fn().mockReturnValue(supabaseChainMock),
+		}),
+	},
 }));
 
 const app = new Hono();
 app.get("/players/:slug", handleGetPlayer);
 app.get("/teams/:slug/squad", handleGetSquad);
+app.get("/players/top/:statType", (c) =>
+	handleTopPlayers(c, c.req.param("statType")),
+);
 
 describe("handleGetPlayer handler", () => {
 	beforeEach(() => {
@@ -261,5 +285,163 @@ describe("handleGetSquad handler", () => {
 
 		const body = await res.text();
 		expect(body).toContain("Team slug is required");
+	});
+});
+
+describe("handleTopPlayers handler", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it("returns 200 with mapped top players using season query param", async () => {
+		(repository.getTopPlayers as Mock).mockResolvedValue({
+			data: [
+				{
+					value: 15,
+					player: {
+						id: "p1",
+						name: "Top Scorer",
+						slug: "top-scorer",
+						photo_url: "https://example.com/p1.png",
+						team: [
+							{
+								team: {
+									id: "t1",
+									name: "Winners FC",
+									slug: "winners-fc",
+									logo_url: null,
+								},
+							},
+						],
+					},
+				},
+			],
+			error: null,
+		});
+
+		const res = await app.request("/players/top/goals?season=season-abc");
+		expect(res.status).toBe(200);
+
+		const body = await res.json();
+		expect(body.data).toEqual([
+			{
+				position: 1,
+				player: {
+					id: "p1",
+					name: "Top Scorer",
+					slug: "top-scorer",
+					photo_url: "https://example.com/p1.png",
+				},
+				team: {
+					id: "t1",
+					name: "Winners FC",
+					slug: "winners-fc",
+					logo_url: null,
+				},
+				value: 15,
+			},
+		]);
+
+		expect(repository.getTopPlayers).toHaveBeenCalledWith(
+			"season-abc",
+			"goals",
+		);
+	});
+
+	it("returns 404 when no current season found and no season param", async () => {
+		supabaseSingleMock.mockResolvedValue({
+			data: null,
+			error: null,
+		});
+
+		const res = await app.request("/players/top/goals");
+		expect(res.status).toBe(404);
+
+		const body = await res.text();
+		expect(body).toContain("No current season found");
+	});
+
+	it("returns 200 with data when current season is resolved from DB", async () => {
+		supabaseSingleMock.mockResolvedValue({
+			data: { id: "current-season-1" },
+			error: null,
+		});
+
+		(repository.getTopPlayers as Mock).mockResolvedValue({
+			data: [
+				{
+					value: 8,
+					player: {
+						id: "p2",
+						name: "Assist King",
+						slug: "assist-king",
+						photo_url: null,
+						team: [
+							{
+								team: {
+									id: "t1",
+									name: "Pass Masters",
+									slug: "pass-masters",
+									logo_url: "https://example.com/logo.png",
+								},
+							},
+						],
+					},
+				},
+			],
+			error: null,
+		});
+
+		const res = await app.request("/players/top/assists");
+		expect(res.status).toBe(200);
+
+		const body = await res.json();
+		expect(body.data).toHaveLength(1);
+		expect(body.data[0].position).toBe(1);
+		expect(body.data[0].player.name).toBe("Assist King");
+
+		expect(repository.getTopPlayers).toHaveBeenCalledWith(
+			"current-season-1",
+			"assists",
+		);
+	});
+
+	it("returns empty array when no data", async () => {
+		supabaseSingleMock.mockResolvedValue({
+			data: { id: "season-empty" },
+			error: null,
+		});
+
+		(repository.getTopPlayers as Mock).mockResolvedValue({
+			data: [],
+			error: null,
+		});
+
+		const res = await app.request("/players/top/yellow_cards");
+		expect(res.status).toBe(200);
+
+		const body = await res.json();
+		expect(body.data).toEqual([]);
+	});
+
+	it("returns 500 on repository error", async () => {
+		supabaseSingleMock.mockResolvedValue({
+			data: { id: "season-err" },
+			error: null,
+		});
+
+		(repository.getTopPlayers as Mock).mockRejectedValue(
+			new Error("Database connection failed"),
+		);
+
+		const res = await app.request("/players/top/goals");
+		expect(res.status).toBe(500);
+
+		const body = await res.text();
+		expect(body).toContain("Internal Server Error");
 	});
 });
