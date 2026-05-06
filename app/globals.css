@@ -127,6 +127,19 @@
 	body {
 		@apply bg-background text-foreground;
 	}
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-style: italic;
+		font-weight: 700;
+	}
+	.team-name,
+	.stat-value,
+	.card-title {
+		font-style: italic;
+		font-weight: 700;
+	}
 }
 
 /* Custom animation utilities */
