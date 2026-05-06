@@ -1,19 +1,21 @@
-// animate.style v4.1.1 class name utilities
-// Usage: <div className={fadeIn}>...</div>
-// Docs: https://animate.style/
+// Tailwind v4 + tw-animate-css animation utilities
+// Usage: <div className={fadeInUp}>...</div>
+// Docs: https://github.com/verb/tw-animate-css
 
-export const fadeInUp = "animate__animated animate__fadeInUp";
-export const fadeInDown = "animate__animated animate__fadeInDown";
-export const fadeInLeft = "animate__animated animate__fadeInLeft";
-export const fadeInRight = "animate__animated animate__fadeInRight";
-export const fadeIn = "animate__animated animate__fadeIn animate__faster";
-export const fadeOut = "animate__animated animate__fadeOut animate__faster";
-export const slideInLeft = "animate__animated animate__slideInLeft";
-export const slideInRight = "animate__animated animate__slideInRight";
-export const slideInUp = "animate__animated animate__slideInUp";
-export const slideInDown = "animate__animated animate__slideInDown";
-export const zoomIn = "animate__animated animate__zoomIn";
-export const zoomOut = "animate__animated animate__zoomOut";
-export const bounceIn = "animate__animated animate__bounceIn";
-export const pulse =
-	"animate__animated animate__pulse animate__infinite animate__slow";
+export const fadeInUp =
+	"animate-in fade-in slide-in-from-bottom-4 duration-500";
+export const fadeInDown = "animate-in fade-in slide-in-from-top-4 duration-500";
+export const fadeInLeft =
+	"animate-in fade-in slide-in-from-left-4 duration-500";
+export const fadeInRight =
+	"animate-in fade-in slide-in-from-right-4 duration-500";
+export const fadeIn = "animate-in fade-in duration-300";
+export const fadeOut = "animate-out fade-out duration-200";
+export const slideInLeft = "animate-in slide-in-from-left-8 duration-500";
+export const slideInRight = "animate-in slide-in-from-right-8 duration-500";
+export const slideInUp = "animate-in slide-in-from-bottom-8 duration-500";
+export const slideInDown = "animate-in slide-in-from-top-8 duration-500";
+export const zoomIn = "animate-in zoom-in-95 duration-300";
+export const zoomOut = "animate-out zoom-out-95 duration-200";
+export const bounceIn = "animate-in zoom-in-95 duration-400";
+export const pulse = "animate-pulse";

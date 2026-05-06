@@ -8,5 +8,43 @@
 		"home": "Home",
 		"matches": "Matches",
 		"standings": "Standings"
+	},
+	"Standings": {
+		"title": "Standings",
+		"zoneA": "Zone A",
+		"zoneB": "Zone B",
+		"promedios": "Averages",
+		"anual": "Annual",
+		"position": "#",
+		"team": "Team",
+		"points": "PTS",
+		"played": "MP",
+		"won": "W",
+		"drawn": "D",
+		"lost": "L",
+		"goalDifference": "GD"
+	},
+	"Fixtures": {
+		"title": "Fixtures",
+		"round": "R",
+		"live": "Live",
+		"finished": "FT",
+		"scheduled": "Sched."
+	},
+	"TopScorers": {
+		"goals": "Top Scorers",
+		"assists": "Assists",
+		"cards": "Cards",
+		"noData": "No data"
+	},
+	"Header": {
+		"title": "Futbolytics",
+		"subtitle": "Argentine Primera División"
+	},
+	"Sidebar": {
+		"home": "Home",
+		"ligaProfesional": "Liga Profesional",
+		"copaArgentina": "Copa Argentina",
+		"libertadores": "Libertadores"
 	}
 }

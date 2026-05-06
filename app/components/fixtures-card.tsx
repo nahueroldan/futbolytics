@@ -1,10 +1,13 @@
+import { getTranslations } from "next-intl/server";
 import { fadeInUp } from "@/app/lib/animations";
 import { getFixtures } from "@/app/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 import { MatchCard } from "./match-card";
 
 export async function FixturesCard() {
+	const t = await getTranslations("Fixtures");
 	const { rounds, fixtures } = await getFixtures();
 
 	// Group fixtures by round
@@ -21,22 +24,35 @@ export async function FixturesCard() {
 	}
 
 	return (
-		<Card className={fadeInUp}>
-			<CardHeader>
-				<CardTitle className="text-lg">Fixture</CardTitle>
+		<Card
+			className={cn(fadeInUp, "overflow-hidden border-border/60 shadow-sm")}
+		>
+			<CardHeader className="bg-linear-to-r from-card to-muted/30 pb-4">
+				<CardTitle className="text-lg font-semibold tracking-tight">
+					{t("title")}
+				</CardTitle>
 			</CardHeader>
-			<CardContent>
+			<CardContent className="pt-4">
 				<Tabs defaultValue={String(rounds[rounds.length - 1] || 1)}>
-					<TabsList className="w-full overflow-x-auto flex-nowrap">
+					<TabsList className="w-full bg-muted/60 p-1 rounded-lg overflow-x-auto flex-nowrap h-auto">
 						{rounds.map((r) => (
-							<TabsTrigger key={r} value={String(r)} className="text-xs px-2">
-								F{r}
+							<TabsTrigger
+								key={r}
+								value={String(r)}
+								className="text-xs font-medium rounded-md px-2.5 py-1.5 data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-foreground transition-all"
+							>
+								{t("round")}
+								{r}
 							</TabsTrigger>
 						))}
 					</TabsList>
-					<div className="space-y-2 mt-3 max-h-[400px] overflow-y-auto">
+					<div className="space-y-2.5 mt-4 max-h-[420px] overflow-y-auto pr-1">
 						{rounds.map((r) => (
-							<TabsContent key={r} value={String(r)} className="space-y-2">
+							<TabsContent
+								key={r}
+								value={String(r)}
+								className="space-y-2.5 data-[state=inactive]:hidden"
+							>
 								{(byRound.get(r) || []).map(
 									(
 										// reason: fixtures are Supabase query results
