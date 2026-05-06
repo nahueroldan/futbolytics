@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +22,7 @@ interface MatchCardProps {
 	minute?: number | null;
 }
 
-export async function MatchCard({
+export function MatchCard({
 	homeTeam,
 	awayTeam,
 	homeScore,
@@ -29,7 +31,7 @@ export async function MatchCard({
 	date,
 	minute,
 }: MatchCardProps) {
-	const t = await getTranslations("Fixtures");
+	const t = useTranslations("Fixtures");
 	const isLive = status === "live";
 	const isFinished = status === "finished";
 	const time = new Date(date).toLocaleTimeString("es-AR", {
@@ -41,7 +43,7 @@ export async function MatchCard({
 		<div
 			className={cn(
 				"flex items-center justify-between p-3.5 rounded-xl border transition-all duration-200",
-				"bg-card hover:bg-muted/40 hover:shadow-md hover:border-border/80",
+				"bg-card hover:shadow-lg hover:-translate-y-0.5 hover:border-border/80",
 				isLive
 					? "border-l-[3px] border-l-primary shadow-sm shadow-primary/10"
 					: "border-border/60",
@@ -60,7 +62,12 @@ export async function MatchCard({
 				)}
 			</div>
 			<div className="flex flex-col items-center min-w-[80px]">
-				<span className="text-lg font-bold tabular-nums text-foreground">
+				<span
+					className={cn(
+						"text-lg font-bold tabular-nums",
+						isLive ? "text-primary" : "text-foreground",
+					)}
+				>
 					{isFinished ? `${homeScore} - ${awayScore}` : time}
 				</span>
 				<Badge

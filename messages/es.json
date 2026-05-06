@@ -9,6 +9,12 @@
 		"matches": "Partidos",
 		"standings": "Clasificación"
 	},
+	"Dashboard": {
+		"title": "Dashboard",
+		"greeting": "¡Hola, Administrador!",
+		"subtitle": "¿Qué estadísticas quieres revisar hoy?",
+		"seasonBadge": "Temporada activa"
+	},
 	"Standings": {
 		"title": "Tabla de Posiciones",
 		"zoneA": "Zona A",
@@ -45,6 +51,25 @@
 		"home": "Inicio",
 		"ligaProfesional": "Liga Profesional",
 		"copaArgentina": "Copa Argentina",
-		"libertadores": "Libertadores"
+		"libertadores": "Libertadores",
+		"dashboard": "Dashboard",
+		"matches": "Partidos",
+		"standings": "Clasificación",
+		"teams": "Equipos",
+		"settings": "Configuración"
+	},
+	"Settings": {
+		"title": "Configuración",
+		"colorTheme": "Tema de colores",
+		"chooseColor": "Elige un color"
+	},
+	"LiveTicker": {
+		"live": "En Vivo"
+	},
+	"Stats": {
+		"matchday": "Jornada",
+		"leader": "Líder",
+		"teams": "Equipos",
+		"goals": "Goles"
 	}
 }
