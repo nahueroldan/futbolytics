@@ -6,8 +6,13 @@ import { Sidebar } from "@/app/components/sidebar";
 import { StandingsCard } from "@/app/components/standings-card";
 import { StatsOverview } from "@/app/components/stats-overview";
 import { TopScorers } from "@/app/components/top-scorers";
+import { routing } from "@/lib/i18n";
 
 export const dynamic = "force-static";
+
+export function generateStaticParams() {
+	return routing.locales.map((locale) => ({ locale }));
+}
 
 export default async function DashboardPage() {
 	return (
