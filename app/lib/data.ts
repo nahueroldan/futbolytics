@@ -1,4 +1,105 @@
 import { supabase } from "@/lib/db";
+import type { Database } from "@/lib/types";
+
+type LeagueRow = Database["public"]["Tables"]["leagues"]["Row"];
+type SeasonRow = Database["public"]["Tables"]["seasons"]["Row"];
+
+export interface CurrentLeague {
+	league: LeagueRow & { name: string };
+	season: SeasonRow | null;
+}
+
+export interface LeagueWithName {
+	id: string;
+	slug: string;
+	country_code: string;
+	tier: number;
+	type: "league" | "cup";
+	logo_url: string | null;
+	name: string;
+}
+
+/**
+ * Fetch the current league (liga-profesional) with its active season.
+ */
+export async function getCurrentLeague(): Promise<CurrentLeague | null> {
+	const { data: league } = (await supabase
+		.from("leagues")
+		.select("id, slug, country_code, tier, type, logo_url")
+		.eq("slug", "liga-profesional")
+		.single()) as { data: LeagueRow | null; error: unknown };
+
+	if (!league) return null;
+
+	const [translationsResult, seasonResult] = await Promise.all([
+		supabase
+			.from("league_translations")
+			.select("locale, name")
+			.eq("league_id", league.id),
+		supabase
+			.from("seasons")
+			.select("id, name, year_start, year_end, is_current")
+			.eq("league_id", league.id)
+			.eq("is_current", true)
+			.single(),
+	]);
+
+	type TranslationLike = { locale: string; name: string };
+	// reason: Supabase return types don't carry the exact join shape
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	const translations = (translationsResult.data ??
+		[]) as any as TranslationLike[];
+	const season = (seasonResult.data ?? null) as SeasonRow | null;
+
+	const name = translations.find((t) => t.locale === "es")?.name ?? league.slug;
+
+	return {
+		league: { ...league, name },
+		season,
+	};
+}
+
+/**
+ * Fetch all leagues with their Spanish translations.
+ */
+export async function getAllLeagues(): Promise<LeagueWithName[]> {
+	const { data: leagues } = (await supabase
+		.from("leagues")
+		.select("id, slug, country_code, tier, type, logo_url")
+		.order("tier")) as { data: LeagueRow[] | null; error: unknown };
+
+	if (!leagues || leagues.length === 0) return [];
+
+	const leagueIds = leagues.map((l) => l.id);
+
+	type TranslationLike = { league_id: string; locale: string; name: string };
+	const { data: translations } = (await supabase
+		.from("league_translations")
+		.select("league_id, locale, name")
+		.in("league_id", leagueIds)) as {
+		data: TranslationLike[] | null;
+		error: unknown;
+	};
+
+	const translationMap = new Map<string, string>();
+	for (const t of translations ?? []) {
+		if (t.locale === "es") translationMap.set(t.league_id, t.name);
+		// fallback: first translation found
+		if (!translationMap.has(t.league_id)) {
+			translationMap.set(t.league_id, t.name);
+		}
+	}
+
+	return leagues.map((league) => ({
+		id: league.id,
+		slug: league.slug,
+		country_code: league.country_code,
+		tier: league.tier,
+		type: league.type,
+		logo_url: league.logo_url,
+		name: translationMap.get(league.id) ?? league.slug,
+	}));
+}
 
 /**
  * Get the current season ID for Liga Profesional.
@@ -157,6 +258,20 @@ export async function getAnnualStandings() {
 			return b.goals_for - a.goals_for;
 		})
 		.map((row, i) => ({ ...row, position: i + 1 }));
+}
+
+/**
+ * Returns the team with the most points across both zones.
+ */
+export async function getLeader() {
+	const annual = await getAnnualStandings();
+	const top = annual[0];
+	if (!top) return null;
+	return {
+		short_code: top.team.short_code,
+		logo_url: top.team.logo_url,
+		points: top.points,
+	};
 }
 
 export async function getTopPlayers(

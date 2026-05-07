@@ -32,7 +32,8 @@
 	},
 	"Fixtures": {
 		"title": "Fixtures",
-		"round": "R",
+		"round": "Matchday",
+		"playoffs": "Final Stage",
 		"live": "Live",
 		"finished": "FT",
 		"scheduled": "Sched."
@@ -53,10 +54,9 @@
 		"copaArgentina": "Copa Argentina",
 		"libertadores": "Libertadores",
 		"dashboard": "Dashboard",
-		"matches": "Matches",
-		"standings": "Standings",
 		"teams": "Teams",
-		"settings": "Settings"
+		"settings": "Settings",
+		"competitions": "Competitions"
 	},
 	"Settings": {
 		"title": "Settings",
@@ -71,5 +71,15 @@
 		"leader": "Leader",
 		"teams": "Teams",
 		"goals": "Goals"
+	},
+	"Match": {
+		"versus": "vs",
+		"noEvents": "No events available",
+		"events": "Events",
+		"close": "Close"
+	},
+	"Splash": {
+		"title": "Futbolytics",
+		"loading": "Loading..."
 	}
 }
