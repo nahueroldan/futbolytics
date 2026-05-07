@@ -1,13 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-	ChevronDown,
-	ChevronLeft,
-	ChevronRight,
-	Settings,
-	Trophy,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Home, Settings, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -28,8 +22,6 @@ export function Sidebar({ leagues }: SidebarProps) {
 	const [expanded, setExpanded] = useState(true);
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const [competitionsOpen, setCompetitionsOpen] = useState(false);
-
-	const isActive = pathname === "/";
 
 	return (
 		<motion.aside
@@ -53,12 +45,16 @@ export function Sidebar({ leagues }: SidebarProps) {
 				)}
 			</button>
 
-			{/* Logo */}
-			<div
+			{/* Logo — clickable to toggle competitions */}
+			<button
+				type="button"
+				onClick={() => setCompetitionsOpen((v) => !v)}
 				className={cn(
-					"px-4 py-5 flex items-center",
+					"px-4 py-5 flex items-center hover:opacity-80 transition-opacity",
 					!expanded && "px-2 justify-center",
 				)}
+				aria-expanded={competitionsOpen}
+				aria-label={t("competitions")}
 			>
 				<Image
 					src={expanded ? "/logos/logo-large.png" : "/logos/logo-short.png"}
@@ -68,94 +64,78 @@ export function Sidebar({ leagues }: SidebarProps) {
 					className="object-contain"
 					priority
 				/>
-			</div>
+			</button>
+
+			{/* Competitions dropdown (when toggled) */}
+			{competitionsOpen && (
+				<div className="px-2 pb-2 space-y-0.5">
+					{leagues.map((league) => (
+						<Link
+							key={league.id}
+							href={`/${league.slug}`}
+							className={cn(
+								"flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all duration-200",
+								"text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
+								pathname === `/${league.slug}` &&
+									"bg-sidebar-primary/20 text-sidebar-primary font-bold",
+								!expanded && "justify-center px-2",
+							)}
+							title={!expanded ? league.name : undefined}
+						>
+							{league.logo_url ? (
+								<Image
+									src={league.logo_url}
+									width={20}
+									height={20}
+									alt={league.name}
+									className="object-contain shrink-0"
+								/>
+							) : (
+								<div className="size-5 shrink-0 rounded-full bg-sidebar-accent" />
+							)}
+							{expanded && <span className="truncate">{league.name}</span>}
+						</Link>
+					))}
+				</div>
+			)}
 
 			{/* Nav items */}
 			<nav className="flex-1 px-2 py-2 space-y-1 overflow-y-auto">
-				{/* Dashboard link */}
+				{/* Home */}
 				<Link
 					href="/"
 					className={cn(
-						"flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group relative",
-						"text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
-						isActive &&
-							"bg-sidebar-primary/20 text-sidebar-primary rounded-xl font-bold",
+						"flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 group relative",
+						"text-sidebar-foreground/80 hover:bg-sidebar-accent/50",
+						pathname === "/" && "bg-sidebar-primary/20 font-bold",
 						!expanded && "justify-center",
 					)}
-					title={!expanded ? t("dashboard") : undefined}
+					title={!expanded ? t("home") : undefined}
 				>
-					<Trophy className="size-[18px] shrink-0" />
-					{expanded && <span className="truncate">{t("dashboard")}</span>}
-					{isActive && !expanded && (
+					<Home className="size-[18px] shrink-0" />
+					{expanded && <span className="truncate">{t("home")}</span>}
+					{pathname === "/" && !expanded && (
 						<span className="absolute right-1.5 top-1/2 -translate-y-1/2 size-2 rounded-full bg-primary-foreground" />
 					)}
 				</Link>
 
-				{/* Competitions dropdown */}
-				{expanded && (
-					<>
-						<button
-							type="button"
-							onClick={() => setCompetitionsOpen((v) => !v)}
-							className={cn(
-								"flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 w-full",
-								"text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
-								competitionsOpen && "bg-sidebar-accent/50",
-							)}
-						>
-							<span className="truncate">{t("competitions")}</span>
-							<ChevronDown
-								className={cn(
-									"size-4 ml-auto transition-transform",
-									competitionsOpen && "rotate-180",
-								)}
-							/>
-						</button>
-
-						{competitionsOpen && (
-							<div className="pl-4 space-y-0.5">
-								{leagues.map((league) => (
-									<Link
-										key={league.id}
-										href={`/${league.slug}`}
-										className={cn(
-											"flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all duration-200",
-											"text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
-											pathname === `/${league.slug}` &&
-												"bg-sidebar-primary/20 text-sidebar-primary font-bold",
-										)}
-									>
-										{league.logo_url ? (
-											<Image
-												src={league.logo_url}
-												width={18}
-												height={18}
-												alt={league.name}
-												className="object-contain shrink-0"
-											/>
-										) : (
-											<div className="size-[18px] shrink-0 rounded-full bg-sidebar-accent" />
-										)}
-										<span className="truncate">{league.name}</span>
-									</Link>
-								))}
-							</div>
-						)}
-					</>
-				)}
-
-				{!expanded && (
-					<button
-						type="button"
-						className={cn(
-							"flex items-center justify-center w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
-							"text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
-						)}
-						title={t("competitions")}
-					>
-						<Trophy className="size-[18px] shrink-0" />
-					</button>
-				)}
+				{/* Teams */}
+				<Link
+					href="/equipos"
+					className={cn(
+						"flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 group relative",
+						"text-sidebar-foreground/80 hover:bg-sidebar-accent/50",
+						pathname === "/equipos" && "bg-sidebar-primary/20 font-bold",
+						!expanded && "justify-center",
+					)}
+					title={!expanded ? t("teams") : undefined}
+				>
+					<Users className="size-[18px] shrink-0" />
+					{expanded && <span className="truncate">{t("teams")}</span>}
+					{pathname === "/equipos" && !expanded && (
+						<span className="absolute right-1.5 top-1/2 -translate-y-1/2 size-2 rounded-full bg-primary-foreground" />
+					)}
+				</Link>
 			</nav>
 
 			{/* Settings + ColorPicker */}

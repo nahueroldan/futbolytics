@@ -32,17 +32,11 @@ export async function Header() {
 
 	return (
 		<header className="sticky top-0 z-30 flex items-center justify-between px-4 lg:px-8 py-4 border-b border-white/5 bg-sidebar backdrop-blur-md shadow-md shadow-black/20">
-			{/* Left: Futbolytics logo */}
-			<Image
-				src="/logos/logo-large.png"
-				alt="Futbolytics"
-				width={160}
-				height={36}
-				priority
-			/>
+			{/* Left: empty space for centering */}
+			<div />
 
 			{/* Center: league logo + league name */}
-			<div className="flex items-center gap-3">
+			<div className="flex items-center gap-2">
 				{leagueLogo ? (
 					<Image
 						src={leagueLogo}
