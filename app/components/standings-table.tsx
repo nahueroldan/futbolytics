@@ -186,8 +186,8 @@ export function StandingsTable({
 																	className="size-16 object-contain"
 																/>
 															)}
-															<span className="font-medium truncate max-w-[120px]">
-																{row.team.short_code || row.team.name}
+															<span className="font-bold italic truncate max-w-[200px]">
+																{row.team.name}
 															</span>
 														</div>
 													</td>

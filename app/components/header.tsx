@@ -31,9 +31,9 @@ export async function Header() {
 		: "";
 
 	return (
-		<header className="sticky top-0 z-30 flex items-center justify-between px-4 lg:px-8 py-4 border-b border-white/5 bg-sidebar backdrop-blur-md shadow-md shadow-black/20">
-			{/* Left: empty space for centering */}
-			<div />
+		<header className="sticky top-0 z-30 items-center justify-between px-4 lg:px-8 py-4 border-b border-white/5 bg-sidebar backdrop-blur-md shadow-md shadow-black/20 hidden lg:flex">
+			{/* Left: spacer for centering */}
+			<div className="w-32 shrink-0" />
 
 			{/* Center: league logo + league name */}
 			<div className="flex items-center gap-2">
@@ -46,14 +46,16 @@ export async function Header() {
 						className="object-contain"
 					/>
 				) : (
-					<Image src="/logos/logo-ball.png" width={24} height={24} alt="Liga" />
+					<div className="size-6 rounded-full bg-sidebar-primary/20 flex items-center justify-center text-xs font-bold text-sidebar-primary">
+						{leagueName.charAt(0)}
+					</div>
 				)}
-				<h2 className="text-lg font-bold italic">{leagueName}</h2>
+				<h2 className="text-lg font-bold italic text-white">{leagueName}</h2>
 			</div>
 
 			{/* Right: season badge with country flag */}
 			{countryFlag && seasonLabel && (
-				<Badge className="gap-1.5 px-3 py-1 text-sm">
+				<Badge className="gap-1.5 px-3 py-1 text-sm bg-white/10 text-white border-0">
 					<span aria-hidden="true">{countryFlag}</span>
 					<span>{seasonLabel}</span>
 				</Badge>
