@@ -2,6 +2,7 @@ import { FixturesCardServer } from "@/app/components/fixtures-card-server";
 import { Footer } from "@/app/components/footer";
 import { Header } from "@/app/components/header";
 import { LiveTicker } from "@/app/components/live-ticker";
+import { MobileNav } from "@/app/components/mobile-nav";
 import { Sidebar } from "@/app/components/sidebar";
 import { StandingsCard } from "@/app/components/standings-card";
 import { StatsOverview } from "@/app/components/stats-overview";
@@ -19,29 +20,32 @@ export default async function DashboardPage() {
 	const [leader, leagues] = await Promise.all([getLeader(), getAllLeagues()]);
 
 	return (
-		<div className="flex h-screen bg-background">
-			<Sidebar leagues={leagues} />
-			<main className="flex-1 flex flex-col overflow-hidden">
-				<Header />
-				<LiveTicker />
-				<div className="flex-1 overflow-y-auto p-4 lg:p-6">
-					<div className="max-w-7xl mx-auto space-y-6">
-						<StatsOverview leader={leader} />
-						<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
-							<div className="lg:col-span-2">
-								<StandingsCard />
+		<>
+			<MobileNav leagues={leagues} />
+			<div className="flex h-screen bg-background pt-14 lg:pt-0">
+				<Sidebar leagues={leagues} />
+				<main className="flex-1 flex flex-col overflow-hidden">
+					<Header />
+					<LiveTicker />
+					<div className="flex-1 overflow-y-auto p-4 lg:p-6">
+						<div className="max-w-7xl mx-auto space-y-6">
+							<StatsOverview leader={leader} />
+							<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+								<div className="lg:col-span-2">
+									<StandingsCard />
+								</div>
+								<div className="lg:col-span-1">
+									<FixturesCardServer />
+								</div>
 							</div>
-							<div className="lg:col-span-1">
-								<FixturesCardServer />
+							<div>
+								<TopScorers statType="goals" />
 							</div>
+							<Footer />
 						</div>
-						<div>
-							<TopScorers statType="goals" />
-						</div>
-						<Footer />
 					</div>
-				</div>
-			</main>
-		</div>
+				</main>
+			</div>
+		</>
 	);
 }

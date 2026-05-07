@@ -1,7 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Home, Settings, Users } from "lucide-react";
+import {
+	ChevronDown,
+	ChevronLeft,
+	ChevronRight,
+	Home,
+	Settings,
+	Users,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,10 +32,10 @@ export function Sidebar({ leagues }: SidebarProps) {
 
 	return (
 		<motion.aside
-			animate={{ width: expanded ? 256 : 64 }}
+			animate={{ width: expanded ? 256 : 80 }}
 			transition={{ duration: 0.3, ease: "easeInOut" }}
 			className={cn(
-				"relative flex flex-col h-screen bg-sidebar shrink-0 overflow-hidden",
+				"relative flex-col h-screen bg-sidebar shrink-0 overflow-hidden hidden lg:flex",
 			)}
 		>
 			{/* Toggle */}
@@ -50,8 +57,10 @@ export function Sidebar({ leagues }: SidebarProps) {
 				type="button"
 				onClick={() => setCompetitionsOpen((v) => !v)}
 				className={cn(
-					"px-4 py-5 flex items-center hover:opacity-80 transition-opacity",
-					!expanded && "px-2 justify-center",
+					"group flex items-center transition-transform hover:scale-110 cursor-pointer",
+					expanded
+						? "relative px-4 py-5"
+						: "absolute top-0 left-0 w-20 h-20 justify-center z-20",
 				)}
 				aria-expanded={competitionsOpen}
 				aria-label={t("competitions")}
@@ -59,11 +68,14 @@ export function Sidebar({ leagues }: SidebarProps) {
 				<Image
 					src={expanded ? "/logos/logo-large.png" : "/logos/logo-short.png"}
 					alt="Futbolytics"
-					width={expanded ? 160 : 32}
-					height={expanded ? 36 : 32}
+					width={expanded ? 160 : 128}
+					height={expanded ? 36 : 128}
 					className="object-contain"
 					priority
 				/>
+				{!expanded && (
+					<ChevronDown className="absolute -bottom-0.5 right-1 size-3 opacity-0 group-hover:opacity-100 transition-opacity text-sidebar-foreground/60" />
+				)}
 			</button>
 
 			{/* Competitions dropdown (when toggled) */}
