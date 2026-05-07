@@ -1,14 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-	ChevronDown,
-	ChevronLeft,
-	ChevronRight,
-	Home,
-	Settings,
-	Users,
-} from "lucide-react";
+import { ChevronDown, Home, Settings, Trophy, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,6 +10,14 @@ import { useState } from "react";
 import type { LeagueWithName } from "@/app/lib/data";
 import { cn } from "@/lib/utils";
 import { ColorPicker } from "./color-picker";
+
+function countryCodeToFlag(code: string): string {
+	return code
+		.toUpperCase()
+		.split("")
+		.map((c) => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65))
+		.join("");
+}
 
 interface SidebarProps {
 	leagues: LeagueWithName[];
@@ -28,42 +29,28 @@ export function Sidebar({ leagues }: SidebarProps) {
 	const pathname = usePathname();
 	const [expanded, setExpanded] = useState(true);
 	const [settingsOpen, setSettingsOpen] = useState(false);
-	const [competitionsOpen, setCompetitionsOpen] = useState(false);
+	const [leaguesOpen, setLeaguesOpen] = useState(false);
 
 	return (
 		<motion.aside
 			animate={{ width: expanded ? 256 : 80 }}
 			transition={{ duration: 0.3, ease: "easeInOut" }}
 			className={cn(
-				"relative flex-col h-screen bg-sidebar shrink-0 overflow-hidden hidden lg:flex",
+				"relative flex-col h-screen bg-sidebar shrink-0 hidden lg:flex",
 			)}
 		>
-			{/* Toggle */}
+			{/* Logo — click to collapse/expand */}
 			<button
 				type="button"
 				onClick={() => setExpanded((v) => !v)}
-				className="absolute -right-3 top-6 size-6 rounded-full bg-card border border-border shadow-sm flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors z-10"
-				aria-label={expanded ? "Colapsar sidebar" : "Expandir sidebar"}
-			>
-				{expanded ? (
-					<ChevronLeft className="size-3" />
-				) : (
-					<ChevronRight className="size-3" />
-				)}
-			</button>
-
-			{/* Logo — clickable to toggle competitions */}
-			<button
-				type="button"
-				onClick={() => setCompetitionsOpen((v) => !v)}
 				className={cn(
 					"group flex items-center transition-transform hover:scale-110 cursor-pointer",
 					expanded
 						? "relative px-4 py-5"
 						: "absolute top-0 left-0 w-20 h-20 justify-center z-20",
 				)}
-				aria-expanded={competitionsOpen}
-				aria-label={t("competitions")}
+				aria-label={expanded ? "Colapsar sidebar" : "Expandir sidebar"}
+				title={expanded ? "Colapsar" : "Expandir"}
 			>
 				<Image
 					src={expanded ? "/logos/logo-large.png" : "/logos/logo-short.png"}
@@ -73,43 +60,7 @@ export function Sidebar({ leagues }: SidebarProps) {
 					className="object-contain"
 					priority
 				/>
-				{!expanded && (
-					<ChevronDown className="absolute -bottom-0.5 right-1 size-3 opacity-0 group-hover:opacity-100 transition-opacity text-sidebar-foreground/60" />
-				)}
 			</button>
-
-			{/* Competitions dropdown (when toggled) */}
-			{competitionsOpen && (
-				<div className="px-2 pb-2 space-y-0.5">
-					{leagues.map((league) => (
-						<Link
-							key={league.id}
-							href={`/${league.slug}`}
-							className={cn(
-								"flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all duration-200",
-								"text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
-								pathname === `/${league.slug}` &&
-									"bg-sidebar-primary/20 text-sidebar-primary font-bold",
-								!expanded && "justify-center px-2",
-							)}
-							title={!expanded ? league.name : undefined}
-						>
-							{league.logo_url ? (
-								<Image
-									src={league.logo_url}
-									width={20}
-									height={20}
-									alt={league.name}
-									className="object-contain shrink-0"
-								/>
-							) : (
-								<div className="size-5 shrink-0 rounded-full bg-sidebar-accent" />
-							)}
-							{expanded && <span className="truncate">{league.name}</span>}
-						</Link>
-					))}
-				</div>
-			)}
 
 			{/* Nav items */}
 			<nav
@@ -153,6 +104,70 @@ export function Sidebar({ leagues }: SidebarProps) {
 						<span className="absolute right-1.5 top-1/2 -translate-y-1/2 size-2 rounded-full bg-primary-foreground" />
 					)}
 				</Link>
+
+				{/* Competencias */}
+				<button
+					type="button"
+					onClick={() => setLeaguesOpen((v) => !v)}
+					className={cn(
+						"flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 w-full",
+						"text-sidebar-foreground/80 hover:bg-sidebar-accent/50",
+						leaguesOpen &&
+							"bg-sidebar-accent/80 text-sidebar-accent-foreground",
+						!expanded && "justify-center",
+					)}
+					title={!expanded ? t("competitions") : undefined}
+				>
+					<Trophy className="size-[18px] shrink-0" />
+					{expanded && (
+						<>
+							<span className="truncate flex-1 text-left">
+								{t("competitions")}
+							</span>
+							<ChevronDown
+								className={cn(
+									"size-4 shrink-0 transition-transform duration-200",
+									leaguesOpen && "rotate-180",
+								)}
+							/>
+						</>
+					)}
+				</button>
+
+				{/* Competencias submenu */}
+				{leaguesOpen && expanded && (
+					<motion.div
+						initial={{ height: 0, opacity: 0 }}
+						animate={{ height: "auto", opacity: 1 }}
+						exit={{ height: 0, opacity: 0 }}
+						transition={{ duration: 0.2 }}
+						className="overflow-hidden"
+					>
+						<div className="ml-4 pl-2 border-l border-sidebar-accent/50 space-y-0.5 py-1">
+							{leagues.map((league) => (
+								<Link
+									key={league.id}
+									href={`/${league.slug}`}
+									className={cn(
+										"flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all duration-200",
+										"text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50",
+										pathname === `/${league.slug}` &&
+											"bg-sidebar-primary/20 text-sidebar-primary font-bold",
+									)}
+								>
+									<span
+										className="text-base shrink-0"
+										role="img"
+										aria-label={league.name}
+									>
+										{countryCodeToFlag(league.country_code)}
+									</span>
+									<span className="truncate">{league.name}</span>
+								</Link>
+							))}
+						</div>
+					</motion.div>
+				)}
 			</nav>
 
 			{/* Settings + ColorPicker */}
