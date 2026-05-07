@@ -6,7 +6,7 @@ import { Sidebar } from "@/app/components/sidebar";
 import { StandingsCard } from "@/app/components/standings-card";
 import { StatsOverview } from "@/app/components/stats-overview";
 import { TopScorers } from "@/app/components/top-scorers";
-import { getLeader } from "@/app/lib/data";
+import { getAllLeagues, getLeader } from "@/app/lib/data";
 import { routing } from "@/lib/i18n";
 
 export const dynamic = "force-static";
@@ -16,11 +16,11 @@ export function generateStaticParams() {
 }
 
 export default async function DashboardPage() {
-	const leader = await getLeader();
+	const [leader, leagues] = await Promise.all([getLeader(), getAllLeagues()]);
 
 	return (
 		<div className="flex h-screen bg-background">
-			<Sidebar />
+			<Sidebar leagues={leagues} />
 			<main className="flex-1 flex flex-col overflow-hidden">
 				<Header />
 				<LiveTicker />
