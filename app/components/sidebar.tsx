@@ -112,7 +112,12 @@ export function Sidebar({ leagues }: SidebarProps) {
 			)}
 
 			{/* Nav items */}
-			<nav className="flex-1 px-2 py-2 space-y-1 overflow-y-auto">
+			<nav
+				className={cn(
+					"flex-1 px-2 py-2 space-y-1 overflow-y-auto",
+					!expanded && "mt-20",
+				)}
+			>
 				{/* Home */}
 				<Link
 					href="/"
