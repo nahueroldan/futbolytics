@@ -1,5 +1,5 @@
 // ============================================================================
-// futbolytics — TypeScript types derived from lib/schema.sql
+// futbolytics — TypeScript types of the database schema (source of truth: db/migrations)
 // Keep in sync with the database schema.
 // ============================================================================
 

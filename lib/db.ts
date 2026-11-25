@@ -14,16 +14,12 @@ export interface DbError extends Error {
 export interface QueryResult<T> {
 	data: T[] | null;
 	error: DbError | null;
-	count?: number;
 }
 
 export interface SingleResult<T> {
 	data: T | null;
 	error: DbError | null;
 }
-
-/** Error code returned by `queryOne` when no row matches (same as PostgREST). */
-export const NOT_FOUND_CODE = "PGRST116";
 
 const TIMESTAMPTZ_OID = 1184;
 const TIMESTAMP_OID = 1114;
@@ -107,44 +103,7 @@ export async function queryOne<T = Record<string, unknown>>(
 				? "Multiple rows returned, expected a single row"
 				: "No rows found",
 		);
-		err.code = NOT_FOUND_CODE;
 		return { data: null, error: err };
 	}
 	return { data: data[0], error: null };
-}
-
-/**
- * Run a data query plus a separate `COUNT(*)` query (first column of the first
- * row) and return `{ data, error, count }`.
- */
-export async function queryPaged<T = Record<string, unknown>>(
-	dataSql: string,
-	dataParams: unknown[],
-	countSql: string,
-	countParams: unknown[],
-): Promise<QueryResult<T>> {
-	const [rows, total] = await Promise.all([
-		query<T>(dataSql, dataParams),
-		query<{ count: string }>(countSql, countParams),
-	]);
-	if (rows.error) return { data: null, error: rows.error };
-	if (total.error) return { data: null, error: total.error };
-	return {
-		data: rows.data,
-		error: null,
-		count: Number(total.data?.[0]?.count ?? 0),
-	};
-}
-
-/**
- * SQL fragment building a JSON object from a joined (nullable) table alias,
- * or NULL when the LEFT JOIN found nothing. Only pass static identifiers.
- */
-export function jsonObject(
-	alias: string,
-	columns: string[],
-	key = "id",
-): string {
-	const pairs = columns.map((c) => `'${c}', ${alias}.${c}`).join(", ");
-	return `CASE WHEN ${alias}.${key} IS NULL THEN NULL ELSE json_build_object(${pairs}) END`;
 }

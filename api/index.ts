@@ -14,7 +14,10 @@ function safeEqual(a: string, b: string): boolean {
 
 app.get("/health", async (c) => {
 	const { error } = await query("select 1");
-	return c.json({ status: "ok", db: error ? "down" : "up" });
+	// 503 si la base esta caida: los monitores y el balanceador lo ven como fallo.
+	return error
+		? c.json({ status: "error", db: "down" }, 503)
+		: c.json({ status: "ok", db: "up" });
 });
 
 app.post("/revalidate", (c) => {

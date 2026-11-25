@@ -27,9 +27,9 @@ describe("GET /api/health", () => {
 			error: new Error("connect ECONNREFUSED postgres://user:secret@host/db"),
 		});
 		const res = await app.request("/api/health");
-		expect(res.status).toBe(200);
+		expect(res.status).toBe(503);
 		const text = await res.text();
-		expect(JSON.parse(text)).toEqual({ status: "ok", db: "down" });
+		expect(JSON.parse(text)).toEqual({ status: "error", db: "down" });
 		expect(text).not.toContain("secret");
 	});
 });

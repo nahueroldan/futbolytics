@@ -45,7 +45,6 @@ futbolytics/
 │   └── legacy-supabase-migrations/  # Historial previo (solo referencia)
 ├── lib/
 │   ├── db.ts                  # Pool de Postgres (Neon) + helpers de query
-│   ├── schema.sql             # OBSOLETO: ver db/migrations
 │   └── types.ts               # Tipos TypeScript del schema
 ├── scripts/
 │   ├── pipeline/              # Sync: sources/ (promiedos, espn), lib/http, write, reconcile, run
@@ -108,7 +107,7 @@ No hay API REST pública. Solo existen dos endpoints operativos (Hono):
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| `GET` | `/api/health` | `{ "status": "ok", "db": "up" \| "down" }` (hace `select 1`) |
+| `GET` | `/api/health` | `200 { "status": "ok", "db": "up" }` o `503 { "status": "error", "db": "down" }` (hace `select 1`) |
 | `POST` | `/api/revalidate` | Requiere header `x-revalidate-secret` = `REVALIDATE_SECRET`; revalida `/` (layout). 401 si falta o no coincide |
 
 ## 🔄 Pipeline de datos
@@ -120,15 +119,15 @@ npm run db:seed:mappings          # equipos + mappings desde db/seeds/team_mappi
 npm run sync -- --mode=results    # consulta la DB primero; sin partidos recientes ni pendientes no hace requests
 npm run sync -- --mode=full       # Promiedos + ESPN (verificacion) + reconciliacion de standings
 npm run sync -- --mode=backfill   # carga completa de la temporada actual
-npm run test:integration          # tests contra Postgres real en un schema temporal test_<random>
+TEST_DATABASE_URL=postgres://... npm run test:integration   # Postgres real, schema temporal test_<random>; sin la variable se omiten
 ```
 
-- **Fuentes**: Promiedos (primaria) y ESPN (secundaria), ambas endpoints no oficiales. Si Promiedos falla o no valida, ESPN solo actualiza estado/score de partidos que ya existen, nunca crea partidos (excepcion explicita para la carga inicial: `--espn-bootstrap` en `backfill`).
+- **Fuentes**: Promiedos y ESPN, ambas endpoints no oficiales. Promiedos es primaria cuando esta activa y entrega (>= 80% de partidos con equipos mapeados); si falla, ESPN actualiza partidos existentes (horario, fecha, estado, score) pero no crea (en `full`, un partido nuevo sin crear termina con exit 2). Con `SOURCE_PROMIEDOS_ENABLED=false` o si Promiedos no entrega en 3 corridas seguidas, ESPN es primaria completa (crea y reprograma). Excepcion `--espn-bootstrap` (solo `backfill`, input `bootstrap` del workflow): ESPN crea partidos aunque Promiedos siga activo, para la carga inicial. ESPN no informa la fecha: se deriva (primera fecha libre para ambos equipos, 16 fechas de 15 partidos por fase de zonas).
 - **Equipos**: se resuelven solo por `source_mappings`. Un equipo sin mapping no se crea: queda en `data_quality_issues` (`unmapped_team`) y el partido se omite.
 - **Escritura**: una transaccion todo-o-nada por snapshot, sin fetch adentro. Un error SQL hace ROLLBACK y deja `sync_log` en `failed`.
 - **Reconciliacion**: puntos y PJ derivados de `fixtures` vs la tabla de la fuente; diferencias van a `data_quality_issues` (`standings_mismatch`) y el job sale con codigo 2.
 - **Fallos de schema**: estado `schema_error`, el payload crudo se guarda en `sync-artifacts/` (ignorado por git) y los primeros issues en `sync_log.warnings`.
-- **Kill switches**: `SOURCE_PROMIEDOS_ENABLED=false` / `SOURCE_ESPN_ENABLED=false`.
+- **Kill switch**: `SOURCE_PROMIEDOS_ENABLED=false` (en `sync.yml` esta en `false` hasta que haya mappings de Promiedos).
 - **Automatizacion**: `.github/workflows/sync.yml` (cron `results` cada 2 h, `full` diario; si falla sube el artefacto y abre/comenta un issue `data-alert`). Variables: secret `DATABASE_URL_MAIN_UNPOOLED`, `REVALIDATE_SECRET` y la variable de repo `SITE_URL` (si faltan, la revalidacion se omite).
 
 ### Politica de uso de fuentes

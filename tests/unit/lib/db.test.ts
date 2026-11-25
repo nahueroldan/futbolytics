@@ -105,20 +105,20 @@ describe("lib/db", () => {
 			});
 		});
 
-		it("returns a PGRST116 error when there is no row", async () => {
+		it("returns an error when there is no row", async () => {
 			queryMock.mockResolvedValue({ rows: [] });
 			const { queryOne } = await loadDb();
 			const result = await queryOne("SELECT 1");
 			expect(result.data).toBeNull();
-			expect(result.error?.code).toBe("PGRST116");
+			expect(result.error?.message).toBe("No rows found");
 		});
 
-		it("returns a PGRST116 error when there are several rows", async () => {
+		it("returns an error when there are several rows", async () => {
 			queryMock.mockResolvedValue({ rows: [{ id: 1 }, { id: 2 }] });
 			const { queryOne } = await loadDb();
 			const result = await queryOne("SELECT 1");
 			expect(result.data).toBeNull();
-			expect(result.error?.code).toBe("PGRST116");
+			expect(result.error?.message).toMatch(/Multiple rows/);
 		});
 
 		it("propagates query errors", async () => {
@@ -127,36 +127,6 @@ describe("lib/db", () => {
 			const result = await queryOne("SELECT 1");
 			expect(result.error?.message).toBe("db down");
 			expect(result.error?.code).toBeUndefined();
-		});
-	});
-
-	describe("queryPaged", () => {
-		it("returns rows plus a numeric count", async () => {
-			queryMock
-				.mockResolvedValueOnce({ rows: [{ id: 1 }] })
-				.mockResolvedValueOnce({ rows: [{ count: "42" }] });
-			const { queryPaged } = await loadDb();
-			const result = await queryPaged("SELECT *", [], "SELECT COUNT(*)", []);
-			expect(result).toEqual({ data: [{ id: 1 }], error: null, count: 42 });
-		});
-
-		it("returns the error when a query fails", async () => {
-			queryMock
-				.mockResolvedValueOnce({ rows: [] })
-				.mockRejectedValueOnce(new Error("count failed"));
-			const { queryPaged } = await loadDb();
-			const result = await queryPaged("SELECT *", [], "SELECT COUNT(*)", []);
-			expect(result.data).toBeNull();
-			expect(result.error?.message).toBe("count failed");
-		});
-	});
-
-	describe("jsonObject", () => {
-		it("builds a nullable json_build_object fragment", async () => {
-			const { jsonObject } = await loadDb();
-			expect(jsonObject("t", ["id", "name"])).toBe(
-				"CASE WHEN t.id IS NULL THEN NULL ELSE json_build_object('id', t.id, 'name', t.name) END",
-			);
 		});
 	});
 });
