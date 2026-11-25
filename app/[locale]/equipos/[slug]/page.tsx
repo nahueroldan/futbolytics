@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { type Column, DataTable } from "@/components/data-table";
+import { FavoriteButton } from "@/components/favorite-button";
 import { FormStrip } from "@/components/form-strip";
 import { MatchRow } from "@/components/match-row";
 import { PageHeader } from "@/components/page-header";
@@ -144,6 +145,9 @@ export default async function TeamPage({ params }: Props) {
 				}
 				syncedAt={syncedAt}
 			>
+				<div className="mt-4">
+					<FavoriteButton slug={team.slug} name={team.name} showLabel />
+				</div>
 				<ul className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
 					{zone ? (
 						<li>
