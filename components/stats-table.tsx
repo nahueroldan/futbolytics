@@ -130,6 +130,7 @@ export function StatsTable({
 					className="flex min-h-11 items-center gap-2 font-semibold hover:underline"
 				>
 					<TeamBadge
+						slug={r.team.slug}
 						name={r.team.name}
 						shortCode={r.team.shortCode}
 						size="sm"

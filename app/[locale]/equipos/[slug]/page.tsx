@@ -139,7 +139,12 @@ export default async function TeamPage({ params }: Props) {
 			<PageHeader
 				title={
 					<span className="flex items-center gap-4">
-						<TeamBadge name={team.name} shortCode={team.shortCode} size="lg" />
+						<TeamBadge
+							slug={team.slug}
+							name={team.name}
+							shortCode={team.shortCode}
+							size="lg"
+						/>
 						<span>{team.name}</span>
 					</span>
 				}

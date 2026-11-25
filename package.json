@@ -21,7 +21,9 @@
 		"db:status": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema status",
 		"db:seed": "tsx scripts/seed.ts && tsx scripts/seed-mappings.ts",
 		"db:seed:mappings": "tsx scripts/seed-mappings.ts",
-		"test:integration": "vitest run --config vitest.integration.config.ts"
+		"test:integration": "vitest run --config vitest.integration.config.ts",
+		"crests:build": "tsx scripts/crests/build-crests.ts",
+		"crests:colors": "tsx scripts/crests/extract-colors.ts"
 	},
 	"lint-staged": {
 		"*.{ts,tsx,js,jsx}": [
@@ -56,6 +58,7 @@
 		"husky": "^9.1.7",
 		"lint-staged": "^16.4.0",
 		"playwright": "^1.59.1",
+		"sharp": "^0.35.5",
 		"tsx": "^4.23.15",
 		"typescript": "^5.8.0",
 		"vitest": "^4.1.5"

@@ -54,6 +54,7 @@ export default async function TeamsPage({ params }: Props) {
 									className="flex min-h-20 min-w-0 flex-1 items-center gap-4 px-4 py-3 no-underline hover:bg-paper"
 								>
 									<TeamBadge
+										slug={team.slug}
 										name={team.name}
 										shortCode={team.shortCode}
 										size="md"

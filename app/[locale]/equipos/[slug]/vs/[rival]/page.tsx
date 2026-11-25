@@ -71,14 +71,24 @@ export default async function HeadToHeadPage({ params }: Props) {
 						href={`/equipos/${a.slug}`}
 						className="flex items-center gap-2 font-semibold underline"
 					>
-						<TeamBadge name={a.name} shortCode={a.shortCode} size="sm" />
+						<TeamBadge
+							slug={a.slug}
+							name={a.name}
+							shortCode={a.shortCode}
+							size="sm"
+						/>
 						{a.name}
 					</Link>
 					<Link
 						href={`/equipos/${b.slug}`}
 						className="flex items-center gap-2 font-semibold underline"
 					>
-						<TeamBadge name={b.name} shortCode={b.shortCode} size="sm" />
+						<TeamBadge
+							slug={b.slug}
+							name={b.name}
+							shortCode={b.shortCode}
+							size="sm"
+						/>
 						{b.name}
 					</Link>
 				</p>

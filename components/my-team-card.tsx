@@ -47,7 +47,12 @@ export function MyTeamCard({
 				</button>
 			</div>
 			<div className="mt-3 flex items-center gap-4">
-				<TeamBadge name={team.name} shortCode={team.shortCode} size="lg" />
+				<TeamBadge
+					slug={team.slug}
+					name={team.name}
+					shortCode={team.shortCode}
+					size="lg"
+				/>
 				<Link
 					href={`/equipos/${team.slug}`}
 					className="display text-4xl no-underline hover:underline sm:text-5xl"

@@ -56,3 +56,12 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 - HTTP: User-Agent honesto, nada de `Origin`/`Referer`/`x-ver` falsos. Si una fuente exige headers de otro cliente, se deja el error y se reporta.
 - Tests: unitarios en `tests/unit/pipeline` (capturas en `tests/fixtures/sources`); integracion en `tests/integration/*.int.ts` con `npm run test:integration` (schema temporal en `DATABASE_URL_UNPOOLED`, no corre en `npm run test`).
 - Workflow: `.github/workflows/sync.yml`. Atribucion: "Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación."
+
+## Escudos
+
+- Procedencia: sitio oficial de la Liga Profesional (https://www.ligaprofesional.ar/clubes/<club>/), descargados el 2026-11-25 con `robots.txt` respetado. Mapeo manual slug -> URL en `db/seeds/crest_sources.json` (nunca por substring). Promiedos es la segunda opción si la oficial falla.
+- Los escudos son propiedad de sus clubes; se usan solo para identificar equipos en un sitio no comercial. No los uses en otro contexto ni los edites.
+- Regenerar: `npm run crests:build` (cortesía: User-Agent `FutbolyticsBot/1.0`, >= 2 s entre requests por host, `robots.txt` primero, sin reintentos ante 403/429; originales fuera del repo en `CRESTS_SRC_DIR`) y `npm run crests:colors` (overrides manuales documentados en `scripts/crests/extract-colors.ts`). `sharp` es devDependency solo para estos scripts.
+- Código: `components/team-badge.tsx` (requiere `slug`; sin archivo cae al escudo de iniciales), `lib/teams/` (`getTeamColors(slug)`, `getCrestSrc(slug)`, funciones puras en `color-utils.ts`).
+- Baja: el contacto son los issues del repo. Para retirar un escudo: borrar `public/crests/<slug>.webp` y su entrada en `crest_sources.json`, correr `npm run crests:colors`.
+

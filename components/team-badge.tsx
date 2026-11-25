@@ -1,4 +1,5 @@
 import { initialsOf } from "@/lib/analytics/matches";
+import { getCrestSrc } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
@@ -7,21 +8,48 @@ const SIZES = {
 	lg: "size-20 text-xl",
 } as const;
 
+/** Lado en px de cada tamano (size-6/8/20): width/height fijos evitan layout shift. */
+const PIXELS = { sm: 24, md: 32, lg: 80 } as const;
+
 /**
- * Escudo generico con las iniciales del equipo. No usamos escudos reales:
- * falta resolver su licencia y origen (ver metodologia / reporte).
+ * Escudo del equipo. Si tenemos el archivo en public/crests/<slug>.webp lo
+ * muestra; si falta (o no se pasa slug) cae al escudo generico con iniciales.
+ * El alt va vacio porque el nombre del equipo siempre se muestra al lado y el
+ * badge es decorativo (aria-hidden).
  */
 export function TeamBadge({
+	slug,
 	name,
 	shortCode,
 	size = "md",
 	className,
 }: {
+	slug?: string | null;
 	name: string;
 	shortCode?: string | null;
 	size?: keyof typeof SIZES;
 	className?: string;
 }) {
+	const crest = getCrestSrc(slug);
+	if (crest) {
+		return (
+			<span
+				aria-hidden="true"
+				className={cn("inline-flex shrink-0", SIZES[size], className)}
+			>
+				{/* biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public */}
+				<img
+					src={crest}
+					alt=""
+					width={PIXELS[size]}
+					height={PIXELS[size]}
+					loading="lazy"
+					decoding="async"
+					className="size-full object-contain"
+				/>
+			</span>
+		);
+	}
 	return (
 		<span
 			aria-hidden="true"
