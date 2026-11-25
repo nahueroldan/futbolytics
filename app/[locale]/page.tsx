@@ -4,12 +4,16 @@ import { EmptyState } from "@/components/empty-state";
 import { FreshnessBadge } from "@/components/freshness-badge";
 import { KpiCard } from "@/components/kpi-card";
 import { MatchRow } from "@/components/match-row";
+import { MyTeamCard } from "@/components/my-team-card";
 import { StandingsTable } from "@/components/standings-table";
+import { buildTeamSummaries } from "@/lib/analytics/summaries";
 import {
 	getAnnualStandings,
 	getLastSuccessfulSync,
 	getRecentResults,
 	getSeasonContext,
+	getSeasonMatches,
+	getTeams,
 	getUpcomingMatches,
 	getZoneStandings,
 	zoneNames,
@@ -33,14 +37,18 @@ export default async function HomePage({ params }: Props) {
 	const t = await getTranslations("Home");
 	const tPhase = await getTranslations("Phase");
 
-	const [ctx, zones, annual, recent, upcoming, syncedAt] = await Promise.all([
-		getSeasonContext(),
-		getZoneStandings(),
-		getAnnualStandings(),
-		getRecentResults(6),
-		getUpcomingMatches(6),
-		getLastSuccessfulSync(),
-	]);
+	const [ctx, zones, annual, recent, upcoming, syncedAt, teams, seasonMatches] =
+		await Promise.all([
+			getSeasonContext(),
+			getZoneStandings(),
+			getAnnualStandings(),
+			getRecentResults(6),
+			getUpcomingMatches(6),
+			getLastSuccessfulSync(),
+			getTeams(),
+			getSeasonMatches(),
+		]);
+	const summaries = buildTeamSummaries(teams, zones, annual, seasonMatches);
 
 	if (!ctx || (zones.length === 0 && annual.length === 0)) {
 		return (
@@ -70,6 +78,8 @@ export default async function HomePage({ params }: Props) {
 					</p>
 				</div>
 			</section>
+
+			<MyTeamCard summaries={summaries} />
 
 			<section aria-labelledby="kpis" className="space-y-4">
 				<h2 id="kpis" className="sr-only">

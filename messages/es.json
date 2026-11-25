@@ -19,7 +19,10 @@
 		"simuladorTitle": "Simulador de la tabla",
 		"simuladorDescription": "El simulador todavía está en construcción: estamos verificando el reglamento oficial.",
 		"methodologyTitle": "Metodología, fuentes y atribución",
-		"methodologyDescription": "De dónde salen los datos, cómo calculamos puntos, tablas y forma, cada cuánto se actualiza y cómo pedir una baja."
+		"methodologyDescription": "De dónde salen los datos, cómo calculamos puntos, tablas y forma, cada cuánto se actualiza y cómo pedir una baja.",
+		"fixtureDayTitle": "Fixture por día",
+		"fixtureDayDescription": "Todos los partidos de la Liga Profesional de un día, agrupados por fase, con navegación al día anterior y siguiente.",
+		"fixtureDayPageTitle": "Fixture del {day}"
 	},
 	"Nav": {
 		"label": "Principal",
@@ -131,7 +134,28 @@
 		"round": "Fecha {n}",
 		"phasesLabel": "Elegir fase",
 		"stagesLabel": "Elegir instancia",
-		"roundsLabel": "Elegir fecha"
+		"roundsLabel": "Elegir fecha",
+		"viewLabel": "Vista del fixture",
+		"viewRound": "Por fecha",
+		"viewDay": "Por día",
+		"dayNavLabel": "Navegar por día",
+		"prevDay": "Día anterior",
+		"nextDay": "Día siguiente",
+		"today": "Hoy",
+		"pickDay": "Elegir un día con partidos",
+		"dayNotFoundTitle": "No hay partidos ese día",
+		"dayNotFoundBody": "La fecha no existe o no tiene partidos en la temporada. Probá con el día de hoy o elegí otro día con partidos.",
+		"goToday": "Ir al día de hoy",
+		"redirecting": "Buscando el día de hoy…",
+		"redirectFallback": "Ver el día más cercano",
+		"filterLabel": "Filtrar por estado",
+		"filter": {
+			"all": "Todos",
+			"upcoming": "Próximos",
+			"finished": "Finalizados"
+		},
+		"filterEmpty": "No hay partidos con este filtro.",
+		"groupCount": "{n, plural, one {# partido} other {# partidos}}"
 	},
 	"Phase": {
 		"apertura": "Apertura, fase de zonas",
@@ -256,5 +280,26 @@
 				"Si sos un club o una fuente y querés que quitemos algo, corregir un dato o consultarnos, escribinos abriendo un issue en el repositorio de GitHub:"
 			]
 		}
+	},
+	"Favorite": {
+		"toggle": "Marcar {team} como mi equipo",
+		"mark": "Mi equipo",
+		"isMine": "Es mi equipo",
+		"matchBadge": "Mi equipo"
+	},
+	"MyTeam": {
+		"title": "Mi equipo",
+		"remove": "Quitar de favoritos",
+		"next": "Próximo partido",
+		"nextHome": "Local vs. {rival}",
+		"nextAway": "Visitante en {rival}",
+		"noNext": "Sin partido programado",
+		"noZone": "Zona"
+	},
+	"Theme": {
+		"system": "Sistema",
+		"light": "Claro",
+		"dark": "Oscuro",
+		"change": "Tema: {current}. Cambiar a {next}"
 	}
 }

@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import type { StandingRow } from "@/lib/data/types";
 import { Link } from "@/lib/i18n";
 import { type Column, DataTable } from "./data-table";
+import { FavoriteMark } from "./favorite-mark";
 import { FormStrip } from "./form-strip";
 import { TeamBadge } from "./team-badge";
 
@@ -62,6 +63,7 @@ export function StandingsTable({
 						size="sm"
 					/>
 					<span className="truncate">{r.team.name}</span>
+					<FavoriteMark slug={r.team.slug} />
 				</Link>
 			),
 		},
@@ -142,6 +144,7 @@ export function StandingsTable({
 			columns={columns}
 			rows={rows}
 			rowKey={(r) => r.team.id}
+			rowTeam={(r) => r.team.slug}
 			rowTone={(r) =>
 				qualifiers !== null && r.position <= qualifiers ? "playoff" : null
 			}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
+import { FavoriteButton } from "@/components/favorite-button";
 import { PageHeader } from "@/components/page-header";
 import { TeamBadge } from "@/components/team-badge";
 import {
@@ -47,10 +48,10 @@ export default async function TeamsPage({ params }: Props) {
 						const zone = zones.find((r) => r.team.id === team.id);
 						const ann = annual.find((r) => r.team.id === team.id);
 						return (
-							<li key={team.id} className="bg-surface">
+							<li key={team.id} className="flex items-center bg-surface pr-2">
 								<Link
 									href={`/equipos/${team.slug}`}
-									className="flex min-h-20 items-center gap-4 px-4 py-3 no-underline hover:bg-paper"
+									className="flex min-h-20 min-w-0 flex-1 items-center gap-4 px-4 py-3 no-underline hover:bg-paper"
 								>
 									<TeamBadge
 										name={team.name}
@@ -81,6 +82,7 @@ export default async function TeamsPage({ params }: Props) {
 										</span>
 									) : null}
 								</Link>
+								<FavoriteButton slug={team.slug} name={team.name} />
 							</li>
 						);
 					})}

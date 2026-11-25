@@ -102,6 +102,49 @@ export async function getRoundMatches(
 	return (data ?? []).map(map);
 }
 
+const TZ_SQL = "America/Argentina/Buenos_Aires";
+
+/** Dias (YYYY-MM-DD, hora de Argentina) con al menos un partido, ascendente. */
+export const getFixtureDays = cache(async (): Promise<string[]> => {
+	const ctx = await getSeasonContext();
+	if (!ctx) return [];
+	const { data } = await query<{ day: string }>(
+		`SELECT DISTINCT to_char(f.match_date AT TIME ZONE '${TZ_SQL}', 'YYYY-MM-DD') AS day
+		   FROM fixtures f
+		  WHERE f.season_id = $1
+		  ORDER BY day`,
+		[ctx.season.id],
+	);
+	return (data ?? []).map((r) => r.day);
+});
+
+/** Partidos de un dia (hora de Argentina), de todas las fases. */
+export async function getDayMatches(day: string): Promise<Match[]> {
+	const ctx = await getSeasonContext();
+	if (!ctx) return [];
+	const { data } = await query<Raw>(
+		`${SELECT}
+		  WHERE f.season_id = $1
+		    AND (f.match_date AT TIME ZONE '${TZ_SQL}')::date = $2::date
+		  ORDER BY f.match_date, h.name`,
+		[ctx.season.id, day],
+	);
+	return (data ?? []).map(map);
+}
+
+/** Todos los partidos de la temporada vigente (para resumenes de equipos). */
+export const getSeasonMatches = cache(async (): Promise<Match[]> => {
+	const ctx = await getSeasonContext();
+	if (!ctx) return [];
+	const { data } = await query<Raw>(
+		`${SELECT}
+		  WHERE f.season_id = $1
+		  ORDER BY f.match_date`,
+		[ctx.season.id],
+	);
+	return (data ?? []).map(map);
+});
+
 /** Ultimos resultados de la temporada, del mas reciente al mas viejo. */
 export async function getRecentResults(limit: number): Promise<Match[]> {
 	const ctx = await getSeasonContext();

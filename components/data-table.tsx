@@ -1,6 +1,7 @@
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: region con scroll horizontal, accesible por teclado
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { FavoriteRow } from "./favorite-mark";
 
 export interface Column<T> {
 	key: string;
@@ -40,6 +41,7 @@ export function DataTable<T>({
 	rowTone,
 	toneLabel,
 	separatorAfter,
+	rowTeam,
 }: {
 	caption: string;
 	columns: Column<T>[];
@@ -50,6 +52,8 @@ export function DataTable<T>({
 	toneLabel?: (tone: Exclude<RowTone, null>) => string;
 	/** Fila separadora con etiqueta visible despues de la fila indicada. */
 	separatorAfter?: (row: T, index: number) => string | null;
+	/** Slug del equipo de la fila: si es el favorito, la fila se destaca. */
+	rowTeam?: (row: T) => string | null;
 }) {
 	return (
 		<section
@@ -88,9 +92,13 @@ export function DataTable<T>({
 					{rows.map((row, i) => {
 						const tone = rowTone?.(row, i) ?? null;
 						const sep = separatorAfter?.(row, i) ?? null;
+						const teamSlug = rowTeam?.(row) ?? null;
 						return (
 							<RowGroup key={rowKey(row)} sep={sep} span={columns.length}>
-								<tr className={tone ? `tone-${tone}` : undefined}>
+								<FavoriteRow
+									slug={teamSlug}
+									className={tone ? `tone-${tone}` : undefined}
+								>
 									{columns.map((c, ci) => {
 										const Cell = c.rowHeader ? "th" : "td";
 										return (
@@ -113,7 +121,7 @@ export function DataTable<T>({
 											</Cell>
 										);
 									})}
-								</tr>
+								</FavoriteRow>
 							</RowGroup>
 						);
 					})}

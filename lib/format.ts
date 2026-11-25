@@ -49,3 +49,24 @@ export function formatStamp(iso: string, locale: string): string {
 		hour12: false,
 	}).format(new Date(iso));
 }
+
+/** Mediodia argentino (UTC-3, sin horario de verano) de una clave YYYY-MM-DD. */
+function dayKeyToDate(day: string): Date {
+	return new Date(`${day}T12:00:00-03:00`);
+}
+
+export function formatDayKeyShort(day: string, locale: string): string {
+	return formatShortDay(dayKeyToDate(day).toISOString(), locale);
+}
+
+export function formatDayKeyLong(day: string, locale: string): string {
+	return formatLongDay(dayKeyToDate(day).toISOString(), locale);
+}
+
+export function formatMonthOfDayKey(day: string, locale: string): string {
+	return new Intl.DateTimeFormat(intlLocale(locale), {
+		timeZone: TZ,
+		month: "long",
+		year: "numeric",
+	}).format(dayKeyToDate(day));
+}

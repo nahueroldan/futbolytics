@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
-import { MatchRow } from "@/components/match-row";
+import { FixtureList } from "@/components/fixture-list";
 import { PageHeader } from "@/components/page-header";
 import { PillNav } from "@/components/pill-nav";
 import { playoffStage } from "@/lib/analytics/matches";
@@ -12,6 +12,7 @@ import {
 	getRoundMatches,
 	getSeasonContext,
 } from "@/lib/data";
+import { fixtureViewItems } from "@/lib/fixture/views";
 import { dayKey, formatLongDay } from "@/lib/format";
 import { routing } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
@@ -97,6 +98,10 @@ export default async function FixturePage({ params }: Props) {
 		<>
 			<PageHeader title={t("title")} lead={t("lead")} syncedAt={syncedAt} />
 			<div className="space-y-5">
+				<PillNav
+					label={t("viewLabel")}
+					items={fixtureViewItems("round", t("viewRound"), t("viewDay"))}
+				/>
 				<PillNav label={t("phasesLabel")} items={phaseItems} />
 				<PillNav
 					label={isPlayoff ? t("stagesLabel") : t("roundsLabel")}
@@ -109,18 +114,13 @@ export default async function FixturePage({ params }: Props) {
 				{matches.length === 0 ? (
 					<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 				) : (
-					[...groups].map(([k, list]) => (
-						<section key={k} aria-label={formatLongDay(list[0].date, locale)}>
-							<h3 className="mt-6 text-sm block font-bold text-muted first-letter:uppercase">
-								{formatLongDay(list[0].date, locale)}
-							</h3>
-							<ul>
-								{list.map((m) => (
-									<MatchRow key={m.id} match={m} />
-								))}
-							</ul>
-						</section>
-					))
+					<FixtureList
+						groups={[...groups].map(([k, list]) => ({
+							key: k,
+							title: formatLongDay(list[0].date, locale),
+							matches: list.map((match) => ({ match })),
+						}))}
+					/>
 				)}
 			</div>
 		</>
