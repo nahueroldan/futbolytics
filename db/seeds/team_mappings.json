@@ -1,0 +1,215 @@
+{
+	"_comment": "Equipos de la Liga Profesional 2026. espnId verificado contra el scoreboard y standings de ESPN. promiedosId: null hasta poder leer el endpoint de Promiedos (hoy responde {} sin los headers del sitio, que no falsificamos); completar a mano o con el script cuando haya una captura real.",
+	"teams": [
+		{
+			"slug": "boca-juniors",
+			"name": "Boca Juniors",
+			"shortCode": "BOC",
+			"espnId": "5",
+			"promiedosId": null
+		},
+		{
+			"slug": "estudiantes-de-la-plata",
+			"name": "Estudiantes de La Plata",
+			"shortCode": "EST",
+			"espnId": "8",
+			"promiedosId": null
+		},
+		{
+			"slug": "independiente",
+			"name": "Independiente",
+			"shortCode": "IND",
+			"espnId": "11",
+			"promiedosId": null
+		},
+		{
+			"slug": "lanus",
+			"name": "Lanús",
+			"shortCode": "LAN",
+			"espnId": "12",
+			"promiedosId": null
+		},
+		{
+			"slug": "newells-old-boys",
+			"name": "Newell's Old Boys",
+			"shortCode": "NOB",
+			"espnId": "14",
+			"promiedosId": null
+		},
+		{
+			"slug": "san-lorenzo",
+			"name": "San Lorenzo",
+			"shortCode": "SLO",
+			"espnId": "18",
+			"promiedosId": null
+		},
+		{
+			"slug": "talleres",
+			"name": "Talleres (Córdoba)",
+			"shortCode": "TAL",
+			"espnId": "19",
+			"promiedosId": null
+		},
+		{
+			"slug": "union",
+			"name": "Unión (Santa Fe)",
+			"shortCode": "UNI",
+			"espnId": "20",
+			"promiedosId": null
+		},
+		{
+			"slug": "velez-sarsfield",
+			"name": "Vélez Sarsfield",
+			"shortCode": "VEL",
+			"espnId": "21",
+			"promiedosId": null
+		},
+		{
+			"slug": "instituto",
+			"name": "Instituto (Córdoba)",
+			"shortCode": "IAC",
+			"espnId": "2975",
+			"promiedosId": null
+		},
+		{
+			"slug": "platense",
+			"name": "Platense",
+			"shortCode": "PLA",
+			"espnId": "7764",
+			"promiedosId": null
+		},
+		{
+			"slug": "defensa-y-justicia",
+			"name": "Defensa y Justicia",
+			"shortCode": "DYJ",
+			"espnId": "8950",
+			"promiedosId": null
+		},
+		{
+			"slug": "gimnasia-mendoza",
+			"name": "Gimnasia y Esgrima (Mendoza)",
+			"shortCode": "GME",
+			"espnId": "11972",
+			"promiedosId": null
+		},
+		{
+			"slug": "central-cordoba-sde",
+			"name": "Central Córdoba (Santiago del Estero)",
+			"shortCode": "CCO",
+			"espnId": "11989",
+			"promiedosId": null
+		},
+		{
+			"slug": "deportivo-riestra",
+			"name": "Deportivo Riestra",
+			"shortCode": "RIE",
+			"espnId": "17702",
+			"promiedosId": null
+		},
+		{
+			"slug": "argentinos-juniors",
+			"name": "Argentinos Juniors",
+			"shortCode": "ARG",
+			"espnId": "3",
+			"promiedosId": null
+		},
+		{
+			"slug": "belgrano",
+			"name": "Belgrano (Córdoba)",
+			"shortCode": "BEL",
+			"espnId": "4",
+			"promiedosId": null
+		},
+		{
+			"slug": "gimnasia-la-plata",
+			"name": "Gimnasia y Esgrima La Plata",
+			"shortCode": "GLP",
+			"espnId": "9",
+			"promiedosId": null
+		},
+		{
+			"slug": "huracan",
+			"name": "Huracán",
+			"shortCode": "HUR",
+			"espnId": "10",
+			"promiedosId": null
+		},
+		{
+			"slug": "racing-club",
+			"name": "Racing Club",
+			"shortCode": "RAC",
+			"espnId": "15",
+			"promiedosId": null
+		},
+		{
+			"slug": "river-plate",
+			"name": "River Plate",
+			"shortCode": "RIV",
+			"espnId": "16",
+			"promiedosId": null
+		},
+		{
+			"slug": "rosario-central",
+			"name": "Rosario Central",
+			"shortCode": "ROS",
+			"espnId": "17",
+			"promiedosId": null
+		},
+		{
+			"slug": "banfield",
+			"name": "Banfield",
+			"shortCode": "BAN",
+			"espnId": "235",
+			"promiedosId": null
+		},
+		{
+			"slug": "tigre",
+			"name": "Tigre",
+			"shortCode": "TIG",
+			"espnId": "7767",
+			"promiedosId": null
+		},
+		{
+			"slug": "aldosivi",
+			"name": "Aldosivi",
+			"shortCode": "ALD",
+			"espnId": "9739",
+			"promiedosId": null
+		},
+		{
+			"slug": "independiente-rivadavia",
+			"name": "Independiente Rivadavia",
+			"shortCode": "IRI",
+			"espnId": "9744",
+			"promiedosId": null
+		},
+		{
+			"slug": "atletico-tucuman",
+			"name": "Atlético Tucumán",
+			"shortCode": "ATU",
+			"espnId": "9785",
+			"promiedosId": null
+		},
+		{
+			"slug": "barracas-central",
+			"name": "Barracas Central",
+			"shortCode": "BAR",
+			"espnId": "10060",
+			"promiedosId": null
+		},
+		{
+			"slug": "sarmiento-junin",
+			"name": "Sarmiento (Junín)",
+			"shortCode": "SAR",
+			"espnId": "10158",
+			"promiedosId": null
+		},
+		{
+			"slug": "estudiantes-rio-cuarto",
+			"name": "Estudiantes (Río Cuarto)",
+			"shortCode": "ERC",
+			"espnId": "19685",
+			"promiedosId": null
+		}
+	]
+}

@@ -1,0 +1,109 @@
+{
+	"_nota": "SINTETICO: Promiedos respondio {} sin los headers del sitio, asi que no hay captura real. Este archivo sigue la forma que documentaba el pipeline viejo. start_time esta en hora local argentina (hipotesis H2), alineado con el kickoff UTC real de ESPN del River-Boca del 2026-11-01 (18:00Z).",
+	"TTL": 60,
+	"league": { "name": "Liga Profesional - Clausura", "id": "hc" },
+	"tables_groups": [
+		{
+			"name": "Zona A",
+			"table": {
+				"rows": [
+					{
+						"num": 1,
+						"values": [
+							{ "key": "Points", "value": "33" },
+							{ "key": "GamePlayed", "value": "16" },
+							{ "key": "GamesWon", "value": "10" },
+							{ "key": "GamesEven", "value": "3" },
+							{ "key": "GamesLost", "value": "3" },
+							{ "key": "Goals", "value": "19:7" }
+						],
+						"entity": {
+							"type": 1,
+							"object": {
+								"id": "pm-boca",
+								"name": "Boca Juniors",
+								"short_name": "Boca",
+								"url_name": "boca-juniors"
+							}
+						}
+					}
+				]
+			}
+		}
+	],
+	"games": {
+		"filters": [
+			{
+				"name": "Fecha 16",
+				"selected": true,
+				"games": [
+					{
+						"id": "pmg-1",
+						"winner": 1,
+						"teams": [
+							{
+								"id": "pm-boca",
+								"name": "Boca Juniors",
+								"short_name": "Boca",
+								"url_name": "boca-juniors"
+							},
+							{
+								"id": "pm-river",
+								"name": "River Plate",
+								"short_name": "River",
+								"url_name": "river-plate"
+							}
+						],
+						"scores": [1, 0],
+						"status": { "enum": 3, "name": "Finalizado" },
+						"start_time": "01-11-2026 15:00",
+						"stage_round_name": "Fecha 16"
+					},
+					{
+						"id": "pmg-2",
+						"winner": -1,
+						"teams": [
+							{
+								"id": "pm-ald",
+								"name": "Aldosivi",
+								"short_name": "Aldosivi",
+								"url_name": "aldosivi"
+							},
+							{
+								"id": "pm-dyj",
+								"name": "Defensa y Justicia",
+								"short_name": "Defensa",
+								"url_name": "defensa-y-justicia"
+							}
+						],
+						"scores": [0, 0],
+						"status": { "enum": 3, "name": "Finalizado" },
+						"start_time": "22-01-2026 17:00",
+						"stage_round_name": "Fecha 1"
+					},
+					{
+						"id": "pmg-3",
+						"winner": -1,
+						"teams": [
+							{
+								"id": "pm-boca",
+								"name": "Boca Juniors",
+								"short_name": "Boca",
+								"url_name": "boca-juniors"
+							},
+							{
+								"id": "pm-iri",
+								"name": "Independiente Rivadavia",
+								"short_name": "Rivadavia",
+								"url_name": "independiente-rivadavia"
+							}
+						],
+						"status": { "enum": 1, "name": "Programado" },
+						"start_time": "25-11-2026 21:00",
+						"stage_round_name": "Cuartos de final"
+					}
+				]
+			}
+		]
+	}
+}

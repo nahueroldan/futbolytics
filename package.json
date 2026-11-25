@@ -14,14 +14,14 @@
 		"test:ui": "vitest --ui",
 		"test:e2e": "playwright test",
 		"test:e2e:ui": "playwright test --ui",
-		"sync:fixtures": "tsx scripts/sync-fixtures.ts",
-		"sync:standings": "tsx scripts/sync-standings.ts",
-		"seed:promiedos": "tsx scripts/pipeline/pipeline.ts",
+		"sync": "tsx scripts/pipeline/run.ts",
 		"prepare": "husky",
 		"db:migrate": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema up",
 		"db:new": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema new",
 		"db:status": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema status",
-		"db:seed": "tsx scripts/seed.ts"
+		"db:seed": "tsx scripts/seed.ts && tsx scripts/seed-mappings.ts",
+		"db:seed:mappings": "tsx scripts/seed-mappings.ts",
+		"test:integration": "vitest run --config vitest.integration.config.ts"
 	},
 	"lint-staged": {
 		"*.{ts,tsx,js,jsx}": [

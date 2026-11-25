@@ -29,3 +29,33 @@ CROSS JOIN (VALUES
 ) AS p(slug, name, kind, counts_for_annual, counts_for_relegation)
 WHERE s.name = '2025'
 ON CONFLICT (season_id, slug) DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Temporada 2026 (actual). ESPN devuelve para 2025 y 2026 los mismos cuatro
+-- bloques: Apertura y Clausura, cada uno con fase de zonas (A/B) y playoffs
+-- (octavos, cuartos, semifinal, final). Los slugs de fase se mantienen.
+-- ---------------------------------------------------------------------------
+INSERT INTO seasons (league_id, name, year_start, year_end, is_current)
+SELECT l.id, '2026', 2026, 2026, false
+FROM leagues l
+WHERE l.slug = 'liga-profesional'
+  AND NOT EXISTS (SELECT 1 FROM seasons s WHERE s.league_id = l.id AND s.name = '2026');
+
+-- Idempotente: la temporada actual es 2026.
+UPDATE seasons s
+SET is_current = (s.name = '2026')
+FROM leagues l
+WHERE l.id = s.league_id AND l.slug = 'liga-profesional' AND s.name IN ('2025', '2026');
+
+INSERT INTO season_phases (season_id, slug, name, kind, counts_for_annual, counts_for_relegation)
+SELECT s.id, p.slug, p.name, p.kind, p.counts_for_annual, p.counts_for_relegation
+FROM seasons s
+JOIN leagues l ON l.id = s.league_id AND l.slug = 'liga-profesional'
+CROSS JOIN (VALUES
+    ('apertura',           'Torneo Apertura (fase de zonas)',  'regular',  true,  true),
+    ('apertura-playoffs',  'Torneo Apertura (playoffs)',       'playoff',  false, false),
+    ('clausura',           'Torneo Clausura (fase de zonas)',  'regular',  true,  true),
+    ('clausura-playoffs',  'Torneo Clausura (playoffs)',       'playoff',  false, false)
+) AS p(slug, name, kind, counts_for_annual, counts_for_relegation)
+WHERE s.name = '2026'
+ON CONFLICT (season_id, slug) DO NOTHING;

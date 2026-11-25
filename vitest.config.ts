@@ -28,7 +28,6 @@ export default defineConfig({
 				"**/.next/**",
 				"vitest.config.ts",
 				// Files that don't need unit testing
-				"scripts/sync-*.ts", // Sync scripts (tested via manual runs)
 				"scripts/generate-schema.ts", // Schema generation script (no unit tests)
 				"scripts/pipeline/**/*.ts",
 			],
