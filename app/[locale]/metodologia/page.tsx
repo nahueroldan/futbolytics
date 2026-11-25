@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FreshnessBadge } from "@/components/freshness-badge";
 import { REPO_URL } from "@/components/site-footer";
 import { getLastSuccessfulSync } from "@/lib/data";
+import { FEATURES } from "@/lib/features";
 import { Link } from "@/lib/i18n";
 
 export const revalidate = 21600;
@@ -10,6 +12,7 @@ export const revalidate = 21600;
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+	if (!FEATURES.methodology) return {};
 	const { locale } = await params;
 	const t = await getTranslations({ locale, namespace: "Meta" });
 	return {
@@ -29,6 +32,7 @@ const SECTIONS = [
 ] as const;
 
 export default async function MethodologyPage({ params }: Props) {
+	if (!FEATURES.methodology) notFound();
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations("Method");

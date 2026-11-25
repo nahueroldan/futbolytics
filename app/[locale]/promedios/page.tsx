@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PendingPage } from "@/components/pending-page";
 import { getLastSuccessfulSync } from "@/lib/data";
+import { FEATURES } from "@/lib/features";
 import { Link } from "@/lib/i18n";
 
 export const revalidate = 21600;
@@ -31,15 +32,17 @@ export default async function Page({ params }: Props) {
 				</>
 			}
 			next={
-				<p>
-					{t("seeMore")}{" "}
-					<Link
-						href="/metodologia"
-						className="font-semibold text-ink underline"
-					>
-						{t("methodologyLink")}
-					</Link>
-				</p>
+				FEATURES.methodology ? (
+					<p>
+						{t("seeMore")}{" "}
+						<Link
+							href="/metodologia"
+							className="font-semibold text-ink underline"
+						>
+							{t("methodologyLink")}
+						</Link>
+					</p>
+				) : null
 			}
 		/>
 	);
