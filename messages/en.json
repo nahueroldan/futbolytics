@@ -5,8 +5,8 @@
 		"siteDescription": "Tables, fixtures, form and head-to-head for Argentina's Liga Profesional, organised around the questions fans ask. Results from Promiedos and ESPN, own calculations.",
 		"homeTitle": "How the title race looks in the Liga Profesional",
 		"homeDescription": "Standings for each zone, annual table leader, latest results and next matchday in Argentina's Liga Profesional.",
-		"tablesTitle": "Standings: Zone A, Zone B and Annual",
-		"tablesDescription": "Liga Profesional tables with last-5 form and the playoff qualification line.",
+		"tablesTitle": "Standings: Apertura, Clausura and Annual",
+		"tablesDescription": "Liga Profesional tables by tournament and zone, with last-5 form and the playoff qualification line.",
 		"fixtureTitle": "Fixtures and results by matchday",
 		"fixtureDescription": "Liga Profesional results and upcoming matchdays by phase and round, including round of 16, quarter-finals, semi-finals and final.",
 		"teamsTitle": "Liga Profesional teams",
@@ -22,7 +22,11 @@
 		"methodologyDescription": "Where the data comes from, how we compute points, tables and form, how often it updates and how to request a removal.",
 		"fixtureDayTitle": "Fixtures by day",
 		"fixtureDayDescription": "Every Liga Profesional match on a given day, grouped by phase, with previous and next day navigation.",
-		"fixtureDayPageTitle": "Fixtures for {day}"
+		"fixtureDayPageTitle": "Fixtures for {day}",
+		"bracketTitle": "{torneo} playoff bracket",
+		"bracketDescription": "Knockout bracket of the {torneo} in Argentina's Liga Profesional: round of 16, quarter-finals, semi-finals and final, showing who advanced in each tie.",
+		"statsTitle": "Team stats: goals, clean sheets, home and away",
+		"statsDescription": "Rankings of the 30 Liga Profesional teams computed from zone-stage results: goals per game, clean sheets, winless games and home and away points."
 	},
 	"Nav": {
 		"label": "Main",
@@ -36,7 +40,9 @@
 		"teams": "Teams",
 		"averages": "Averages",
 		"simulator": "Simulator",
-		"methodology": "Methodology"
+		"methodology": "Methodology",
+		"bracket": "Bracket",
+		"stats": "Stats"
 	},
 	"Footer": {
 		"attribution": "Results: Promiedos and ESPN. Own calculations. Not affiliated.",
@@ -66,6 +72,14 @@
 			"live": "In play",
 			"postponed": "Postponed",
 			"cancelled": "Cancelled"
+		},
+		"venue": {
+			"home": "Home",
+			"away": "Away"
+		},
+		"venueShort": {
+			"home": "H",
+			"away": "A"
 		}
 	},
 	"Home": {
@@ -124,7 +138,15 @@
 		"formLong": "Form, last 5 matches",
 		"tie": "level with another team, no tiebreaker applied",
 		"qualifies": "qualifies for the playoffs",
-		"cutline": "Playoff qualification: top {n}"
+		"cutline": "Playoff qualification: top {n}",
+		"tournamentLabel": "Choose tournament",
+		"zonesLabel": "Choose zone",
+		"tournament": {
+			"apertura": "Apertura",
+			"clausura": "Clausura"
+		},
+		"tiebreakTerm": "Tiebreak",
+		"tiebreakNote": "Order uses points, goal difference and goals scored. The full tiebreak criteria of the rulebook are not applied yet, so teams level on those three figures may differ from the official table."
 	},
 	"Fixture": {
 		"title": "Fixtures",
@@ -301,5 +323,75 @@
 		"light": "Light",
 		"dark": "Dark",
 		"change": "Theme: {current}. Switch to {next}"
+	},
+	"Bracket": {
+		"title": "Bracket",
+		"lead": "{torneo} knockout bracket: round of 16, quarter-finals, semi-finals and final.",
+		"tournamentLabel": "Choose tournament",
+		"apertura": "Apertura",
+		"clausura": "Clausura",
+		"bracketLabel": "Knockout bracket, {torneo}",
+		"scrollHint": "Swipe sideways to see the other rounds.",
+		"tbc": "To be confirmed",
+		"tbcMatch": "Tie to be confirmed",
+		"advanced": "Advanced",
+		"eliminated": "Eliminated",
+		"champion": "Champion",
+		"penalties": "Decided on penalties",
+		"unconfirmed": "Winner to be confirmed",
+		"scoreAria": "{home} {hs}, {away} {as}",
+		"matchAria": "{home} against {away}",
+		"emptyTitle": "No {torneo} bracket yet",
+		"emptyBody": "This tournament's playoffs have no matches loaded. The round of 16 ties will show up here once they are set.",
+		"legendHeading": "How to read the bracket",
+		"legendWinner": "The team that advances is in bold, with a tick and the word “Advanced”; the eliminated team is dimmed and struck through.",
+		"legendPenalties": "We do not store penalty shoot-outs. If a tie ended level, the team that shows up in the next round advanced and we show the draw as played. If the next round is not loaded yet, the winner is shown as to be confirmed.",
+		"legendTbc": "Ties without defined teams are shown as to be confirmed. We do not link ties when the data cannot tell which one feeds which.",
+		"legendTz": "Dates and times are Argentina time."
+	},
+	"Stats": {
+		"title": "Stats",
+		"lead": "Rankings of the {n} teams from {season} zone-stage results.",
+		"tournamentLabel": "Choose tournament",
+		"annual": "Annual",
+		"scopeApertura": "Apertura, zone stage",
+		"scopeClausura": "Clausura, zone stage",
+		"scopeAnnual": "Apertura and Clausura, zone stages",
+		"caption": "Team rankings, {scope}",
+		"emptyTitle": "No stats yet",
+		"emptyBody": "There are no finished matches loaded or the database is not responding. Try again later.",
+		"rank": "Rank in the chosen ranking",
+		"team": "Team",
+		"played": "P",
+		"playedLong": "Matches played",
+		"gfpg": "GF/G",
+		"gfpgLong": "Goals scored per game",
+		"gapg": "GA/G",
+		"gapgLong": "Goals conceded per game",
+		"cs": "CS",
+		"csLong": "Clean sheets: games without conceding",
+		"wl": "WL",
+		"wlLong": "Winless games: draws and defeats",
+		"homePpg": "Home pts",
+		"homePpgLong": "Points per home game",
+		"awayPpg": "Away pts",
+		"awayPpgLong": "Points per away game",
+		"gd": "GD",
+		"gdLong": "Goal difference",
+		"noValue": "No matches",
+		"sortBy": "Sort by {metric}",
+		"sortedBy": "Sorted by {metric}, {order}.",
+		"orderBest": "best to worst",
+		"orderWorst": "worst to best",
+		"top": "top 5 of the chosen ranking",
+		"legendTop": "The 5 best of the chosen ranking; ties share a place.",
+		"legendSort": "Press a column header to sort. The first press sorts best to worst; press again to reverse.",
+		"legendBasis": "Finished zone-stage matches only, no playoffs. Points are counted 3/1/0. Goals conceded and winless games: lower is better.",
+		"legendWinless": "Winless adds up the draws and defeats of the stage; it is not a streak.",
+		"apertura": "Apertura",
+		"clausura": "Clausura",
+		"legendTopTerm": "Coloured bar",
+		"legendSortTerm": "Sorting",
+		"legendBasisTerm": "Data"
 	}
 }
