@@ -28,13 +28,6 @@ export default defineConfig({
 				"**/.next/**",
 				"vitest.config.ts",
 				// Files that don't need unit testing
-				"api/modules/**/routes.ts", // Route registration only
-				"api/modules/**/schemas.ts", // Zod schemas (type-only)
-				"api/modules/**/types.ts", // Type definitions
-				"api/modules/**/repository.ts", // SQL queries (mock in handlers)
-				"api/index.ts", // App entry point
-				"api/openapi.ts", // OpenAPI spec (static)
-				"scripts/seed.ts", // Seed script (separate testing)
 				"scripts/sync-*.ts", // Sync scripts (tested via manual runs)
 				"scripts/generate-schema.ts", // Schema generation script (no unit tests)
 				"scripts/pipeline/**/*.ts",
