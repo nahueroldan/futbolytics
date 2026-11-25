@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n";
 import { NavLinks } from "./nav-links";
+import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
 	const t = useTranslations("Nav");
@@ -17,6 +18,7 @@ export function SiteHeader() {
 				</Link>
 				<div className="flex items-center gap-3">
 					<NavLinks />
+					<ThemeToggle />
 					<Link
 						href="/"
 						locale={other}

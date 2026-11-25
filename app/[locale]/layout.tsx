@@ -11,6 +11,7 @@ import "@/app/globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/lib/i18n";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 type Props = {
 	children: ReactNode;
@@ -47,8 +48,12 @@ export default async function LocaleLayout({ children, params }: Props) {
 	const t = await getTranslations({ locale, namespace: "Nav" });
 
 	return (
-		<html lang={locale}>
+		<html lang={locale} suppressHydrationWarning>
 			<head>
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: script constante, evita el flash de tema
+					dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+				/>
 				<link rel="preconnect" href="https://fonts.googleapis.com" />
 				<link
 					rel="preconnect"
