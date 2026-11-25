@@ -5,8 +5,8 @@
 		"siteDescription": "Tablas, fixture, forma y cruces de la Liga Profesional argentina, ordenados por las preguntas del hincha. Resultados de Promiedos y ESPN, cálculos propios.",
 		"homeTitle": "Cómo está la pelea en la Liga Profesional",
 		"homeDescription": "Posiciones de cada zona, líder de la tabla anual, últimos resultados y próxima fecha de la Liga Profesional argentina.",
-		"tablesTitle": "Tablas de posiciones: Zona A, Zona B y Anual",
-		"tablesDescription": "Tablas de la Liga Profesional con forma de los últimos 5 partidos y la línea de clasificación a playoffs.",
+		"tablesTitle": "Tablas de posiciones: Apertura, Clausura y Anual",
+		"tablesDescription": "Tablas de la Liga Profesional por torneo y zona, con forma de los últimos 5 partidos y la línea de clasificación a playoffs.",
 		"fixtureTitle": "Fixture y resultados por fecha",
 		"fixtureDescription": "Resultados y próximas fechas de la Liga Profesional por fase y fecha, con octavos, cuartos, semifinal y final.",
 		"teamsTitle": "Equipos de la Liga Profesional",
@@ -22,7 +22,11 @@
 		"methodologyDescription": "De dónde salen los datos, cómo calculamos puntos, tablas y forma, cada cuánto se actualiza y cómo pedir una baja.",
 		"fixtureDayTitle": "Fixture por día",
 		"fixtureDayDescription": "Todos los partidos de la Liga Profesional de un día, agrupados por fase, con navegación al día anterior y siguiente.",
-		"fixtureDayPageTitle": "Fixture del {day}"
+		"fixtureDayPageTitle": "Fixture del {day}",
+		"bracketTitle": "Llaves de playoffs del {torneo}",
+		"bracketDescription": "Cuadro de eliminatorias del {torneo} de la Liga Profesional: octavos, cuartos, semifinal y final, con quién avanzó en cada cruce.",
+		"statsTitle": "Estadísticas de equipos: goles, valla invicta, local y visitante",
+		"statsDescription": "Rankings de los 30 equipos de la Liga Profesional calculados con los resultados de la fase de zonas: goles por partido, valla invicta, partidos sin ganar y puntos de local y de visitante."
 	},
 	"Nav": {
 		"label": "Principal",
@@ -36,7 +40,9 @@
 		"teams": "Equipos",
 		"averages": "Promedios",
 		"simulator": "Simulador",
-		"methodology": "Metodología"
+		"methodology": "Metodología",
+		"bracket": "Llaves",
+		"stats": "Estadísticas"
 	},
 	"Footer": {
 		"attribution": "Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.",
@@ -66,6 +72,14 @@
 			"live": "En juego",
 			"postponed": "Postergado",
 			"cancelled": "Suspendido"
+		},
+		"venue": {
+			"home": "Local",
+			"away": "Visitante"
+		},
+		"venueShort": {
+			"home": "L",
+			"away": "V"
 		}
 	},
 	"Home": {
@@ -124,7 +138,15 @@
 		"formLong": "Forma, últimos 5 partidos",
 		"tie": "empatado con otro equipo sin criterio de desempate",
 		"qualifies": "clasifica a playoffs",
-		"cutline": "Clasifican a playoffs: primeros {n}"
+		"cutline": "Clasifican a playoffs: primeros {n}",
+		"tournamentLabel": "Elegir torneo",
+		"zonesLabel": "Elegir zona",
+		"tournament": {
+			"apertura": "Apertura",
+			"clausura": "Clausura"
+		},
+		"tiebreakTerm": "Desempate",
+		"tiebreakNote": "El orden usa puntos, diferencia de gol y goles a favor. El criterio de desempate completo del reglamento todavía no está aplicado, así que equipos igualados en esos tres datos pueden no coincidir con la tabla oficial."
 	},
 	"Fixture": {
 		"title": "Fixture",
@@ -301,5 +323,75 @@
 		"light": "Claro",
 		"dark": "Oscuro",
 		"change": "Tema: {current}. Cambiar a {next}"
+	},
+	"Bracket": {
+		"title": "Llaves",
+		"lead": "Cuadro de eliminatorias del {torneo}: octavos, cuartos, semifinal y final.",
+		"tournamentLabel": "Elegir torneo",
+		"apertura": "Apertura",
+		"clausura": "Clausura",
+		"bracketLabel": "Cuadro de eliminatorias, {torneo}",
+		"scrollHint": "Deslizá hacia el costado para ver las otras rondas.",
+		"tbc": "A confirmar",
+		"tbcMatch": "Cruce a confirmar",
+		"advanced": "Avanzó",
+		"eliminated": "Eliminado",
+		"champion": "Campeón",
+		"penalties": "Definido por penales",
+		"unconfirmed": "Avance por confirmar",
+		"scoreAria": "{home} {hs}, {away} {as}",
+		"matchAria": "{home} contra {away}",
+		"emptyTitle": "Todavía no hay llaves del {torneo}",
+		"emptyBody": "Los playoffs de este torneo no tienen partidos cargados. Cuando se definan los cruces de octavos aparecen acá.",
+		"legendHeading": "Cómo leer el cuadro",
+		"legendWinner": "El equipo que avanza va en negrita, con una tilde y la palabra “Avanzó”; el eliminado va atenuado y tachado.",
+		"legendPenalties": "No guardamos los penales. Si un cruce terminó empatado, avanzó el equipo que aparece en la ronda siguiente y mostramos el empate tal cual. Si la ronda siguiente todavía no está cargada, el avance figura por confirmar.",
+		"legendTbc": "Los cruces sin equipos definidos figuran como a confirmar. No unimos cruces cuando los datos no alcanzan para saber cuál alimenta a cuál.",
+		"legendTz": "Fechas y horarios en hora de Argentina."
+	},
+	"Stats": {
+		"title": "Estadísticas",
+		"lead": "Rankings de los {n} equipos con los resultados de la fase de zonas de la temporada {season}.",
+		"tournamentLabel": "Elegir torneo",
+		"annual": "Anual",
+		"scopeApertura": "Apertura, fase de zonas",
+		"scopeClausura": "Clausura, fase de zonas",
+		"scopeAnnual": "Apertura y Clausura, fases de zonas",
+		"caption": "Rankings de equipos, {scope}",
+		"emptyTitle": "Sin estadísticas por ahora",
+		"emptyBody": "No hay partidos terminados cargados o la base de datos no responde. Volvé a intentar más tarde.",
+		"rank": "Puesto en el ranking elegido",
+		"team": "Equipo",
+		"played": "PJ",
+		"playedLong": "Partidos jugados",
+		"gfpg": "GF/PJ",
+		"gfpgLong": "Goles a favor por partido",
+		"gapg": "GC/PJ",
+		"gapgLong": "Goles en contra por partido",
+		"cs": "VI",
+		"csLong": "Valla invicta: partidos sin recibir gol",
+		"wl": "SG",
+		"wlLong": "Partidos sin ganar: empatados y perdidos",
+		"homePpg": "Pts local",
+		"homePpgLong": "Puntos por partido de local",
+		"awayPpg": "Pts visit.",
+		"awayPpgLong": "Puntos por partido de visitante",
+		"gd": "DG",
+		"gdLong": "Diferencia de gol",
+		"noValue": "Sin partidos",
+		"sortBy": "Ordenar por {metric}",
+		"sortedBy": "Ordenado por {metric}, de {order}.",
+		"orderBest": "mejor a peor",
+		"orderWorst": "peor a mejor",
+		"top": "top 5 del ranking elegido",
+		"legendTop": "Los 5 mejores del ranking elegido; los empates comparten puesto.",
+		"legendSort": "Tocá un encabezado para ordenar. La primera vez ordena de mejor a peor; tocalo otra vez para invertir.",
+		"legendBasis": "Solo partidos terminados de la fase de zonas, sin playoffs. Los puntos se cuentan a 3/1/0. Goles en contra y partidos sin ganar: menos es mejor.",
+		"legendWinless": "Sin ganar suma los partidos empatados y perdidos de la fase, no una racha.",
+		"apertura": "Apertura",
+		"clausura": "Clausura",
+		"legendTopTerm": "Barra de color",
+		"legendSortTerm": "Orden",
+		"legendBasisTerm": "Datos"
 	}
 }

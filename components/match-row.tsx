@@ -63,6 +63,12 @@ export function MatchRow({
 	const locale = useLocale();
 	const played = match.status === "finished" && match.homeScore !== null;
 	const outcome = perspective ? outcomeFor(match, perspective) : null;
+	const venue: "home" | "away" | null =
+		perspective === match.homeId
+			? "home"
+			: perspective === match.awayId
+				? "away"
+				: null;
 	const homeWon = played && (match.homeScore ?? 0) > (match.awayScore ?? 0);
 	const awayWon = played && (match.awayScore ?? 0) > (match.homeScore ?? 0);
 
@@ -127,7 +133,17 @@ export function MatchRow({
 						<TeamLink team={match.away} strong={awayWon} stacked={stacked} />
 					</div>
 				</div>
-				<div className="flex w-14 shrink-0 flex-col items-end gap-1 text-xs">
+				<div className="flex w-[4.75rem] shrink-0 flex-col items-end gap-1 text-xs">
+					{venue ? (
+						<span
+							role="img"
+							aria-label={t(`venue.${venue}`)}
+							title={t(`venue.${venue}`)}
+							className="inline-flex size-5 items-center justify-center rounded-full border border-line font-bold text-muted"
+						>
+							<span aria-hidden="true">{t(`venueShort.${venue}`)}</span>
+						</span>
+					) : null}
 					{outcome ? (
 						<span
 							className={cn(

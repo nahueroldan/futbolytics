@@ -17,10 +17,12 @@ export interface Column<T> {
 	/** La celda es el encabezado de fila (`th scope="row"`). */
 	rowHeader?: boolean;
 	className?: string;
+	/** Columna ordenable: estado de orden para `aria-sort`. */
+	sort?: "ascending" | "descending" | "none";
 	cell: (row: T, index: number) => ReactNode;
 }
 
-export type RowTone = "playoff" | null;
+export type RowTone = "playoff" | "top" | null;
 
 const ALIGN = {
 	left: "text-left",
@@ -69,6 +71,7 @@ export function DataTable<T>({
 							<th
 								key={c.key}
 								scope="col"
+								aria-sort={c.sort}
 								title={c.title}
 								style={c.sticky ? { left: c.sticky } : undefined}
 								className={cn(
