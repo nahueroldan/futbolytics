@@ -34,6 +34,10 @@
 		"title": "Fixtures",
 		"round": "Matchday",
 		"playoffs": "Final Stage",
+		"stage1": "Round of 16",
+		"stage2": "Quarterfinals",
+		"stage3": "Semifinals",
+		"stage4": "Final",
 		"live": "Live",
 		"finished": "FT",
 		"scheduled": "Sched."

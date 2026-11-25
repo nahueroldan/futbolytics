@@ -126,72 +126,183 @@ async function getCurrentSeasonId(): Promise<string | null> {
 	return seasons[0].id;
 }
 
+export interface CurrentPhase {
+	id: string;
+	slug: string;
+	name: string;
+	kind: "regular" | "playoff" | "desempate";
+}
+
+/**
+ * Fase en curso: la ultima que ya empezo (primer partido en el pasado) entre las
+ * que tienen partidos. Si ninguna empezo, la primera. Ej.: 2026-11 = clausura-playoffs.
+ */
+async function getCurrentPhase(seasonId: string): Promise<CurrentPhase | null> {
+	const { data } = await query<CurrentPhase>(
+		`SELECT p.id, p.slug, p.name, p.kind
+		   FROM season_phases p
+		   JOIN LATERAL (SELECT min(f.match_date) AS starts FROM fixtures f WHERE f.phase_id = p.id) s ON s.starts IS NOT NULL
+		  WHERE p.season_id = $1
+		  ORDER BY (s.starts <= now()) DESC,
+		           CASE WHEN s.starts <= now() THEN s.starts END DESC,
+		           s.starts ASC
+		  LIMIT 1`,
+		[seasonId],
+	);
+	return data?.[0] ?? null;
+}
+
+/** Fase de zonas cuyas tablas se muestran: la en curso, o la regular del mismo torneo en playoffs. */
+async function getStandingsPhaseId(seasonId: string): Promise<string | null> {
+	const current = await getCurrentPhase(seasonId);
+	if (!current) return null;
+	if (current.kind === "regular") return current.id;
+	const { data } = await query<{ id: string }>(
+		`SELECT id FROM season_phases WHERE season_id = $1 AND slug = $2`,
+		[seasonId, current.slug.replace(/-playoffs$/, "")],
+	);
+	return data?.[0]?.id ?? current.id;
+}
+
+interface StandingRowRaw {
+	position: string | number;
+	points: number;
+	played: number;
+	won: number;
+	drawn: number;
+	lost: number;
+	goals_for: number;
+	goals_against: number;
+	goal_difference: number;
+	group_name: string | null;
+	form: unknown;
+	tie_unresolved: boolean;
+	team_id: string | null;
+	team_name: string | null;
+	team_slug: string | null;
+	team_short_code: string | null;
+	team_logo_url: string | null;
+}
+
+function mapStandingRow(row: StandingRowRaw) {
+	return {
+		position: Number(row.position),
+		team: {
+			id: row.team_id ?? "",
+			name: row.team_name ?? row.team_slug ?? "",
+			slug: row.team_slug ?? "",
+			short_code: row.team_short_code ?? null,
+			logo_url: row.team_logo_url ?? null,
+		},
+		points: row.points,
+		played: row.played,
+		won: row.won,
+		drawn: row.drawn,
+		lost: row.lost,
+		goals_for: row.goals_for,
+		goals_against: row.goals_against,
+		goal_difference: row.goal_difference,
+		group: row.group_name ?? "",
+		form: Array.isArray(row.form) ? (row.form as string[]) : [],
+		tie_unresolved: row.tie_unresolved,
+	};
+}
+
+const STANDING_COLUMNS = `s.position, s.points, s.played, s.won, s.drawn, s.lost, s.goals_for,
+			s.goals_against, s.goal_difference, s.form, s.tie_unresolved,
+			t.id AS team_id, t.name AS team_name, t.slug AS team_slug,
+			t.short_code AS team_short_code, t.logo_url AS team_logo_url`;
+
+/** Tabla de posiciones de una zona de la fase de zonas en curso (`v_phase_standings`). */
 export async function getStandings(group?: string) {
 	const seasonId = await getCurrentSeasonId();
 	if (!seasonId) return [];
+	const phaseId = await getStandingsPhaseId(seasonId);
+	if (!phaseId) return [];
 
-	const params: unknown[] = [seasonId];
-	let where = "WHERE s.season_id = $1";
+	const params: unknown[] = [phaseId];
+	let where = "WHERE s.phase_id = $1";
 	if (group) {
 		params.push(group);
 		where += " AND s.group_name = $2";
 	}
 
-	const { data } = await query<Record<string, unknown>>(
-		`SELECT s.points, s.played, s.won, s.drawn, s.lost, s.goals_for, s.goals_against,
-			s.goal_difference, s.form, s.group_name,
-			CASE WHEN t.id IS NULL THEN NULL ELSE json_build_object(
-				'id', t.id, 'name', t.name, 'slug', t.slug,
-				'logo_url', t.logo_url, 'short_code', t.short_code
-			) END AS team
-		FROM team_season_stats s
+	const { data } = await query<StandingRowRaw & { group_name: string }>(
+		`SELECT ${STANDING_COLUMNS}, s.group_name
+		FROM v_phase_standings s
 		LEFT JOIN teams t ON t.id = s.team_id
 		${where}
-		ORDER BY s.points DESC, s.goal_difference DESC, s.goals_for DESC`,
+		ORDER BY s.position, t.name`,
 		params,
 	);
+	return (data || []).map(mapStandingRow);
+}
 
-	return (data || []).map(
-		(
-			// reason: join result shape is not worth typing
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			row: any,
-			i: number,
-		) => ({
-			position: i + 1,
-			team: {
-				id: row.team?.id ?? "",
-				name: row.team?.name ?? row.team?.slug ?? "",
-				slug: row.team?.slug ?? "",
-				short_code: row.team?.short_code ?? null,
-				logo_url: row.team?.logo_url ?? null,
-			},
-			points: row.points,
-			played: row.played,
-			won: row.won,
-			drawn: row.drawn,
-			lost: row.lost,
-			goals_for: row.goals_for,
-			goals_against: row.goals_against,
-			goal_difference: row.goal_difference,
-			group: row.group_name,
-			form: Array.isArray(row.form) ? (row.form as string[]) : [],
-		}),
+/** Tabla anual (`v_annual_standings`): suma de las fases con counts_for_annual. */
+export async function getAnnualStandings() {
+	const seasonId = await getCurrentSeasonId();
+	if (!seasonId) return [];
+	const { data } = await query<StandingRowRaw>(
+		`SELECT ${STANDING_COLUMNS}, NULL::text AS group_name
+		FROM v_annual_standings s
+		LEFT JOIN teams t ON t.id = s.team_id
+		WHERE s.season_id = $1
+		ORDER BY s.position, t.name`,
+		[seasonId],
 	);
+	return (data || []).map(mapStandingRow);
+}
+
+/**
+ * Tabla de promedios (descenso) desde `relegation_season_totals`. Devuelve []
+ * si no hay datos: la tarjeta oculta la pestaña.
+ */
+export async function getRelegationStandings() {
+	const seasonId = await getCurrentSeasonId();
+	if (!seasonId) return [];
+	const { data } = await query<StandingRowRaw>(
+		`SELECT row_number() OVER (ORDER BY r.points::numeric / NULLIF(r.played, 0) DESC NULLS LAST, t.name) AS "position",
+			r.points, r.played, 0 AS won, 0 AS drawn, 0 AS lost, 0 AS goals_for,
+			0 AS goals_against, 0 AS goal_difference, '[]'::jsonb AS form,
+			false AS tie_unresolved, NULL::text AS group_name,
+			t.id AS team_id, t.name AS team_name, t.slug AS team_slug,
+			t.short_code AS team_short_code, t.logo_url AS team_logo_url
+		FROM relegation_season_totals r
+		LEFT JOIN teams t ON t.id = r.team_id
+		WHERE r.season_id = $1
+		ORDER BY "position"`,
+		[seasonId],
+	);
+	return (data || []).map(mapStandingRow);
 }
 
 // reason: join result shape is not worth typing
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type FixtureRow = any;
 
-export async function getFixtures(
-	round?: number,
-): Promise<{ rounds: number[]; fixtures: FixtureRow[] }> {
-	const seasonId = await getCurrentSeasonId();
-	if (!seasonId) return { rounds: [], fixtures: [] };
+export interface FixturesData {
+	phase: CurrentPhase | null;
+	/** Fechas (rounds) de la fase en curso, ascendentes. */
+	rounds: number[];
+	/** Fecha a mostrar por defecto: la ultima con partidos ya iniciados o jugados. */
+	defaultRound: number | null;
+	fixtures: FixtureRow[];
+}
 
-	const params: unknown[] = [seasonId];
-	let where = "WHERE f.season_id = $1";
+/**
+ * Partidos de la fase en curso (no de toda la temporada). Si se pide `round`,
+ * solo esa fecha; `rounds` siempre lista las fechas de la fase.
+ */
+export async function getFixtures(round?: number): Promise<FixturesData> {
+	const seasonId = await getCurrentSeasonId();
+	if (!seasonId)
+		return { phase: null, rounds: [], defaultRound: null, fixtures: [] };
+	const phase = await getCurrentPhase(seasonId);
+	if (!phase)
+		return { phase: null, rounds: [], defaultRound: null, fixtures: [] };
+
+	const params: unknown[] = [phase.id];
+	let where = "WHERE f.phase_id = $1";
 	if (round) {
 		params.push(round);
 		where += " AND f.round = $2";
@@ -215,41 +326,32 @@ export async function getFixtures(
 		params,
 	);
 
-	// Get available rounds
-	const { data: roundsData } = await query<{ round: number | null }>(
-		"SELECT DISTINCT round FROM fixtures WHERE season_id = $1 ORDER BY round",
-		[seasonId],
+	const { data: roundsData } = await query<{
+		round: number;
+		started: number | null;
+	}>(
+		`SELECT round, max(round) FILTER (WHERE status IN ('live', 'finished')) AS started
+		   FROM fixtures WHERE phase_id = $1 GROUP BY round ORDER BY round`,
+		[phase.id],
 	);
+	const rounds = (roundsData || []).map((r) => r.round);
+	const started = (roundsData || [])
+		.map((r) => r.started)
+		.filter((r): r is number => r !== null);
+	const defaultRound = started.length
+		? Math.max(...started)
+		: (rounds[0] ?? null);
 
-	const rounds = [
-		...new Set((roundsData || []).map((r) => r.round)),
-	] as number[];
-
-	return { rounds, fixtures: (data as FixtureRow[]) || [] };
+	return {
+		phase,
+		rounds,
+		defaultRound,
+		fixtures: (data as FixtureRow[]) || [],
+	};
 }
 
 /**
- * Returns the combined "Anual" table (Zona A + Zona B), re-sorted by
- * points → goal difference → goals for, with positions recalculated.
- */
-export async function getAnnualStandings() {
-	const [zonaA, zonaB] = await Promise.all([
-		getStandings("A"),
-		getStandings("B"),
-	]);
-
-	return [...zonaA, ...zonaB]
-		.sort((a, b) => {
-			if (b.points !== a.points) return b.points - a.points;
-			if (b.goal_difference !== a.goal_difference)
-				return b.goal_difference - a.goal_difference;
-			return b.goals_for - a.goals_for;
-		})
-		.map((row, i) => ({ ...row, position: i + 1 }));
-}
-
-/**
- * Returns the team with the most points across both zones.
+ * Returns the team with the most points in the annual table.
  */
 export async function getLeader() {
 	const annual = await getAnnualStandings();

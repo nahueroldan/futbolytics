@@ -1,5 +1,9 @@
 import { getTranslations } from "next-intl/server";
-import { getAnnualStandings, getStandings } from "@/app/lib/data";
+import {
+	getAnnualStandings,
+	getRelegationStandings,
+	getStandings,
+} from "@/app/lib/data";
 import { StandingsTable } from "./standings-table";
 
 export async function StandingsCard() {
@@ -7,15 +11,18 @@ export async function StandingsCard() {
 	const [zoneA, zoneB, promedios, anual] = await Promise.all([
 		getStandings("A"),
 		getStandings("B"),
-		getStandings("Promedios - Relegation"),
+		getRelegationStandings(),
 		getAnnualStandings(),
 	]);
 
+	// Zonas y anual siempre; promedios solo si hay datos (si no, no se muestra la pestaña).
 	const tabs = [
-		{ key: "A" as const, label: t("zoneA"), data: zoneA },
-		{ key: "B" as const, label: t("zoneB"), data: zoneB },
-		{ key: "promedios" as const, label: t("promedios"), data: promedios },
-		{ key: "anual" as const, label: t("anual"), data: anual },
+		{ key: "A", label: t("zoneA"), data: zoneA },
+		{ key: "B", label: t("zoneB"), data: zoneB },
+		...(promedios.length > 0
+			? [{ key: "promedios", label: t("promedios"), data: promedios }]
+			: []),
+		{ key: "anual", label: t("anual"), data: anual },
 	];
 
 	const columnLabels = {

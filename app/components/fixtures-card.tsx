@@ -39,22 +39,36 @@ interface MatchEvent {
 }
 
 interface FixturesCardProps {
+	/** Fechas de la fase en curso (no de toda la temporada). */
 	rounds: number[];
+	/** Fecha inicial: la ultima con partidos iniciados o jugados en la fase en curso. */
+	defaultRound?: number | null;
+	phaseKind?: "regular" | "playoff" | "desempate";
 	fixtures: Fixture[];
 }
 
+/** En zonas el round es la fecha; en playoffs es la instancia (octavos..final). */
 function formatRoundLabel(
 	round: number,
+	phaseKind: FixturesCardProps["phaseKind"],
 	t: ReturnType<typeof useTranslations<"Fixtures">>,
 ) {
-	if (round > 16) return t("playoffs");
+	if (phaseKind === "playoff")
+		return round >= 1 && round <= 4
+			? t(`stage${round}` as "stage1")
+			: t("playoffs");
 	return `${t("round")} ${round}`;
 }
 
-export function FixturesCard({ rounds, fixtures }: FixturesCardProps) {
+export function FixturesCard({
+	rounds,
+	defaultRound,
+	phaseKind = "regular",
+	fixtures,
+}: FixturesCardProps) {
 	const t = useTranslations("Fixtures");
 	const [selectedRound, setSelectedRound] = useState(
-		rounds[rounds.length - 1] || 1,
+		defaultRound ?? rounds[rounds.length - 1] ?? 1,
 	);
 	const [activeTab, setActiveTab] = useState<"live" | "upcoming" | "finished">(
 		"upcoming",
@@ -124,7 +138,7 @@ export function FixturesCard({ rounds, fixtures }: FixturesCardProps) {
 								<ChevronLeft className="size-4" />
 							</button>
 							<span className="text-sm font-semibold px-2 min-w-[80px] text-center">
-								{formatRoundLabel(selectedRound, t)}
+								{formatRoundLabel(selectedRound, phaseKind, t)}
 							</span>
 							<button
 								type="button"

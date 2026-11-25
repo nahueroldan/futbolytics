@@ -34,6 +34,10 @@
 		"title": "Fixture",
 		"round": "Fecha",
 		"playoffs": "Fase Final",
+		"stage1": "Octavos",
+		"stage2": "Cuartos",
+		"stage3": "Semifinal",
+		"stage4": "Final",
 		"live": "En Vivo",
 		"finished": "Final",
 		"scheduled": "Prog."
