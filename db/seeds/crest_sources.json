@@ -1,0 +1,155 @@
+{
+	"_comment": "Mapeo explicito slug -> URL del escudo. Fuente 1: sitio oficial de la Liga Profesional (cada club tiene su pagina en /clubes/<club>/). Verificado a mano contra la pagina de cada club. Los escudos pertenecen a sus clubes.",
+	"crests": {
+		"boca-juniors": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/BOC-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/boca-juniors/"
+		},
+		"estudiantes-de-la-plata": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2023/03/Estudiantes_OK-1024x1024.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/estudiantes/"
+		},
+		"independiente": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/IND-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/independiente/"
+		},
+		"lanus": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2026/10/Escudo-Lanus-2026.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/lanus/"
+		},
+		"newells-old-boys": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/NOB-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/newells/"
+		},
+		"san-lorenzo": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/SLO-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/san-lorenzo/"
+		},
+		"talleres": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/TAL-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/talleres/"
+		},
+		"union": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2025/01/UNI-Escudo-2025.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/union/"
+		},
+		"velez-sarsfield": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/VEL-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/velez/"
+		},
+		"instituto": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/instituto-1-1024x1024.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/instituto/"
+		},
+		"platense": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2025/06/PLA-Clubes-2.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/platense/"
+		},
+		"defensa-y-justicia": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/DYJ-escudo-1024x1024.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/defensa-y-justicia/"
+		},
+		"gimnasia-mendoza": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2025/12/GyE-Mendoza-Clubes.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/gimnasia-de-mendoza/"
+		},
+		"central-cordoba-sde": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2025/01/Central-Cordoba-Escudo-2025.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/central-cordoba/"
+		},
+		"deportivo-riestra": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2023/12/RIE-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/deportivo-riestra/"
+		},
+		"argentinos-juniors": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/escudo_aaaj_2-881x1024.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/argentinos-juniors/"
+		},
+		"belgrano": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/belgrano-1.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/belgrano/"
+		},
+		"gimnasia-la-plata": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/GIM-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/gimnasia-lp/"
+		},
+		"huracan": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/HUR-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/huracan/"
+		},
+		"racing-club": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/RAC-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/racing-club/"
+		},
+		"river-plate": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/RIV-escudo-1024x1024.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/river-plate/"
+		},
+		"rosario-central": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2026/09/CARC-Final.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/rosario-central/"
+		},
+		"banfield": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/BAN-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/banfield/"
+		},
+		"tigre": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/TIG-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/tigre/"
+		},
+		"aldosivi": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2025/01/ALD-Escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/aldosivi/"
+		},
+		"independiente-rivadavia": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2023/12/INDR-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/independiente-rivadavia/"
+		},
+		"atletico-tucuman": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/ATU-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/atletico-tucuman/"
+		},
+		"barracas-central": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/BAR-escudo.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/barracas-central/"
+		},
+		"sarmiento-junin": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2024/06/Escudo_del_Club_Atletico_Sarmiento_de_Junin.svg-1024x1005.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/sarmiento/"
+		},
+		"estudiantes-rio-cuarto": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2025/12/Estudiantes-RC-Clubes.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/clubes/estudiantes-de-rio-cuarto/"
+		}
+	}
+}

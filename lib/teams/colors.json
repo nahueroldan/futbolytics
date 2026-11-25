@@ -1,0 +1,152 @@
+{
+	"aldosivi": {
+		"colors": ["#eec709", "#048a40"],
+		"primary": "#eec709",
+		"secondary": "#048a40"
+	},
+	"argentinos-juniors": {
+		"colors": ["#1260a5", "#eb2e34"],
+		"primary": "#1260a5",
+		"secondary": "#eb2e34"
+	},
+	"atletico-tucuman": {
+		"colors": ["#58c6e8", "#d8b165"],
+		"primary": "#58c6e8",
+		"secondary": "#d8b165"
+	},
+	"banfield": {
+		"colors": ["#01a162", "#ffffff"],
+		"primary": "#01a162",
+		"secondary": "#ffffff"
+	},
+	"barracas-central": {
+		"colors": ["#e40c19", "#ffffff"],
+		"primary": "#e40c19",
+		"secondary": "#ffffff"
+	},
+	"belgrano": {
+		"colors": ["#0ba0d7", "#ffffff"],
+		"primary": "#0ba0d7",
+		"secondary": "#ffffff"
+	},
+	"boca-juniors": {
+		"colors": ["#07458c", "#f9b919"],
+		"primary": "#07458c",
+		"secondary": "#f9b919"
+	},
+	"central-cordoba-sde": {
+		"colors": ["#000000", "#ffffff"],
+		"primary": "#000000",
+		"secondary": "#ffffff"
+	},
+	"defensa-y-justicia": {
+		"colors": ["#417846", "#f7dd2f"],
+		"primary": "#417846",
+		"secondary": "#f7dd2f"
+	},
+	"deportivo-riestra": {
+		"colors": ["#000000", "#ffffff"],
+		"primary": "#000000",
+		"secondary": "#ffffff"
+	},
+	"estudiantes-de-la-plata": {
+		"colors": ["#ed1e27", "#ffffff"],
+		"primary": "#ed1e27",
+		"secondary": "#ffffff"
+	},
+	"estudiantes-rio-cuarto": {
+		"colors": ["#038dd5", "#ffffff"],
+		"primary": "#038dd5",
+		"secondary": "#ffffff"
+	},
+	"gimnasia-la-plata": {
+		"colors": ["#0b4467", "#ffffff"],
+		"primary": "#0b4467",
+		"secondary": "#ffffff"
+	},
+	"gimnasia-mendoza": {
+		"colors": ["#000000", "#ffffff"],
+		"primary": "#000000",
+		"secondary": "#ffffff"
+	},
+	"huracan": {
+		"colors": ["#ef2824", "#ffffff"],
+		"primary": "#ef2824",
+		"secondary": "#ffffff"
+	},
+	"independiente-rivadavia": {
+		"colors": ["#2a1b72", "#ffffff"],
+		"primary": "#2a1b72",
+		"secondary": "#ffffff"
+	},
+	"independiente": {
+		"colors": ["#bf0913", "#ffffff"],
+		"primary": "#bf0913",
+		"secondary": "#ffffff"
+	},
+	"instituto": {
+		"colors": ["#e42233", "#ffffff"],
+		"primary": "#e42233",
+		"secondary": "#ffffff"
+	},
+	"lanus": {
+		"colors": ["#751e30", "#ffffff"],
+		"primary": "#751e30",
+		"secondary": "#ffffff"
+	},
+	"newells-old-boys": {
+		"colors": ["#c8151a", "#000000"],
+		"primary": "#c8151a",
+		"secondary": "#000000"
+	},
+	"platense": {
+		"colors": ["#4e2507", "#ffffff"],
+		"primary": "#4e2507",
+		"secondary": "#ffffff"
+	},
+	"racing-club": {
+		"colors": ["#0ca5e2", "#ffffff"],
+		"primary": "#0ca5e2",
+		"secondary": "#ffffff"
+	},
+	"river-plate": {
+		"colors": ["#e3221c", "#ffffff"],
+		"primary": "#e3221c",
+		"secondary": "#ffffff"
+	},
+	"rosario-central": {
+		"colors": ["#0b5084", "#f4e044"],
+		"primary": "#0b5084",
+		"secondary": "#f4e044"
+	},
+	"san-lorenzo": {
+		"colors": ["#2b4565", "#db3540"],
+		"primary": "#2b4565",
+		"secondary": "#db3540"
+	},
+	"sarmiento-junin": {
+		"colors": ["#02834a", "#ffffff"],
+		"primary": "#02834a",
+		"secondary": "#ffffff"
+	},
+	"talleres": {
+		"colors": ["#051e46", "#ffffff"],
+		"primary": "#051e46",
+		"secondary": "#ffffff"
+	},
+	"tigre": {
+		"colors": ["#304383", "#ca1c2e"],
+		"primary": "#304383",
+		"secondary": "#ca1c2e"
+	},
+	"union": {
+		"colors": ["#fa0b14", "#ffffff"],
+		"primary": "#fa0b14",
+		"secondary": "#ffffff"
+	},
+	"velez-sarsfield": {
+		"colors": ["#0763ad", "#ffffff"],
+		"primary": "#0763ad",
+		"secondary": "#ffffff"
+	}
+}
