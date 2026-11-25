@@ -110,11 +110,6 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder-anon-key
-          UPSTASH_REDIS_REST_URL: https://placeholder.upstash.io
-          UPSTASH_REDIS_REST_TOKEN: placeholder-token
 
   migrate:
     name: Database Migration
@@ -126,18 +121,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          cli-version: latest
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
 
-      - name: Link Supabase project
-        run: supabase link --project-ref yxvssxrtpvljpsgvxnxd
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Run migrations
-        run: supabase db push --password $SUPABASE_DB_PASSWORD
+      - name: Run migrations (dbmate)
+        run: npx dbmate --migrations-dir db/migrations --no-dump-schema up
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}

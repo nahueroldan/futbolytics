@@ -5,28 +5,29 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> Plataforma de resultados de fútbol en tiempo real con soporte multi-idioma, API optimizada con caché HTTP (Cache-Control) y despliegue serverless en Vercel.
+> Plataforma de resultados de fútbol con soporte multi-idioma, renderizada en Next.js sobre Neon Postgres y desplegada en Vercel.
 
 ## 📋 Descripción
 
-**Futbolytics** es una aplicación web de live scores (resultados en vivo) diseñada para audiencia hispanohablante con soporte completo de internacionalización. Combina un frontend moderno con Next.js 15, una API eficiente construida con Hono, persistencia en Neon Postgres y caché HTTP en el CDN.
+**Futbolytics** es una aplicación web de live scores (resultados en vivo) diseñada para audiencia hispanohablante con soporte completo de internacionalización. Next.js 15 (App Router, Server Components) lee directamente de Neon Postgres con `pg`. No hay API pública: solo `/api/health` y `/api/revalidate` (Hono).
 
 ## ✨ Features
 
 - **🌍 Multi-idioma** — Español (es), Inglés (en) y Portugués (pt) con detección automática basada en `Accept-Language` y URL routing
-- **⚡ API de datos estáticos con caché HTTP** — Endpoints CRUD para ligas y equipos con resolución de traducciones por locale y headers `Cache-Control` por ruta (1h para datos estáticos, 5min para fixtures y standings)
-- **📡 Live scores en tiempo real** — Actualización periódica vía Vercel Cron (cada 5 min) con soporte futuro para Server-Sent Events (SSE)
-- **🚀 Deploy en Vercel (free tier)** — Arquitectura serverless optimizada para el plan gratuito, con crons incluidos
+- **⚡ Server Components** — Las páginas consultan Neon directamente, sin capa REST intermedia
+- **♻️ Revalidación bajo demanda** — `POST /api/revalidate` con `x-revalidate-secret` invalida el caché de las páginas
+- **🚀 Deploy en Vercel (free tier)** — Arquitectura serverless
 
 ## 🛠️ Stack
 
 | Tecnología | Versión | Propósito |
 |---|---|---|
 | [Next.js 15](https://nextjs.org/) | 15.3+ | Framework principal, App Router, SSR |
-| [Hono](https://hono.dev/) | 4.7+ | API routes ligeras con headers de caché |
+| [Hono](https://hono.dev/) | 4.7+ | Solo `/api/health` y `/api/revalidate` |
 | [Neon](https://neon.tech/) | — | Base de datos PostgreSQL serverless (driver `pg`) |
+| [dbmate](https://github.com/amacneil/dbmate) | 2.x | Migraciones SQL (`db/migrations`) |
 | [next-intl](https://next-intl.dev/) | 4.0+ | Internacionalización (i18n) con routing |
-| [Vercel](https://vercel.com/) | — | Hosting, CI/CD, Cron Jobs |
+| [Vercel](https://vercel.com/) | — | Hosting, CI/CD |
 | [TypeScript](https://www.typescriptlang.org/) | 5.8+ | Tipado estricto en todo el proyecto |
 | [React 19](https://react.dev/) | 19.1+ | Biblioteca de UI |
 
@@ -35,35 +36,19 @@
 ```
 futbolytics/
 ├── app/
-│   ├── [locale]/              # Páginas con i18n (layout, page)
-│   └── api/
-│       ├── [[...route]]/      # Catch-all para Hono API
-│       │   └── route.ts       # Handler HTTP methods
-│       └── cron/
-│           └── update-scores/ # Vercel Cron (cada 5 min)
-│               └── route.ts
+│   ├── [locale]/              # Páginas con i18n
+│   └── api/[[...route]]/      # Catch-all de Hono (health + revalidate)
 ├── api/
-│   ├── index.ts               # App Hono principal + middleware
-│   ├── middleware/
-│   │   └── cache-control.ts   # Headers Cache-Control por ruta
-│   └── routes/
-│       ├── index.ts           # Registro de rutas
-│       ├── leagues.ts         # CRUD ligas + traducciones
-│       └── teams.ts           # CRUD equipos + traducciones
-├── i18n/
-│   └── request.ts             # Config next-intl por request
+│   └── index.ts               # App Hono: GET /api/health, POST /api/revalidate
+├── db/
+│   ├── migrations/            # Migraciones dbmate (fuente de verdad del schema)
+│   └── legacy-supabase-migrations/  # Historial previo (solo referencia)
 ├── lib/
 │   ├── db.ts                  # Pool de Postgres (Neon) + helpers de query
-│   ├── i18n.ts                # Routing y locales
-│   ├── schema.sql             # Schema completo + seed data
+│   ├── schema.sql             # OBSOLETO: ver db/migrations
 │   └── types.ts               # Tipos TypeScript del schema
-├── messages/
-│   ├── en.json                # Traducciones UI inglés
-│   └── es.json                # Traducciones UI español
-├── middleware.ts               # Middleware next-intl (locale detection)
-├── next.config.ts              # Configuración Next.js + next-intl
-├── vercel.json                 # Cron jobs config
-├── .env.example                # Variables de entorno
+├── scripts/                   # Sync/seed (se ejecutan con tsx)
+├── .env.example
 └── package.json
 ```
 
@@ -88,6 +73,7 @@ cp .env.example .env.local
 |---|---|---|
 | `DATABASE_URL` | Connection string de Neon (pooled), usada por la app | `postgresql://user:pass@ep-xxx-pooler.neon.tech/neondb?sslmode=require` |
 | `DATABASE_URL_UNPOOLED` | Connection string directa, usada por migraciones y scripts | `postgresql://user:pass@ep-xxx.neon.tech/neondb?sslmode=require` |
+| `REVALIDATE_SECRET` | Secret del header `x-revalidate-secret` de `POST /api/revalidate` | string aleatorio largo |
 
 ### Instalación y desarrollo local
 
@@ -95,7 +81,8 @@ cp .env.example .env.local
 # 1. Instalar dependencias
 npm install
 
-# 2. Configurar la base de datos (aplicar las migraciones de `supabase/migrations` en tu base de Neon)
+# 2. Aplicar las migraciones en Neon (lee DATABASE_URL_UNPOOLED de .env.local)
+npm run db:migrate
 
 # 3. Iniciar servidor de desarrollo
 npm run dev
@@ -113,107 +100,42 @@ npm run build
 npm run start
 ```
 
-## 📡 API Endpoints
+## 📡 Endpoints
 
-Todos los endpoints soportan el parámetro `?locale=es|en|pt` para resolución de traducciones. Si no se especifica, se detecta automáticamente del header `Accept-Language`.
-
-### Health check
+No hay API REST pública. Solo existen dos endpoints operativos (Hono):
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| `GET` | `/api/health` | Estado del servicio |
+| `GET` | `/api/health` | `{ "status": "ok", "db": "up" \| "down" }` (hace `select 1`) |
+| `POST` | `/api/revalidate` | Requiere header `x-revalidate-secret` = `REVALIDATE_SECRET`; revalida `/` (layout). 401 si falta o no coincide |
 
-### Ligas (Leagues)
+## 🗄️ Migraciones
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| `GET` | `/api/leagues` | Listar ligas con paginación |
-| `GET` | `/api/leagues/:slug` | Detalle de una liga |
-| `GET` | `/api/leagues/:slug/seasons` | Temporadas de una liga |
+Se usa [dbmate](https://github.com/amacneil/dbmate) (devDependency) contra la conexión directa (`DATABASE_URL_UNPOOLED`):
 
-**Query params (listado):** `?locale=es&country_code=AR&tier=1&page=1&per_page=20`
-
-### Equipos (Teams)
-
-| Método | Endpoint | Descripción |
-|---|---|---|
-| `GET` | `/api/teams` | Listar equipos con paginación |
-| `GET` | `/api/teams/:slug` | Detalle de un equipo |
-| `GET` | `/api/teams/:slug/leagues` | Ligas donde participó el equipo |
-
-**Query params (listado):** `?locale=es&country_code=AR&page=1&per_page=20`
-
-### Cron Jobs
-
-| Método | Endpoint | Descripción |
-|---|---|---|
-| `GET` | `/api/cron/update-scores` | Actualización periódica de marcadores (Vercel Cron, cada 5 min) |
-
-### Respuestas
-
-Todas las respuestas siguen este formato:
-
-```json
-// Listado (paginado)
-{
-  "data": [...],
-  "meta": { "total": 42, "page": 1, "per_page": 20 }
-}
-
-// Detalle
-{
-  "data": { ... }
-}
+```bash
+npm run db:migrate   # aplicar migraciones pendientes
+npm run db:status    # ver estado
+npm run db:new nombre_de_la_migracion
 ```
 
-**Headers de caché:** Las respuestas 200 incluyen `Cache-Control: public, s-maxage=N, stale-while-revalidate=N` (N = 3600 para ligas/equipos/jugadores, 300 para fixtures y standings).
+Las migraciones viven en `db/migrations` (formato `-- migrate:up` / `-- migrate:down`). El baseline `20261125000000_baseline.sql` reemplaza al historial de Supabase, conservado en `db/legacy-supabase-migrations/` solo como referencia.
 
 ## 🏗️ Arquitectura
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                    Usuario (Browser)                 │
-└──────────────────────┬──────────────────────────────┘
-                       │
-              ┌────────▼────────┐
-              │   next-intl     │ ← Detección de locale
-              │   middleware    │   (URL / Accept-Language)
-              └────────┬────────┘
-                       │
-          ┌────────────┴────────────┐
-          ▼                         ▼
-┌───────────────────┐     ┌─────────────────────┐
-│   Next.js Pages   │     │   Hono API Routes   │
-│   (SSR / RSC)     │     │   /api/*            │
-│   [locale]/       │     │                     │
-└───────────────────┘     └──────────┬──────────┘
-                                     │
-                          ┌──────────▼──────────┐
-                          │   Cache-Control     │
-                          │   (CDN de Vercel)   │
-                          │   TTL: 300s - 3600s │
-                          └──────────┬──────────┘
-                                     │
-                          ┌──────────▼──────────┐
-                          │     Neon (DB)       │
-                          │   PostgreSQL        │
-                          │   leagues, teams,   │
-                          │   fixtures, seasons │
-                          └─────────────────────┘
+Usuario → next-intl middleware (locale) → Next.js (SSR / RSC) → pg → Neon (PostgreSQL)
 
-┌─────────────────────────────────────────────────┐
-│           Vercel Cron (cada 5 min)              │
-│   /api/cron/update-scores → Live scores         │
-└─────────────────────────────────────────────────┘
+POST /api/revalidate (x-revalidate-secret) → revalidatePath('/', 'layout')
 ```
 
 ## 🗺️ Roadmap
 
 | Milestone | Estado | Descripción |
 |---|---|---|
-| **M1: Base** | ✅ Completado | Next.js 15 App Router + i18n (es/en) + Hono API routes |
-| **M2: Data Layer** | ✅ Completado | Neon schema + CRUD endpoints + caché HTTP + paginación |
-| **M3: Live Scores** | 🚧 Pendiente | Integración API externa + SSE + cron de actualización |
+| **M1: Base** | ✅ Completado | Next.js 15 App Router + i18n (es/en) |
+| **M2: Data Layer** | ✅ Completado | Schema en Neon + migraciones con dbmate |
+| **M3: Live Scores** | 🚧 Pendiente | Integración API externa + actualización de datos |
 | **M4: Frontend** | 🚧 Pendiente | Páginas de ligas, equipos, partidos en vivo, tabla de posiciones |
 | **M5: Quality + Deploy** | 🚧 Pendiente | Tests (unit + E2E) + CI/CD + deploy a producción |
 

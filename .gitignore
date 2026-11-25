@@ -34,11 +34,6 @@ yarn-error.log*
 # vercel
 .vercel
 
-# seed data (regenerated from scripts)
-supabase/seed/*.json
-!supabase/seed/_config.json
-supabase/seed/teams/**/*.json
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts

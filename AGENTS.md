@@ -14,33 +14,18 @@ Workflow:
 3. Merge feature → develop via PR
 4. When ready: create release from develop → PR to main
 
-## Architecture: Modular API (Clean Code / DDD)
+## Architecture
 
-API routes are organized by domain module under `api/modules/`:
+- Next.js App Router; las páginas consultan Neon Postgres directamente con `lib/db.ts` (driver `pg`).
+- No hay API REST pública. `api/index.ts` (Hono, montado en `app/api/[[...route]]`) expone solo:
+  - `GET /api/health` (`select 1`, responde `{status, db}`)
+  - `POST /api/revalidate` (header `x-revalidate-secret` = `REVALIDATE_SECRET`, comparación en tiempo constante)
+- Base de datos: Neon. `DATABASE_URL` (pooled) para la app, `DATABASE_URL_UNPOOLED` para migraciones y scripts.
 
-```
-api/modules/
-  shared/          # Cross-cutting concerns
-    types.ts       # Generic response types (PaginatedResponse, ApiResponse)
-    helpers.ts     # Shared utilities (resolveLocale, parsePagination)
-  leagues/         # League domain module
-    types.ts       # Domain types (LeagueWithTranslations, Season, etc.)
-    schemas.ts     # Zod schemas for OpenAPI
-    repository.ts  # Data access layer (SQL via pg)
-    service.ts     # Business logic (translation mapping, pagination)
-    routes.ts      # Hono/OpenAPI route definitions
-  teams/           # Team domain module
-    types.ts
-    schemas.ts
-    repository.ts
-    service.ts
-    routes.ts
-```
+## Migraciones (dbmate)
 
-Rules:
-- Each module owns its domain logic end-to-end
-- Shared code goes in api/modules/shared/
-- Route files should be <150 lines (thin controllers)
-- Services contain business logic (thick services)
-- Repositories contain only data access (parameterized SQL via pg)
-- Schemas define API contracts (Zod for OpenAPI)
+- Fuente de verdad del schema: `db/migrations` (`-- migrate:up` / `-- migrate:down`).
+- Comandos: `npm run db:migrate`, `npm run db:status`, `npm run db:new <nombre>`.
+- `db/legacy-supabase-migrations/` es historial de referencia; no se ejecuta.
+- `lib/schema.sql` está obsoleto.
+- Scripts TypeScript se ejecutan con `tsx` (devDependency local).

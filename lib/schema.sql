@@ -1,3 +1,4 @@
+-- OBSOLETO: la fuente de verdad es db/migrations
 -- ============================================================================
 -- Futbolytics Schema — generated from live database
 -- Generated: 2026-05-05
