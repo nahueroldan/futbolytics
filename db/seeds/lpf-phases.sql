@@ -1,0 +1,31 @@
+-- Seed idempotente: Liga Profesional Argentina, temporada 2025 y sus fases.
+-- La temporada "2025" es la que ya maneja el pipeline (is_current, liga-profesional).
+-- starts_on/ends_on quedan NULL: fechas reales a confirmar.
+-- Los flags counts_for_* de los playoffs/desempate son una suposicion a confirmar con el reglamento.
+
+INSERT INTO countries (code, name)
+VALUES ('AR', 'Argentina')
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO leagues (slug, country_code, tier, type)
+VALUES ('liga-profesional', 'AR', 1, 'league')
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO seasons (league_id, name, year_start, year_end, is_current)
+SELECT l.id, '2025', 2025, 2025, true
+FROM leagues l
+WHERE l.slug = 'liga-profesional'
+  AND NOT EXISTS (SELECT 1 FROM seasons s WHERE s.league_id = l.id AND s.name = '2025');
+
+INSERT INTO season_phases (season_id, slug, name, kind, counts_for_annual, counts_for_relegation)
+SELECT s.id, p.slug, p.name, p.kind, p.counts_for_annual, p.counts_for_relegation
+FROM seasons s
+JOIN leagues l ON l.id = s.league_id AND l.slug = 'liga-profesional'
+CROSS JOIN (VALUES
+    ('apertura',           'Torneo Apertura (fase de zonas)',  'regular',  true,  true),
+    ('apertura-playoffs',  'Torneo Apertura (playoffs)',       'playoff',  false, false),
+    ('clausura',           'Torneo Clausura (fase de zonas)',  'regular',  true,  true),
+    ('clausura-playoffs',  'Torneo Clausura (playoffs)',       'playoff',  false, false)
+) AS p(slug, name, kind, counts_for_annual, counts_for_relegation)
+WHERE s.name = '2025'
+ON CONFLICT (season_id, slug) DO NOTHING;

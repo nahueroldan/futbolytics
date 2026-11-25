@@ -111,6 +111,89 @@ export interface Fixture {
 	status: FixtureStatus;
 	home_score: number | null;
 	away_score: number | null;
+	phase_id: UUID;
 	created_at: Timestamp;
 	updated_at: Timestamp;
+}
+
+// ── Fases, reglamento y operación del pipeline ───────────────────────────────
+
+export type SeasonPhaseKind = "regular" | "playoff" | "desempate";
+
+export interface SeasonPhase {
+	id: UUID;
+	season_id: UUID;
+	slug: string;
+	name: string;
+	kind: SeasonPhaseKind;
+	counts_for_annual: boolean;
+	counts_for_relegation: boolean;
+	starts_on: string | null;
+	ends_on: string | null;
+	created_at: Timestamp;
+}
+
+export interface TeamPhaseGroup {
+	phase_id: UUID;
+	team_id: UUID;
+	group_name: string;
+}
+
+export interface SeasonRulesRow {
+	season_id: UUID;
+	rules: unknown;
+	source_url: string;
+	verified_at: string | null;
+	created_at: Timestamp;
+	updated_at: Timestamp;
+}
+
+export interface RelegationSeasonTotal {
+	team_id: UUID;
+	season_id: UUID;
+	points: number;
+	played: number;
+	source: string;
+	source_url: string | null;
+	created_at: Timestamp;
+}
+
+export interface PointAdjustment {
+	id: UUID;
+	team_id: UUID;
+	season_id: UUID;
+	phase_id: UUID | null;
+	points: number;
+	applies_to: string[];
+	reason: string;
+	source_url: string | null;
+	created_at: Timestamp;
+}
+
+export interface DataQualityIssue {
+	id: UUID;
+	kind: string;
+	entity_type: string | null;
+	entity_id: string | null;
+	source: string | null;
+	details: unknown;
+	first_seen: Timestamp;
+	last_seen: Timestamp;
+	resolved_at: Timestamp | null;
+}
+
+export interface SyncLog {
+	id: UUID;
+	source: string;
+	started_at: Timestamp;
+	finished_at: Timestamp | null;
+	rows_inserted: number | null;
+	rows_updated: number | null;
+	status: string;
+	error_message: string | null;
+	created_at: Timestamp;
+	mode: string | null;
+	payload_hash: string | null;
+	warnings: unknown;
+	source_used: string | null;
 }
