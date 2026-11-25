@@ -1,2 +1,21 @@
 #!/usr/bin/env sh
+# Bloquea el push directo a main (y su borrado): los cambios entran solo por pull request.
+# Git entrega por stdin una linea por ref: <local_ref> <local_sha> <remote_ref> <remote_sha>.
+# Se lee antes de correr los checks, que no deben consumir stdin.
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "" >&2
+    if [ "$local_sha" = "$zero" ]; then
+      echo "Bloqueado: no se puede borrar la rama main." >&2
+    else
+      echo "Bloqueado: no se puede hacer push directo a main." >&2
+      echo "Creá una rama (feature/..., fix/..., test/..., chore/..., docs/...), subila y abrí un pull request." >&2
+    fi
+    echo "Flujo: rama, commit, push, PR con CI en verde y merge por el agente mergeador." >&2
+    echo "" >&2
+    exit 1
+  fi
+done
+
 npx biome ci . && npm run typecheck && npm run test
