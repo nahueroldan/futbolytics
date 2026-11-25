@@ -1,22 +1,17 @@
 # AGENTS.md
 
-## Git Flow
+## GitHub Flow
 
-- **main** — production releases only
-- **develop** — integration branch, features merge here
-- **feature/** — new features, branch from develop, PR to develop
-- **chore/** — maintenance tasks, branch from develop, PR to develop
-- **release/** — releases, branch from develop, PR to main
-
-Workflow:
-1. Create feature from develop: `git checkout develop && git checkout -b feature/name`
-2. Develop, quality check, review
-3. Merge feature → develop via PR
-4. When ready: create release from develop → PR to main
+- **main** es la única rama larga y siempre debe estar desplegable.
+- Se trabaja en ramas `feat/`, `fix/` o `chore/` que salen de `main` y vuelven a `main` por PR. No hay `develop` ni `release/`.
+- Commits en Conventional Commits.
+- El merge lo hace el agente `mergeador` cuando el CI está en verde y el PR es mergeable. No se pushea directo a `main`.
 
 ## Architecture
 
-- Next.js App Router; las páginas consultan Neon Postgres directamente con `lib/db.ts` (driver `pg`).
+- Next.js 15 App Router con next-intl (`es`, `en`, prefijo siempre presente). Rutas en `app/[locale]/`: inicio, `tablas/[[...view]]`, `fixture/[[...sel]]`, `equipos`, `equipos/[slug]`, `equipos/[slug]/vs/[rival]`, `metodologia`, `promedios` y `simulador` (estas dos en construcción). También `app/robots.ts` y `app/sitemap.ts` (el sitemap, `metadataBase` y la línea `sitemap` de robots solo se emiten si existe `SITE_URL`; no hay dominio inventado).
+- Las páginas son Server Components y consultan Neon Postgres a través de `lib/data/` (fixtures, season, standings, sync, teams, types; se importa desde `@/lib/data`), que usa `lib/db.ts` (driver `pg`). Cálculos puros en `lib/analytics/`.
+- Componentes propios en `components/` (tablas, fixture, badges, header, footer, etc.); no hay librería de UI (se eliminó shadcn). Estilos con Tailwind 4; helper `cn` en `lib/utils.ts`.
 - No hay API REST pública. `api/index.ts` (Hono, montado en `app/api/[[...route]]`) expone solo:
   - `GET /api/health` (`select 1`, responde `{status, db}`)
   - `POST /api/revalidate` (header `x-revalidate-secret` = `REVALIDATE_SECRET`, comparación en tiempo constante)
@@ -25,7 +20,7 @@ Workflow:
 ## CI/CD y deploy
 
 - Deploy: integración Git de Vercel (previews por PR, producción desde `main`). No hay `deploy.yml`.
-- `.github/workflows/ci.yml`: jobs `Typecheck`, `Lint`, `Tests (Vitest)`, `Build` (sin DB real), `Database Migration` (dbmate sobre un Postgres 17 vacío del runner; sin secrets) y `Migrate Neon` (solo push a `develop`/`main`, aplica migraciones en Neon con la rama correspondiente). E2E está deshabilitado (`if: false`).
+- `.github/workflows/ci.yml`: jobs `Typecheck`, `Lint`, `Tests (Vitest)`, `Build` (sin DB real), `Database Migration` (dbmate sobre un Postgres 17 vacío del runner; sin secrets) y `Migrate Neon` (solo push; hoy el workflow aún referencia `develop`/`main`, pendiente de alinear con GitHub Flow). E2E está deshabilitado (`if: false`).
 - Secrets de GitHub requeridos: `DATABASE_URL_DEVELOP_UNPOOLED`, `DATABASE_URL_MAIN_UNPOOLED`, `REVALIDATE_SECRET`.
 - Env de Vercel requeridas: `DATABASE_URL` por entorno (Production = Neon branch `main`, Preview = Neon branch `develop`) y `REVALIDATE_SECRET`.
 - Migraciones a `main`: expand/contract. Deben ser compatibles hacia atrás porque el deploy anterior sigue sirviendo con el schema ya migrado.
