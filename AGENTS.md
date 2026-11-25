@@ -37,3 +37,13 @@ Workflow:
 - `db/legacy-supabase-migrations/` es historial de referencia; no se ejecuta.
 - `lib/schema.sql` está obsoleto.
 - Scripts TypeScript se ejecutan con `tsx` (devDependency local).
+
+## Pipeline de datos (`scripts/pipeline/`)
+
+- Etapas: fetch (`lib/http.ts`) -> parse zod (`sources/*.schema.ts`) -> normalize (`sources/promiedos.ts`, `sources/espn.ts`, tipos en `sources/types.ts`) -> invariantes (`invariants.ts`) -> write (`write.ts`, una transaccion, sin fetch ni try/catch que trague SQL) -> reconcile (`reconcile.ts`). Orquesta `run.ts`: `npm run sync -- --mode=results|full|backfill`.
+- Politica de fuentes: Promiedos escribe; ESPN solo verifica en `full`. Si Promiedos falla, ESPN solo actualiza partidos existentes (nunca crea; excepcion `--espn-bootstrap` en `backfill`). Score finished distinto entre fuentes: no se sobrescribe, queda `score_conflict`.
+- Equipos solo por `source_mappings` (semilla: `db/seeds/team_mappings.json`, `npm run db:seed:mappings`). Sin mapping: `unmapped_team` y el partido se omite. Nunca emparejar por nombre (ILIKE).
+- Un partido finished nunca vuelve atras; los goles 0 se guardan como 0; la identidad del partido es `(phase_id, home, away)` y una reprogramacion actualiza `match_date`.
+- HTTP: User-Agent honesto, nada de `Origin`/`Referer`/`x-ver` falsos. Si una fuente exige headers de otro cliente, se deja el error y se reporta.
+- Tests: unitarios en `tests/unit/pipeline` (capturas en `tests/fixtures/sources`); integracion en `tests/integration/*.int.ts` con `npm run test:integration` (schema temporal en `DATABASE_URL_UNPOOLED`, no corre en `npm run test`).
+- Workflow: `.github/workflows/sync.yml`. Atribucion: "Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación."

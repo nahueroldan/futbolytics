@@ -47,7 +47,9 @@ futbolytics/
 │   ├── db.ts                  # Pool de Postgres (Neon) + helpers de query
 │   ├── schema.sql             # OBSOLETO: ver db/migrations
 │   └── types.ts               # Tipos TypeScript del schema
-├── scripts/                   # Sync/seed (se ejecutan con tsx)
+├── scripts/
+│   ├── pipeline/              # Sync: sources/ (promiedos, espn), lib/http, write, reconcile, run
+│   └── seed*.ts               # Seeds (SQL + equipos/mappings)
 ├── .env.example
 └── package.json
 ```
@@ -108,6 +110,34 @@ No hay API REST pública. Solo existen dos endpoints operativos (Hono):
 |---|---|---|
 | `GET` | `/api/health` | `{ "status": "ok", "db": "up" \| "down" }` (hace `select 1`) |
 | `POST` | `/api/revalidate` | Requiere header `x-revalidate-secret` = `REVALIDATE_SECRET`; revalida `/` (layout). 401 si falta o no coincide |
+
+## 🔄 Pipeline de datos
+
+Los resultados entran por `scripts/pipeline/` con etapas separadas: **fetch → parse (zod) → normalize → write → reconcile**.
+
+```bash
+npm run db:seed:mappings          # equipos + mappings desde db/seeds/team_mappings.json (idempotente)
+npm run sync -- --mode=results    # consulta la DB primero; sin partidos recientes ni pendientes no hace requests
+npm run sync -- --mode=full       # Promiedos + ESPN (verificacion) + reconciliacion de standings
+npm run sync -- --mode=backfill   # carga completa de la temporada actual
+npm run test:integration          # tests contra Postgres real en un schema temporal test_<random>
+```
+
+- **Fuentes**: Promiedos (primaria) y ESPN (secundaria), ambas endpoints no oficiales. Si Promiedos falla o no valida, ESPN solo actualiza estado/score de partidos que ya existen, nunca crea partidos (excepcion explicita para la carga inicial: `--espn-bootstrap` en `backfill`).
+- **Equipos**: se resuelven solo por `source_mappings`. Un equipo sin mapping no se crea: queda en `data_quality_issues` (`unmapped_team`) y el partido se omite.
+- **Escritura**: una transaccion todo-o-nada por snapshot, sin fetch adentro. Un error SQL hace ROLLBACK y deja `sync_log` en `failed`.
+- **Reconciliacion**: puntos y PJ derivados de `fixtures` vs la tabla de la fuente; diferencias van a `data_quality_issues` (`standings_mismatch`) y el job sale con codigo 2.
+- **Fallos de schema**: estado `schema_error`, el payload crudo se guarda en `sync-artifacts/` (ignorado por git) y los primeros issues en `sync_log.warnings`.
+- **Kill switches**: `SOURCE_PROMIEDOS_ENABLED=false` / `SOURCE_ESPN_ENABLED=false`.
+- **Automatizacion**: `.github/workflows/sync.yml` (cron `results` cada 2 h, `full` diario; si falla sube el artefacto y abre/comenta un issue `data-alert`). Variables: secret `DATABASE_URL_MAIN_UNPOOLED`, `REVALIDATE_SECRET` y la variable de repo `SITE_URL` (si faltan, la revalidacion se omite).
+
+### Politica de uso de fuentes
+
+Hacemos: requests en serie, con `User-Agent: FutbolyticsBot/1.0 (+https://github.com/nahueroldan/futbolytics)`, timeout de 15 s, al menos 2 s entre requests al mismo host, 3 intentos con backoff solo ante error de red/5xx/429 (respetando `Retry-After` hasta 60 s), nunca reintentos ante 4xx, y pocos requests por corrida. Guardamos datos de resultados y calculamos tablas propias.
+
+No hacemos: no enviamos `Origin`, `Referer` ni otros headers que simulen ser el sitio de la fuente, no evadimos bloqueos ni limites, no redistribuimos los payloads originales ni usamos logos o marcas de terceros. Si una fuente deja de responder sin esos headers, el pipeline falla y se reporta; no se falsifica.
+
+Atribucion (a mostrar en el sitio): **Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.**
 
 ## 🗄️ Migraciones
 

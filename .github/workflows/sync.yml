@@ -1,0 +1,78 @@
+name: Sync
+
+on:
+  schedule:
+    - cron: "20 */2 * * *" # results: cada 2 horas
+    - cron: "40 9 * * *" # full: una vez por dia
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Modo de sincronizacion
+        type: choice
+        options: [results, full, backfill]
+        default: results
+
+# Una sola corrida a la vez: el writer asume que no hay otro escribiendo.
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    name: Sync (${{ github.event.schedule == '40 9 * * *' && 'full' || github.event.inputs.mode || 'results' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SYNC_MODE: ${{ github.event.schedule == '40 9 * * *' && 'full' || github.event.inputs.mode || 'results' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync
+        run: npm run sync -- --mode="$SYNC_MODE"
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_MAIN_UNPOOLED }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+
+      - name: Upload payload artifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-artifacts-${{ github.run_id }}
+          path: sync-artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Open or update data-alert issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Sync fallido (${SYNC_MODE})"
+          body="La corrida de sync (modo \`${SYNC_MODE}\`) fallo.
+
+          - Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          - Si hubo schema_error, el payload crudo esta en el artefacto \`sync-artifacts-${GITHUB_RUN_ID}\` del run.
+          - Detalle en la tabla \`sync_log\` (warnings) y \`data_quality_issues\`."
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --label data-alert --state open \
+            --search "\"$title\" in:title" --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label data-alert --body "$body"
+          fi
