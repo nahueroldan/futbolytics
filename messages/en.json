@@ -19,7 +19,10 @@
 		"simuladorTitle": "Table simulator",
 		"simuladorDescription": "The simulator is under construction: we are verifying the official rulebook.",
 		"methodologyTitle": "Methodology, sources and credits",
-		"methodologyDescription": "Where the data comes from, how we compute points, tables and form, how often it updates and how to request a removal."
+		"methodologyDescription": "Where the data comes from, how we compute points, tables and form, how often it updates and how to request a removal.",
+		"fixtureDayTitle": "Fixtures by day",
+		"fixtureDayDescription": "Every Liga Profesional match on a given day, grouped by phase, with previous and next day navigation.",
+		"fixtureDayPageTitle": "Fixtures for {day}"
 	},
 	"Nav": {
 		"label": "Main",
@@ -131,7 +134,28 @@
 		"round": "Round {n}",
 		"phasesLabel": "Choose phase",
 		"stagesLabel": "Choose stage",
-		"roundsLabel": "Choose round"
+		"roundsLabel": "Choose round",
+		"viewLabel": "Fixture view",
+		"viewRound": "By round",
+		"viewDay": "By day",
+		"dayNavLabel": "Browse by day",
+		"prevDay": "Previous day",
+		"nextDay": "Next day",
+		"today": "Today",
+		"pickDay": "Pick a day with matches",
+		"dayNotFoundTitle": "No matches on that day",
+		"dayNotFoundBody": "That date does not exist or has no matches this season. Try today or pick another day with matches.",
+		"goToday": "Go to today",
+		"redirecting": "Finding today's matches…",
+		"redirectFallback": "See the nearest day",
+		"filterLabel": "Filter by status",
+		"filter": {
+			"all": "All",
+			"upcoming": "Upcoming",
+			"finished": "Finished"
+		},
+		"filterEmpty": "No matches for this filter.",
+		"groupCount": "{n, plural, one {# match} other {# matches}}"
 	},
 	"Phase": {
 		"apertura": "Apertura, zone stage",
@@ -256,5 +280,26 @@
 				"If you are a club or a source and want us to remove something, fix a figure or ask a question, open an issue on the GitHub repository:"
 			]
 		}
+	},
+	"Favorite": {
+		"toggle": "Set {team} as my team",
+		"mark": "My team",
+		"isMine": "My team",
+		"matchBadge": "My team"
+	},
+	"MyTeam": {
+		"title": "My team",
+		"remove": "Remove favorite",
+		"next": "Next match",
+		"nextHome": "Home vs. {rival}",
+		"nextAway": "Away at {rival}",
+		"noNext": "No match scheduled",
+		"noZone": "Zone"
+	},
+	"Theme": {
+		"system": "System",
+		"light": "Light",
+		"dark": "Dark",
+		"change": "Theme: {current}. Switch to {next}"
 	}
 }
