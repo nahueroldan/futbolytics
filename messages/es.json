@@ -1,89 +1,260 @@
 {
+	"Meta": {
+		"siteName": "Futbolytics Argentina",
+		"siteTitle": "Futbolytics Argentina: analytics de la Liga Profesional",
+		"siteDescription": "Tablas, fixture, forma y cruces de la Liga Profesional argentina, ordenados por las preguntas del hincha. Resultados de Promiedos y ESPN, cálculos propios.",
+		"homeTitle": "Cómo está la pelea en la Liga Profesional",
+		"homeDescription": "Posiciones de cada zona, líder de la tabla anual, últimos resultados y próxima fecha de la Liga Profesional argentina.",
+		"tablesTitle": "Tablas de posiciones: Zona A, Zona B y Anual",
+		"tablesDescription": "Tablas de la Liga Profesional con forma de los últimos 5 partidos y la línea de clasificación a playoffs.",
+		"fixtureTitle": "Fixture y resultados por fecha",
+		"fixtureDescription": "Resultados y próximas fechas de la Liga Profesional por fase y fecha, con octavos, cuartos, semifinal y final.",
+		"teamsTitle": "Equipos de la Liga Profesional",
+		"teamsDescription": "Los 30 equipos de la Liga Profesional con su posición en la zona y en la tabla anual.",
+		"teamDescription": "Forma, rendimiento de local y visitante, últimos y próximos partidos de {team} en la Liga Profesional.",
+		"h2hTitle": "{a} vs {b}: historial 2026",
+		"h2hDescription": "Balance de victorias, empates y goles entre {a} y {b} en la temporada 2026 de la Liga Profesional.",
+		"promediosTitle": "Promedios del descenso",
+		"promediosDescription": "Los promedios todavía están en construcción: estamos verificando el reglamento oficial.",
+		"simuladorTitle": "Simulador de la tabla",
+		"simuladorDescription": "El simulador todavía está en construcción: estamos verificando el reglamento oficial.",
+		"methodologyTitle": "Metodología, fuentes y atribución",
+		"methodologyDescription": "De dónde salen los datos, cómo calculamos puntos, tablas y forma, cada cuánto se actualiza y cómo pedir una baja."
+	},
+	"Nav": {
+		"label": "Principal",
+		"menu": "Abrir menú",
+		"close": "Cerrar menú",
+		"switchTo": "Cambiar a English",
+		"skip": "Saltar al contenido",
+		"home": "Inicio",
+		"tables": "Tablas",
+		"fixture": "Fixture",
+		"teams": "Equipos",
+		"averages": "Promedios",
+		"simulator": "Simulador",
+		"methodology": "Metodología"
+	},
+	"Footer": {
+		"attribution": "Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.",
+		"disclaimer": "Futbolytics Argentina no está afiliado a la Liga Profesional de Fútbol, la AFA ni a los clubes.",
+		"methodology": "Metodología",
+		"repo": "Código y contacto en GitHub"
+	},
+	"Common": {
+		"noData": "Sin datos",
+		"form": "Forma",
+		"outcome": {
+			"W": "G",
+			"D": "E",
+			"L": "P"
+		},
+		"outcomeLong": {
+			"W": "Ganó",
+			"D": "Empató",
+			"L": "Perdió"
+		},
+		"dataAsOf": "Datos al",
+		"tzNote": "(hora de Argentina)",
+		"noSync": "Sin sincronización registrada",
+		"finalShort": "Final",
+		"status": {
+			"scheduled": "Programado",
+			"live": "En juego",
+			"postponed": "Postergado",
+			"cancelled": "Suspendido"
+		}
+	},
 	"Home": {
-		"title": "Resultados de Fútbol en Vivo",
-		"description": "Resultados y actualizaciones de partidos en tiempo real.",
-		"welcome": "Bienvenido a Futbolytics"
+		"title": "¿Cómo está la pelea?",
+		"lead": "{phase} de la temporada {season}: quién manda en cada zona, quién lidera el año y qué se juega ahora.",
+		"emptyTitle": "Todavía no hay datos para mostrar",
+		"emptyBody": "No pudimos leer la base de datos o aún no tiene partidos cargados. Probá de nuevo en un rato.",
+		"kpiHeading": "Líderes",
+		"annualLeader": "Líder de la tabla anual",
+		"zoneLeader": "Líder de la Zona {zone}",
+		"ptsIn": "puntos en {n} partidos",
+		"zonesHeading": "Las zonas",
+		"fullTables": "Ver tablas completas",
+		"zoneTitle": "Zona {zone}",
+		"zoneCaption": "Zona {zone}: los 8 primeros",
+		"recent": "Últimos resultados",
+		"fullFixture": "Ver fixture",
+		"noRecent": "Todavía no hay resultados.",
+		"upcoming": "Próxima fecha",
+		"noUpcoming": "No hay partidos programados."
 	},
-	"Navigation": {
-		"home": "Inicio",
-		"matches": "Partidos",
-		"standings": "Clasificación"
-	},
-	"Dashboard": {
-		"title": "Dashboard",
-		"greeting": "¡Hola, Administrador!",
-		"subtitle": "¿Qué estadísticas quieres revisar hoy?",
-		"seasonBadge": "Temporada activa"
-	},
-	"Standings": {
-		"title": "Tabla de Posiciones",
-		"zoneA": "Zona A",
-		"zoneB": "Zona B",
-		"promedios": "Promedios",
-		"anual": "Anual",
-		"position": "#",
+	"Tables": {
+		"title": "Tablas",
+		"leadZone": "{phase}. Cada zona con la forma de los últimos 5 partidos y la línea de clasificación a playoffs.",
+		"leadAnnual": "Tabla anual {season}: suma de los puntos de las fases de zonas.",
+		"zone": "Zona {zone}",
+		"annual": "Anual",
+		"viewsLabel": "Elegir tabla",
+		"captionZone": "Tabla de la Zona {zone}, {phase}",
+		"captionAnnual": "Tabla anual {season}",
+		"emptyTitle": "Sin tabla por ahora",
+		"emptyBody": "No hay partidos cargados o la base de datos no responde. Volvé a intentar más tarde.",
+		"legendQualifiesTerm": "Barra verde",
+		"legendQualifies": "Clasifica a playoffs (primeros {n} de cada zona).",
+		"legendTie": "Empate en puntos, diferencia y goles: los demás criterios de desempate todavía no están aplicados.",
+		"form": "Forma",
+		"legendForm": "Últimos 5 partidos, del más viejo al más reciente. G ganó, E empató, P perdió.",
+		"position": "Posición",
 		"team": "Equipo",
-		"points": "PTS",
+		"pts": "PTS",
+		"ptsLong": "Puntos",
 		"played": "PJ",
+		"playedLong": "Partidos jugados",
 		"won": "G",
+		"wonLong": "Ganados",
 		"drawn": "E",
+		"drawnLong": "Empatados",
 		"lost": "P",
-		"goalDifference": "DG"
+		"lostLong": "Perdidos",
+		"gf": "GF",
+		"gfLong": "Goles a favor",
+		"ga": "GC",
+		"gaLong": "Goles en contra",
+		"gd": "DG",
+		"gdLong": "Diferencia de gol",
+		"formLong": "Forma, últimos 5 partidos",
+		"tie": "empatado con otro equipo sin criterio de desempate",
+		"qualifies": "clasifica a playoffs",
+		"cutline": "Clasifican a playoffs: primeros {n}"
 	},
-	"Fixtures": {
+	"Fixture": {
 		"title": "Fixture",
-		"round": "Fecha",
-		"playoffs": "Fase Final",
-		"stage1": "Octavos",
-		"stage2": "Cuartos",
-		"stage3": "Semifinal",
-		"stage4": "Final",
-		"live": "En Vivo",
-		"finished": "Final",
-		"scheduled": "Prog."
+		"lead": "Resultados y próximas fechas, por fase y fecha.",
+		"emptyTitle": "Sin partidos para mostrar",
+		"emptyBody": "Esta fecha no tiene partidos cargados o la base de datos no responde.",
+		"round": "Fecha {n}",
+		"phasesLabel": "Elegir fase",
+		"stagesLabel": "Elegir instancia",
+		"roundsLabel": "Elegir fecha"
 	},
-	"TopScorers": {
-		"goals": "Goleadores",
-		"assists": "Asistencias",
-		"cards": "Tarjetas",
-		"noData": "Sin datos"
+	"Phase": {
+		"apertura": "Apertura, fase de zonas",
+		"apertura-playoffs": "Apertura, playoffs",
+		"clausura": "Clausura, fase de zonas",
+		"clausura-playoffs": "Clausura, playoffs"
 	},
-	"Header": {
-		"title": "Futbolytics",
-		"subtitle": "Liga Profesional Argentina"
+	"Stage": {
+		"octavos": "Octavos",
+		"cuartos": "Cuartos",
+		"semifinal": "Semifinal",
+		"final": "Final"
 	},
-	"Sidebar": {
-		"home": "Inicio",
-		"ligaProfesional": "Liga Profesional",
-		"copaArgentina": "Copa Argentina",
-		"libertadores": "Libertadores",
-		"dashboard": "Dashboard",
-		"teams": "Equipos",
-		"settings": "Configuración",
-		"competitions": "Competencias"
+	"Teams": {
+		"title": "Equipos",
+		"lead": "Los {n} equipos de la Liga Profesional. Elegí uno para ver su forma, su local y visitante y sus próximos partidos.",
+		"emptyTitle": "No hay equipos para mostrar",
+		"emptyBody": "La base de datos no respondió. Volvé a intentar más tarde.",
+		"zonePos": "Zona {zone}, {n}.º",
+		"annualPos": "Anual {n}.º",
+		"annualPts": "Puntos de la tabla anual"
 	},
-	"Settings": {
-		"title": "Configuración",
-		"colorTheme": "Tema de colores",
-		"chooseColor": "Elige un color"
+	"Team": {
+		"last5": "Últimos 5",
+		"last10": "Últimos 10",
+		"home": "De local",
+		"away": "De visitante",
+		"season": "Temporada",
+		"scope": "Período",
+		"zoneLabel": "Zona {zone}",
+		"annualLabel": "Tabla anual",
+		"position": "{n}.º",
+		"pts": "{n} pts",
+		"form5": "Forma, últimos 5",
+		"performance": "Rendimiento",
+		"performanceCaption": "Rendimiento de {team} por período y condición",
+		"noMatches": "Todavía no jugó partidos.",
+		"performanceNote": "Incluye todos los partidos de la temporada, también los playoffs. Puntos a 3/1/0.",
+		"lastMatches": "Últimos partidos",
+		"nextMatches": "Próximos partidos",
+		"noUpcoming": "No hay próximos partidos programados.",
+		"h2hHeading": "Historial contra otros equipos",
+		"h2hNext": "Ver historial contra {rival}, su próximo rival"
 	},
-	"LiveTicker": {
-		"live": "En Vivo"
+	"H2H": {
+		"scopeNote": "Solo partidos de la temporada {season}. Todavía no incluimos años anteriores.",
+		"noneTitle": "No se enfrentaron en {season}",
+		"noneBody": "Cuando haya un partido entre ambos en la temporada, el historial aparece acá.",
+		"balance": "Balance",
+		"balanceAria": "{a} ganó {winsA}, empataron {draws}, {b} ganó {winsB}",
+		"winsOf": "Victorias de {team}",
+		"draws": "Empates",
+		"goals": "Goles: {a} {ga}, {b} {gb}, en {played, plural, one {# partido} other {# partidos}}.",
+		"matches": "Partidos",
+		"perspectiveNote": "El resultado se muestra desde el punto de vista de {team}."
 	},
-	"Stats": {
-		"matchday": "Jornada",
-		"leader": "Líder",
-		"teams": "Equipos",
-		"goals": "Goles"
+	"Averages": {
+		"title": "Promedios",
+		"status": "En construcción",
+		"body": "Estamos verificando el reglamento oficial para calcular los promedios del descenso.",
+		"promise": "No mostramos números hasta confirmar cómo se calculan. Preferimos esperar antes que publicar un dato que puede estar mal.",
+		"seeMore": "Mientras tanto, mirá qué datos usamos y qué falta en la",
+		"methodologyLink": "metodología"
 	},
-	"Match": {
-		"versus": "vs",
-		"noEvents": "Sin eventos disponibles",
-		"events": "Eventos",
-		"close": "Cerrar"
+	"Simulator": {
+		"title": "Simulador",
+		"status": "En construcción",
+		"body": "Estamos verificando el reglamento oficial para simular el cierre del torneo.",
+		"promise": "No mostramos probabilidades hasta que el reglamento esté confirmado. Una probabilidad con reglas equivocadas es peor que ninguna.",
+		"seeMore": "Mientras tanto, mirá qué datos usamos y qué falta en la",
+		"methodologyLink": "metodología"
 	},
-	"Splash": {
-		"title": "Futbolytics",
-		"loading": "Cargando..."
+	"Method": {
+		"title": "Metodología",
+		"lead": "De dónde salen los datos y cómo los convertimos en tablas.",
+		"sources": {
+			"heading": "Fuentes y atribución",
+			"paragraphs": [
+				"Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.",
+				"Tomamos fechas, equipos y marcadores de esas dos fuentes y los reconciliamos antes de publicarlos. Las tablas, la forma y los cruces los calculamos nosotros a partir de los partidos terminados."
+			]
+		},
+		"points": {
+			"heading": "Cómo se calculan los puntos",
+			"paragraphs": [
+				"Ganar da 3 puntos, empatar 1 y perder 0. Cuando hay ajustes de puntos oficiales (por ejemplo, sanciones) se suman a la fase que corresponde y se aplican a la tabla anual.",
+				"La diferencia de gol es goles a favor menos goles en contra."
+			]
+		},
+		"tables": {
+			"heading": "Cómo se arman las tablas",
+			"paragraphs": [
+				"Cada zona se ordena por puntos, diferencia de gol y goles a favor. Si dos equipos empatan en los tres, los marcamos con un signo igual (=) porque los demás criterios de desempate todavía no están aplicados.",
+				"La tabla anual suma las fases de zonas del año. Los playoffs no suman a la anual.",
+				"La línea de clasificación a playoffs sale de los datos: contamos los equipos de la primera ronda de playoffs y los dividimos entre las zonas. No marcamos zona de descenso porque el reglamento todavía no está confirmado."
+			]
+		},
+		"form": {
+			"heading": "Cómo se calcula la forma",
+			"paragraphs": [
+				"La forma son los últimos partidos terminados del equipo, del más viejo al más reciente: G ganó, E empató, P perdió. Mostramos los últimos 5 y 10, y el rendimiento de local y de visitante.",
+				"Los cruces entre dos equipos usan solo la temporada 2026: todavía no cargamos años anteriores."
+			]
+		},
+		"updates": {
+			"heading": "Cada cuánto se actualiza",
+			"paragraphs": [
+				"Las páginas se regeneran como máximo cada 6 horas. La fecha y hora de “Datos al” indican la última sincronización exitosa con las fuentes, en hora de Argentina."
+			]
+		},
+		"missing": {
+			"heading": "Qué falta",
+			"paragraphs": [
+				"Estas secciones están en construcción hasta confirmar el reglamento oficial. No mostramos números ni probabilidades hasta entonces:"
+			],
+			"averages": "Promedios del descenso",
+			"simulator": "Simulador de la tabla"
+		},
+		"contact": {
+			"heading": "Contacto y bajas",
+			"paragraphs": [
+				"Si sos un club o una fuente y querés que quitemos algo, corregir un dato o consultarnos, escribinos abriendo un issue en el repositorio de GitHub:"
+			]
+		}
 	}
 }

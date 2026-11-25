@@ -1,51 +1,209 @@
-import { FixturesCardServer } from "@/app/components/fixtures-card-server";
-import { Footer } from "@/app/components/footer";
-import { Header } from "@/app/components/header";
-import { LiveTicker } from "@/app/components/live-ticker";
-import { MobileNav } from "@/app/components/mobile-nav";
-import { Sidebar } from "@/app/components/sidebar";
-import { StandingsCard } from "@/app/components/standings-card";
-import { StatsOverview } from "@/app/components/stats-overview";
-import { TopScorers } from "@/app/components/top-scorers";
-import { getAllLeagues, getLeader } from "@/app/lib/data";
-import { routing } from "@/lib/i18n";
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { EmptyState } from "@/components/empty-state";
+import { FreshnessBadge } from "@/components/freshness-badge";
+import { KpiCard } from "@/components/kpi-card";
+import { MatchRow } from "@/components/match-row";
+import { StandingsTable } from "@/components/standings-table";
+import {
+	getAnnualStandings,
+	getLastSuccessfulSync,
+	getRecentResults,
+	getSeasonContext,
+	getUpcomingMatches,
+	getZoneStandings,
+	zoneNames,
+} from "@/lib/data";
+import { Link } from "@/lib/i18n";
+import { phaseLabel } from "@/lib/labels";
 
-export const dynamic = "force-static";
+export const revalidate = 21600;
 
-export function generateStaticParams() {
-	return routing.locales.map((locale) => ({ locale }));
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+	const { locale } = await params;
+	const t = await getTranslations({ locale, namespace: "Meta" });
+	return { title: t("homeTitle"), description: t("homeDescription") };
 }
 
-export default async function DashboardPage() {
-	const [leader, leagues] = await Promise.all([getLeader(), getAllLeagues()]);
+export default async function HomePage({ params }: Props) {
+	const { locale } = await params;
+	setRequestLocale(locale);
+	const t = await getTranslations("Home");
+	const tPhase = await getTranslations("Phase");
+
+	const [ctx, zones, annual, recent, upcoming, syncedAt] = await Promise.all([
+		getSeasonContext(),
+		getZoneStandings(),
+		getAnnualStandings(),
+		getRecentResults(6),
+		getUpcomingMatches(6),
+		getLastSuccessfulSync(),
+	]);
+
+	if (!ctx || (zones.length === 0 && annual.length === 0)) {
+		return (
+			<>
+				<h1 className="display mb-6 text-5xl sm:text-7xl">{t("title")}</h1>
+				<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
+			</>
+		);
+	}
+
+	const annualLeader = annual[0];
+	const phaseName = phaseLabel(
+		tPhase,
+		ctx.currentPhase.slug,
+		ctx.currentPhase.name,
+	);
+	const zoneList = zoneNames(zones);
 
 	return (
-		<>
-			<MobileNav leagues={leagues} />
-			<div className="flex h-screen bg-background pt-14 lg:pt-0">
-				<Sidebar leagues={leagues} />
-				<main className="flex-1 flex flex-col overflow-hidden">
-					<Header />
-					<LiveTicker />
-					<div className="flex-1 overflow-y-auto p-4 lg:p-6">
-						<div className="max-w-7xl mx-auto space-y-6">
-							<StatsOverview leader={leader} />
-							<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
-								<div className="lg:col-span-2">
-									<StandingsCard />
-								</div>
-								<div className="lg:col-span-1">
-									<FixturesCardServer />
-								</div>
-							</div>
-							<div>
-								<TopScorers statType="goals" />
-							</div>
-							<Footer />
-						</div>
+		<div className="space-y-12">
+			<section className="relative overflow-hidden bg-pitch px-6 py-10 text-chalk sm:px-10 sm:py-14">
+				<PitchLines />
+				<div className="relative">
+					<h1 className="display text-6xl sm:text-8xl">{t("title")}</h1>
+					<p className="mt-4 max-w-[48ch] text-lg text-chalk/85">
+						{t("lead", { phase: phaseName, season: ctx.season.name })}
+					</p>
+				</div>
+			</section>
+
+			<section aria-labelledby="kpis" className="space-y-4">
+				<h2 id="kpis" className="sr-only">
+					{t("kpiHeading")}
+				</h2>
+				<FreshnessBadge syncedAt={syncedAt} />
+				<div className="grid gap-6 sm:grid-cols-3">
+					{annualLeader ? (
+						<KpiCard
+							label={t("annualLeader")}
+							value={annualLeader.points}
+							hint={
+								<Link
+									href={`/equipos/${annualLeader.team.slug}`}
+									className="font-semibold"
+								>
+									{annualLeader.team.name}
+								</Link>
+							}
+						>
+							<p className="mt-1 text-sm text-muted">
+								{t("ptsIn", { n: annualLeader.played })}
+							</p>
+						</KpiCard>
+					) : null}
+					{zoneList.map((z) => {
+						const lead = zones.find((r) => r.group === z && r.position === 1);
+						if (!lead) return null;
+						return (
+							<KpiCard
+								key={z}
+								label={t("zoneLeader", { zone: z })}
+								value={lead.points}
+								hint={
+									<Link
+										href={`/equipos/${lead.team.slug}`}
+										className="font-semibold"
+									>
+										{lead.team.name}
+									</Link>
+								}
+							>
+								<p className="mt-1 text-sm text-muted">
+									{t("ptsIn", { n: lead.played })}
+								</p>
+							</KpiCard>
+						);
+					})}
+				</div>
+			</section>
+
+			{zoneList.length > 0 ? (
+				<section aria-labelledby="zonas" className="space-y-4">
+					<div className="flex items-end justify-between gap-4">
+						<h2 id="zonas" className="display text-4xl">
+							{t("zonesHeading")}
+						</h2>
+						<Link href="/tablas" className="text-sm font-semibold underline">
+							{t("fullTables")}
+						</Link>
 					</div>
-				</main>
+					<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+						{zoneList.map((z) => (
+							<div key={z} className="min-w-0">
+								<h3 className="mb-2 text-lg font-bold">
+									{t("zoneTitle", { zone: z })}
+								</h3>
+								<StandingsTable
+									variant="compact"
+									caption={t("zoneCaption", { zone: z })}
+									rows={zones.filter((r) => r.group === z).slice(0, 8)}
+									qualifiers={ctx.qualifiersPerZone}
+								/>
+							</div>
+						))}
+					</div>
+				</section>
+			) : null}
+
+			<div className="grid gap-10 lg:grid-cols-2">
+				<section aria-labelledby="ultimos" className="min-w-0">
+					<div className="mb-2 flex items-end justify-between gap-4">
+						<h2 id="ultimos" className="display text-4xl">
+							{t("recent")}
+						</h2>
+						<Link href="/fixture" className="text-sm font-semibold underline">
+							{t("fullFixture")}
+						</Link>
+					</div>
+					{recent.length ? (
+						<ul>
+							{recent.map((m) => (
+								<MatchRow key={m.id} match={m} stacked />
+							))}
+						</ul>
+					) : (
+						<p className="text-muted">{t("noRecent")}</p>
+					)}
+				</section>
+				<section aria-labelledby="proximos" className="min-w-0">
+					<h2 id="proximos" className="display mb-2 text-4xl">
+						{t("upcoming")}
+					</h2>
+					{upcoming.length ? (
+						<ul>
+							{upcoming.map((m) => (
+								<MatchRow key={m.id} match={m} stacked />
+							))}
+						</ul>
+					) : (
+						<p className="text-muted">{t("noUpcoming")}</p>
+					)}
+				</section>
 			</div>
-		</>
+		</div>
+	);
+}
+
+/** Marcas de cancha como textura: circulo central y linea de medio. */
+function PitchLines() {
+	return (
+		<svg
+			aria-hidden="true"
+			viewBox="0 0 400 240"
+			preserveAspectRatio="xMaxYMid slice"
+			className="pointer-events-none absolute inset-y-0 right-0 h-full w-full max-w-3xl opacity-25"
+		>
+			<g fill="none" stroke="#f4f7f1" strokeWidth="2">
+				<line x1="300" y1="-10" x2="300" y2="250" />
+				<circle cx="300" cy="120" r="64" />
+				<circle cx="300" cy="120" r="3" fill="#f4f7f1" />
+				<rect x="380" y="60" width="60" height="120" />
+				<rect x="220" y="-40" width="160" height="60" />
+			</g>
+		</svg>
 	);
 }
