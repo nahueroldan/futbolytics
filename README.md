@@ -100,7 +100,7 @@ tests/                unit, integration, e2e y fixtures de fuentes
 
 ### Flujo de trabajo
 
-GitHub Flow: `main` es la única rama larga. Se trabaja en ramas `feat/`, `fix/` o `chore/` que salen de `main` y vuelven por PR, con commits en [Conventional Commits](https://www.conventionalcommits.org/). El merge se hace con el CI en verde.
+GitHub Flow: `main` es la única rama larga. Se trabaja en ramas `feature/`, `fix/`, `test/`, `chore/` o `docs/` que salen de `main` y vuelven por PR, con commits en [Conventional Commits](https://www.conventionalcommits.org/). El merge se hace con el CI en verde. `develop` es solo un playground para probar migraciones y previews contra el branch de Neon `develop` (ver `AGENTS.md`).
 
 ## Pipeline de datos
 
