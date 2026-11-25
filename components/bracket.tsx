@@ -44,7 +44,12 @@ function TeamRow({
 				title={team.name}
 				className="flex min-h-11 min-w-0 flex-1 items-center gap-2 hover:underline"
 			>
-				<TeamBadge name={team.name} shortCode={team.shortCode} size="sm" />
+				<TeamBadge
+					slug={team.slug}
+					name={team.name}
+					shortCode={team.shortCode}
+					size="sm"
+				/>
 				<span className="truncate">{team.name}</span>
 				{state === "winner" ? (
 					<>

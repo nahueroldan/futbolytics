@@ -123,6 +123,14 @@ npm run sync -- --mode=backfill   # carga completa de la temporada actual
 
 Hacemos: requests en serie, con `User-Agent: FutbolyticsBot/1.0 (+https://github.com/nahueroldan/futbolytics)`, timeout de 15 s, al menos 2 s entre requests al mismo host, 3 intentos con backoff solo ante error de red, 5xx o 429 (respetando `Retry-After` hasta 60 s), nunca reintentos ante 4xx y pocos requests por corrida. Guardamos datos de resultados y calculamos tablas propias.
 
-No hacemos: no enviamos `Origin`, `Referer` ni otros headers que simulen ser el sitio de la fuente, no evadimos bloqueos ni límites, no redistribuimos los payloads originales ni usamos logos o marcas de terceros. Si una fuente deja de responder sin esos headers, el pipeline falla y se reporta; no se falsifica.
+No hacemos: no enviamos `Origin`, `Referer` ni otros headers que simulen ser el sitio de la fuente, no evadimos bloqueos ni límites, no redistribuimos los payloads originales ni usamos logos o marcas de terceros, salvo los escudos de los clubes descriptos en [Escudos](#escudos). Si una fuente deja de responder sin esos headers, el pipeline falla y se reporta; no se falsifica.
 
 Atribución que se muestra en el sitio: **Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.** Futbolytics Argentina no está afiliado a la Liga Profesional de Fútbol, la AFA ni a los clubes.
+
+## Escudos
+
+- **Procedencia**: los 30 escudos de la Liga Profesional 2026 salen del sitio oficial de la Liga Profesional (https://www.ligaprofesional.ar/, página de cada club en `/clubes/<club>/`), descargados el 2026-11-25 respetando su `robots.txt`. El mapeo slug -> URL, hecho a mano y verificado visualmente, está en `db/seeds/crest_sources.json`. Promiedos no hizo falta.
+- **Propiedad y uso**: los escudos son propiedad de sus clubes. Los usamos solo para identificar a los equipos en un sitio no comercial, sin afiliación con los clubes, la Liga ni la AFA.
+- **Archivos**: `public/crests/<slug>.webp` (optimizados, con transparencia, <= 192 px). Los originales no se versionan. Los colores de cada escudo (`lib/teams/colors.json`, leídos con `getTeamColors(slug)`) se calculan de esos archivos.
+- **Regenerar**: `npm run crests:build` (descarga con User-Agent `FutbolyticsBot/1.0`, >= 2 s entre requests, respeta `robots.txt` y se detiene ante 403/429; originales en `CRESTS_SRC_DIR`, por defecto el directorio temporal del sistema) y luego `npm run crests:colors` (los ajustes manuales están documentados en `OVERRIDES` de `scripts/crests/extract-colors.ts`). `sharp` es devDependency solo para estos scripts.
+- **Baja**: si un club quiere que retiremos su escudo, que abra un issue en https://github.com/nahueroldan/futbolytics/issues. Lo eliminamos de `public/crests/` y de `db/seeds/crest_sources.json` (el componente cae al escudo genérico con iniciales) y regeneramos `lib/teams/colors.json`.

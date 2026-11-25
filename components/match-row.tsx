@@ -27,7 +27,12 @@ function TeamLink({
 				strong ? "font-bold" : "font-medium",
 			)}
 		>
-			<TeamBadge name={team.name} shortCode={team.shortCode} size="sm" />
+			<TeamBadge
+				slug={team.slug}
+				name={team.name}
+				shortCode={team.shortCode}
+				size="sm"
+			/>
 			<span className="truncate">{team.name}</span>
 		</Link>
 	);
