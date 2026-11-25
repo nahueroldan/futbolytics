@@ -2,10 +2,25 @@
 
 ## GitHub Flow
 
-- **main** es la única rama larga y siempre debe estar desplegable.
-- Se trabaja en ramas `feat/`, `fix/` o `chore/` que salen de `main` y vuelven a `main` por PR. No hay `develop` ni `release/`.
-- Commits en Conventional Commits.
-- El merge lo hace el agente `mergeador` cuando el CI está en verde y el PR es mergeable. No se pushea directo a `main`.
+Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
+
+- **main** es la única rama larga y siempre debe estar desplegable. Se parte siempre de `main` actualizado.
+- Ramas `<tipo>/<alcance>-<slug>` con tipos `feature`, `fix`, `test`, `chore`, `docs` (ej. `feature/banco-equipos`, `fix/sync-reprogramacion`, `chore/flujo-github-flow`).
+- **Nunca se hace push directo a `main`**: los cambios entran solo por pull request hacia `main`.
+- Commits en Conventional Commits en español (`feat(alcance): ...`, `fix: ...`) con el footer `Co-Authored-By: Claude <modelo> <noreply@anthropic.com>`. Antes de commitear: `npm run typecheck`, `npx biome ci .`, `npm run test` y `npm run build`.
+- PR con `gh pr create --base main` y cuerpo `## Resumen`, `## Pendiente antes de publicar` (si hay algo) y `## Plan de pruebas`; el último renglón es `🤖 Generated with [Claude Code](https://claude.com/claude-code)`. La plantilla está en `.github/pull_request_template.md`.
+- Un PR se mergea solo con todos los checks del CI en verde. El merge lo decide el agente `mergeador` (merge commit, nunca `--admin`, `--squash` ni `--rebase`); desde la conversación principal no se mergea.
+- Guardas locales (GitHub no ofrece protección de ramas en repos privados con el plan gratuito):
+  - `.husky/pre-push` bloquea empujar o borrar `main` y después corre `biome ci`, `typecheck` y `test`. Se activa solo con `npm install` (script `prepare`, husky).
+  - `.claude/settings.json` tiene reglas `deny` para `git push origin main*` y los force push.
+  - Son un freno local: no impiden pushear desde otro equipo ni desde la web de GitHub.
+
+## develop = playground
+
+- `develop` NO es parte del flujo ni un paso obligatorio: es solo un playground/staging. No se mergea a `main` desde ahí y los PR no pasan por `develop`.
+- Sirve para probar migraciones y previews contra el branch de Neon `develop` sin pasar por `main`: Vercel Preview apunta a ese branch y el job `Migrate Neon` del CI aplica las migraciones a él cuando hay push a `develop`.
+- No se borra (ni la rama `develop` ni el branch de Neon `develop`) y no se protege.
+- Uso: cuando se quiere probar algo, se hace push a `develop` (por ejemplo `git push origin <rama>:develop`); no es un paso del flujo. El código que vale entra a `main` por PR desde su rama `<tipo>/...`.
 
 ## Architecture
 
@@ -20,7 +35,7 @@
 ## CI/CD y deploy
 
 - Deploy: integración Git de Vercel (previews por PR, producción desde `main`). No hay `deploy.yml`.
-- `.github/workflows/ci.yml`: jobs `Typecheck`, `Lint`, `Tests (Vitest)`, `Build` (sin DB real), `Database Migration` (dbmate sobre un Postgres 17 vacío del runner; sin secrets) y `Migrate Neon` (solo push; hoy el workflow aún referencia `develop`/`main`, pendiente de alinear con GitHub Flow). E2E está deshabilitado (`if: false`).
+- `.github/workflows/ci.yml`: jobs `Typecheck`, `Lint`, `Tests (Vitest)`, `Build` (sin DB real), `Database Migration` (dbmate sobre un Postgres 17 vacío del runner; sin secrets) y `Migrate Neon` (solo push: `main` migra el branch de Neon `main`; `develop` migra el branch playground `develop`). E2E está deshabilitado (`if: false`).
 - Secrets de GitHub requeridos: `DATABASE_URL_DEVELOP_UNPOOLED`, `DATABASE_URL_MAIN_UNPOOLED`, `REVALIDATE_SECRET`.
 - Env de Vercel requeridas: `DATABASE_URL` por entorno (Production = Neon branch `main`, Preview = Neon branch `develop`) y `REVALIDATE_SECRET`.
 - Migraciones a `main`: expand/contract. Deben ser compatibles hacia atrás porque el deploy anterior sigue sirviendo con el schema ya migrado.
