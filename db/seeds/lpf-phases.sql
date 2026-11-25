@@ -1,5 +1,7 @@
--- Seed idempotente: Liga Profesional Argentina, temporada 2025 y sus fases.
--- La temporada "2025" es la que ya maneja el pipeline (is_current, liga-profesional).
+-- Seed idempotente: Liga Profesional Argentina, temporadas 2025 y 2026 y sus fases.
+-- La temporada actual (is_current) es 2026, la que maneja el pipeline
+-- (liga-profesional); la 2025 queda como historica (el UPDATE al final de la
+-- seccion 2026 deja is_current solo en 2026).
 -- starts_on/ends_on quedan NULL: fechas reales a confirmar.
 -- Los flags counts_for_* de los playoffs/desempate son una suposicion a confirmar con el reglamento.
 

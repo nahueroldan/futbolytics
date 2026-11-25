@@ -7,7 +7,12 @@ import {
 	type SourceName,
 } from "../../scripts/pipeline/sources/types";
 import { fullSnapshot } from "../helpers/snapshot";
-import { createTestDb, DB_URL, type TestDb } from "./db-helper";
+import {
+	addPromiedosMappings,
+	createTestDb,
+	DB_URL,
+	type TestDb,
+} from "./db-helper";
 
 const okAdapter = (name: SourceName): SourceAdapter => ({
 	name,
@@ -29,13 +34,25 @@ const failingAdapter = (name: SourceName): SourceAdapter => ({
 	},
 });
 
+/** Adaptador que entrega el snapshot dado (sin standings: no se concilia). */
+const snapshotAdapter = (
+	name: SourceName,
+	make: () => ReturnType<typeof fullSnapshot>,
+): SourceAdapter => ({
+	...okAdapter(name),
+	fetchSnapshot: async () => ({ ...make(), standings: [] }),
+});
+
 describe.skipIf(!DB_URL)("run (Postgres real, schema temporal)", () => {
 	let db: TestDb;
-	const deps = (adapters: Record<SourceName, SourceAdapter>): RunDeps => ({
+	const deps = (
+		adapters: Record<SourceName, SourceAdapter>,
+		env: Record<string, string | undefined> = {},
+	): RunDeps => ({
 		pool: db.pool,
 		http: new HttpClient(),
 		adapters,
-		env: {},
+		env,
 		now: () => new Date("2026-11-25T12:00:00Z"),
 		log: () => undefined,
 		artifactsDir: `${process.env.TMPDIR ?? "/tmp"}/futbolytics-test-artifacts`,
@@ -181,5 +198,215 @@ describe.skipIf(!DB_URL)("run (Postgres real, schema temporal)", () => {
 				`SELECT count(*) FROM sync_log WHERE status = 'success' AND id = '${out.syncId}'`,
 			),
 		).toBe(0);
+	});
+
+	describe("ESPN como fuente primaria efectiva", () => {
+		const scheduled3 = (mutate?: (f: NormalizedFixtureLike) => void) => () => {
+			const snap = fullSnapshot("espn");
+			snap.fixtures[3] = {
+				...snap.fixtures[3],
+				status: "scheduled",
+				homeScore: null,
+				awayScore: null,
+			};
+			mutate?.(snap.fixtures[3]);
+			return snap;
+		};
+		type NormalizedFixtureLike = ReturnType<
+			typeof fullSnapshot
+		>["fixtures"][number];
+		const reset = async () => {
+			await db.pool.query(`DELETE FROM fixtures`);
+			await db.pool.query(
+				`DELETE FROM source_mappings WHERE entity_type = 'fixture'`,
+			);
+			await db.pool.query(`DELETE FROM sync_log`);
+		};
+		const promiedosDown = failingAdapter("promiedos");
+		const off = { SOURCE_PROMIEDOS_ENABLED: "false" };
+
+		it("Promiedos desactivado: ESPN crea y luego reprograma (mismo registro, nueva fecha y horario)", async () => {
+			await reset();
+			const first = await runSync(
+				{ mode: "full" },
+				deps(
+					{
+						promiedos: promiedosDown,
+						espn: snapshotAdapter("espn", scheduled3()),
+					},
+					off,
+				),
+			);
+			expect(first).toMatchObject({
+				status: "success",
+				exitCode: 0,
+				sourceUsed: "espn",
+				inserted: 15,
+			});
+			const idOf = async () =>
+				(
+					await db.pool.query(
+						`SELECT f.id, f.round, f.match_date FROM fixtures f
+						  JOIN source_mappings m ON m.internal_id = f.id AND m.external_id = 'espn-fx-3'`,
+					)
+				).rows[0];
+			const before = await idOf();
+			const second = await runSync(
+				{ mode: "full" },
+				deps(
+					{
+						promiedos: promiedosDown,
+						espn: snapshotAdapter(
+							"espn",
+							scheduled3((f) => {
+								f.kickoffUtc = "2026-05-02T21:00:00.000Z";
+								f.round = 7;
+							}),
+						),
+					},
+					off,
+				),
+			);
+			expect(second).toMatchObject({ exitCode: 0, inserted: 0, updated: 1 });
+			const after = await idOf();
+			expect(after.id).toBe(before.id);
+			expect(after.round).toBe(7);
+			expect(after.match_date.toISOString()).toBe("2026-05-02T21:00:00.000Z");
+			expect(await count(`SELECT count(*) FROM fixtures`)).toBe(15);
+		});
+
+		it("Promiedos activo pero caido (no persistente): ESPN solo actualiza; en full un partido nuevo sin crear es exit 2", async () => {
+			await reset();
+			// 14 de 15 partidos existen; falta uno.
+			await runSync(
+				{ mode: "full" },
+				deps(
+					{
+						promiedos: promiedosDown,
+						espn: snapshotAdapter("espn", scheduled3()),
+					},
+					off,
+				),
+			);
+			await db.pool.query(`DELETE FROM sync_log`);
+			await db.pool.query(
+				`DELETE FROM fixtures WHERE id = (SELECT f.id FROM fixtures f JOIN source_mappings m ON m.internal_id = f.id AND m.external_id = 'espn-fx-14')`,
+			);
+			const alerted = await runSync(
+				{ mode: "full" },
+				deps({
+					promiedos: promiedosDown,
+					espn: snapshotAdapter("espn", scheduled3()),
+				}),
+			);
+			expect(alerted).toMatchObject({
+				status: "partial",
+				exitCode: 2,
+				sourceUsed: "espn",
+				inserted: 0,
+			});
+			expect(alerted.warnings.join("\n")).toContain("no creados");
+			expect(await count(`SELECT count(*) FROM fixtures`)).toBe(14);
+			// Fuera de full (results/backfill) no alerta.
+			await db.pool.query(`DELETE FROM sync_log`);
+			const backfill = await runSync(
+				{ mode: "backfill" },
+				deps({
+					promiedos: promiedosDown,
+					espn: snapshotAdapter("espn", scheduled3()),
+				}),
+			);
+			expect(backfill.exitCode).toBe(0);
+		});
+
+		it("Promiedos sin entregar en 3 corridas seguidas: ESPN pasa a primaria completa", async () => {
+			const seedLog = async (n: number) => {
+				await db.pool.query(`DELETE FROM sync_log`);
+				for (let i = 0; i < n; i++)
+					await db.pool.query(
+						`INSERT INTO sync_log (source, status, mode, source_used, started_at)
+						 VALUES ('lpf', 'success', 'full', 'espn', now() - ($1 || ' hours')::interval)`,
+						[String(i + 1)],
+					);
+			};
+			await reset();
+			await seedLog(2);
+			const notYet = await runSync(
+				{ mode: "full" },
+				deps({
+					promiedos: promiedosDown,
+					espn: snapshotAdapter("espn", scheduled3()),
+				}),
+			);
+			expect(notYet.inserted).toBe(0);
+			await seedLog(3);
+			const persistent = await runSync(
+				{ mode: "full" },
+				deps({
+					promiedos: promiedosDown,
+					espn: snapshotAdapter("espn", scheduled3()),
+				}),
+			);
+			expect(persistent).toMatchObject({ exitCode: 0, inserted: 15 });
+			expect(persistent.warnings.join("\n")).toContain("fuente primaria");
+			// Una corrida con Promiedos entre medio corta la racha.
+			await seedLog(2);
+			await db.pool.query(
+				`INSERT INTO sync_log (source, status, mode, source_used, started_at)
+				 VALUES ('lpf', 'success', 'full', 'promiedos', now() - interval '30 minutes')`,
+			);
+			await db.pool.query(`DELETE FROM fixtures`);
+			const broken = await runSync(
+				{ mode: "full" },
+				deps({
+					promiedos: promiedosDown,
+					espn: snapshotAdapter("espn", scheduled3()),
+				}),
+			);
+			expect(broken.inserted).toBe(0);
+		});
+
+		it("Promiedos responde pero sin mappings (promiedosId null): cae a ESPN en vez de congelarse", async () => {
+			await reset();
+			await db.pool.query(
+				`DELETE FROM source_mappings WHERE source = 'promiedos' AND entity_type = 'team'`,
+			);
+			// Hay partidos cargados; Promiedos entrega un snapshot valido pero inmapeable.
+			await runSync(
+				{ mode: "full" },
+				deps(
+					{
+						promiedos: promiedosDown,
+						espn: snapshotAdapter("espn", scheduled3()),
+					},
+					off,
+				),
+			);
+			const out = await runSync(
+				{ mode: "full" },
+				deps({
+					promiedos: snapshotAdapter("promiedos", () =>
+						fullSnapshot("promiedos"),
+					),
+					espn: snapshotAdapter("espn", scheduled3()),
+				}),
+			);
+			expect(out.sourceUsed).toBe("espn");
+			expect(out.warnings.join("\n")).toMatch(
+				/promiedos: low_coverage: .*0\/15 partidos con equipos mapeados/,
+			);
+			// Con los mappings cargados, el mismo snapshot si se usa.
+			await addPromiedosMappings(db.pool);
+			const ok = await runSync(
+				{ mode: "full" },
+				deps({
+					promiedos: snapshotAdapter("promiedos", () =>
+						fullSnapshot("promiedos"),
+					),
+					espn: snapshotAdapter("espn", scheduled3()),
+				}),
+			);
+			expect(ok.sourceUsed).toBe("promiedos");
+		});
 	});
 });

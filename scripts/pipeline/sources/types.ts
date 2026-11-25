@@ -102,8 +102,8 @@ export interface SourceAdapter {
 export type SourceErrorKind =
 	| "schema_error"
 	| "invariant_error"
-	| "http_error"
-	| "disabled";
+	/** Muy pocos partidos con equipos mapeables (ver `MIN_MAPPABLE_RATIO`). */
+	| "low_coverage";
 
 /** Error de una fuente; `raw` se guarda como artefacto cuando existe. */
 export class SourceError extends Error {

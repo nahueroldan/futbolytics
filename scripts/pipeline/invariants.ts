@@ -7,11 +7,17 @@ export interface InvariantResult {
 
 const REGULAR_PHASES = new Set(["apertura", "clausura"]);
 
+/** Fechas de una fase de zonas completa (cada equipo juega 16 partidos). */
+const ZONE_ROUNDS = 16;
+
 /**
  * Invariantes post-normalizacion. Un error invalida el snapshot (no se escribe).
  * - 30 equipos distintos en cada fase de zonas presente.
  * - 2 zonas de 15 en las tablas de posiciones (si la fuente las trae).
  * - Ningun equipo dos veces en la misma fecha de una fase de zonas.
+ * - Cada fecha de zonas tiene como maximo equipos/2 partidos (15) y la fase no
+ *   tiene mas de 16 fechas; si la fase esta completa (15 x 16 partidos), cada
+ *   fecha tiene exactamente 15. Detecta fechas mal derivadas.
  * - Todo partido finished con score (lo garantiza el schema, se re-chequea).
  */
 export function checkSnapshotInvariants(
@@ -24,6 +30,8 @@ export function checkSnapshotInvariants(
 
 	const teamsByPhase = new Map<string, Set<string>>();
 	const seenByRound = new Map<string, Set<string>>();
+	const matchesByRound = new Map<string, Map<number, number>>();
+	const totalByPhase = new Map<string, number>();
 	for (const f of snapshot.fixtures) {
 		if (
 			f.status === "finished" &&
@@ -34,6 +42,10 @@ export function checkSnapshotInvariants(
 		const teams = teamsByPhase.get(f.phaseHint) ?? new Set();
 		teams.add(f.homeTeamExtId).add(f.awayTeamExtId);
 		teamsByPhase.set(f.phaseHint, teams);
+		const rounds = matchesByRound.get(f.phaseHint) ?? new Map<number, number>();
+		rounds.set(f.round, (rounds.get(f.round) ?? 0) + 1);
+		matchesByRound.set(f.phaseHint, rounds);
+		totalByPhase.set(f.phaseHint, (totalByPhase.get(f.phaseHint) ?? 0) + 1);
 		// Los postergados/cancelados no ocupan la fecha.
 		if (f.status === "postponed" || f.status === "cancelled") continue;
 		const key = `${f.phaseHint}#${f.round}`;
@@ -50,6 +62,25 @@ export function checkSnapshotInvariants(
 			errors.push(
 				`fase ${phase}: ${teams.size} equipos distintos (se esperaban ${expectedTeams})`,
 			);
+
+	const perRound = expectedTeams / 2;
+	for (const [phase, rounds] of matchesByRound) {
+		if (rounds.size > ZONE_ROUNDS)
+			errors.push(
+				`fase ${phase}: ${rounds.size} fechas (maximo ${ZONE_ROUNDS}); fechas mal derivadas`,
+			);
+		const complete = (totalByPhase.get(phase) ?? 0) >= perRound * ZONE_ROUNDS;
+		for (const [round, n] of [...rounds].sort((a, b) => a[0] - b[0])) {
+			if (n > perRound)
+				errors.push(
+					`fase ${phase} fecha ${round}: ${n} partidos (maximo ${perRound})`,
+				);
+			else if (complete && n !== perRound)
+				errors.push(
+					`fase ${phase} fecha ${round}: ${n} partidos (la fase esta completa: se esperaban ${perRound})`,
+				);
+		}
+	}
 
 	const groups = new Map<string, Map<string, Set<string>>>();
 	for (const s of snapshot.standings) {
@@ -68,4 +99,22 @@ export function checkSnapshotInvariants(
 			);
 	}
 	return { errors, warnings };
+}
+
+/**
+ * Cobertura de mappings: cuantos partidos del snapshot tienen ambos equipos
+ * resueltos por `source_mappings`. Un snapshot sin mappings (ej. todos los
+ * `promiedosId` nulos) se escribiria vacio en silencio.
+ */
+export function mappableRatio(
+	snapshot: Pick<SourceSnapshot, "fixtures">,
+	mappedTeamExtIds: ReadonlySet<string>,
+): { mappable: number; total: number; ratio: number } {
+	const total = snapshot.fixtures.length;
+	const mappable = snapshot.fixtures.filter(
+		(f) =>
+			mappedTeamExtIds.has(f.homeTeamExtId) &&
+			mappedTeamExtIds.has(f.awayTeamExtId),
+	).length;
+	return { mappable, total, ratio: total === 0 ? 1 : mappable / total };
 }

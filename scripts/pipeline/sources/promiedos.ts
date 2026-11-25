@@ -22,9 +22,9 @@ export const ARGENTINA_OFFSET = "-03:00";
 
 /**
  * H2: Promiedos entrega "DD-MM-YYYY HH:MM" en hora local argentina (el pipeline
- * viejo la guardaba como UTC). Se interpreta con offset -03:00. El cruce contra
- * el kickoff UTC de ESPN del mismo partido se hace en `crossCheckKickoffs`
- * (run.ts, modo full) y deja warning si no coincide.
+ * viejo la guardaba como UTC). Se interpreta con offset -03:00. En modo full,
+ * ESPN (verify-only) compara su kickoff UTC contra el guardado (`write.ts`) y
+ * deja un warning `kickoff distinto` si no coincide.
  */
 export function parsePromiedosKickoff(value: string): string {
 	const m = /^(\d{1,2})-(\d{1,2})-(\d{4}) (\d{1,2}):(\d{2})$/.exec(value);

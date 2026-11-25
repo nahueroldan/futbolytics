@@ -129,16 +129,24 @@ export function normalizeScoreboard(
 	return base.map(({ _stage, ...f }) => normalizedFixtureSchema.parse(f));
 }
 
+/** Fechas de la fase de zonas (cada equipo juega 16 partidos). */
+export const ZONE_ROUNDS = 16;
+
 /**
- * ESPN no informa la fecha (matchday). Para las fases de zonas se deriva: en
- * orden cronologico, se abre una nueva fecha cuando un equipo ya jugo en la actual.
+ * ESPN no informa la fecha (matchday): el payload no trae `week`, `round` ni
+ * notas con la jornada (verificado sobre el scoreboard real). Para las fases de
+ * zonas se deriva asi: en orden cronologico estable (kickoff, luego id), cada
+ * partido va a la primera fecha r (1, 2, ...) donde NINGUN equipo juega ya.
+ * Asi cada equipo tiene sus partidos en fechas distintas y las reprogramaciones
+ * (partidos jugados fuera de fecha) no abren fechas nuevas. No se limita a
+ * `ZONE_ROUNDS`: si hiciera falta mas, el invariante lo detecta.
  */
-function deriveRegularRounds(
-	fixtures: Array<NormalizedFixture & { _stage: number | null }>,
+export function deriveRegularRounds(
+	fixtures: Array<NormalizedFixture & { _stage?: number | null }>,
 ): void {
 	const byPhase = new Map<string, typeof fixtures>();
 	for (const f of fixtures) {
-		if (f._stage !== null || !f.phaseHint) continue;
+		if ((f._stage ?? null) !== null || !f.phaseHint) continue;
 		const list = byPhase.get(f.phaseHint) ?? [];
 		list.push(f);
 		byPhase.set(f.phaseHint, list);
@@ -149,16 +157,15 @@ function deriveRegularRounds(
 				a.kickoffUtc.localeCompare(b.kickoffUtc) ||
 				a.externalId.localeCompare(b.externalId),
 		);
-		let round = 1;
-		let seen = new Set<string>();
+		const busy: Array<Set<string>> = [];
 		for (const f of list) {
-			if (seen.has(f.homeTeamExtId) || seen.has(f.awayTeamExtId)) {
-				round++;
-				seen = new Set();
-			}
-			seen.add(f.homeTeamExtId);
-			seen.add(f.awayTeamExtId);
-			f.round = round;
+			let r = 0;
+			while (busy[r]?.has(f.homeTeamExtId) || busy[r]?.has(f.awayTeamExtId))
+				r++;
+			busy[r] ??= new Set();
+			busy[r].add(f.homeTeamExtId);
+			busy[r].add(f.awayTeamExtId);
+			f.round = r + 1;
 		}
 	}
 }
@@ -254,7 +261,7 @@ export const espnAdapter: SourceAdapter = {
 			);
 		}
 		warnings.push(
-			"espn: la fecha (round) de zonas se deriva cronologicamente; la fuente no la informa",
+			"espn: la fecha (round) de zonas se deriva (primera fecha libre para ambos equipos); la fuente no la informa",
 		);
 
 		const standings: NormalizedStanding[] = [];

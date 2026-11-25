@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import type { Pool } from "pg";
-import { checkSnapshotInvariants } from "./invariants";
+import { checkSnapshotInvariants, mappableRatio } from "./invariants";
 import { getPool, withTransaction } from "./lib/db";
 import { HttpClient } from "./lib/http";
 import { reconcileStandings } from "./reconcile";
@@ -27,9 +27,11 @@ export interface RunOptions {
 	mode: SyncMode;
 	seasonYear?: number;
 	/**
-	 * Solo backfill: si Promiedos no responde, permite que ESPN CREE partidos.
-	 * Es una excepcion explicita a la politica (ESPN solo actualiza), pensada
-	 * para la carga inicial cuando Promiedos no esta disponible.
+	 * Solo backfill: si Promiedos no entrega, permite que ESPN CREE partidos aunque
+	 * Promiedos siga activo y la falla todavia no sea persistente. Excepcion
+	 * explicita a la politica de respaldo (update-only), pensada para la carga
+	 * inicial. Con Promiedos desactivado o caido de forma persistente, ESPN ya es
+	 * primaria completa y no hace falta.
 	 */
 	espnBootstrap?: boolean;
 }
@@ -101,6 +103,37 @@ async function detectTournament(
 		[seasonYear, now.toISOString()],
 	);
 	return rows[0]?.slug?.startsWith("clausura") ? "clausura" : "apertura";
+}
+
+/** Porcentaje minimo de partidos con ambos equipos mapeables para confiar en una fuente. */
+export const MIN_MAPPABLE_RATIO = 0.8;
+/** Corridas consecutivas con Promiedos sin entregar a partir de las cuales la falla es persistente. */
+export const PERSISTENT_FAILURE_RUNS = 3;
+
+/** Promiedos esta desactivado por configuracion (`SOURCE_PROMIEDOS_ENABLED=false|0`). */
+export function isPromiedosDisabled(
+	env: Record<string, string | undefined>,
+): boolean {
+	const v = env.SOURCE_PROMIEDOS_ENABLED?.trim().toLowerCase();
+	return v === "false" || v === "0";
+}
+
+/**
+ * Falla persistente de Promiedos: las ultimas N corridas que consultaron fuentes
+ * (excluye skipped/running) terminaron usando ESPN, es decir Promiedos no entrego.
+ */
+export async function isPromiedosPersistentlyDown(
+	pool: Pool,
+	currentSyncId: string,
+	runs = PERSISTENT_FAILURE_RUNS,
+): Promise<boolean> {
+	const { rows } = await pool.query(
+		`SELECT source_used FROM sync_log
+		  WHERE id <> $1 AND status NOT IN ('skipped', 'running')
+		  ORDER BY started_at DESC LIMIT $2`,
+		[currentSyncId, runs],
+	);
+	return rows.length === runs && rows.every((r) => r.source_used === "espn");
 }
 
 function describeError(e: unknown): string {
@@ -181,6 +214,22 @@ export async function runSync(
 					snap.raw[0],
 					inv.errors,
 				);
+			// Un snapshot que casi no se puede mapear se trata como fallo de la fuente.
+			const mapped = new Set(
+				(
+					await pool.query(
+						`SELECT external_id FROM source_mappings WHERE source = $1 AND entity_type = 'team'`,
+						[name],
+					)
+				).rows.map((r) => r.external_id as string),
+			);
+			const cov = mappableRatio(snap, mapped);
+			if (cov.ratio < MIN_MAPPABLE_RATIO)
+				throw new SourceError(
+					"low_coverage",
+					`${name}: solo ${cov.mappable}/${cov.total} partidos con equipos mapeados (${Math.round(cov.ratio * 100)}% < ${MIN_MAPPABLE_RATIO * 100}%)`,
+					name,
+				);
 			return snap;
 		};
 		const noteFailure = (name: SourceName, e: unknown) => {
@@ -205,19 +254,27 @@ export async function runSync(
 		const snapshots: SourceSnapshot[] = [];
 		let schemaFailure = false;
 		let primaryError: unknown;
+		let exitCode = 0;
+		let status: SyncStatus = "success";
 
-		// 1. Fuente primaria: Promiedos.
+		// 1. Fuente primaria: Promiedos (salvo que este desactivada).
+		const promiedosOff = isPromiedosDisabled(deps.env);
 		let primary: SourceSnapshot | null = null;
-		try {
-			primary = await fetchValidated("promiedos");
-		} catch (e) {
-			primaryError = e;
-			noteFailure("promiedos", e);
-			if (
-				e instanceof SourceError &&
-				(e.kind === "schema_error" || e.kind === "invariant_error")
-			)
-				schemaFailure = true;
+		if (promiedosOff) {
+			primaryError = new Error("desactivada (SOURCE_PROMIEDOS_ENABLED=false)");
+			warnings.push("promiedos: desactivado por SOURCE_PROMIEDOS_ENABLED");
+		} else {
+			try {
+				primary = await fetchValidated("promiedos");
+			} catch (e) {
+				primaryError = e;
+				noteFailure("promiedos", e);
+				if (
+					e instanceof SourceError &&
+					(e.kind === "schema_error" || e.kind === "invariant_error")
+				)
+					schemaFailure = true;
+			}
 		}
 
 		if (primary) {
@@ -240,14 +297,16 @@ export async function runSync(
 					warnings.push(...v.warnings.map((w) => `verify espn: ${w}`));
 					if (v.conflicts)
 						warnings.push(
-							`score_conflict: ${v.conflicts} partido(s) con score distinto entre fuentes`,
+							`score_conflict: ${v.conflicts} partido(s) con conflicto entre fuentes`,
 						);
 				} catch (e) {
 					noteFailure("espn", e);
 				}
 			}
 		} else {
-			// 3. Respaldo: ESPN. Solo actualiza partidos existentes (salvo bootstrap explicito).
+			// 3. ESPN. Es primaria completa (crea y reprograma) si Promiedos esta
+			// desactivado o cae de forma persistente, o con --espn-bootstrap en backfill;
+			// si no, es respaldo: actualiza partidos existentes y no crea.
 			let espn: SourceSnapshot;
 			try {
 				espn = await fetchValidated("espn");
@@ -258,17 +317,26 @@ export async function runSync(
 					(e.kind === "schema_error" || e.kind === "invariant_error")
 				)
 					schemaFailure = true;
-				const status: SyncStatus = schemaFailure ? "schema_error" : "failed";
-				return await finish(status, 1, {
+				const failStatus: SyncStatus = schemaFailure
+					? "schema_error"
+					: "failed";
+				return await finish(failStatus, 1, {
 					errorMessage: `ninguna fuente disponible (promiedos: ${describeError(primaryError)}; espn: ${describeError(e)})`,
 				});
 			}
-			const policy: WritePolicy =
-				opts.mode === "backfill" && opts.espnBootstrap
-					? "primary"
-					: "update-only";
+			const persistent =
+				!promiedosOff && (await isPromiedosPersistentlyDown(pool, syncId));
+			const full =
+				promiedosOff ||
+				persistent ||
+				(opts.mode === "backfill" && opts.espnBootstrap === true);
+			const policy: WritePolicy = full ? "primary" : "update-only";
 			warnings.push(
-				`promiedos no disponible: se usa espn con politica ${policy}`,
+				promiedosOff
+					? "promiedos desactivado: espn es la fuente primaria (crea y reprograma)"
+					: persistent
+						? `promiedos sin entregar en las ultimas ${PERSISTENT_FAILURE_RUNS} corridas: espn es la fuente primaria`
+						: `promiedos no disponible: se usa espn con politica ${policy}`,
 			);
 			const res = await write(espn, policy);
 			snapshots.push(espn);
@@ -280,16 +348,20 @@ export async function runSync(
 				...espn.warnings,
 				...res.warnings.map((w) => `write: ${w}`),
 			);
-			if (res.skippedNew > 0)
+			if (res.skippedNew > 0) {
 				warnings.push(
 					`espn (solo actualiza): ${res.skippedNew} partido(s) nuevos no creados`,
 				);
+				// En full un partido nuevo sin crear es una alerta (exit 2).
+				if (opts.mode === "full") {
+					status = "partial";
+					exitCode = 2;
+				}
+			}
 		}
 
 		// 4. Reconciliacion (full/backfill).
 		let reconcile: RunOutcome["reconcile"];
-		let exitCode = 0;
-		let status: SyncStatus = "success";
 		if (opts.mode !== "results") {
 			const rec = await withTransaction(pool, (client) =>
 				reconcileStandings(client, seasonYear, snapshots),

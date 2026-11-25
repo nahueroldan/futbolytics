@@ -1,13 +1,20 @@
 import { randomBytes } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import dotenv from "dotenv";
 import { Pool } from "pg";
 import { withTransaction } from "../../scripts/pipeline/lib/db";
 import { loadTeamMappings, seedMappings } from "../../scripts/seed-mappings";
 
-dotenv.config({ path: ".env.local", quiet: true });
-export const DB_URL = process.env.DATABASE_URL_UNPOOLED;
+/**
+ * Los tests de integracion exigen una URL EXPLICITA (`TEST_DATABASE_URL`): nunca
+ * usan `.env.local` ni `DATABASE_URL_UNPOOLED` por defecto, para no tocar la base
+ * real por accidente. Sin ella se omiten. Crean y borran un schema `test_<random>`.
+ */
+export const DB_URL = process.env.TEST_DATABASE_URL;
+if (!DB_URL)
+	console.warn(
+		"[integration] TEST_DATABASE_URL no definida: se omiten los tests de integracion (ver README).",
+	);
 
 export interface TestDb {
 	pool: Pool;
@@ -17,7 +24,7 @@ export interface TestDb {
 
 /** Crea un schema `test_<random>` con las migraciones + seeds de fases y equipos. */
 export async function createTestDb(): Promise<TestDb> {
-	if (!DB_URL) throw new Error("DATABASE_URL_UNPOOLED requerida");
+	if (!DB_URL) throw new Error("TEST_DATABASE_URL requerida");
 	const schema = `test_${randomBytes(6).toString("hex")}`;
 	const admin = new Pool({ connectionString: DB_URL, max: 1 });
 	await admin.query(`CREATE SCHEMA ${schema}`);

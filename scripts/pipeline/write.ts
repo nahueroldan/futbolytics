@@ -3,7 +3,8 @@ import type { NormalizedFixture, SourceSnapshot } from "./sources/types";
 
 /**
  * - primary: crea y actualiza partidos (fuente primaria).
- * - update-only: solo estado/score de partidos que ya existen (fuente de respaldo).
+ * - update-only: actualiza partidos que ya existen (fecha, horario, estado y
+ *   score) pero no crea nuevos (fuente de respaldo).
  * - verify-only: no modifica partidos; compara y registra conflictos.
  */
 export type WritePolicy = "primary" | "update-only" | "verify-only";
@@ -39,6 +40,18 @@ interface ExistingFixture {
 	home_score: number | null;
 	away_score: number | null;
 	has_map: boolean;
+}
+
+/** Cambios a aplicar a un partido existente. */
+interface FixtureUpdate {
+	id: string;
+	home_team_id: string;
+	away_team_id: string;
+	date: string;
+	round: number;
+	status: string;
+	home: number | null;
+	away: number | null;
 }
 
 const key = (phase: string, home: string, away: string) =>
@@ -158,6 +171,18 @@ export async function applySnapshot(
 			e,
 		]),
 	);
+	const existingById = new Map(existingRows.map((e) => [e.id, e]));
+	// Identidad primero por el mapping de la fuente (externalId -> partido), recien
+	// despues por (fase, local, visitante): una inversion de localia no duplica.
+	const fixtureByExt = new Map<string, string>(
+		(
+			await client.query(
+				`SELECT external_id, internal_id FROM source_mappings WHERE source = $1 AND entity_type = 'fixture'`,
+				[source],
+			)
+		).rows.map((r) => [r.external_id as string, r.internal_id as string]),
+	);
+	const claimed = new Set<string>();
 
 	const unmapped = new Map<string, string[]>();
 	const kickoffMismatches: string[] = [];
@@ -168,14 +193,7 @@ export async function applySnapshot(
 		home: string;
 		away: string;
 	}> = [];
-	const toUpdate: Array<{
-		id: string;
-		date: string;
-		round: number;
-		status: string;
-		home: number | null;
-		away: number | null;
-	}> = [];
+	const toUpdate: FixtureUpdate[] = [];
 	const mappings: Array<{ extId: string; fixtureId: string }> = [];
 	const insertedKeyToExt = new Map<string, string>();
 
@@ -211,7 +229,11 @@ export async function applySnapshot(
 		}
 		seenKeys.add(k);
 
-		const cur = existing.get(k);
+		const mappedId = fixtureByExt.get(f.externalId);
+		const mapped = mappedId ? existingById.get(mappedId) : undefined;
+		// El mapping solo vale si apunta a un partido de la misma fase.
+		const cur =
+			mapped && mapped.phase_id === phaseId ? mapped : existing.get(k);
 		const kickoffMs = Date.parse(f.kickoffUtc);
 		if (!cur) {
 			if (opts.policy === "primary") {
@@ -220,9 +242,58 @@ export async function applySnapshot(
 			} else result.skippedNew++;
 			continue;
 		}
+		if (claimed.has(cur.id)) {
+			result.warnings.push(
+				`dos partidos de la fuente apuntan al mismo registro (${f.externalId}), se ignora`,
+			);
+			result.skippedInvalid++;
+			continue;
+		}
+		claimed.add(cur.id);
+
+		const prevHome = cur.home_team_id;
+		const prevAway = cur.away_team_id;
+		const inverted = prevHome !== home || prevAway !== away;
+		if (inverted) {
+			if (opts.policy === "verify-only") {
+				result.conflicts++;
+				await recordIssue(client, {
+					kind: "orientation_conflict",
+					entityType: "fixture",
+					entityId: cur.id,
+					source,
+					details: {
+						phase: f.phaseHint,
+						db: { home: cur.home_team_id, away: cur.away_team_id },
+						incoming: { home, away },
+					},
+				});
+				continue;
+			}
+			// La nueva clave (fase, local, visitante) no puede estar ocupada por otro partido.
+			const occupant = existing.get(k);
+			if (occupant && occupant.id !== cur.id) {
+				result.conflicts++;
+				result.warnings.push(
+					`localia invertida en ${f.externalId} choca con otro partido (${occupant.id}), se omite`,
+				);
+				await recordIssue(client, {
+					kind: "identity_conflict",
+					entityType: "fixture",
+					entityId: cur.id,
+					source,
+					details: { externalId: f.externalId, occupant: occupant.id },
+				});
+				continue;
+			}
+			existing.delete(key(cur.phase_id, cur.home_team_id, cur.away_team_id));
+			cur.home_team_id = home;
+			cur.away_team_id = away;
+			existing.set(k, cur);
+		}
 
 		if (
-			opts.policy !== "primary" &&
+			opts.policy === "verify-only" &&
 			Math.abs(cur.match_date.getTime() - kickoffMs) >= 60_000
 		)
 			kickoffMismatches.push(
@@ -264,15 +335,18 @@ export async function applySnapshot(
 			continue;
 		}
 		const hasScore = f.status === "finished" || f.status === "live";
+		// primary y update-only corrigen horario y fecha (reprogramaciones); update-only no crea.
 		const next = {
-			date:
-				opts.policy === "primary" ? f.kickoffUtc : cur.match_date.toISOString(),
-			round: opts.policy === "primary" ? f.round : cur.round,
+			home_team_id: home,
+			away_team_id: away,
+			date: f.kickoffUtc,
+			round: f.round,
 			status: f.status,
 			home: hasScore ? f.homeScore : null,
 			away: hasScore ? f.awayScore : null,
 		};
 		const changed =
+			inverted ||
 			Date.parse(next.date) !== cur.match_date.getTime() ||
 			next.round !== cur.round ||
 			next.status !== cur.status ||
@@ -342,11 +416,15 @@ export async function applySnapshot(
 	if (toUpdate.length) {
 		await client.query(
 			`UPDATE fixtures f
-			    SET match_date = u.d, round = u.r, status = u.s, home_score = u.h, away_score = u.a
-			   FROM unnest($1::uuid[], $2::timestamptz[], $3::int[], $4::text[], $5::int[], $6::int[]) AS u(id, d, r, s, h, a)
+			    SET home_team_id = u.ht, away_team_id = u.at, match_date = u.d, round = u.r,
+			        status = u.s, home_score = u.h, away_score = u.a
+			   FROM unnest($1::uuid[], $2::uuid[], $3::uuid[], $4::timestamptz[], $5::int[], $6::text[], $7::int[], $8::int[])
+			        AS u(id, ht, at, d, r, s, h, a)
 			  WHERE f.id = u.id`,
 			[
 				toUpdate.map((u) => u.id),
+				toUpdate.map((u) => u.home_team_id),
+				toUpdate.map((u) => u.away_team_id),
 				toUpdate.map((u) => u.date),
 				toUpdate.map((u) => u.round),
 				toUpdate.map((u) => u.status),
