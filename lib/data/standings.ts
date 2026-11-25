@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { Outcome } from "@/lib/analytics/matches";
 import { query } from "@/lib/db";
+import type { Tournament } from "@/lib/tournaments";
 import { getSeasonContext } from "./season";
 import type { StandingRow } from "./types";
 
@@ -50,20 +51,28 @@ function map(r: Raw): StandingRow {
 	};
 }
 
-/** Posiciones de todas las zonas de la fase de zonas vigente (`v_phase_standings`). */
-export const getZoneStandings = cache(async (): Promise<StandingRow[]> => {
-	const ctx = await getSeasonContext();
-	if (!ctx?.standingsPhase) return [];
-	const { data } = await query<Raw>(
-		`SELECT ${COLUMNS}, s.group_name
+/**
+ * Posiciones de todas las zonas de la fase de zonas de `torneo`
+ * (`v_phase_standings`); sin torneo, la fase vigente.
+ */
+export const getZoneStandings = cache(
+	async (torneo?: Tournament): Promise<StandingRow[]> => {
+		const ctx = await getSeasonContext();
+		const phase = torneo
+			? ctx?.phases.find((p) => p.kind === "regular" && p.slug === torneo)
+			: ctx?.standingsPhase;
+		if (!phase) return [];
+		const { data } = await query<Raw>(
+			`SELECT ${COLUMNS}, s.group_name
 		   FROM v_phase_standings s
 		   JOIN teams t ON t.id = s.team_id
 		  WHERE s.phase_id = $1
 		  ORDER BY s.group_name, s.position, t.name`,
-		[ctx.standingsPhase.id],
-	);
-	return (data ?? []).map(map);
-});
+			[phase.id],
+		);
+		return (data ?? []).map(map);
+	},
+);
 
 /** Tabla anual (`v_annual_standings`). */
 export const getAnnualStandings = cache(async (): Promise<StandingRow[]> => {
