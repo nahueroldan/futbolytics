@@ -1,89 +1,260 @@
 {
+	"Meta": {
+		"siteName": "Futbolytics Argentina",
+		"siteTitle": "Futbolytics Argentina: Liga Profesional analytics",
+		"siteDescription": "Tables, fixtures, form and head-to-head for Argentina's Liga Profesional, organised around the questions fans ask. Results from Promiedos and ESPN, own calculations.",
+		"homeTitle": "How the title race looks in the Liga Profesional",
+		"homeDescription": "Standings for each zone, annual table leader, latest results and next matchday in Argentina's Liga Profesional.",
+		"tablesTitle": "Standings: Zone A, Zone B and Annual",
+		"tablesDescription": "Liga Profesional tables with last-5 form and the playoff qualification line.",
+		"fixtureTitle": "Fixtures and results by matchday",
+		"fixtureDescription": "Liga Profesional results and upcoming matchdays by phase and round, including round of 16, quarter-finals, semi-finals and final.",
+		"teamsTitle": "Liga Profesional teams",
+		"teamsDescription": "All 30 Liga Profesional teams with their zone and annual table positions.",
+		"teamDescription": "Form, home and away record, latest and upcoming matches for {team} in the Liga Profesional.",
+		"h2hTitle": "{a} vs {b}: 2026 head-to-head",
+		"h2hDescription": "Wins, draws and goals between {a} and {b} in the 2026 Liga Profesional season.",
+		"promediosTitle": "Relegation averages",
+		"promediosDescription": "Averages are under construction: we are verifying the official rulebook.",
+		"simuladorTitle": "Table simulator",
+		"simuladorDescription": "The simulator is under construction: we are verifying the official rulebook.",
+		"methodologyTitle": "Methodology, sources and credits",
+		"methodologyDescription": "Where the data comes from, how we compute points, tables and form, how often it updates and how to request a removal."
+	},
+	"Nav": {
+		"label": "Main",
+		"menu": "Open menu",
+		"close": "Close menu",
+		"switchTo": "Cambiar a Español",
+		"skip": "Skip to content",
+		"home": "Home",
+		"tables": "Tables",
+		"fixture": "Fixtures",
+		"teams": "Teams",
+		"averages": "Averages",
+		"simulator": "Simulator",
+		"methodology": "Methodology"
+	},
+	"Footer": {
+		"attribution": "Results: Promiedos and ESPN. Own calculations. Not affiliated.",
+		"disclaimer": "Futbolytics Argentina is not affiliated with the Liga Profesional de Fútbol, AFA or any club.",
+		"methodology": "Methodology",
+		"repo": "Code and contact on GitHub"
+	},
+	"Common": {
+		"noData": "No data",
+		"form": "Form",
+		"outcome": {
+			"W": "W",
+			"D": "D",
+			"L": "L"
+		},
+		"outcomeLong": {
+			"W": "Won",
+			"D": "Drew",
+			"L": "Lost"
+		},
+		"dataAsOf": "Data as of",
+		"tzNote": "(Argentina time)",
+		"noSync": "No sync recorded",
+		"finalShort": "FT",
+		"status": {
+			"scheduled": "Scheduled",
+			"live": "In play",
+			"postponed": "Postponed",
+			"cancelled": "Cancelled"
+		}
+	},
 	"Home": {
-		"title": "Live Football Scores",
-		"description": "Real-time football scores and match updates.",
-		"welcome": "Welcome to Futbolytics"
+		"title": "How is the race going?",
+		"lead": "{phase} of the {season} season: who leads each zone, who tops the year and what is at stake now.",
+		"emptyTitle": "No data to show yet",
+		"emptyBody": "We could not read the database, or it has no matches loaded yet. Try again in a while.",
+		"kpiHeading": "Leaders",
+		"annualLeader": "Annual table leader",
+		"zoneLeader": "Zone {zone} leader",
+		"ptsIn": "points in {n} matches",
+		"zonesHeading": "The zones",
+		"fullTables": "See full tables",
+		"zoneTitle": "Zone {zone}",
+		"zoneCaption": "Zone {zone}: top 8",
+		"recent": "Latest results",
+		"fullFixture": "See fixtures",
+		"noRecent": "No results yet.",
+		"upcoming": "Next matchday",
+		"noUpcoming": "No matches scheduled."
 	},
-	"Navigation": {
-		"home": "Home",
-		"matches": "Matches",
-		"standings": "Standings"
-	},
-	"Dashboard": {
-		"title": "Dashboard",
-		"greeting": "Hello, Administrator!",
-		"subtitle": "What statistics would you like to review today?",
-		"seasonBadge": "Active season"
-	},
-	"Standings": {
-		"title": "Standings",
-		"zoneA": "Zone A",
-		"zoneB": "Zone B",
-		"promedios": "Averages",
-		"anual": "Annual",
-		"position": "#",
+	"Tables": {
+		"title": "Tables",
+		"leadZone": "{phase}. Each zone with last-5 form and the playoff qualification line.",
+		"leadAnnual": "{season} annual table: the sum of the zone-stage points.",
+		"zone": "Zone {zone}",
+		"annual": "Annual",
+		"viewsLabel": "Choose table",
+		"captionZone": "Zone {zone} table, {phase}",
+		"captionAnnual": "{season} annual table",
+		"emptyTitle": "No table for now",
+		"emptyBody": "No matches are loaded or the database is not responding. Try again later.",
+		"legendQualifiesTerm": "Green bar",
+		"legendQualifies": "Qualifies for the playoffs (top {n} of each zone).",
+		"legendTie": "Level on points, goal difference and goals scored: the other tiebreakers are not applied yet.",
+		"form": "Form",
+		"legendForm": "Last 5 matches, oldest to newest. W won, D drew, L lost.",
+		"position": "Position",
 		"team": "Team",
-		"points": "PTS",
-		"played": "MP",
+		"pts": "PTS",
+		"ptsLong": "Points",
+		"played": "P",
+		"playedLong": "Played",
 		"won": "W",
+		"wonLong": "Won",
 		"drawn": "D",
+		"drawnLong": "Drawn",
 		"lost": "L",
-		"goalDifference": "GD"
+		"lostLong": "Lost",
+		"gf": "GF",
+		"gfLong": "Goals for",
+		"ga": "GA",
+		"gaLong": "Goals against",
+		"gd": "GD",
+		"gdLong": "Goal difference",
+		"formLong": "Form, last 5 matches",
+		"tie": "level with another team, no tiebreaker applied",
+		"qualifies": "qualifies for the playoffs",
+		"cutline": "Playoff qualification: top {n}"
 	},
-	"Fixtures": {
+	"Fixture": {
 		"title": "Fixtures",
-		"round": "Matchday",
-		"playoffs": "Final Stage",
-		"stage1": "Round of 16",
-		"stage2": "Quarterfinals",
-		"stage3": "Semifinals",
-		"stage4": "Final",
-		"live": "Live",
-		"finished": "FT",
-		"scheduled": "Sched."
+		"lead": "Results and upcoming matchdays, by phase and round.",
+		"emptyTitle": "No matches to show",
+		"emptyBody": "This round has no matches loaded or the database is not responding.",
+		"round": "Round {n}",
+		"phasesLabel": "Choose phase",
+		"stagesLabel": "Choose stage",
+		"roundsLabel": "Choose round"
 	},
-	"TopScorers": {
-		"goals": "Top Scorers",
-		"assists": "Assists",
-		"cards": "Cards",
-		"noData": "No data"
+	"Phase": {
+		"apertura": "Apertura, zone stage",
+		"apertura-playoffs": "Apertura, playoffs",
+		"clausura": "Clausura, zone stage",
+		"clausura-playoffs": "Clausura, playoffs"
 	},
-	"Header": {
-		"title": "Futbolytics",
-		"subtitle": "Argentine Primera División"
+	"Stage": {
+		"octavos": "Round of 16",
+		"cuartos": "Quarter-finals",
+		"semifinal": "Semi-finals",
+		"final": "Final"
 	},
-	"Sidebar": {
+	"Teams": {
+		"title": "Teams",
+		"lead": "The {n} Liga Profesional teams. Pick one to see its form, home and away record and upcoming matches.",
+		"emptyTitle": "No teams to show",
+		"emptyBody": "The database did not respond. Try again later.",
+		"zonePos": "Zone {zone}, #{n}",
+		"annualPos": "Annual #{n}",
+		"annualPts": "Annual table points"
+	},
+	"Team": {
+		"last5": "Last 5",
+		"last10": "Last 10",
 		"home": "Home",
-		"ligaProfesional": "Liga Profesional",
-		"copaArgentina": "Copa Argentina",
-		"libertadores": "Libertadores",
-		"dashboard": "Dashboard",
-		"teams": "Teams",
-		"settings": "Settings",
-		"competitions": "Competitions"
+		"away": "Away",
+		"season": "Season",
+		"scope": "Period",
+		"zoneLabel": "Zone {zone}",
+		"annualLabel": "Annual table",
+		"position": "#{n}",
+		"pts": "{n} pts",
+		"form5": "Form, last 5",
+		"performance": "Performance",
+		"performanceCaption": "{team} record by period and venue",
+		"noMatches": "No matches played yet.",
+		"performanceNote": "Includes every match of the season, playoffs too. Points at 3/1/0.",
+		"lastMatches": "Latest matches",
+		"nextMatches": "Upcoming matches",
+		"noUpcoming": "No upcoming matches scheduled.",
+		"h2hHeading": "Head-to-head against other teams",
+		"h2hNext": "See head-to-head against {rival}, the next opponent"
 	},
-	"Settings": {
-		"title": "Settings",
-		"colorTheme": "Color theme",
-		"chooseColor": "Choose a color"
+	"H2H": {
+		"scopeNote": "Only {season} season matches. We do not include earlier years yet.",
+		"noneTitle": "They have not met in {season}",
+		"noneBody": "When the two teams play each other this season, the record shows up here.",
+		"balance": "Balance",
+		"balanceAria": "{a} won {winsA}, {draws} drawn, {b} won {winsB}",
+		"winsOf": "{team} wins",
+		"draws": "Draws",
+		"goals": "Goals: {a} {ga}, {b} {gb}, over {played, plural, one {# match} other {# matches}}.",
+		"matches": "Matches",
+		"perspectiveNote": "Result shown from {team}'s point of view."
 	},
-	"LiveTicker": {
-		"live": "Live"
+	"Averages": {
+		"title": "Averages",
+		"status": "Under construction",
+		"body": "We are verifying the official rulebook before computing the relegation averages.",
+		"promise": "We will not show numbers until we confirm how they are calculated. We would rather wait than publish a figure that may be wrong.",
+		"seeMore": "In the meantime, see what data we use and what is missing in the",
+		"methodologyLink": "methodology"
 	},
-	"Stats": {
-		"matchday": "Matchday",
-		"leader": "Leader",
-		"teams": "Teams",
-		"goals": "Goals"
+	"Simulator": {
+		"title": "Simulator",
+		"status": "Under construction",
+		"body": "We are verifying the official rulebook before simulating how the tournament ends.",
+		"promise": "We will not show probabilities until the rulebook is confirmed. A probability built on the wrong rules is worse than none.",
+		"seeMore": "In the meantime, see what data we use and what is missing in the",
+		"methodologyLink": "methodology"
 	},
-	"Match": {
-		"versus": "vs",
-		"noEvents": "No events available",
-		"events": "Events",
-		"close": "Close"
-	},
-	"Splash": {
-		"title": "Futbolytics",
-		"loading": "Loading..."
+	"Method": {
+		"title": "Methodology",
+		"lead": "Where the data comes from and how we turn it into tables.",
+		"sources": {
+			"heading": "Sources and credits",
+			"paragraphs": [
+				"Results: Promiedos and ESPN. Own calculations. Not affiliated.",
+				"We take dates, teams and scores from those two sources and reconcile them before publishing. Tables, form and head-to-head are computed by us from finished matches."
+			]
+		},
+		"points": {
+			"heading": "How points are computed",
+			"paragraphs": [
+				"A win is worth 3 points, a draw 1 and a defeat 0. Official point adjustments (for example, sanctions) are added to the relevant phase and carried into the annual table.",
+				"Goal difference is goals scored minus goals conceded."
+			]
+		},
+		"tables": {
+			"heading": "How tables are built",
+			"paragraphs": [
+				"Each zone is sorted by points, goal difference and goals scored. If two teams are level on all three, we mark them with an equals sign (=) because the remaining tiebreakers are not applied yet.",
+				"The annual table adds up the year's zone stages. Playoffs do not count towards it.",
+				"The playoff qualification line comes from the data: we count the teams in the first playoff round and split them between the zones. We do not mark a relegation zone because the rulebook is not confirmed yet."
+			]
+		},
+		"form": {
+			"heading": "How form is computed",
+			"paragraphs": [
+				"Form is a team's latest finished matches, oldest to newest: W won, D drew, L lost. We show the last 5 and 10, plus home and away records.",
+				"Head-to-head uses the 2026 season only: earlier years are not loaded yet."
+			]
+		},
+		"updates": {
+			"heading": "How often it updates",
+			"paragraphs": [
+				"Pages are regenerated at most every 6 hours. The “Data as of” date and time show the last successful sync with the sources, in Argentina time."
+			]
+		},
+		"missing": {
+			"heading": "What is missing",
+			"paragraphs": [
+				"These sections are under construction until we confirm the official rulebook. We show no numbers or probabilities until then:"
+			],
+			"averages": "Relegation averages",
+			"simulator": "Table simulator"
+		},
+		"contact": {
+			"heading": "Contact and removals",
+			"paragraphs": [
+				"If you are a club or a source and want us to remove something, fix a figure or ask a question, open an issue on the GitHub repository:"
+			]
+		}
 	}
 }

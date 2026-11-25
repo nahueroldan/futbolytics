@@ -1,0 +1,145 @@
+// biome-ignore-all lint/a11y/noNoninteractiveTabindex: region con scroll horizontal, accesible por teclado
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+export interface Column<T> {
+	key: string;
+	/** Encabezado visible (abreviado). */
+	header: ReactNode;
+	/** Nombre completo para lectores de pantalla. */
+	title?: string;
+	align?: "left" | "right" | "center";
+	/** Offset izquierdo CSS para fijar la columna al hacer scroll horizontal. */
+	sticky?: string;
+	/** Ultima columna fija: dibuja el borde de separacion. */
+	stickyLast?: boolean;
+	/** La celda es el encabezado de fila (`th scope="row"`). */
+	rowHeader?: boolean;
+	className?: string;
+	cell: (row: T, index: number) => ReactNode;
+}
+
+export type RowTone = "playoff" | null;
+
+const ALIGN = {
+	left: "text-left",
+	right: "text-right num",
+	center: "text-center",
+} as const;
+
+/**
+ * Tabla declarativa y accesible. Pensada mobile-first: scroll horizontal con
+ * columnas fijas, encabezados `scope`, y marcadores de zona con etiqueta
+ * (nunca solo color).
+ */
+export function DataTable<T>({
+	caption,
+	columns,
+	rows,
+	rowKey,
+	rowTone,
+	toneLabel,
+	separatorAfter,
+}: {
+	caption: string;
+	columns: Column<T>[];
+	rows: T[];
+	rowKey: (row: T) => string;
+	rowTone?: (row: T, index: number) => RowTone;
+	/** Texto para lectores de pantalla de cada tono. */
+	toneLabel?: (tone: Exclude<RowTone, null>) => string;
+	/** Fila separadora con etiqueta visible despues de la fila indicada. */
+	separatorAfter?: (row: T, index: number) => string | null;
+}) {
+	return (
+		<section
+			aria-label={caption}
+			tabIndex={0}
+			className="overflow-x-auto border border-line bg-surface"
+		>
+			<table className="data-table">
+				<caption>{caption}</caption>
+				<thead>
+					<tr>
+						{columns.map((c) => (
+							<th
+								key={c.key}
+								scope="col"
+								title={c.title}
+								style={c.sticky ? { left: c.sticky } : undefined}
+								className={cn(
+									ALIGN[c.align ?? "left"],
+									c.sticky && "is-sticky z-10",
+									c.stickyLast && "is-sticky-last",
+									c.className,
+								)}
+							>
+								{c.title ? (
+									<span aria-hidden="true">{c.header}</span>
+								) : (
+									c.header
+								)}
+								{c.title ? <span className="sr-only">{c.title}</span> : null}
+							</th>
+						))}
+					</tr>
+				</thead>
+				<tbody>
+					{rows.map((row, i) => {
+						const tone = rowTone?.(row, i) ?? null;
+						const sep = separatorAfter?.(row, i) ?? null;
+						return (
+							<RowGroup key={rowKey(row)} sep={sep} span={columns.length}>
+								<tr className={tone ? `tone-${tone}` : undefined}>
+									{columns.map((c, ci) => {
+										const Cell = c.rowHeader ? "th" : "td";
+										return (
+											<Cell
+												key={c.key}
+												scope={c.rowHeader ? "row" : undefined}
+												style={c.sticky ? { left: c.sticky } : undefined}
+												className={cn(
+													ALIGN[c.align ?? "left"],
+													"font-normal",
+													c.sticky && "is-sticky",
+													c.stickyLast && "is-sticky-last",
+													c.className,
+												)}
+											>
+												{c.cell(row, i)}
+												{ci === 0 && tone && toneLabel ? (
+													<span className="sr-only"> ({toneLabel(tone)})</span>
+												) : null}
+											</Cell>
+										);
+									})}
+								</tr>
+							</RowGroup>
+						);
+					})}
+				</tbody>
+			</table>
+		</section>
+	);
+}
+
+function RowGroup({
+	children,
+	sep,
+	span,
+}: {
+	children: ReactNode;
+	sep: string | null;
+	span: number;
+}) {
+	return (
+		<>
+			{children}
+			{sep ? (
+				<tr className="cutline">
+					<td colSpan={span}>{sep}</td>
+				</tr>
+			) : null}
+		</>
+	);
+}

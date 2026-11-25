@@ -1,0 +1,162 @@
+import { cache } from "react";
+import { query } from "@/lib/db";
+import { getSeasonContext } from "./season";
+import type { Match, PhaseKind } from "./types";
+
+interface Raw {
+	id: string;
+	match_date: string;
+	round: number;
+	status: Match["status"];
+	home_score: number | null;
+	away_score: number | null;
+	phase_slug: string;
+	phase_kind: PhaseKind;
+	hid: string;
+	hname: string;
+	hslug: string;
+	hcode: string | null;
+	aid: string;
+	aname: string;
+	aslug: string;
+	acode: string | null;
+}
+
+const SELECT = `SELECT f.id, f.match_date, f.round, f.status, f.home_score, f.away_score,
+	p.slug AS phase_slug, p.kind AS phase_kind,
+	h.id AS hid, h.name AS hname, h.slug AS hslug, h.short_code AS hcode,
+	a.id AS aid, a.name AS aname, a.slug AS aslug, a.short_code AS acode
+	FROM fixtures f
+	JOIN season_phases p ON p.id = f.phase_id
+	JOIN teams h ON h.id = f.home_team_id
+	JOIN teams a ON a.id = f.away_team_id`;
+
+function map(r: Raw): Match {
+	return {
+		id: r.id,
+		date: r.match_date,
+		round: r.round,
+		status: r.status,
+		homeScore: r.home_score,
+		awayScore: r.away_score,
+		homeId: r.hid,
+		awayId: r.aid,
+		phaseSlug: r.phase_slug,
+		phaseKind: r.phase_kind,
+		home: { id: r.hid, name: r.hname, slug: r.hslug, shortCode: r.hcode },
+		away: { id: r.aid, name: r.aname, slug: r.aslug, shortCode: r.acode },
+	};
+}
+
+export interface FixtureIndexPhase {
+	slug: string;
+	rounds: number[];
+	/** Fecha a mostrar por defecto: la primera con partidos sin jugar, o la ultima. */
+	defaultRound: number;
+}
+
+/** Fases con sus fechas (rounds derivados), para navegacion y `generateStaticParams`. */
+export const getFixtureIndex = cache(async (): Promise<FixtureIndexPhase[]> => {
+	const ctx = await getSeasonContext();
+	if (!ctx) return [];
+	const { data } = await query<{
+		slug: string;
+		round: number;
+		pending: number;
+	}>(
+		`SELECT p.slug, f.round,
+			        count(*) FILTER (WHERE f.status <> 'finished')::int AS pending
+			   FROM fixtures f
+			   JOIN season_phases p ON p.id = f.phase_id
+			  WHERE f.season_id = $1
+			  GROUP BY p.slug, f.round
+			  ORDER BY p.slug, f.round`,
+		[ctx.season.id],
+	);
+	const bySlug = new Map<string, { round: number; pending: number }[]>();
+	for (const r of data ?? []) {
+		bySlug.set(r.slug, [...(bySlug.get(r.slug) ?? []), r]);
+	}
+	return ctx.phases.map((p) => {
+		const rows = bySlug.get(p.slug) ?? [];
+		const rounds = rows.map((r) => r.round);
+		const defaultRound =
+			rows.find((r) => r.pending > 0)?.round ?? rounds.at(-1) ?? 1;
+		return { slug: p.slug, rounds, defaultRound };
+	});
+});
+
+/** Partidos de una fase y fecha. */
+export async function getRoundMatches(
+	phaseSlug: string,
+	round: number,
+): Promise<Match[]> {
+	const ctx = await getSeasonContext();
+	if (!ctx) return [];
+	const { data } = await query<Raw>(
+		`${SELECT}
+		  WHERE f.season_id = $1 AND p.slug = $2 AND f.round = $3
+		  ORDER BY f.match_date, h.name`,
+		[ctx.season.id, phaseSlug, round],
+	);
+	return (data ?? []).map(map);
+}
+
+/** Ultimos resultados de la temporada, del mas reciente al mas viejo. */
+export async function getRecentResults(limit: number): Promise<Match[]> {
+	const ctx = await getSeasonContext();
+	if (!ctx) return [];
+	const { data } = await query<Raw>(
+		`${SELECT}
+		  WHERE f.season_id = $1 AND f.status = 'finished'
+		  ORDER BY f.match_date DESC
+		  LIMIT $2`,
+		[ctx.season.id, limit],
+	);
+	return (data ?? []).map(map);
+}
+
+/** Proximos partidos sin jugar, en orden cronologico. */
+export async function getUpcomingMatches(limit: number): Promise<Match[]> {
+	const ctx = await getSeasonContext();
+	if (!ctx) return [];
+	const { data } = await query<Raw>(
+		`${SELECT}
+		  WHERE f.season_id = $1 AND f.status IN ('scheduled', 'live', 'postponed')
+		  ORDER BY f.match_date
+		  LIMIT $2`,
+		[ctx.season.id, limit],
+	);
+	return (data ?? []).map(map);
+}
+
+/** Todos los partidos de un equipo en la temporada vigente, cronologicos. */
+export async function getTeamMatches(teamId: string): Promise<Match[]> {
+	const ctx = await getSeasonContext();
+	if (!ctx) return [];
+	const { data } = await query<Raw>(
+		`${SELECT}
+		  WHERE f.season_id = $1 AND (f.home_team_id = $2 OR f.away_team_id = $2)
+		  ORDER BY f.match_date`,
+		[ctx.season.id, teamId],
+	);
+	return (data ?? []).map(map);
+}
+
+/** Partidos entre dos equipos en la temporada vigente (solo datos 2026 por ahora). */
+export async function getHeadToHeadMatches(
+	teamA: string,
+	teamB: string,
+): Promise<Match[]> {
+	const ctx = await getSeasonContext();
+	if (!ctx) return [];
+	const { data } = await query<Raw>(
+		`${SELECT}
+		  WHERE f.season_id = $1
+		    AND ((f.home_team_id = $2 AND f.away_team_id = $3)
+		      OR (f.home_team_id = $3 AND f.away_team_id = $2))
+		  ORDER BY f.match_date DESC`,
+		[ctx.season.id, teamA, teamB],
+	);
+	return (data ?? []).map(map);
+}
