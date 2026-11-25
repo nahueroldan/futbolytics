@@ -28,7 +28,10 @@ export async function listFixtures(params: {
 export async function getFixtureDetail(id: string) {
 	const { data, error } = await repository.getFixtureById(id);
 
-	if (error) throw new Error(error.message);
+	if (error) {
+		if (error.code === "PGRST116") return null;
+		throw new Error(error.message);
+	}
 	if (!data) return null;
 
 	return mapFixtureDetail(data);

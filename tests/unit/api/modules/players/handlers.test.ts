@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { Mock } from "vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as leaguesRepository from "@/api/modules/leagues/repository";
 import {
 	handleGetPlayer,
 	handleGetSquad,
@@ -14,31 +15,12 @@ vi.mock("@/api/modules/players/repository", () => ({
 	getTopPlayers: vi.fn(),
 }));
 
-const { supabaseSingleMock, supabaseChainMock } = vi.hoisted(() => {
-	const single = vi.fn();
-	const chain = {
-		eq: vi.fn().mockReturnThis(),
-		order: vi.fn().mockReturnThis(),
-		limit: vi.fn().mockImplementation(() => {
-			return single().then((result: any) => {
-				if (result.data === null) {
-					return { data: [], error: result.error };
-				}
-				return { data: [result.data], error: result.error };
-			});
-		}),
-		single,
-	};
-	return { supabaseSingleMock: single, supabaseChainMock: chain };
-});
-
-vi.mock("@/lib/db", () => ({
-	supabase: {
-		from: vi.fn().mockReturnValue({
-			select: vi.fn().mockReturnValue(supabaseChainMock),
-		}),
-	},
+vi.mock("@/api/modules/leagues/repository", () => ({
+	getCurrentSeasonByLeagueSlug: vi.fn(),
 }));
+
+const currentSeasonMock =
+	leaguesRepository.getCurrentSeasonByLeagueSlug as Mock;
 
 const app = new Hono();
 app.get("/players/top-scorers", (c) => handleTopPlayers(c, "goals"));
@@ -360,8 +342,8 @@ describe("handleTopPlayers handler", () => {
 	});
 
 	it("returns 404 when no current season found and no season param", async () => {
-		supabaseSingleMock.mockResolvedValue({
-			data: null,
+		currentSeasonMock.mockResolvedValue({
+			data: [],
 			error: null,
 		});
 
@@ -373,8 +355,8 @@ describe("handleTopPlayers handler", () => {
 	});
 
 	it("returns 200 with data when current season is resolved from DB", async () => {
-		supabaseSingleMock.mockResolvedValue({
-			data: { id: "current-season-1" },
+		currentSeasonMock.mockResolvedValue({
+			data: [{ id: "current-season-1" }],
 			error: null,
 		});
 
@@ -418,8 +400,8 @@ describe("handleTopPlayers handler", () => {
 	});
 
 	it("returns empty array when no data", async () => {
-		supabaseSingleMock.mockResolvedValue({
-			data: { id: "season-empty" },
+		currentSeasonMock.mockResolvedValue({
+			data: [{ id: "season-empty" }],
 			error: null,
 		});
 
@@ -436,8 +418,8 @@ describe("handleTopPlayers handler", () => {
 	});
 
 	it("returns 500 on repository error", async () => {
-		supabaseSingleMock.mockResolvedValue({
-			data: { id: "season-err" },
+		currentSeasonMock.mockResolvedValue({
+			data: [{ id: "season-err" }],
 			error: null,
 		});
 

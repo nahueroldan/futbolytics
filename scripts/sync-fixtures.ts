@@ -8,15 +8,15 @@ const ESPN_BASE =
 const LEAGUE_SLUG = "liga-profesional";
 
 function buildConnectionString(): string {
-	const url = process.env.DATABASE_URL;
+	const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
 	if (!url) {
-		console.error(`Error: DATABASE_URL is required for direct Postgres access.
+		console.error(`Error: DATABASE_URL_UNPOOLED (or DATABASE_URL) is required for direct Postgres access.
 
-Get it from: Supabase Dashboard → Project Settings → Database → Connection string → Direct
-Format: postgresql://postgres.[project-ref]:[db-password]@db.[project-ref].supabase.co:5432/postgres
+Get it from: Neon Console -> Connect -> Connection string (use the unpooled/direct one)
+Format: postgresql://[user]:[password]@[endpoint].[region].aws.neon.tech/[db]?sslmode=require
 
 Add to .env.local:
-DATABASE_URL=postgresql://postgres.yxvssxrtpvljpsgvxnxd:YOUR_DB_PASSWORD@db.yxvssxrtpvljpsgvxnxd.supabase.co:5432/postgres`);
+DATABASE_URL_UNPOOLED=postgresql://USER:PASSWORD@HOST/DB?sslmode=require`);
 		process.exit(1);
 	}
 	return url;

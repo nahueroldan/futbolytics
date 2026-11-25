@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { cacheControl, STATIC_TTL } from "@/api/middleware/cache-control";
 import type { ApiResponse } from "@/api/modules/shared/types";
 import type { Fixture, League, Season, Team } from "@/lib/types";
 import { listTeams } from "./handlers";
@@ -9,9 +10,9 @@ import type { TeamWithTranslations } from "./types";
 
 const teams = new Hono();
 
-teams.get("/", listTeams);
+teams.get("/", cacheControl(STATIC_TTL), listTeams);
 
-teams.get("/:slug", async (c) => {
+teams.get("/:slug", cacheControl(STATIC_TTL), async (c) => {
 	const slug = c.req.param("slug");
 
 	const teamResult = await repository.getTeamBySlug(slug);
@@ -34,7 +35,7 @@ teams.get("/:slug", async (c) => {
 	return c.json<ApiResponse<TeamWithTranslations>>({ data: mapped });
 });
 
-teams.get("/:slug/leagues", async (c) => {
+teams.get("/:slug/leagues", cacheControl(STATIC_TTL), async (c) => {
 	const slug = c.req.param("slug");
 
 	const teamResult = await repository.getTeamBySlug(slug);

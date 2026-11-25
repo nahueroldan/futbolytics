@@ -26,7 +26,7 @@ api/modules/
   leagues/         # League domain module
     types.ts       # Domain types (LeagueWithTranslations, Season, etc.)
     schemas.ts     # Zod schemas for OpenAPI
-    repository.ts  # Data access layer (Supabase queries)
+    repository.ts  # Data access layer (SQL via pg)
     service.ts     # Business logic (translation mapping, pagination)
     routes.ts      # Hono/OpenAPI route definitions
   teams/           # Team domain module
@@ -42,5 +42,5 @@ Rules:
 - Shared code goes in api/modules/shared/
 - Route files should be <150 lines (thin controllers)
 - Services contain business logic (thick services)
-- Repositories contain only data access (Supabase queries)
+- Repositories contain only data access (parameterized SQL via pg)
 - Schemas define API contracts (Zod for OpenAPI)

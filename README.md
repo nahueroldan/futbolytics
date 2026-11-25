@@ -5,16 +5,16 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> Plataforma de resultados de fútbol en tiempo real con soporte multi-idioma, API optimizada con caché Redis y despliegue serverless en Vercel.
+> Plataforma de resultados de fútbol en tiempo real con soporte multi-idioma, API optimizada con caché HTTP (Cache-Control) y despliegue serverless en Vercel.
 
 ## 📋 Descripción
 
-**Futbolytics** es una aplicación web de live scores (resultados en vivo) diseñada para audiencia hispanohablante con soporte completo de internacionalización. Combina un frontend moderno con Next.js 15, una API eficiente construida con Hono, persistencia en Supabase y caché de alto rendimiento con Upstash Redis.
+**Futbolytics** es una aplicación web de live scores (resultados en vivo) diseñada para audiencia hispanohablante con soporte completo de internacionalización. Combina un frontend moderno con Next.js 15, una API eficiente construida con Hono, persistencia en Neon Postgres y caché HTTP en el CDN.
 
 ## ✨ Features
 
 - **🌍 Multi-idioma** — Español (es), Inglés (en) y Portugués (pt) con detección automática basada en `Accept-Language` y URL routing
-- **⚡ API de datos estáticos con caché Redis** — Endpoints CRUD para ligas y equipos con resolución de traducciones por locale y caché configurable por ruta (TTL de 1h para datos estáticos, 30s para live scores)
+- **⚡ API de datos estáticos con caché HTTP** — Endpoints CRUD para ligas y equipos con resolución de traducciones por locale y headers `Cache-Control` por ruta (1h para datos estáticos, 5min para fixtures y standings)
 - **📡 Live scores en tiempo real** — Actualización periódica vía Vercel Cron (cada 5 min) con soporte futuro para Server-Sent Events (SSE)
 - **🚀 Deploy en Vercel (free tier)** — Arquitectura serverless optimizada para el plan gratuito, con crons incluidos
 
@@ -23,9 +23,8 @@
 | Tecnología | Versión | Propósito |
 |---|---|---|
 | [Next.js 15](https://nextjs.org/) | 15.3+ | Framework principal, App Router, SSR |
-| [Hono](https://hono.dev/) | 4.7+ | API routes ligeras con middleware de caché |
-| [Supabase](https://supabase.com/) | 2.105+ | Base de datos PostgreSQL + autenticación |
-| [Upstash Redis](https://upstash.com/) | 1.37+ | Caché distribuido con invalidación por recurso |
+| [Hono](https://hono.dev/) | 4.7+ | API routes ligeras con headers de caché |
+| [Neon](https://neon.tech/) | — | Base de datos PostgreSQL serverless (driver `pg`) |
 | [next-intl](https://next-intl.dev/) | 4.0+ | Internacionalización (i18n) con routing |
 | [Vercel](https://vercel.com/) | — | Hosting, CI/CD, Cron Jobs |
 | [TypeScript](https://www.typescriptlang.org/) | 5.8+ | Tipado estricto en todo el proyecto |
@@ -46,7 +45,7 @@ futbolytics/
 ├── api/
 │   ├── index.ts               # App Hono principal + middleware
 │   ├── middleware/
-│   │   └── cache.ts           # Caché Redis con TTL por ruta
+│   │   └── cache-control.ts   # Headers Cache-Control por ruta
 │   └── routes/
 │       ├── index.ts           # Registro de rutas
 │       ├── leagues.ts         # CRUD ligas + traducciones
@@ -54,9 +53,8 @@ futbolytics/
 ├── i18n/
 │   └── request.ts             # Config next-intl por request
 ├── lib/
-│   ├── db.ts                  # Cliente Supabase tipado
+│   ├── db.ts                  # Pool de Postgres (Neon) + helpers de query
 │   ├── i18n.ts                # Routing y locales
-│   ├── redis.ts               # Cliente Upstash + invalidación
 │   ├── schema.sql             # Schema completo + seed data
 │   └── types.ts               # Tipos TypeScript del schema
 ├── messages/
@@ -75,8 +73,7 @@ futbolytics/
 
 - **Node.js 20+** (recomendado: usar `nvm` o `fnm`)
 - **npm** (incluido con Node.js)
-- Cuenta en [Supabase](https://supabase.com) (plan free)
-- Cuenta en [Upstash](https://upstash.com) (plan free)
+- Cuenta en [Neon](https://neon.tech) (plan free)
 - Cuenta en [Vercel](https://vercel.com) (plan free)
 
 ### Variables de entorno
@@ -89,10 +86,8 @@ cp .env.example .env.local
 
 | Variable | Descripción | Ejemplo |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL de tu proyecto Supabase | `https://xxxxx.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave anónima de Supabase | `eyJ...` |
-| `UPSTASH_REDIS_REST_URL` | URL REST de Upstash Redis | `https://xxxxx.upstash.io` |
-| `UPSTASH_REDIS_REST_TOKEN` | Token de autenticación Redis | `xxxxx` |
+| `DATABASE_URL` | Connection string de Neon (pooled), usada por la app | `postgresql://user:pass@ep-xxx-pooler.neon.tech/neondb?sslmode=require` |
+| `DATABASE_URL_UNPOOLED` | Connection string directa, usada por migraciones y scripts | `postgresql://user:pass@ep-xxx.neon.tech/neondb?sslmode=require` |
 
 ### Instalación y desarrollo local
 
@@ -100,7 +95,7 @@ cp .env.example .env.local
 # 1. Instalar dependencias
 npm install
 
-# 2. Configurar la base de datos (ejecutar schema.sql en Supabase SQL Editor)
+# 2. Configurar la base de datos (aplicar las migraciones de `supabase/migrations` en tu base de Neon)
 
 # 3. Iniciar servidor de desarrollo
 npm run dev
@@ -171,7 +166,7 @@ Todas las respuestas siguen este formato:
 }
 ```
 
-**Headers de caché:** Las respuestas incluyen `X-Cache: HIT|MISS` y `X-Cache-TTL` cuando el caché Redis está activo.
+**Headers de caché:** Las respuestas 200 incluyen `Cache-Control: public, s-maxage=N, stale-while-revalidate=N` (N = 3600 para ligas/equipos/jugadores, 300 para fixtures y standings).
 
 ## 🏗️ Arquitectura
 
@@ -194,13 +189,13 @@ Todas las respuestas siguen este formato:
 └───────────────────┘     └──────────┬──────────┘
                                      │
                           ┌──────────▼──────────┐
-                          │   Cache Middleware  │
-                          │   (Upstash Redis)   │
-                          │   TTL: 30s - 3600s  │
+                          │   Cache-Control     │
+                          │   (CDN de Vercel)   │
+                          │   TTL: 300s - 3600s │
                           └──────────┬──────────┘
                                      │
                           ┌──────────▼──────────┐
-                          │    Supabase (DB)    │
+                          │     Neon (DB)       │
                           │   PostgreSQL        │
                           │   leagues, teams,   │
                           │   fixtures, seasons │
@@ -217,7 +212,7 @@ Todas las respuestas siguen este formato:
 | Milestone | Estado | Descripción |
 |---|---|---|
 | **M1: Base** | ✅ Completado | Next.js 15 App Router + i18n (es/en) + Hono API routes |
-| **M2: Data Layer** | ✅ Completado | Supabase schema + CRUD endpoints + caché Redis + paginación |
+| **M2: Data Layer** | ✅ Completado | Neon schema + CRUD endpoints + caché HTTP + paginación |
 | **M3: Live Scores** | 🚧 Pendiente | Integración API externa + SSE + cron de actualización |
 | **M4: Frontend** | 🚧 Pendiente | Páginas de ligas, equipos, partidos en vivo, tabla de posiciones |
 | **M5: Quality + Deploy** | 🚧 Pendiente | Tests (unit + E2E) + CI/CD + deploy a producción |

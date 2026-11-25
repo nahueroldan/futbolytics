@@ -29,7 +29,7 @@ ENV_FILE="$PROJECT_ROOT/.env.local"
 
 if [ ! -f "$ENV_FILE" ]; then
   error ".env.local not found at project root: $ENV_FILE"
-  error "Create it with SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and SUPABASE_ACCESS_TOKEN."
+  error "Create it with DATABASE_URL_UNPOOLED (Neon direct connection string)."
   exit 1
 fi
 
@@ -38,7 +38,7 @@ fi
 source "$ENV_FILE"
 
 # ── 4. Validate required vars ────────────────────────────────────────────────
-REQUIRED_VARS=(SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SUPABASE_ACCESS_TOKEN DATABASE_URL)
+REQUIRED_VARS=(DATABASE_URL_UNPOOLED)
 MISSING=()
 
 for var in "${REQUIRED_VARS[@]}"; do
@@ -66,10 +66,7 @@ info "Build complete."
 info "Running seed container..."
 
 if ! docker run --rm \
-  -e SUPABASE_URL="$SUPABASE_URL" \
-  -e SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" \
-  -e SUPABASE_ACCESS_TOKEN="$SUPABASE_ACCESS_TOKEN" \
-  -e DATABASE_URL="$DATABASE_URL" \
+  -e DATABASE_URL_UNPOOLED="$DATABASE_URL_UNPOOLED" \
   futbolytics-seed; then
   error "Container run failed."
   exit 1

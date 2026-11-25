@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { getCurrentSeasonByLeagueSlug } from "@/api/modules/leagues/repository";
 import type { ApiResponse } from "@/api/modules/shared/types";
-import { supabase } from "@/lib/db";
 import { getPlayer, getSquad, getTopPlayers } from "./service";
 import type { PlayerDetail, SquadResponse, TopPlayer } from "./types";
 
@@ -40,15 +40,9 @@ export async function handleTopPlayers(c: Context, statType: string) {
 	let seasonId = season;
 
 	if (!seasonId) {
-		const { data: currentSeason, error: seasonError } = await supabase
-			.from("seasons")
-			.select("id, leagues(slug)")
-			.eq("leagues.slug", "liga-profesional")
-			.eq("is_current", true)
-			.order("year_start", { ascending: false })
-			.limit(1);
-		// reason: Supabase join select lacks a precise TS type
-		const typedSeason = currentSeason as unknown as Array<{ id: string }>;
+		const { data: currentSeason, error: seasonError } =
+			await getCurrentSeasonByLeagueSlug("liga-profesional");
+		const typedSeason = currentSeason as Array<{ id: string }> | null;
 		if (!seasonError && typedSeason && typedSeason.length > 0) {
 			seasonId = typedSeason[0].id;
 		}

@@ -8,9 +8,9 @@ const ESPN_STANDINGS_URL =
 const LEAGUE_SLUG = "liga-profesional";
 
 function buildConnectionString(): string {
-	const url = process.env.DATABASE_URL;
+	const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
 	if (!url) {
-		console.error("Error: DATABASE_URL is required");
+		console.error("Error: DATABASE_URL_UNPOOLED (or DATABASE_URL) is required");
 		process.exit(1);
 	}
 	return url;

@@ -2,26 +2,13 @@
 set -e
 
 # ── Validate required env vars ───────────────────────────────────────────────
-if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
-  echo "Error: SUPABASE_ACCESS_TOKEN is required for supabase db push"
+if [ -z "$DATABASE_URL_UNPOOLED" ] && [ -z "$DATABASE_URL" ]; then
+  echo "Error: DATABASE_URL_UNPOOLED (or DATABASE_URL) must be set"
   exit 1
 fi
 
-if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
-  echo "Error: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set"
-  exit 1
-fi
-
-export SUPABASE_ACCESS_TOKEN
-
-# ── Step 1: Apply migrations ─────────────────────────────────────────────────
-echo ""
-echo "═══════════════════════════════════════════"
-echo "  Applying migrations..."
-echo "═══════════════════════════════════════════"
-supabase db push
-
-# ── Step 2: Seed data ────────────────────────────────────────────────────────
+# ── Seed data ────────────────────────────────────────────────────────────────
+# Migrations are already applied to the Neon database (supabase/migrations).
 echo ""
 echo "═══════════════════════════════════════════"
 echo "  Running seed script..."

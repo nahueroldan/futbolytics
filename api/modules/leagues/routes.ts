@@ -1,5 +1,10 @@
 import { Hono } from "hono";
 import {
+	cacheControl,
+	DYNAMIC_TTL,
+	STATIC_TTL,
+} from "@/api/middleware/cache-control";
+import {
 	getLeagueDetail,
 	getLeagueSeasons,
 	handleGetStandings,
@@ -8,9 +13,9 @@ import {
 
 const leagues = new Hono();
 
-leagues.get("/", listLeagues);
-leagues.get("/:slug", getLeagueDetail);
-leagues.get("/:slug/seasons", getLeagueSeasons);
-leagues.get("/:slug/standings", handleGetStandings);
+leagues.get("/", cacheControl(STATIC_TTL), listLeagues);
+leagues.get("/:slug", cacheControl(STATIC_TTL), getLeagueDetail);
+leagues.get("/:slug/seasons", cacheControl(STATIC_TTL), getLeagueSeasons);
+leagues.get("/:slug/standings", cacheControl(DYNAMIC_TTL), handleGetStandings);
 
 export default leagues;

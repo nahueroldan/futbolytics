@@ -31,7 +31,7 @@ export default defineConfig({
 				"api/modules/**/routes.ts", // Route registration only
 				"api/modules/**/schemas.ts", // Zod schemas (type-only)
 				"api/modules/**/types.ts", // Type definitions
-				"api/modules/**/repository.ts", // Supabase queries (mock in handlers)
+				"api/modules/**/repository.ts", // SQL queries (mock in handlers)
 				"api/index.ts", // App entry point
 				"api/openapi.ts", // OpenAPI spec (static)
 				"scripts/seed.ts", // Seed script (separate testing)

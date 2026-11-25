@@ -1,8 +1,8 @@
-import { supabase } from "@/lib/db";
-import type { Database } from "@/lib/types";
+import { query, queryOne } from "@/lib/db";
+import type { League, Season } from "@/lib/types";
 
-type LeagueRow = Database["public"]["Tables"]["leagues"]["Row"];
-type SeasonRow = Database["public"]["Tables"]["seasons"]["Row"];
+type LeagueRow = League;
+type SeasonRow = Season;
 
 export interface CurrentLeague {
 	league: LeagueRow & { name: string };
@@ -23,33 +23,28 @@ export interface LeagueWithName {
  * Fetch the current league (liga-profesional) with its active season.
  */
 export async function getCurrentLeague(): Promise<CurrentLeague | null> {
-	const { data: league } = (await supabase
-		.from("leagues")
-		.select("id, slug, country_code, tier, type, logo_url")
-		.eq("slug", "liga-profesional")
-		.single()) as { data: LeagueRow | null; error: unknown };
+	const { data: league } = await queryOne<LeagueRow>(
+		"SELECT id, slug, country_code, tier, type, logo_url FROM leagues WHERE slug = $1 LIMIT 2",
+		["liga-profesional"],
+	);
 
 	if (!league) return null;
 
 	const [translationsResult, seasonResult] = await Promise.all([
-		supabase
-			.from("league_translations")
-			.select("locale, name")
-			.eq("league_id", league.id),
-		supabase
-			.from("seasons")
-			.select("id, name, year_start, year_end, is_current")
-			.eq("league_id", league.id)
-			.eq("is_current", true)
-			.single(),
+		query<{ locale: string; name: string }>(
+			"SELECT locale, name FROM league_translations WHERE league_id = $1",
+			[league.id],
+		),
+		queryOne<SeasonRow>(
+			`SELECT id, name, year_start, year_end, is_current FROM seasons
+			WHERE league_id = $1 AND is_current = true
+			ORDER BY year_start DESC LIMIT 2`,
+			[league.id],
+		),
 	]);
 
-	type TranslationLike = { locale: string; name: string };
-	// reason: Supabase return types don't carry the exact join shape
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const translations = (translationsResult.data ??
-		[]) as any as TranslationLike[];
-	const season = (seasonResult.data ?? null) as SeasonRow | null;
+	const translations = translationsResult.data ?? [];
+	const season = seasonResult.data ?? null;
 
 	const name = translations.find((t) => t.locale === "es")?.name ?? league.slug;
 
@@ -63,23 +58,22 @@ export async function getCurrentLeague(): Promise<CurrentLeague | null> {
  * Fetch all leagues with their Spanish translations.
  */
 export async function getAllLeagues(): Promise<LeagueWithName[]> {
-	const { data: leagues } = (await supabase
-		.from("leagues")
-		.select("id, slug, country_code, tier, type, logo_url")
-		.order("tier")) as { data: LeagueRow[] | null; error: unknown };
+	const { data: leagues } = await query<LeagueRow>(
+		"SELECT id, slug, country_code, tier, type, logo_url FROM leagues ORDER BY tier",
+	);
 
 	if (!leagues || leagues.length === 0) return [];
 
 	const leagueIds = leagues.map((l) => l.id);
 
-	type TranslationLike = { league_id: string; locale: string; name: string };
-	const { data: translations } = (await supabase
-		.from("league_translations")
-		.select("league_id, locale, name")
-		.in("league_id", leagueIds)) as {
-		data: TranslationLike[] | null;
-		error: unknown;
-	};
+	const { data: translations } = await query<{
+		league_id: string;
+		locale: string;
+		name: string;
+	}>(
+		"SELECT league_id, locale, name FROM league_translations WHERE league_id = ANY($1::uuid[])",
+		[leagueIds],
+	);
 
 	const translationMap = new Map<string, string>();
 	for (const t of translations ?? []) {
@@ -108,39 +102,24 @@ export async function getAllLeagues(): Promise<LeagueWithName[]> {
  * season if none have data yet.
  */
 async function getCurrentSeasonId(): Promise<string | null> {
-	// Resolve league by slug
-	const { data: league } = (await supabase
-		.from("leagues")
-		.select("id")
-		.eq("slug", "liga-profesional")
-		.single()) as { data: { id: string } | null; error: unknown };
-
-	if (!league) return null;
-
-	// Get seasons for this league, sorted most-recent first
-	const { data: seasons } = (await supabase
-		.from("seasons")
-		.select("id")
-		.eq("league_id", league.id)
-		.eq("is_current", true)
-		.order("year_start", { ascending: false })) as {
-		data: { id: string }[] | null;
-		error: unknown;
-	};
+	// Current seasons for the league, most-recent first
+	const { data: seasons } = await query<{ id: string }>(
+		`SELECT s.id FROM seasons s
+		JOIN leagues l ON l.id = s.league_id
+		WHERE l.slug = $1 AND s.is_current = true
+		ORDER BY s.year_start DESC`,
+		["liga-profesional"],
+	);
 
 	if (!seasons || seasons.length === 0) return null;
 
 	// Prefer the first season that has actual fixture data
 	for (const season of seasons) {
-		const { count } = (await supabase
-			.from("fixtures")
-			.select("*", { count: "exact", head: true })
-			.eq("season_id", season.id)) as {
-			count: number | null;
-			error: unknown;
-		};
-
-		if (count && count > 0) return season.id;
+		const { data } = await query<{ count: string }>(
+			"SELECT COUNT(*) AS count FROM fixtures WHERE season_id = $1",
+			[season.id],
+		);
+		if (Number(data?.[0]?.count ?? 0) > 0) return season.id;
 	}
 
 	// Fallback: return the most recent season even if empty
@@ -151,25 +130,30 @@ export async function getStandings(group?: string) {
 	const seasonId = await getCurrentSeasonId();
 	if (!seasonId) return [];
 
-	let query = supabase
-		.from("team_season_stats")
-		.select(
-			"points, played, won, drawn, lost, goals_for, goals_against, goal_difference, form, group_name, team:teams(id, name, slug, logo_url, short_code)",
-		)
-		.eq("season_id", seasonId)
-		.order("points", { ascending: false })
-		.order("goal_difference", { ascending: false })
-		.order("goals_for", { ascending: false });
+	const params: unknown[] = [seasonId];
+	let where = "WHERE s.season_id = $1";
+	if (group) {
+		params.push(group);
+		where += " AND s.group_name = $2";
+	}
 
-	if (group) query = query.eq("group_name", group);
+	const { data } = await query<Record<string, unknown>>(
+		`SELECT s.points, s.played, s.won, s.drawn, s.lost, s.goals_for, s.goals_against,
+			s.goal_difference, s.form, s.group_name,
+			CASE WHEN t.id IS NULL THEN NULL ELSE json_build_object(
+				'id', t.id, 'name', t.name, 'slug', t.slug,
+				'logo_url', t.logo_url, 'short_code', t.short_code
+			) END AS team
+		FROM team_season_stats s
+		LEFT JOIN teams t ON t.id = s.team_id
+		${where}
+		ORDER BY s.points DESC, s.goal_difference DESC, s.goals_for DESC`,
+		params,
+	);
 
-	const { data } = (await query) as {
-		data: Record<string, unknown>[] | null;
-		error: unknown;
-	};
 	return (data || []).map(
 		(
-			// reason: Supabase join return type is complex and not worth deriving from Database type
+			// reason: join result shape is not worth typing
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			row: any,
 			i: number,
@@ -196,7 +180,7 @@ export async function getStandings(group?: string) {
 	);
 }
 
-// reason: Supabase join return type is complex — not worth deriving from Database type
+// reason: join result shape is not worth typing
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type FixtureRow = any;
 
@@ -206,35 +190,39 @@ export async function getFixtures(
 	const seasonId = await getCurrentSeasonId();
 	if (!seasonId) return { rounds: [], fixtures: [] };
 
-	let query = supabase
-		.from("fixtures")
-		.select(
-			"id, match_date, round, status, home_score, away_score, minute, home_team:teams!fixtures_home_team_id_fkey(id, name, slug, logo_url, short_code), away_team:teams!fixtures_away_team_id_fkey(id, name, slug, logo_url, short_code)",
-		)
-		.eq("season_id", seasonId)
-		.order("match_date", { ascending: true });
+	const params: unknown[] = [seasonId];
+	let where = "WHERE f.season_id = $1";
+	if (round) {
+		params.push(round);
+		where += " AND f.round = $2";
+	}
 
-	if (round) query = query.eq("round", round);
-
-	const { data } = (await query) as {
-		data: Record<string, unknown>[] | null;
-		error: unknown;
-	};
+	const { data } = await query<Record<string, unknown>>(
+		`SELECT f.id, f.match_date, f.round, f.status, f.home_score, f.away_score, f.minute,
+			CASE WHEN hmt.id IS NULL THEN NULL ELSE json_build_object(
+				'id', hmt.id, 'name', hmt.name, 'slug', hmt.slug,
+				'logo_url', hmt.logo_url, 'short_code', hmt.short_code
+			) END AS home_team,
+			CASE WHEN awt.id IS NULL THEN NULL ELSE json_build_object(
+				'id', awt.id, 'name', awt.name, 'slug', awt.slug,
+				'logo_url', awt.logo_url, 'short_code', awt.short_code
+			) END AS away_team
+		FROM fixtures f
+		LEFT JOIN teams hmt ON hmt.id = f.home_team_id
+		LEFT JOIN teams awt ON awt.id = f.away_team_id
+		${where}
+		ORDER BY f.match_date ASC`,
+		params,
+	);
 
 	// Get available rounds
-	const { data: roundsData } = (await supabase
-		.from("fixtures")
-		.select("round")
-		.eq("season_id", seasonId)
-		.order("round")) as {
-		data: { round: number | null }[] | null;
-		error: unknown;
-	};
+	const { data: roundsData } = await query<{ round: number | null }>(
+		"SELECT DISTINCT round FROM fixtures WHERE season_id = $1 ORDER BY round",
+		[seasonId],
+	);
 
-	// reason: Supabase select returns unknown shape for group-by queries
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const rounds = [
-		...new Set((roundsData || []).map((r: any) => r.round)),
+		...new Set((roundsData || []).map((r) => r.round)),
 	] as number[];
 
 	return { rounds, fixtures: (data as FixtureRow[]) || [] };
@@ -280,20 +268,22 @@ export async function getTopPlayers(
 	const seasonId = await getCurrentSeasonId();
 	if (!seasonId) return [];
 
-	const { data } = (await supabase
-		.from("player_stats")
-		.select("value, player:players(id, name, slug, photo_url)")
-		.eq("season_id", seasonId)
-		.eq("stat_type", statType)
-		.order("value", { ascending: false })
-		.limit(5)) as {
-		data: Record<string, unknown>[] | null;
-		error: unknown;
-	};
+	const { data } = await query<Record<string, unknown>>(
+		`SELECT ps.value,
+			CASE WHEN p.id IS NULL THEN NULL ELSE json_build_object(
+				'id', p.id, 'name', p.name, 'slug', p.slug, 'photo_url', p.photo_url
+			) END AS player
+		FROM player_stats ps
+		LEFT JOIN players p ON p.id = ps.player_id
+		WHERE ps.season_id = $1 AND ps.stat_type = $2
+		ORDER BY ps.value DESC
+		LIMIT 5`,
+		[seasonId, statType],
+	);
 
 	return (data || []).map(
 		(
-			// reason: Supabase join return type is complex
+			// reason: join result shape is not worth typing
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			row: any,
 			i: number,

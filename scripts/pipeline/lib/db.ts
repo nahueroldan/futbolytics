@@ -2,8 +2,9 @@ import type { PoolClient } from "pg";
 import { Pool } from "pg";
 
 export function getPool(): Pool {
-	if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
-	return new Pool({ connectionString: process.env.DATABASE_URL });
+	const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+	if (!url) throw new Error("DATABASE_URL_UNPOOLED (or DATABASE_URL) required");
+	return new Pool({ connectionString: url });
 }
 
 export async function withTransaction<T>(
