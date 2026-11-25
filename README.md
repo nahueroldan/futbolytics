@@ -121,6 +121,14 @@ npm run db:new nombre_de_la_migracion
 
 Las migraciones viven en `db/migrations` (formato `-- migrate:up` / `-- migrate:down`). El baseline `20261125000000_baseline.sql` reemplaza al historial de Supabase, conservado en `db/legacy-supabase-migrations/` solo como referencia.
 
+## 🚢 CI/CD y deploy
+
+- **Deploy**: integración Git de Vercel (previews por PR, producción desde `main`). No hay workflow de deploy en GitHub Actions.
+- **CI** (`.github/workflows/ci.yml`): Typecheck, Lint (`biome ci`), Tests (Vitest), Build (sin variables de DB), Database Migration (dbmate sobre un Postgres 17 vacío, sin secrets) y, solo en push a `develop`/`main`, Migrate Neon (aplica las migraciones en la rama Neon correspondiente).
+- **Secrets de GitHub requeridos**: `DATABASE_URL_DEVELOP_UNPOOLED`, `DATABASE_URL_MAIN_UNPOOLED`, `REVALIDATE_SECRET`.
+- **Env de Vercel requeridas**: `DATABASE_URL` por entorno (Production = Neon branch `main`, Preview = Neon branch `develop`) y `REVALIDATE_SECRET`.
+- **Migraciones a `main`**: patrón expand/contract; deben ser compatibles hacia atrás porque el deploy anterior sigue sirviendo con el schema ya migrado.
+
 ## 🏗️ Arquitectura
 
 ```
