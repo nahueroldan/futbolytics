@@ -1,9 +1,11 @@
 name: CI
 
+# Corre en cada PR y en cada push a main.
+# push a develop sigue activo a proposito: develop es un playground/staging (no es parte
+# del flujo) y ahi se aplica la migracion al branch de Neon `develop` (job Migrate Neon).
 on:
-  push:
-    branches: [main, develop]
   pull_request:
+  push:
     branches: [main, develop]
 
 # Un run por ref; solo se cancelan los runs de PRs (nunca un push a develop/main,
