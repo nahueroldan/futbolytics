@@ -1,0 +1,120 @@
+import { z } from "zod";
+import type { HttpClient } from "../lib/http";
+
+export const SOURCE_NAMES = ["promiedos", "espn"] as const;
+export type SourceName = (typeof SOURCE_NAMES)[number];
+
+export const FIXTURE_STATUSES = [
+	"scheduled",
+	"live",
+	"finished",
+	"postponed",
+	"cancelled",
+] as const;
+
+const score = z.number().int().min(0).nullable();
+
+/** Partido normalizado, independiente de la fuente. */
+export const normalizedFixtureSchema = z
+	.object({
+		externalId: z.string().min(1),
+		homeTeamExtId: z.string().min(1),
+		awayTeamExtId: z.string().min(1),
+		/** ISO 8601 con offset (siempre se normaliza a UTC, sufijo Z). */
+		kickoffUtc: z.iso.datetime({ offset: true }),
+		round: z.number().int().min(1),
+		/** Slug de fase (`apertura`, `clausura-playoffs`, ...). */
+		phaseHint: z.string().min(1).nullable(),
+		status: z.enum(FIXTURE_STATUSES),
+		homeScore: score,
+		awayScore: score,
+	})
+	.refine(
+		(f) =>
+			f.status !== "finished" || (f.homeScore !== null && f.awayScore !== null),
+		{ message: "un partido finished exige ambos scores" },
+	);
+export type NormalizedFixture = z.infer<typeof normalizedFixtureSchema>;
+
+/** Fila de tabla de posiciones de una fase regular, tal como la reporta la fuente. */
+export const normalizedStandingSchema = z.object({
+	phaseHint: z.string().min(1).nullable(),
+	/** Zona: "A" o "B". */
+	group: z.string().min(1),
+	teamExtId: z.string().min(1),
+	position: z.number().int().min(1).nullable(),
+	played: z.number().int().min(0),
+	points: z.number().int(),
+	won: z.number().int().min(0).nullable(),
+	drawn: z.number().int().min(0).nullable(),
+	lost: z.number().int().min(0).nullable(),
+	goalsFor: z.number().int().min(0).nullable(),
+	goalsAgainst: z.number().int().min(0).nullable(),
+});
+export type NormalizedStanding = z.infer<typeof normalizedStandingSchema>;
+
+/** Tabla de promedios / descenso, si la fuente la entrega. */
+export const normalizedRelegationSchema = z.object({
+	teamExtId: z.string().min(1),
+	points: z.number().int(),
+	played: z.number().int().min(0),
+});
+export type NormalizedRelegation = z.infer<typeof normalizedRelegationSchema>;
+
+export interface SourceCapabilities {
+	fixtures: boolean;
+	standings: boolean;
+	/** Entrega zonas A/B por equipo. */
+	groups: boolean;
+	relegation: boolean;
+	/** El kickoff viene en UTC explícito (ESPN) o hay que interpretarlo (Promiedos). */
+	kickoffIsUtc: boolean;
+}
+
+export interface SnapshotContext {
+	http: HttpClient;
+	/** Año de la temporada a consultar (p. ej. 2026). */
+	seasonYear: number;
+	/** Pedir también la tabla de posiciones (full/backfill). */
+	withStandings: boolean;
+	/** Torneo en curso, para fuentes que no lo informan (`apertura` | `clausura`). */
+	tournament?: "apertura" | "clausura";
+	now: Date;
+}
+
+export interface SourceSnapshot {
+	source: SourceName;
+	fetchedAt: string;
+	fixtures: NormalizedFixture[];
+	standings: NormalizedStanding[];
+	relegation: NormalizedRelegation[];
+	warnings: string[];
+	/** Payloads crudos tal como se recibieron (para hash y artefactos). */
+	raw: unknown[];
+}
+
+export interface SourceAdapter {
+	name: SourceName;
+	capabilities: SourceCapabilities;
+	fetchSnapshot(ctx: SnapshotContext): Promise<SourceSnapshot>;
+}
+
+export type SourceErrorKind =
+	| "schema_error"
+	| "invariant_error"
+	/** Muy pocos partidos con equipos mapeables (ver `MIN_MAPPABLE_RATIO`). */
+	| "low_coverage";
+
+/** Error de una fuente; `raw` se guarda como artefacto cuando existe. */
+export class SourceError extends Error {
+	constructor(
+		readonly kind: SourceErrorKind,
+		message: string,
+		readonly source: SourceName,
+		readonly raw?: unknown,
+		readonly issues: string[] = [],
+	) {
+		super(message);
+		this.name = "SourceError";
+	}
+}

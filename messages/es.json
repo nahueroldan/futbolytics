@@ -1,12 +1,89 @@
 {
-  "Home": {
-    "title": "Resultados de Fútbol en Vivo",
-    "description": "Resultados y actualizaciones de partidos en tiempo real.",
-    "welcome": "Bienvenido a Futbolytics"
-  },
-  "Navigation": {
-    "home": "Inicio",
-    "matches": "Partidos",
-    "standings": "Clasificación"
-  }
+	"Home": {
+		"title": "Resultados de Fútbol en Vivo",
+		"description": "Resultados y actualizaciones de partidos en tiempo real.",
+		"welcome": "Bienvenido a Futbolytics"
+	},
+	"Navigation": {
+		"home": "Inicio",
+		"matches": "Partidos",
+		"standings": "Clasificación"
+	},
+	"Dashboard": {
+		"title": "Dashboard",
+		"greeting": "¡Hola, Administrador!",
+		"subtitle": "¿Qué estadísticas quieres revisar hoy?",
+		"seasonBadge": "Temporada activa"
+	},
+	"Standings": {
+		"title": "Tabla de Posiciones",
+		"zoneA": "Zona A",
+		"zoneB": "Zona B",
+		"promedios": "Promedios",
+		"anual": "Anual",
+		"position": "#",
+		"team": "Equipo",
+		"points": "PTS",
+		"played": "PJ",
+		"won": "G",
+		"drawn": "E",
+		"lost": "P",
+		"goalDifference": "DG"
+	},
+	"Fixtures": {
+		"title": "Fixture",
+		"round": "Fecha",
+		"playoffs": "Fase Final",
+		"stage1": "Octavos",
+		"stage2": "Cuartos",
+		"stage3": "Semifinal",
+		"stage4": "Final",
+		"live": "En Vivo",
+		"finished": "Final",
+		"scheduled": "Prog."
+	},
+	"TopScorers": {
+		"goals": "Goleadores",
+		"assists": "Asistencias",
+		"cards": "Tarjetas",
+		"noData": "Sin datos"
+	},
+	"Header": {
+		"title": "Futbolytics",
+		"subtitle": "Liga Profesional Argentina"
+	},
+	"Sidebar": {
+		"home": "Inicio",
+		"ligaProfesional": "Liga Profesional",
+		"copaArgentina": "Copa Argentina",
+		"libertadores": "Libertadores",
+		"dashboard": "Dashboard",
+		"teams": "Equipos",
+		"settings": "Configuración",
+		"competitions": "Competencias"
+	},
+	"Settings": {
+		"title": "Configuración",
+		"colorTheme": "Tema de colores",
+		"chooseColor": "Elige un color"
+	},
+	"LiveTicker": {
+		"live": "En Vivo"
+	},
+	"Stats": {
+		"matchday": "Jornada",
+		"leader": "Líder",
+		"teams": "Equipos",
+		"goals": "Goles"
+	},
+	"Match": {
+		"versus": "vs",
+		"noEvents": "Sin eventos disponibles",
+		"events": "Eventos",
+		"close": "Cerrar"
+	},
+	"Splash": {
+		"title": "Futbolytics",
+		"loading": "Cargando..."
+	}
 }

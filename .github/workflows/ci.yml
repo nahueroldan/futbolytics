@@ -2,9 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
+
+# Un run por ref; solo se cancelan los runs de PRs (nunca un push a develop/main,
+# para no dejar una migracion a medias).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NODE_VERSION: 22
@@ -15,10 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -34,10 +40,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -48,16 +54,15 @@ jobs:
       - name: Lint
         run: npx biome ci .
 
-  build:
-    name: Build
+  test:
+    name: Tests (Vitest)
     runs-on: ubuntu-latest
-    needs: [typecheck]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -65,10 +70,147 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run tests
+        run: npm run test
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: [typecheck]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Sin DATABASE_URL ni secrets: el build no debe tocar la base.
       - name: Build
         run: npm run build
+
+  test-e2e:
+    name: E2E Tests (Playwright)
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: false # Disabled: no E2E tests yet. Re-enable when tests/e2e/ has actual tests.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+  # Verifica que las migraciones aplican limpias sobre una base vacia.
+  # No usa secrets, asi que tambien corre en PRs de forks.
+  db-migrations:
+    name: Database Migration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
         env:
-          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
-          UPSTASH_REDIS_REST_URL: https://placeholder.upstash.io
-          UPSTASH_REDIS_REST_TOKEN: placeholder-token
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: futbolytics_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply migrations on empty database
+        run: >-
+          npx dbmate
+          --url "postgres://postgres:postgres@localhost:5432/futbolytics_ci?sslmode=disable"
+          --migrations-dir db/migrations --no-dump-schema up
+
+      - name: Migration status
+        run: >-
+          npx dbmate
+          --url "postgres://postgres:postgres@localhost:5432/futbolytics_ci?sslmode=disable"
+          --migrations-dir db/migrations --no-dump-schema status
+
+      # Tests de integracion contra el Postgres de servicio (schema temporal test_<random>).
+      - name: Integration tests
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/futbolytics_ci?sslmode=disable
+        run: npm run test:integration
+
+  # Aplica las migraciones en Neon: push a develop -> branch develop, push a main -> branch main.
+  # Solo corre en push (nunca en PR) y despues de que todo lo demas paso.
+  #
+  # REGLA expand/contract: las migraciones que llegan a main deben ser compatibles hacia atras.
+  # La migracion corre ANTES de que Vercel termine de deployar el codigo nuevo, asi que el
+  # deploy anterior sigue sirviendo trafico contra el schema ya migrado. Por eso:
+  #   - expand: agregar columnas/tablas nullable o con default, sin borrar ni renombrar nada
+  #     que el codigo actual use;
+  #   - deployar el codigo que usa lo nuevo;
+  #   - contract: en una migracion posterior, eliminar lo viejo cuando ningun deploy lo use.
+  # Nunca DROP/RENAME ni NOT NULL sin default en la misma migracion que el cambio de codigo.
+  migrate-neon:
+    name: Migrate Neon
+    needs: [typecheck, lint, test, build, db-migrations]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Un paso explicito por rama: nada de `cond && A || B`, que ante un secret
+      # vacio caeria en la base equivocada. Si el secret esta vacio, falla.
+      - name: Run migrations (main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          DB_URL: ${{ secrets.DATABASE_URL_MAIN_UNPOOLED }}
+        run: |
+          test -n "$DB_URL" || { echo "::error::DATABASE_URL_MAIN_UNPOOLED esta vacio"; exit 1; }
+          npx dbmate --url "$DB_URL" --migrations-dir db/migrations --no-dump-schema up
+
+      - name: Run migrations (develop)
+        if: github.ref == 'refs/heads/develop'
+        env:
+          DB_URL: ${{ secrets.DATABASE_URL_DEVELOP_UNPOOLED }}
+        run: |
+          test -n "$DB_URL" || { echo "::error::DATABASE_URL_DEVELOP_UNPOOLED esta vacio"; exit 1; }
+          npx dbmate --url "$DB_URL" --migrations-dir db/migrations --no-dump-schema up

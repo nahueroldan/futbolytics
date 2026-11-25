@@ -1,12 +1,89 @@
 {
-  "Home": {
-    "title": "Live Football Scores",
-    "description": "Real-time football scores and match updates.",
-    "welcome": "Welcome to Futbolytics"
-  },
-  "Navigation": {
-    "home": "Home",
-    "matches": "Matches",
-    "standings": "Standings"
-  }
+	"Home": {
+		"title": "Live Football Scores",
+		"description": "Real-time football scores and match updates.",
+		"welcome": "Welcome to Futbolytics"
+	},
+	"Navigation": {
+		"home": "Home",
+		"matches": "Matches",
+		"standings": "Standings"
+	},
+	"Dashboard": {
+		"title": "Dashboard",
+		"greeting": "Hello, Administrator!",
+		"subtitle": "What statistics would you like to review today?",
+		"seasonBadge": "Active season"
+	},
+	"Standings": {
+		"title": "Standings",
+		"zoneA": "Zone A",
+		"zoneB": "Zone B",
+		"promedios": "Averages",
+		"anual": "Annual",
+		"position": "#",
+		"team": "Team",
+		"points": "PTS",
+		"played": "MP",
+		"won": "W",
+		"drawn": "D",
+		"lost": "L",
+		"goalDifference": "GD"
+	},
+	"Fixtures": {
+		"title": "Fixtures",
+		"round": "Matchday",
+		"playoffs": "Final Stage",
+		"stage1": "Round of 16",
+		"stage2": "Quarterfinals",
+		"stage3": "Semifinals",
+		"stage4": "Final",
+		"live": "Live",
+		"finished": "FT",
+		"scheduled": "Sched."
+	},
+	"TopScorers": {
+		"goals": "Top Scorers",
+		"assists": "Assists",
+		"cards": "Cards",
+		"noData": "No data"
+	},
+	"Header": {
+		"title": "Futbolytics",
+		"subtitle": "Argentine Primera División"
+	},
+	"Sidebar": {
+		"home": "Home",
+		"ligaProfesional": "Liga Profesional",
+		"copaArgentina": "Copa Argentina",
+		"libertadores": "Libertadores",
+		"dashboard": "Dashboard",
+		"teams": "Teams",
+		"settings": "Settings",
+		"competitions": "Competitions"
+	},
+	"Settings": {
+		"title": "Settings",
+		"colorTheme": "Color theme",
+		"chooseColor": "Choose a color"
+	},
+	"LiveTicker": {
+		"live": "Live"
+	},
+	"Stats": {
+		"matchday": "Matchday",
+		"leader": "Leader",
+		"teams": "Teams",
+		"goals": "Goals"
+	},
+	"Match": {
+		"versus": "vs",
+		"noEvents": "No events available",
+		"events": "Events",
+		"close": "Close"
+	},
+	"Splash": {
+		"title": "Futbolytics",
+		"loading": "Loading..."
+	}
 }

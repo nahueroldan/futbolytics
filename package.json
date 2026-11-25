@@ -1,32 +1,68 @@
 {
-  "name": "futbolytics",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
-    "start": "next start",
-    "lint": "biome check .",
-    "format": "biome check --write .",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@hono/zod-openapi": "^1.3.0",
-    "@hono/zod-validator": "^0.7.6",
-    "@supabase/supabase-js": "^2.105.1",
-    "@upstash/redis": "^1.37.0",
-    "hono": "^4.7.0",
-    "next": "^15.3.0",
-    "next-intl": "^4.0.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "zod": "^4.4.2"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^2.4.14",
-    "@types/node": "^22.15.0",
-    "@types/react": "^19.1.0",
-    "@types/react-dom": "^19.1.0",
-    "typescript": "^5.8.0"
-  }
+	"name": "futbolytics",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"dev": "next dev --turbopack",
+		"build": "next build",
+		"start": "next start",
+		"lint": "next lint",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage",
+		"test:ui": "vitest --ui",
+		"test:e2e": "playwright test",
+		"test:e2e:ui": "playwright test --ui",
+		"sync": "tsx scripts/pipeline/run.ts",
+		"prepare": "husky",
+		"db:migrate": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema up",
+		"db:new": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema new",
+		"db:status": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema status",
+		"db:seed": "tsx scripts/seed.ts && tsx scripts/seed-mappings.ts",
+		"db:seed:mappings": "tsx scripts/seed-mappings.ts",
+		"test:integration": "vitest run --config vitest.integration.config.ts"
+	},
+	"lint-staged": {
+		"*.{ts,tsx,js,jsx}": [
+			"biome check --fix",
+			"biome format --write"
+		]
+	},
+	"dependencies": {
+		"@base-ui/react": "^1.4.1",
+		"@tailwindcss/postcss": "^4.2.4",
+		"@types/pg": "^8.20.0",
+		"class-variance-authority": "^0.7.1",
+		"clsx": "^2.1.1",
+		"framer-motion": "^12.38.0",
+		"hono": "^4.7.0",
+		"lucide-react": "^1.14.0",
+		"next": "^15.3.0",
+		"next-intl": "^4.0.0",
+		"pg": "^8.20.0",
+		"react": "^19.1.0",
+		"react-dom": "^19.1.0",
+		"shadcn": "^4.7.0",
+		"tailwind-merge": "^3.5.0",
+		"tailwindcss": "^4.2.4",
+		"tw-animate-css": "^1.4.0",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.4.14",
+		"@playwright/test": "^1.59.1",
+		"@types/node": "^22.15.0",
+		"@types/react": "^19.1.0",
+		"@types/react-dom": "^19.1.0",
+		"@vitest/coverage-v8": "^4.1.5",
+		"dbmate": "^2.38.2",
+		"dotenv": "^18.0.10",
+		"husky": "^9.1.7",
+		"lint-staged": "^16.4.0",
+		"playwright": "^1.59.1",
+		"tsx": "^4.23.15",
+		"typescript": "^5.8.0",
+		"vitest": "^4.1.5"
+	}
 }
