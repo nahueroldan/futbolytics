@@ -26,7 +26,10 @@ export async function generateMetadata({
 }: Pick<Props, "params">): Promise<Metadata> {
 	const { locale } = await params;
 	const t = await getTranslations({ locale, namespace: "Meta" });
+	// TODO: sin SITE_URL (dominio no definido) no se declara metadataBase.
+	const site = process.env.SITE_URL;
 	return {
+		...(site ? { metadataBase: new URL(site) } : {}),
 		title: { default: t("siteTitle"), template: `%s | ${t("siteName")}` },
 		description: t("siteDescription"),
 		icons: { icon: "/logos/logo-ball.png", apple: "/logos/logo-ball.png" },

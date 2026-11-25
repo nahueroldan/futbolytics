@@ -1,218 +1,128 @@
-# ⚽ Futbolytics
+# Futbolytics Argentina
 
-![Status](https://img.shields.io/badge/status-in%20development-yellow)
-![Next.js](https://img.shields.io/badge/Next.js-15-black)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+Analytics de la Liga Profesional de Fútbol argentina: tablas de posiciones, fixture, páginas de equipos y comparaciones cara a cara (H2H). Los promedios (descenso) y el simulador están en construcción. Disponible en español e inglés.
 
-> Plataforma de resultados de fútbol con soporte multi-idioma, renderizada en Next.js sobre Neon Postgres y desplegada en Vercel.
+## Estado
 
-## 📋 Descripción
-
-**Futbolytics** es una aplicación web de live scores (resultados en vivo) diseñada para audiencia hispanohablante con soporte completo de internacionalización. Next.js 15 (App Router, Server Components) lee directamente de Neon Postgres con `pg`. No hay API pública: solo `/api/health` y `/api/revalidate` (Hono).
-
-## ✨ Features
-
-- **🌍 Multi-idioma** — Español (es), Inglés (en) y Portugués (pt) con detección automática basada en `Accept-Language` y URL routing
-- **⚡ Server Components** — Las páginas consultan Neon directamente, sin capa REST intermedia
-- **♻️ Revalidación bajo demanda** — `POST /api/revalidate` con `x-revalidate-secret` invalida el caché de las páginas
-- **🚀 Deploy en Vercel (free tier)** — Arquitectura serverless
-
-## 🛠️ Stack
-
-| Tecnología | Versión | Propósito |
+| Sección | Ruta | Estado |
 |---|---|---|
-| [Next.js 15](https://nextjs.org/) | 15.3+ | Framework principal, App Router, SSR |
-| [Hono](https://hono.dev/) | 4.7+ | Solo `/api/health` y `/api/revalidate` |
-| [Neon](https://neon.tech/) | — | Base de datos PostgreSQL serverless (driver `pg`) |
-| [dbmate](https://github.com/amacneil/dbmate) | 2.x | Migraciones SQL (`db/migrations`) |
-| [next-intl](https://next-intl.dev/) | 4.0+ | Internacionalización (i18n) con routing |
-| [Vercel](https://vercel.com/) | — | Hosting, CI/CD |
-| [TypeScript](https://www.typescriptlang.org/) | 5.8+ | Tipado estricto en todo el proyecto |
-| [React 19](https://react.dev/) | 19.1+ | Biblioteca de UI |
+| Inicio | `/[locale]` | Disponible |
+| Tablas | `/[locale]/tablas` | Disponible |
+| Fixture | `/[locale]/fixture` | Disponible |
+| Equipos y H2H | `/[locale]/equipos`, `/[locale]/equipos/[slug]`, `/[locale]/equipos/[slug]/vs/[rival]` | Disponible |
+| Metodología | `/[locale]/metodologia` | Disponible |
+| Promedios | `/[locale]/promedios` | En construcción |
+| Simulador | `/[locale]/simulador` | En construcción |
 
-## 📁 Estructura del proyecto
+## Stack
 
-```
-futbolytics/
-├── app/
-│   ├── [locale]/              # Páginas con i18n
-│   └── api/[[...route]]/      # Catch-all de Hono (health + revalidate)
-├── api/
-│   └── index.ts               # App Hono: GET /api/health, POST /api/revalidate
-├── db/
-│   ├── migrations/            # Migraciones dbmate (fuente de verdad del schema)
-│   └── legacy-supabase-migrations/  # Historial previo (solo referencia)
-├── lib/
-│   ├── db.ts                  # Pool de Postgres (Neon) + helpers de query
-│   └── types.ts               # Tipos TypeScript del schema
-├── scripts/
-│   ├── pipeline/              # Sync: sources/ (promiedos, espn), lib/http, write, reconcile, run
-│   └── seed*.ts               # Seeds (SQL + equipos/mappings)
-├── .env.example
-└── package.json
-```
+- [Next.js 15](https://nextjs.org/) (App Router, Server Components) y React 19, con TypeScript estricto.
+- [Tailwind CSS 4](https://tailwindcss.com/) para estilos.
+- [next-intl](https://next-intl.dev/) para i18n (`es`, `en`; prefijo de idioma siempre presente, por defecto `es`).
+- [Neon](https://neon.tech/) (Postgres serverless) con el driver `pg`. Las páginas consultan la base directamente desde el servidor.
+- [dbmate](https://github.com/amacneil/dbmate) para migraciones SQL.
+- [Hono](https://hono.dev/) solo para dos endpoints operativos (`/api/health` y `/api/revalidate`); no hay API pública de datos.
+- [Zod](https://zod.dev/) para validar las respuestas de las fuentes.
+- [Vercel](https://vercel.com/) para hosting, con integración Git.
+- GitHub Actions para CI y para la sincronización de datos.
+- Vitest (unit e integración), Playwright (E2E, aún sin tests), Biome (lint y formato), Husky y lint-staged.
 
-## 🚀 Getting Started
+## Correr en local
 
-### Prerequisitos
-
-- **Node.js 20+** (recomendado: usar `nvm` o `fnm`)
-- **npm** (incluido con Node.js)
-- Cuenta en [Neon](https://neon.tech) (plan free)
-- Cuenta en [Vercel](https://vercel.com) (plan free)
-
-### Variables de entorno
-
-Copia el archivo de ejemplo y completa los valores:
+Requisitos: Node.js 22 (el CI usa 22), npm y una base Postgres de Neon (o cualquier Postgres).
 
 ```bash
-cp .env.example .env.local
+npm ci
+cp .env.example .env.local   # completar las variables de abajo
+npm run db:migrate           # aplica db/migrations usando DATABASE_URL_UNPOOLED
+npm run db:seed              # carga fases/equipos y mappings de fuentes
+npm run sync -- --mode=backfill   # carga los partidos de la temporada actual
+npm run dev                  # http://localhost:3000
 ```
 
-| Variable | Descripción | Ejemplo |
-|---|---|---|
-| `DATABASE_URL` | Connection string de Neon (pooled), usada por la app | `postgresql://user:pass@ep-xxx-pooler.neon.tech/neondb?sslmode=require` |
-| `DATABASE_URL_UNPOOLED` | Connection string directa, usada por migraciones y scripts | `postgresql://user:pass@ep-xxx.neon.tech/neondb?sslmode=require` |
-| `REVALIDATE_SECRET` | Secret del header `x-revalidate-secret` de `POST /api/revalidate` | string aleatorio largo |
+Variables de entorno (`.env.local`, no se versiona):
 
-### Instalación y desarrollo local
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL` | Conexión pooled de Neon; la usa la app en runtime. |
+| `DATABASE_URL_UNPOOLED` | Conexión directa; la usan migraciones, seeds y sync. |
+| `REVALIDATE_SECRET` | Valor esperado en el header `x-revalidate-secret` de `POST /api/revalidate`. |
+| `SITE_URL` (opcional) | URL pública del sitio. Si existe, se define `metadataBase`, se publica `/sitemap.xml` y `robots.txt` lo declara. |
+| `TEST_DATABASE_URL` (opcional) | Postgres de pruebas para `npm run test:integration`. |
 
-```bash
-# 1. Instalar dependencias
-npm install
+### Scripts
 
-# 2. Aplicar las migraciones en Neon (lee DATABASE_URL_UNPOOLED de .env.local)
-npm run db:migrate
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` / `build` / `start` | Servidor de desarrollo (Turbopack), build y servidor de producción. |
+| `npm run typecheck` | `tsc --noEmit`. |
+| `npx biome ci .` | Lint y formato (lo mismo que corre el CI). |
+| `npm run test` | Tests unitarios (Vitest). |
+| `npm run test:integration` | Tests contra Postgres real; requiere `TEST_DATABASE_URL`, usa un schema temporal. |
+| `npm run test:e2e` | Playwright (todavía no hay tests). |
+| `npm run db:migrate` / `db:status` / `db:new <nombre>` | Migraciones con dbmate. |
+| `npm run db:seed` / `db:seed:mappings` | Seeds. |
+| `npm run sync -- --mode=results\|full\|backfill` | Pipeline de datos. |
 
-# 3. Iniciar servidor de desarrollo
-npm run dev
+## Estructura
+
+```
+app/
+  [locale]/           Páginas (inicio, tablas, fixture, equipos, H2H, promedios, simulador, metodologia)
+  api/[[...route]]/   Handler de Hono para /api/*
+  robots.ts           robots.txt
+  sitemap.ts          sitemap.xml (solo si existe SITE_URL)
+api/index.ts          App Hono: GET /api/health, POST /api/revalidate
+components/           Componentes de UI (tablas, fixture, badges de equipo, header, footer, etc.)
+db/
+  migrations/         Migraciones dbmate (fuente de verdad del schema)
+  seeds/              Fases de la liga y mappings de equipos por fuente
+  legacy-supabase-migrations/   Historial previo, solo referencia
+i18n/                 Configuración de next-intl (request)
+lib/
+  data/               Consultas a la base (standings, fixtures, equipos, temporada, sync)
+  analytics/          Cálculos puros (partidos, reglas de la liga)
+  db.ts               Pool de pg y helper de queries
+  i18n.ts, format.ts, labels.ts, utils.ts
+messages/             Traducciones es.json y en.json
+scripts/
+  pipeline/           Sync de datos (fuentes, escritura, reconciliación)
+  seed.ts, seed-mappings.ts
+tests/                unit, integration, e2e y fixtures de fuentes
 ```
 
-La aplicación estará disponible en [http://localhost:3000](http://localhost:3000).
-
-### Build y producción
-
-```bash
-# Build de producción
-npm run build
-
-# Iniciar servidor de producción
-npm run start
-```
-
-## 📡 Endpoints
-
-No hay API REST pública. Solo existen dos endpoints operativos (Hono):
-
-| Método | Endpoint | Descripción |
-|---|---|---|
-| `GET` | `/api/health` | `200 { "status": "ok", "db": "up" }` o `503 { "status": "error", "db": "down" }` (hace `select 1`) |
-| `POST` | `/api/revalidate` | Requiere header `x-revalidate-secret` = `REVALIDATE_SECRET`; revalida `/` (layout). 401 si falta o no coincide |
-
-## 🔄 Pipeline de datos
-
-Los resultados entran por `scripts/pipeline/` con etapas separadas: **fetch → parse (zod) → normalize → write → reconcile**.
-
-```bash
-npm run db:seed:mappings          # equipos + mappings desde db/seeds/team_mappings.json (idempotente)
-npm run sync -- --mode=results    # consulta la DB primero; sin partidos recientes ni pendientes no hace requests
-npm run sync -- --mode=full       # Promiedos + ESPN (verificacion) + reconciliacion de standings
-npm run sync -- --mode=backfill   # carga completa de la temporada actual
-TEST_DATABASE_URL=postgres://... npm run test:integration   # Postgres real, schema temporal test_<random>; sin la variable se omiten
-```
-
-- **Fuentes**: Promiedos y ESPN, ambas endpoints no oficiales. Promiedos es primaria cuando esta activa y entrega (>= 80% de partidos con equipos mapeados); si falla, ESPN actualiza partidos existentes (horario, fecha, estado, score) pero no crea (en `full`, un partido nuevo sin crear termina con exit 2). Con `SOURCE_PROMIEDOS_ENABLED=false` o si Promiedos no entrega en 3 corridas seguidas, ESPN es primaria completa (crea y reprograma). Excepcion `--espn-bootstrap` (solo `backfill`, input `bootstrap` del workflow): ESPN crea partidos aunque Promiedos siga activo, para la carga inicial. ESPN no informa la fecha: se deriva (primera fecha libre para ambos equipos, 16 fechas de 15 partidos por fase de zonas).
-- **Equipos**: se resuelven solo por `source_mappings`. Un equipo sin mapping no se crea: queda en `data_quality_issues` (`unmapped_team`) y el partido se omite.
-- **Escritura**: una transaccion todo-o-nada por snapshot, sin fetch adentro. Un error SQL hace ROLLBACK y deja `sync_log` en `failed`.
-- **Reconciliacion**: puntos y PJ derivados de `fixtures` vs la tabla de la fuente; diferencias van a `data_quality_issues` (`standings_mismatch`) y el job sale con codigo 2.
-- **Fallos de schema**: estado `schema_error`, el payload crudo se guarda en `sync-artifacts/` (ignorado por git) y los primeros issues en `sync_log.warnings`.
-- **Kill switch**: `SOURCE_PROMIEDOS_ENABLED=false` (en `sync.yml` esta en `false` hasta que haya mappings de Promiedos).
-- **Automatizacion**: `.github/workflows/sync.yml` (cron `results` cada 2 h, `full` diario; si falla sube el artefacto y abre/comenta un issue `data-alert`). Variables: secret `DATABASE_URL_MAIN_UNPOOLED`, `REVALIDATE_SECRET` y la variable de repo `SITE_URL` (si faltan, la revalidacion se omite).
-
-### Politica de uso de fuentes
-
-Hacemos: requests en serie, con `User-Agent: FutbolyticsBot/1.0 (+https://github.com/nahueroldan/futbolytics)`, timeout de 15 s, al menos 2 s entre requests al mismo host, 3 intentos con backoff solo ante error de red/5xx/429 (respetando `Retry-After` hasta 60 s), nunca reintentos ante 4xx, y pocos requests por corrida. Guardamos datos de resultados y calculamos tablas propias.
-
-No hacemos: no enviamos `Origin`, `Referer` ni otros headers que simulen ser el sitio de la fuente, no evadimos bloqueos ni limites, no redistribuimos los payloads originales ni usamos logos o marcas de terceros. Si una fuente deja de responder sin esos headers, el pipeline falla y se reporta; no se falsifica.
-
-Atribucion (a mostrar en el sitio): **Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.**
-
-## 🗄️ Migraciones
-
-Se usa [dbmate](https://github.com/amacneil/dbmate) (devDependency) contra la conexión directa (`DATABASE_URL_UNPOOLED`):
-
-```bash
-npm run db:migrate   # aplicar migraciones pendientes
-npm run db:status    # ver estado
-npm run db:new nombre_de_la_migracion
-```
-
-Las migraciones viven en `db/migrations` (formato `-- migrate:up` / `-- migrate:down`). El baseline `20261125000000_baseline.sql` reemplaza al historial de Supabase, conservado en `db/legacy-supabase-migrations/` solo como referencia.
-
-## 🚢 CI/CD y deploy
+## CI/CD
 
 - **Deploy**: integración Git de Vercel (previews por PR, producción desde `main`). No hay workflow de deploy en GitHub Actions.
-- **CI** (`.github/workflows/ci.yml`): Typecheck, Lint (`biome ci`), Tests (Vitest), Build (sin variables de DB), Database Migration (dbmate sobre un Postgres 17 vacío, sin secrets) y, solo en push a `develop`/`main`, Migrate Neon (aplica las migraciones en la rama Neon correspondiente).
-- **Secrets de GitHub requeridos**: `DATABASE_URL_DEVELOP_UNPOOLED`, `DATABASE_URL_MAIN_UNPOOLED`, `REVALIDATE_SECRET`.
-- **Env de Vercel requeridas**: `DATABASE_URL` por entorno (Production = Neon branch `main`, Preview = Neon branch `develop`) y `REVALIDATE_SECRET`.
-- **Migraciones a `main`**: patrón expand/contract; deben ser compatibles hacia atrás porque el deploy anterior sigue sirviendo con el schema ya migrado.
-
-## 🏗️ Arquitectura
-
-```
-Usuario → next-intl middleware (locale) → Next.js (SSR / RSC) → pg → Neon (PostgreSQL)
-
-POST /api/revalidate (x-revalidate-secret) → revalidatePath('/', 'layout')
-```
-
-## 🗺️ Roadmap
-
-| Milestone | Estado | Descripción |
-|---|---|---|
-| **M1: Base** | ✅ Completado | Next.js 15 App Router + i18n (es/en) |
-| **M2: Data Layer** | ✅ Completado | Schema en Neon + migraciones con dbmate |
-| **M3: Live Scores** | 🚧 Pendiente | Integración API externa + actualización de datos |
-| **M4: Frontend** | 🚧 Pendiente | Páginas de ligas, equipos, partidos en vivo, tabla de posiciones |
-| **M5: Quality + Deploy** | 🚧 Pendiente | Tests (unit + E2E) + CI/CD + deploy a producción |
-
-## 🤝 Contributing
-
-Este proyecto sigue **GitHub Flow** y **Conventional Commits**.
+- **CI** (`.github/workflows/ci.yml`): Typecheck, Lint (`biome ci`), Tests (Vitest), Build (sin variables de DB), Database Migration (dbmate sobre un Postgres 17 vacío, más tests de integración) y Migrate Neon en los push a las ramas configuradas.
+- **Sync** (`.github/workflows/sync.yml`): cron `results` cada 2 horas y `full` diario; también manual (`workflow_dispatch`). Si falla, sube el payload como artefacto y abre o comenta un issue `data-alert`.
+- Las migraciones que llegan a producción siguen el patrón expand/contract: el deploy anterior sigue sirviendo con el schema ya migrado, así que deben ser compatibles hacia atrás.
 
 ### Flujo de trabajo
 
-1. Haz fork del repositorio
-2. Crea una rama desde `main`: `git checkout -b feat/tu-feature`
-3. Haz commits siguiendo [Conventional Commits](https://www.conventionalcommits.org/):
-   ```
-   feat(scope): descripción en imperativo
-   ```
-4. Push a tu fork: `git push origin feat/tu-feature`
-5. Abre un Pull Request
+GitHub Flow: `main` es la única rama larga. Se trabaja en ramas `feat/`, `fix/` o `chore/` que salen de `main` y vuelven por PR, con commits en [Conventional Commits](https://www.conventionalcommits.org/). El merge se hace con el CI en verde.
 
-### Tipos de commit
+## Pipeline de datos
 
-| Tipo | Uso |
-|---|---|
-| `feat` | Nueva funcionalidad |
-| `fix` | Corrección de bug |
-| `refactor` | Refactorización sin cambio de comportamiento |
-| `perf` | Mejora de rendimiento |
-| `docs` | Solo documentación |
-| `test` | Solo tests |
-| `chore` | Mantenimiento, dependencias |
+`scripts/pipeline/` separa las etapas fetch, parse (zod), normalize, write y reconcile.
 
-### Convenciones de ramas
+```bash
+npm run sync -- --mode=results    # consulta la DB primero; sin partidos recientes ni pendientes no hace requests
+npm run sync -- --mode=full       # fuente primaria + verificación con la secundaria + reconciliación de standings
+npm run sync -- --mode=backfill   # carga completa de la temporada actual
+```
 
-| Prefijo | Ejemplo |
-|---|---|
-| `feat/` | `feat/live-scores-sse` |
-| `fix/` | `fix/league-pagination` |
-| `refactor/` | `refactor/cache-middleware` |
-| `docs/` | `docs/api-endpoints` |
-| `chore/` | `chore/bump-hono-5` |
+- **Fuentes**: Promiedos y ESPN (endpoints no oficiales). Promiedos es primaria cuando está activa y entrega; si no, ESPN actualiza partidos existentes. Con `SOURCE_PROMIEDOS_ENABLED=false` (el valor actual en `sync.yml`), ESPN es primaria.
+- **Equipos**: se resuelven solo por `source_mappings`. Un equipo sin mapping no se crea: queda en `data_quality_issues` y el partido se omite.
+- **Escritura**: una transacción todo-o-nada por snapshot; un error SQL hace ROLLBACK y deja `sync_log` en `failed`.
+- **Reconciliación**: puntos y partidos jugados derivados de `fixtures` contra la tabla de la fuente; las diferencias van a `data_quality_issues` y el job termina con código 2.
+- **Fallos de schema**: el payload crudo se guarda en `sync-artifacts/` (ignorado por git).
+- Al terminar con cambios, el sync llama a `POST /api/revalidate` si existen `SITE_URL` y `REVALIDATE_SECRET`.
 
-## 📄 License
+## Política de fuentes y atribución
 
-[MIT](LICENSE) © nahueroldan
+Hacemos: requests en serie, con `User-Agent: FutbolyticsBot/1.0 (+https://github.com/nahueroldan/futbolytics)`, timeout de 15 s, al menos 2 s entre requests al mismo host, 3 intentos con backoff solo ante error de red, 5xx o 429 (respetando `Retry-After` hasta 60 s), nunca reintentos ante 4xx y pocos requests por corrida. Guardamos datos de resultados y calculamos tablas propias.
+
+No hacemos: no enviamos `Origin`, `Referer` ni otros headers que simulen ser el sitio de la fuente, no evadimos bloqueos ni límites, no redistribuimos los payloads originales ni usamos logos o marcas de terceros. Si una fuente deja de responder sin esos headers, el pipeline falla y se reporta; no se falsifica.
+
+Atribución que se muestra en el sitio: **Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.** Futbolytics Argentina no está afiliado a la Liga Profesional de Fútbol, la AFA ni a los clubes.
