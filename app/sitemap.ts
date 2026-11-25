@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getTeams } from "@/lib/data";
+import { FEATURES } from "@/lib/features";
 import { locales } from "@/lib/i18n";
 
 // Lee los equipos de la base en cada request: el build no necesita DB.
@@ -11,11 +12,11 @@ const STATIC_PATHS = [
 	"/fixture",
 	"/equipos",
 	"/promedios",
-	"/simulador",
-	"/metodologia",
+	...(FEATURES.simulator ? ["/simulador"] : []),
+	...(FEATURES.methodology ? ["/metodologia"] : []),
 ];
 
-// TODO: definir SITE_URL cuando haya dominio definitivo. Sin SITE_URL no se emite nada.
+// Sin SITE_URL no se emite nada (en produccion vale https://futbolytics.nahuroldan.dev).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const site = process.env.SITE_URL?.replace(/\/$/, "");
 	if (!site) return [];

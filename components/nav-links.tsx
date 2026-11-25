@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { FEATURES } from "@/lib/features";
 import { Link, usePathname } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -12,9 +13,13 @@ const ITEMS = [
 	{ href: "/fixture", key: "fixture" },
 	{ href: "/equipos", key: "teams" },
 	{ href: "/promedios", key: "averages" },
-	{ href: "/simulador", key: "simulator" },
-	{ href: "/metodologia", key: "methodology" },
+	{ href: "/simulador", key: "simulator", enabled: FEATURES.simulator },
+	{ href: "/metodologia", key: "methodology", enabled: FEATURES.methodology },
 ] as const;
+
+const VISIBLE_ITEMS = ITEMS.filter(
+	(item) => !("enabled" in item) || item.enabled,
+);
 
 export function NavLinks() {
 	const t = useTranslations("Nav");
@@ -54,7 +59,7 @@ export function NavLinks() {
 				)}
 			>
 				<ul className="flex flex-col lg:flex-row lg:gap-1">
-					{ITEMS.map((item) => (
+					{VISIBLE_ITEMS.map((item) => (
 						<li key={item.href}>
 							<Link
 								href={item.href}
