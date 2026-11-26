@@ -6,10 +6,12 @@ const SIZES = {
 	sm: "size-8 text-[0.625rem]",
 	md: "size-11 text-xs",
 	lg: "size-26 text-3xl",
+	/** 48 px en movil y 64 px desde 640 px (tarjeta de resultado y de cruce). */
+	xl: "size-12 text-base sm:size-16 sm:text-xl",
 } as const;
 
-/** Lado en px de cada tamano (size-8/11/26): width/height fijos evitan layout shift. */
-const PIXELS = { sm: 32, md: 44, lg: 104 } as const;
+/** Lado en px de cada tamano (size-8/11/26/16): width/height fijos evitan layout shift. */
+const PIXELS = { sm: 32, md: 44, lg: 104, xl: 64 } as const;
 
 /**
  * Escudo del equipo. Si tenemos el archivo en public/crests/<slug>.webp lo

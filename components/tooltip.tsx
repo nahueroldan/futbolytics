@@ -10,7 +10,12 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { pickSide, type TooltipSide, tooltipShift } from "@/lib/ui/tooltip";
+import {
+	pickHorizontalSide,
+	pickSide,
+	type TooltipSide,
+	tooltipShift,
+} from "@/lib/ui/tooltip";
 
 type TriggerProps = { "aria-describedby"?: string };
 
@@ -47,6 +52,20 @@ export function Tooltip({
 		const r = wrap.getBoundingClientRect();
 		const w = tip.offsetWidth;
 		const h = tip.offsetHeight;
+		if (side === "left" || side === "right") {
+			// A un costado: no tapa nada de arriba ni de abajo; sin desplazamiento.
+			setActualSide(
+				pickHorizontalSide(
+					r.left,
+					r.right,
+					w,
+					document.documentElement.clientWidth,
+					side,
+				),
+			);
+			tip.style.setProperty("--tip-shift", "0px");
+			return;
+		}
 		setActualSide(pickSide(r.top, r.bottom, h, window.innerHeight, side));
 		tip.style.setProperty(
 			"--tip-shift",
@@ -76,13 +95,24 @@ export function Tooltip({
 			className="tip-wrap"
 			onPointerDown={(e) => {
 				lastPointer.current = e.pointerType;
+				// Un clic o tap cierra el cartel: no queda pegado por el foco del mouse.
+				close();
 			}}
 			onMouseEnter={() => {
 				lastPointer.current = "mouse";
 				show();
 			}}
 			onMouseLeave={close}
-			onFocus={show}
+			onFocus={(e) => {
+				// Foco de teclado (:focus-visible); el foco que deja un clic o tap no lo abre.
+				let visible = true;
+				try {
+					visible = (e.target as HTMLElement).matches(":focus-visible");
+				} catch {
+					visible = true;
+				}
+				if (visible) show();
+			}}
 			onBlur={close}
 			onKeyDown={(e) => {
 				if (e.key === "Escape") close();

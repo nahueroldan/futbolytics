@@ -58,3 +58,26 @@ export interface SeasonContext {
 	/** Clasificados por zona a playoffs (derivado de los datos), o null. */
 	qualifiersPerZone: number | null;
 }
+
+export type MatchEventType =
+	| "goal"
+	| "penalty_goal"
+	| "own_goal"
+	| "yellow_card"
+	| "red_card";
+
+/** Gol o tarjeta de un partido (ESPN). El jugador es texto: no se mapea a `players`. */
+export interface MatchEvent {
+	id: string;
+	fixtureId: string;
+	/** Equipo al que se acredita (en un gol en contra, el que suma el gol). */
+	teamId: string;
+	type: MatchEventType;
+	minute: number;
+	minuteExtra: number | null;
+	playerName: string | null;
+	jersey: number | null;
+}
+
+/** Eventos por id de partido; sin clave = no hay detalle cargado. */
+export type MatchEventsByFixture = Record<string, MatchEvent[]>;

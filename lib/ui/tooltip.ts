@@ -1,6 +1,28 @@
 /** Geometria pura del tooltip: lo mantiene dentro del viewport. */
 
-export type TooltipSide = "top" | "bottom";
+export type TooltipSide = "top" | "bottom" | "left" | "right";
+
+/**
+ * Lado horizontal del tooltip (a un costado del boton, sin tapar lo que queda
+ * arriba o abajo): el preferido si entra; si no, el opuesto; si ninguno, el que
+ * tiene mas lugar.
+ */
+export function pickHorizontalSide(
+	triggerLeft: number,
+	triggerRight: number,
+	tipWidth: number,
+	viewportWidth: number,
+	preferred: "left" | "right" = "right",
+	margin = 8,
+): "left" | "right" {
+	const left = triggerLeft - margin >= tipWidth;
+	const right = viewportWidth - triggerRight - margin >= tipWidth;
+	if (preferred === "right" ? right : left) return preferred;
+	if (preferred === "right" ? left : right) {
+		return preferred === "right" ? "left" : "right";
+	}
+	return triggerLeft > viewportWidth - triggerRight ? "left" : "right";
+}
 
 /**
  * Desplazamiento horizontal (px) para que un tooltip centrado en `centerX`
@@ -27,9 +49,9 @@ export function pickSide(
 	triggerBottom: number,
 	tipHeight: number,
 	viewportHeight: number,
-	preferred: TooltipSide = "top",
+	preferred: "top" | "bottom" = "top",
 	margin = 8,
-): TooltipSide {
+): "top" | "bottom" {
 	const above = triggerTop - margin >= tipHeight;
 	const below = viewportHeight - triggerBottom - margin >= tipHeight;
 	if (preferred === "top" ? above : below) return preferred;

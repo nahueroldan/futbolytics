@@ -3,15 +3,22 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChampionBanner } from "@/components/champion-banner";
 import { CompetitionHeading } from "@/components/competition-heading";
 import { EmptyState } from "@/components/empty-state";
+import { HomeBracket } from "@/components/home-bracket";
 import { LeaderCard } from "@/components/leader-card";
 import { MatchCardGrid } from "@/components/match-card";
 import { MatchRow } from "@/components/match-row";
 import { MyTeamCard } from "@/components/my-team-card";
+import { ResultCard } from "@/components/result-card";
 import { StandingsTable } from "@/components/standings-table";
+import { buildBracket } from "@/lib/analytics/bracket";
 import { leagueChampion } from "@/lib/analytics/champion";
+import { playoffProgress } from "@/lib/analytics/playoff-progress";
 import { buildTeamSummaries } from "@/lib/analytics/summaries";
 import {
 	getAnnualStandings,
+	getCurrentTournament,
+	getMatchEvents,
+	getPlayoffMatches,
 	getRecentResults,
 	getSeasonContext,
 	getSeasonMatches,
@@ -54,12 +61,21 @@ export default async function HomePage({ params }: Props) {
 		getSeasonContext(),
 		getZoneStandings(),
 		getAnnualStandings(),
-		getRecentResults(6),
+		// Ultimos resultados y sus goles/tarjetas: un solo query agrupado (sin N+1).
+		getRecentResults(6).then(async (matches) => ({
+			matches,
+			events: await getMatchEvents(matches.map((m) => m.id)),
+		})),
 		getUpcomingMatches(6),
 		getTeams(),
 		getSeasonMatches(),
 		getZonePhaseProgress(),
 	]);
+	const currentTournament = await getCurrentTournament();
+	// Llaves: solo mientras haya playoffs en curso (funcion pura sobre el cuadro).
+	const progress = playoffProgress(
+		buildBracket(await getPlayoffMatches(currentTournament)),
+	);
 	const summaries = buildTeamSummaries(teams, zones, annual, seasonMatches);
 
 	if (!ctx || (zones.length === 0 && annual.length === 0)) {
@@ -149,6 +165,10 @@ export default async function HomePage({ params }: Props) {
 				</div>
 			</section>
 
+			{progress ? (
+				<HomeBracket progress={progress} tournament={currentTournament} />
+			) : null}
+
 			{zoneList.length > 0 ? (
 				<section aria-labelledby="zonas" className="space-y-4">
 					<div className="flex items-end justify-between gap-4">
@@ -205,10 +225,10 @@ export default async function HomePage({ params }: Props) {
 				<h2 id="ultimos" className="display t-h2">
 					{t("recent")}
 				</h2>
-				{recent.length ? (
+				{recent.matches.length ? (
 					<ul className="match-list">
-						{recent.map((m) => (
-							<MatchRow key={m.id} match={m} stacked />
+						{recent.matches.map((m) => (
+							<ResultCard key={m.id} match={m} events={recent.events[m.id]} />
 						))}
 					</ul>
 				) : (

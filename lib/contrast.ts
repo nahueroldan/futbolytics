@@ -504,6 +504,60 @@ export const PAIRS: Pair[] = [
 		fg: () => parseHex("#ffffff"),
 		bg: () => mix([6, 20, 13], 80, [255, 255, 255]),
 	},
+	{
+		name: "resultado: ink / partido favorito sobre surface",
+		min: 4.5,
+		fg: c("ink"),
+		bg: mixed("fav-bg", 60, "surface"),
+	},
+	{
+		name: "resultado: muted / partido favorito sobre surface",
+		min: 4.5,
+		fg: c("muted"),
+		bg: mixed("fav-bg", 60, "surface"),
+	},
+	{
+		name: "resultado: marca de ganador win / partido favorito (3:1)",
+		min: 3,
+		fg: c("win"),
+		bg: mixed("fav-bg", 60, "surface"),
+	},
+	{
+		name: "resultado: marca de ganador win / surface (3:1)",
+		min: 3,
+		fg: c("win"),
+		bg: c("surface"),
+	},
+	{
+		name: "tarjeta roja: card-red / surface (3:1)",
+		min: 3,
+		fg: c("card-red"),
+		bg: c("surface"),
+	},
+	{
+		name: "tarjeta amarilla: borde card-yellow-edge / surface (3:1)",
+		min: 3,
+		fg: c("card-yellow-edge"),
+		bg: c("surface"),
+	},
+	{
+		name: "llaves: paso actual paper / ink",
+		min: 4.5,
+		fg: c("paper"),
+		bg: c("ink"),
+	},
+	{
+		name: "llaves: muted / paper (pasos y notas)",
+		min: 4.5,
+		fg: c("muted"),
+		bg: c("paper"),
+	},
+	{
+		name: "llaves: borde de paso line-strong / paper (3:1)",
+		min: 3,
+		fg: c("line-strong"),
+		bg: c("paper"),
+	},
 ];
 
 export interface PairResult {

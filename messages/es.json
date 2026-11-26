@@ -91,7 +91,18 @@
 		"fullFixture": "Ver fixture",
 		"noRecent": "Todavía no hay resultados.",
 		"upcoming": "Próxima fecha",
-		"noUpcoming": "No hay partidos programados."
+		"noUpcoming": "No hay partidos programados.",
+		"bracketTitle": "{round} · {torneo}",
+		"bracketRound": {
+			"octavos": "Octavos de final",
+			"cuartos": "Cuartos de final",
+			"semifinal": "Semifinales",
+			"final": "La final"
+		},
+		"bracketProgress": "Progreso de las rondas",
+		"roundDone": "ronda terminada",
+		"fullBracket": "Ver cuadro completo",
+		"bracketScoreAria": "{hs} a {as}"
 	},
 	"Tables": {
 		"title": "Tablas",
@@ -339,5 +350,24 @@
 		"closed": "Ajustes cerrados",
 		"countryList": "Países",
 		"competitionList": "Competencias"
+	},
+	"ResultCard": {
+		"won": "ganó",
+		"scoreAria": "{home} {hs}, {away} {as}",
+		"showDetail": "Ver detalle del partido",
+		"hideDetail": "Ocultar detalle",
+		"detailLabel": "Goles y tarjetas del partido",
+		"noGoals": "Sin goles",
+		"noDetail": "Sin detalle disponible",
+		"unknownPlayer": "Jugador sin identificar",
+		"penaltyTag": "penal",
+		"ownGoalTag": "en contra",
+		"event": {
+			"goal": "Gol",
+			"penalty_goal": "Gol de penal",
+			"own_goal": "Gol en contra",
+			"yellow_card": "Tarjeta amarilla",
+			"red_card": "Tarjeta roja"
+		}
 	}
 }

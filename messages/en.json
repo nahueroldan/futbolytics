@@ -91,7 +91,18 @@
 		"fullFixture": "See fixtures",
 		"noRecent": "No results yet.",
 		"upcoming": "Next matchday",
-		"noUpcoming": "No matches scheduled."
+		"noUpcoming": "No matches scheduled.",
+		"bracketTitle": "{round} · {torneo}",
+		"bracketRound": {
+			"octavos": "Round of 16",
+			"cuartos": "Quarter-finals",
+			"semifinal": "Semi-finals",
+			"final": "The final"
+		},
+		"bracketProgress": "Round progress",
+		"roundDone": "round finished",
+		"fullBracket": "View full bracket",
+		"bracketScoreAria": "{hs} to {as}"
 	},
 	"Tables": {
 		"title": "Tables",
@@ -339,5 +350,24 @@
 		"closed": "Settings closed",
 		"countryList": "Countries",
 		"competitionList": "Competitions"
+	},
+	"ResultCard": {
+		"won": "won",
+		"scoreAria": "{home} {hs}, {away} {as}",
+		"showDetail": "Show match details",
+		"hideDetail": "Hide details",
+		"detailLabel": "Match goals and cards",
+		"noGoals": "No goals",
+		"noDetail": "No details available",
+		"unknownPlayer": "Unidentified player",
+		"penaltyTag": "pen.",
+		"ownGoalTag": "own goal",
+		"event": {
+			"goal": "Goal",
+			"penalty_goal": "Penalty goal",
+			"own_goal": "Own goal",
+			"yellow_card": "Yellow card",
+			"red_card": "Red card"
+		}
 	}
 }

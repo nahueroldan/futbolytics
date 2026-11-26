@@ -3,7 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
-import type { Match } from "@/lib/data/types";
+import type { Match, MatchEventsByFixture } from "@/lib/data/types";
 import {
 	countByStatus,
 	filterByStatus,
@@ -11,6 +11,7 @@ import {
 } from "@/lib/fixture/status-filter";
 import { useFavorite } from "@/lib/use-favorite";
 import { MatchRow } from "./match-row";
+import { ResultCard } from "./result-card";
 import { StatusFilterBar } from "./status-filter";
 
 export interface FixtureGroup {
@@ -30,12 +31,15 @@ export function FixtureList({
 	groups,
 	featured,
 	featuredCount = 0,
+	events,
 }: {
 	groups: FixtureGroup[];
 	/** Tarjetas de los partidos programados (se arman en el servidor). */
 	featured?: ReactNode;
 	/** Cuantos partidos programados hay en `featured`: suman a Todos y Proximos. */
 	featuredCount?: number;
+	/** Goles y tarjetas de los partidos finalizados (una sola consulta en el servidor). */
+	events?: MatchEventsByFixture;
 }) {
 	const t = useTranslations("Fixture");
 	const tCard = useTranslations("MatchCard");
@@ -93,18 +97,27 @@ export function FixtureList({
 							</span>
 						</summary>
 						<ul className="match-list">
-							{g.matches.map(({ match, stage }) => (
-								<MatchRow
-									key={match.id}
-									match={match}
-									showStage={stage}
-									highlight={
-										favorite !== null &&
-										(match.home.slug === favorite ||
-											match.away.slug === favorite)
-									}
-								/>
-							))}
+							{g.matches.map(({ match, stage }) =>
+								match.status === "finished" ? (
+									<ResultCard
+										key={match.id}
+										match={match}
+										events={events?.[match.id]}
+										showStage={stage}
+									/>
+								) : (
+									<MatchRow
+										key={match.id}
+										match={match}
+										showStage={stage}
+										highlight={
+											favorite !== null &&
+											(match.home.slug === favorite ||
+												match.away.slug === favorite)
+										}
+									/>
+								),
+							)}
 						</ul>
 					</details>
 				))

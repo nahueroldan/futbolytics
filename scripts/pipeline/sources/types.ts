@@ -14,6 +14,34 @@ export const FIXTURE_STATUSES = [
 
 const score = z.number().int().min(0).nullable();
 
+export const MATCH_EVENT_TYPES = [
+	"goal",
+	"penalty_goal",
+	"own_goal",
+	"yellow_card",
+	"red_card",
+] as const;
+export type MatchEventType = (typeof MATCH_EVENT_TYPES)[number];
+
+/**
+ * Gol o tarjeta de un partido. `teamExtId` es el equipo al que se acredita el
+ * evento: en un gol en contra, el equipo que suma el gol (como lo informa ESPN).
+ * El jugador va como texto; el dorsal solo si la fuente lo informa.
+ */
+export const normalizedMatchEventSchema = z.object({
+	/** Clave idempotente dentro del partido: `<id del partido>:<orden>`. */
+	externalId: z.string().min(1),
+	/** Orden cronologico dentro del partido (desde 0). */
+	seq: z.number().int().min(0),
+	type: z.enum(MATCH_EVENT_TYPES),
+	teamExtId: z.string().min(1),
+	minute: z.number().int().min(0),
+	minuteExtra: z.number().int().min(0).nullable(),
+	playerName: z.string().min(1).nullable(),
+	jersey: z.number().int().min(0).max(999).nullable(),
+});
+export type NormalizedMatchEvent = z.infer<typeof normalizedMatchEventSchema>;
+
 /** Partido normalizado, independiente de la fuente. */
 export const normalizedFixtureSchema = z
 	.object({
@@ -28,6 +56,11 @@ export const normalizedFixtureSchema = z
 		status: z.enum(FIXTURE_STATUSES),
 		homeScore: score,
 		awayScore: score,
+		/**
+		 * Goles y tarjetas. `undefined`/`null` = la fuente no trajo detalle para este
+		 * partido (no borrar lo guardado); `[]` = detalle presente y sin eventos.
+		 */
+		events: z.array(normalizedMatchEventSchema).nullable().optional(),
 	})
 	.refine(
 		(f) =>
