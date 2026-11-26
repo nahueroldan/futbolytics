@@ -479,6 +479,31 @@ export const PAIRS: Pair[] = [
 		fg: () => mix([6, 20, 13], 85, parseHex("#f6b93b")),
 		bg: () => parseHex("#f6b93b"),
 	},
+	// --- Tarjetas v2: chip del versus y banner del campeon (peor caso: fondo blanco debajo de la transparencia) ---
+	{
+		name: "versus: hora y dia blancos / chip rgb(6 20 13 / .92) sobre blanco",
+		min: 4.5,
+		fg: () => parseHex("#ffffff"),
+		bg: () => mix([6, 20, 13], 92, [255, 255, 255]),
+	},
+	{
+		name: "versus: fase dorada #f6b93b / chip rgb(6 20 13 / .92) sobre blanco",
+		min: 4.5,
+		fg: () => parseHex("#f6b93b"),
+		bg: () => mix([6, 20, 13], 92, [255, 255, 255]),
+	},
+	{
+		name: "versus: borde dorado del chip / chip oscuro (3:1)",
+		min: 3,
+		fg: () => parseHex("#f6b93b"),
+		bg: () => mix([6, 20, 13], 92, [255, 255, 255]),
+	},
+	{
+		name: "banner: texto blanco / placa rgb(6 20 13 / .8) sobre blanco",
+		min: 4.5,
+		fg: () => parseHex("#ffffff"),
+		bg: () => mix([6, 20, 13], 80, [255, 255, 255]),
+	},
 ];
 
 export interface PairResult {
