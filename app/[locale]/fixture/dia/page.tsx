@@ -7,6 +7,7 @@ import { getFixtureDays } from "@/lib/data";
 import { argentinaDayKey, resolveToday } from "@/lib/fixture/days";
 import { fixtureViewItems } from "@/lib/fixture/views";
 import { routing } from "@/lib/i18n";
+import { seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
 
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	return {
 		title: t("fixtureDayTitle"),
 		description: t("fixtureDayDescription"),
+		alternates: seoAlternates(locale, "/fixture/dia"),
 	};
 }
 

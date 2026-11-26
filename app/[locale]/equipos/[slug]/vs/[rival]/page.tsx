@@ -11,6 +11,7 @@ import {
 	getSeasonContext,
 	getTeamBySlug,
 } from "@/lib/data";
+import { seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
 
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	return {
 		title: t("h2hTitle", { a: a.name, b: b.name }),
 		description: t("h2hDescription", { a: a.name, b: b.name }),
+		alternates: seoAlternates(locale, `/equipos/${slug}/vs/${rival}`),
 	};
 }
 

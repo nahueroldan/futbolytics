@@ -15,6 +15,7 @@ import {
 } from "@/lib/data";
 import { routing } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
+import { joinPath, seoAlternates } from "@/lib/seo";
 import {
 	parseTournament,
 	TOURNAMENTS,
@@ -64,9 +65,13 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale } = await params;
+	const { locale, view } = await params;
 	const t = await getTranslations({ locale, namespace: "Meta" });
-	return { title: t("tablesTitle"), description: t("tablesDescription") };
+	return {
+		title: t("tablesTitle"),
+		description: t("tablesDescription"),
+		alternates: seoAlternates(locale, `/tablas${joinPath(view)}`),
+	};
 }
 
 export default async function TablesPage({ params }: Props) {

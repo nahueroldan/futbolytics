@@ -16,6 +16,7 @@ import { fixtureViewItems } from "@/lib/fixture/views";
 import { dayKey, formatLongDay } from "@/lib/format";
 import { routing } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
+import { joinPath, seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
 
@@ -33,9 +34,13 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale } = await params;
+	const { locale, sel } = await params;
 	const t = await getTranslations({ locale, namespace: "Meta" });
-	return { title: t("fixtureTitle"), description: t("fixtureDescription") };
+	return {
+		title: t("fixtureTitle"),
+		description: t("fixtureDescription"),
+		alternates: seoAlternates(locale, `/fixture${joinPath(sel)}`),
+	};
 }
 
 export default async function FixturePage({ params }: Props) {
