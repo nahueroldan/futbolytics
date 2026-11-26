@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ChampionBanner } from "@/components/champion-banner";
 import { CompetitionHeading } from "@/components/competition-heading";
 import { EmptyState } from "@/components/empty-state";
 import { FreshnessBadge } from "@/components/freshness-badge";
@@ -24,6 +25,7 @@ import {
 } from "@/lib/data";
 import { Link } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
+import { marginOverSecond } from "@/lib/ui/champion-banner";
 
 export const revalidate = 21600;
 
@@ -78,6 +80,9 @@ export default async function HomePage({ params }: Props) {
 	const annualLeader = annual[0];
 	// Campeon de Liga (art. 24.2): solo con ambas fases de zonas completas y un unico primero.
 	const champion = leagueChampion(zoneProgress, annual);
+	const championRow = champion
+		? annual.find((r) => r.team.slug === champion.slug)
+		: undefined;
 	const phaseName = phaseLabel(
 		tPhase,
 		ctx.currentPhase.slug,
@@ -108,18 +113,28 @@ export default async function HomePage({ params }: Props) {
 					{t("kpiHeading")}
 				</h2>
 				<FreshnessBadge syncedAt={syncedAt} />
-				<div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-					{annualLeader ? (
+				{champion && championRow ? (
+					<ChampionBanner
+						season={ctx.season.name}
+						team={champion}
+						points={championRow.points}
+						played={championRow.played}
+						margin={marginOverSecond(annual, champion.slug)}
+					/>
+				) : null}
+				<div
+					className={
+						champion && championRow
+							? "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6"
+							: "grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
+					}
+				>
+					{annualLeader && !(champion && championRow) ? (
 						<LeaderCard
-							label={
-								champion
-									? t("champion", { season: ctx.season.name })
-									: t("annualLeader")
-							}
+							label={t("annualLeader")}
 							team={annualLeader.team}
 							points={annualLeader.points}
 							played={annualLeader.played}
-							champion={champion !== null}
 							className="sm:col-span-2 lg:col-span-1"
 						/>
 					) : null}
