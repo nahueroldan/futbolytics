@@ -127,6 +127,8 @@ export default async function LocaleLayout({ children, params }: Props) {
 							{t("skip")}
 						</a>
 						<SiteHeader />
+						{/* Flotante (position: fixed): en el DOM va tras el encabezado para llegar con pocos Tab y no despues de todo el contenido. */}
+						<SettingsMenu />
 						<main
 							id="contenido"
 							className="page-enter mx-auto max-w-6xl pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-8 sm:py-12"
@@ -134,7 +136,6 @@ export default async function LocaleLayout({ children, params }: Props) {
 							{children}
 						</main>
 						<SiteFooter />
-						<SettingsMenu />
 					</CompetitionProvider>
 				</NextIntlClientProvider>
 			</body>
