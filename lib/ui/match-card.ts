@@ -30,7 +30,7 @@ function extreme(hex: string): boolean {
 export type EdgeKind = "light" | "dark";
 
 export interface HalfPaint {
-	/** Fondo CSS de la mitad (degradado a 135 grados, interpolado en oklab: sin tramos turbios entre dos colores). */
+	/** Fondo CSS de la mitad: dos bloques planos con corte diagonal (dos colores cromaticos) o degradado tonal de uno solo. */
 	background: string;
 	/** Contorno estatico del escudo: claro sobre fondos oscuros, oscuro sobre claros. */
 	edge: EdgeKind;
@@ -38,7 +38,9 @@ export interface HalfPaint {
 
 /**
  * Fondo de una mitad de la tarjeta versus (solo lleva el escudo, ningun
- * texto). Dos colores cromaticos: degradado entre ambos. Si el segundo es
+ * texto). Dos colores cromaticos: dos bloques planos con corte diagonal a
+ * 135 grados (un degradado entre ambos ensucia tonos como el verde oliva o el
+ * rosa). Si el segundo es
  * blanco o negro (o hay un solo color), degradado tonal del color principal
  * (un poco mas claro arriba, mas oscuro abajo): el escudo se distingue mejor
  * que sobre un tramo blanco. Un color casi negro se aclara a un gris oscuro.
@@ -51,8 +53,10 @@ export function halfPaint(
 	const first = list[0];
 	const second = list[1];
 	let stops: string[];
+	let background: string | null = null;
 	if (second && !extreme(second) && !extreme(first)) {
 		stops = [first, second];
+		background = `linear-gradient(135deg, ${first} 0 50%, ${second} 50% 100%)`;
 	} else {
 		let base = parseHex(first);
 		if (extreme(first) && second && !extreme(second)) base = parseHex(second);
@@ -66,7 +70,7 @@ export function halfPaint(
 	}
 	const mid = mix(parseHex(stops[stops.length - 1]), 50, parseHex(stops[0]));
 	return {
-		background: `linear-gradient(135deg in oklab, ${stops.join(", ")})`,
+		background: background ?? `linear-gradient(135deg, ${stops.join(", ")})`,
 		edge: luminance(mid) < 0.3 ? "light" : "dark",
 	};
 }
