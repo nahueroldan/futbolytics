@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
-import { PageHeader } from "@/components/page-header";
 import { PillNav } from "@/components/pill-nav";
 import { TodayRedirect } from "@/components/today-redirect";
-import { getFixtureDays, getLastSuccessfulSync } from "@/lib/data";
+import { getFixtureDays } from "@/lib/data";
 import { argentinaDayKey, resolveToday } from "@/lib/fixture/days";
 import { fixtureViewItems } from "@/lib/fixture/views";
 import { routing } from "@/lib/i18n";
@@ -31,16 +30,13 @@ export default async function FixtureDayIndexPage({ params }: Props) {
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations("Fixture");
-	const [days, syncedAt] = await Promise.all([
-		getFixtureDays(),
-		getLastSuccessfulSync(),
-	]);
+	const days = await getFixtureDays();
 	// Respaldo sin JS: el dia con la fecha mas reciente al generar la pagina.
 	const fallback = resolveToday(days, argentinaDayKey());
 
 	return (
 		<>
-			<PageHeader title={t("title")} lead={t("lead")} syncedAt={syncedAt} />
+			<h1 className="sr-only">{t("title")}</h1>
 			<div className="space-y-5">
 				<PillNav
 					label={t("viewLabel")}

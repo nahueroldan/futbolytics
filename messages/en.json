@@ -39,9 +39,8 @@
 		"homeLink": "Futbolytics Argentina, go to home"
 	},
 	"Footer": {
-		"attribution": "Results: Promiedos and ESPN. Own calculations. Not affiliated.",
-		"disclaimer": "Futbolytics Argentina is not affiliated with the Liga Profesional de Fútbol, AFA or any club.",
-		"repo": "Code and contact on GitHub"
+		"dataAsOf": "Data as of",
+		"tzNote": "(Argentina time)"
 	},
 	"Common": {
 		"noData": "No data",
@@ -56,9 +55,6 @@
 			"D": "Drew",
 			"L": "Lost"
 		},
-		"dataAsOf": "Data as of",
-		"tzNote": "(Argentina time)",
-		"noSync": "No sync recorded",
 		"finalShort": "FT",
 		"status": {
 			"scheduled": "Scheduled",
@@ -96,8 +92,6 @@
 	},
 	"Tables": {
 		"title": "Tables",
-		"leadZone": "{phase}. Each zone with last-5 form and the playoff qualification line.",
-		"leadAnnual": "{season} annual table: the sum of the zone-stage points.",
 		"zone": "Zone {zone}",
 		"annual": "Annual",
 		"viewsLabel": "Choose table",
@@ -143,7 +137,6 @@
 	},
 	"Fixture": {
 		"title": "Fixtures",
-		"lead": "Results and upcoming matchdays, by phase and round.",
 		"emptyTitle": "No matches to show",
 		"emptyBody": "This round has no matches loaded or the database is not responding.",
 		"round": "Round {n}",
@@ -186,7 +179,6 @@
 	},
 	"Teams": {
 		"title": "Teams",
-		"lead": "The {n} Liga Profesional teams. Pick one to see its form, home and away record and upcoming matches.",
 		"emptyTitle": "No teams to show",
 		"emptyBody": "The database did not respond. Try again later.",
 		"zonePos": "Zone {zone}, #{n}",
@@ -255,7 +247,6 @@
 	},
 	"Bracket": {
 		"title": "Bracket",
-		"lead": "{torneo} knockout bracket: round of 16, quarter-finals, semi-finals and final.",
 		"tournamentLabel": "Choose tournament",
 		"apertura": "Apertura",
 		"clausura": "Clausura",
@@ -280,7 +271,6 @@
 	},
 	"Stats": {
 		"title": "Stats",
-		"lead": "Rankings of the {n} teams from {season} zone-stage results.",
 		"tournamentLabel": "Choose tournament",
 		"annual": "Annual",
 		"scopeApertura": "Apertura, zone stage",

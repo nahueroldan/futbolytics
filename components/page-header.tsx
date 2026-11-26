@@ -1,17 +1,13 @@
 import type { ReactNode } from "react";
-import { FreshnessBadge } from "./freshness-badge";
 
+/** Cabecera con titulo grande; hoy solo la usan las fichas de equipo y las secciones en construccion. */
 export function PageHeader({
 	title,
 	lead,
-	syncedAt,
-	showFreshness = true,
 	children,
 }: {
 	title: ReactNode;
 	lead?: ReactNode;
-	syncedAt: string | null;
-	showFreshness?: boolean;
 	children?: ReactNode;
 }) {
 	return (
@@ -23,11 +19,6 @@ export function PageHeader({
 				</p>
 			) : null}
 			{children}
-			{showFreshness ? (
-				<div className="mt-4">
-					<FreshnessBadge syncedAt={syncedAt} />
-				</div>
-			) : null}
 		</header>
 	);
 }

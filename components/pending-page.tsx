@@ -7,16 +7,14 @@ export function PendingPage({
 	title,
 	status,
 	body,
-	syncedAt,
 }: {
 	title: string;
 	status: string;
 	body: ReactNode;
-	syncedAt: string | null;
 }) {
 	return (
 		<>
-			<PageHeader title={title} syncedAt={syncedAt} showFreshness={false} />
+			<PageHeader title={title} />
 			<section aria-labelledby="estado" className="card max-w-2xl p-6 sm:p-8">
 				<p className="inline-flex items-center gap-2 rounded-full border border-accent px-3 py-1 text-sm font-bold text-accent">
 					<Hammer aria-hidden className="size-4" />

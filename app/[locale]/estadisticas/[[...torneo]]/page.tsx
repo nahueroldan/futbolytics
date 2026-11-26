@@ -2,18 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
-import { PageHeader } from "@/components/page-header";
 import { PillNav } from "@/components/pill-nav";
 import { StatsTable } from "@/components/stats-table";
 import { isPlayed } from "@/lib/analytics/matches";
 import { computeTeamStats } from "@/lib/analytics/team-stats";
-import {
-	getCurrentTournament,
-	getLastSuccessfulSync,
-	getSeasonContext,
-	getTeams,
-	getZoneMatches,
-} from "@/lib/data";
+import { getCurrentTournament, getTeams, getZoneMatches } from "@/lib/data";
 import { routing } from "@/lib/i18n";
 import { parseTournament, TOURNAMENTS } from "@/lib/tournaments";
 
@@ -59,11 +52,9 @@ export default async function StatsPage({ params }: Props) {
 	const id = parsed.id ?? current;
 	const scope = id === "anual" ? null : id;
 
-	const [ctx, teams, matches, syncedAt] = await Promise.all([
-		getSeasonContext(),
+	const [teams, matches] = await Promise.all([
 		getTeams(),
 		getZoneMatches(scope),
-		getLastSuccessfulSync(),
 	]);
 
 	const items = VIEWS.map((v) => ({
@@ -89,11 +80,7 @@ export default async function StatsPage({ params }: Props) {
 
 	return (
 		<>
-			<PageHeader
-				title={t("title")}
-				lead={t("lead", { n: teams.length, season: ctx?.season.name ?? "" })}
-				syncedAt={syncedAt}
-			/>
+			<h1 className="sr-only">{t("title")}</h1>
 			<div className="space-y-4">
 				<PillNav label={t("tournamentLabel")} items={items} />
 				{hasData ? (

@@ -4,13 +4,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DayNav } from "@/components/day-nav";
 import { FixtureList } from "@/components/fixture-list";
 import { MatchCardGrid } from "@/components/match-card";
-import { PageHeader } from "@/components/page-header";
 import { PillNav } from "@/components/pill-nav";
 import { playoffStage } from "@/lib/analytics/matches";
 import {
 	getDayMatches,
 	getFixtureDays,
-	getLastSuccessfulSync,
 	getSeasonContext,
 	type Match,
 } from "@/lib/data";
@@ -52,10 +50,9 @@ export default async function FixtureDayPage({ params }: Props) {
 	const t = await getTranslations("Fixture");
 	const tPhase = await getTranslations("Phase");
 	const tStage = await getTranslations("Stage");
-	const [ctx, matches, syncedAt] = await Promise.all([
+	const [ctx, matches] = await Promise.all([
 		getSeasonContext(),
 		getDayMatches(fecha),
-		getLastSuccessfulSync(),
 	]);
 	if (!ctx || matches.length === 0) notFound();
 
@@ -88,7 +85,7 @@ export default async function FixtureDayPage({ params }: Props) {
 
 	return (
 		<>
-			<PageHeader title={t("title")} lead={t("lead")} syncedAt={syncedAt} />
+			<h1 className="sr-only">{t("title")}</h1>
 			<div className="space-y-5">
 				<PillNav
 					label={t("viewLabel")}

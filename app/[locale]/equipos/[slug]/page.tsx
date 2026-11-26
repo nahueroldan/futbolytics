@@ -16,7 +16,6 @@ import {
 } from "@/lib/analytics/matches";
 import {
 	getAnnualStandings,
-	getLastSuccessfulSync,
 	getTeamBySlug,
 	getTeamMatches,
 	getTeams,
@@ -60,12 +59,11 @@ export default async function TeamPage({ params }: Props) {
 
 	const t = await getTranslations("Team");
 	const tT = await getTranslations("Tables");
-	const [matches, zones, annual, teams, syncedAt] = await Promise.all([
+	const [matches, zones, annual, teams] = await Promise.all([
 		getTeamMatches(team.id),
 		getZoneStandings(),
 		getAnnualStandings(),
 		getTeams(),
-		getLastSuccessfulSync(),
 	]);
 
 	const zone = zones.find((r) => r.team.id === team.id);
@@ -151,7 +149,6 @@ export default async function TeamPage({ params }: Props) {
 						<span>{team.name}</span>
 					</span>
 				}
-				syncedAt={syncedAt}
 			>
 				<div className="mt-4">
 					<FavoriteButton slug={team.slug} name={team.name} />

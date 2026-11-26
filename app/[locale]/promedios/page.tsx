@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PendingPage } from "@/components/pending-page";
-import { getLastSuccessfulSync } from "@/lib/data";
 
 export const revalidate = 21600;
 
@@ -17,12 +16,10 @@ export default async function Page({ params }: Props) {
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations("Averages");
-	const syncedAt = await getLastSuccessfulSync();
 	return (
 		<PendingPage
 			title={t("title")}
 			status={t("status")}
-			syncedAt={syncedAt}
 			body={
 				<>
 					<p>{t("body")}</p>
