@@ -39,12 +39,3 @@ export function getCrestSrc(slug: string | null | undefined): string | null {
 export function getCrestHdSrc(slug: string | null | undefined): string | null {
 	return getCrestSrc(slug) ? `/crests/hd/${slug}.webp` : null;
 }
-
-/**
- * Textura ambiental del equipo (`/crests/ambient/<slug>.webp`): el escudo en
- * 96 px y muy desenfocado (npm run crests:ambient), para ampliarlo por CSS de
- * fondo sin pixelarse. Null si no hay escudo.
- */
-export function getAmbientSrc(slug: string | null | undefined): string | null {
-	return getCrestSrc(slug) ? `/crests/ambient/${slug}.webp` : null;
-}

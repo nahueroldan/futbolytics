@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	leagueChampion,
+	marginOverSecond,
 	type ZonePhaseProgress,
 	zonePhasesComplete,
 } from "@/lib/analytics/champion";
@@ -97,5 +98,39 @@ describe("leagueChampion", () => {
 	});
 	it("sin tabla anual: no hay campeon", () => {
 		expect(leagueChampion(done, [])).toBeNull();
+	});
+});
+
+describe("marginOverSecond", () => {
+	const at = (slug: string, points: number, position = 1) =>
+		row(slug, position, { points });
+	it("diferencia con el segundo y su equipo", () => {
+		const m = marginOverSecond(
+			[at("a", 63), at("b", 62, 2), at("c", 60, 3)],
+			"a",
+		);
+		expect(m?.diff).toBe(1);
+		expect(m?.rival.slug).toBe("b");
+	});
+	it("no depende del orden de las filas", () => {
+		const m = marginOverSecond(
+			[at("c", 60, 3), at("b", 58, 2), at("a", 63)],
+			"a",
+		);
+		expect(m?.diff).toBe(3);
+		expect(m?.rival.slug).toBe("c");
+	});
+	it("empate en el segundo puesto: el primero de la lista", () => {
+		const m = marginOverSecond(
+			[at("a", 70), at("b", 65, 2), at("c", 65, 2)],
+			"a",
+		);
+		expect(m?.rival.slug).toBe("b");
+		expect(m?.diff).toBe(5);
+	});
+	it("sin el equipo en la tabla o sin rivales: null", () => {
+		expect(marginOverSecond([at("a", 10)], "x")).toBeNull();
+		expect(marginOverSecond([at("a", 10)], "a")).toBeNull();
+		expect(marginOverSecond([], "a")).toBeNull();
 	});
 });

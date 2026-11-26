@@ -82,7 +82,6 @@
 		"championPoints": "{n, plural, one {punto} other {puntos}}",
 		"championIn": "en {n} partidos",
 		"championAhead": "+{n} sobre {team}",
-		"leaderAria": "{label}: {team}, {points} puntos en {n} partidos",
 		"zonesHeading": "Las zonas",
 		"fullTables": "Ver tablas completas",
 		"zoneTitle": "Zona {zone}",

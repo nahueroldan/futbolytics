@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ChampionBanner } from "@/components/champion-banner";
+import { ChampionCard } from "@/components/champion-card";
 import { CompetitionHeading } from "@/components/competition-heading";
 import { EmptyState } from "@/components/empty-state";
 import { HomeBracket } from "@/components/home-bracket";
@@ -11,7 +11,7 @@ import { MyTeamCard } from "@/components/my-team-card";
 import { ResultCard } from "@/components/result-card";
 import { StandingsTable } from "@/components/standings-table";
 import { buildBracket } from "@/lib/analytics/bracket";
-import { leagueChampion } from "@/lib/analytics/champion";
+import { leagueChampion, marginOverSecond } from "@/lib/analytics/champion";
 import { playoffProgress } from "@/lib/analytics/playoff-progress";
 import { buildTeamSummaries } from "@/lib/analytics/summaries";
 import {
@@ -30,7 +30,6 @@ import {
 } from "@/lib/data";
 import { Link } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
-import { marginOverSecond } from "@/lib/ui/champion-banner";
 
 export const revalidate = 21600;
 
@@ -125,30 +124,25 @@ export default async function HomePage({ params }: Props) {
 					{t("kpiHeading")}
 				</h2>
 				{champion && championRow ? (
-					<ChampionBanner
-						season={ctx.season.name}
+					<ChampionCard
+						champion
+						label={t("champion", { season: ctx.season.name })}
 						team={champion}
 						points={championRow.points}
 						played={championRow.played}
 						margin={marginOverSecond(annual, champion.slug)}
 					/>
+				) : annualLeader ? (
+					<ChampionCard
+						champion={false}
+						label={t("annualLeader")}
+						team={annualLeader.team}
+						points={annualLeader.points}
+						played={annualLeader.played}
+						margin={marginOverSecond(annual, annualLeader.team.slug)}
+					/>
 				) : null}
-				<div
-					className={
-						champion && championRow
-							? "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6"
-							: "grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
-					}
-				>
-					{annualLeader && !(champion && championRow) ? (
-						<LeaderCard
-							label={t("annualLeader")}
-							team={annualLeader.team}
-							points={annualLeader.points}
-							played={annualLeader.played}
-							className="sm:col-span-2 lg:col-span-1"
-						/>
-					) : null}
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
 					{zoneList.map((z) => {
 						const lead = zones.find((r) => r.group === z && r.position === 1);
 						if (!lead) return null;

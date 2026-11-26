@@ -1,14 +1,11 @@
-import { contrastRatio, mix, parseHex, type Rgb } from "@/lib/contrast";
+import { luminance, mix, parseHex, type Rgb } from "@/lib/contrast";
 import { rgbToHex } from "@/lib/teams/color-utils";
 
-/** Texto sobre cada mitad: claro u oscuro segun el color o gradiente del escudo. */
+/** Texto sobre las tarjetas con degradado: blanco u oscuro segun el fondo. */
 export const LIGHT_TEXT = "#ffffff";
 export const DARK_TEXT = "#0b1410";
 /** Fondo neutro para equipos sin colores calculados. */
 export const NEUTRAL_COLOR = "#3a4640";
-/** Placa semitransparente (color + opacidad) detras del nombre cuando ningun texto llega a AA solo. */
-export const PLATE_RGB: Rgb = [6, 20, 13];
-export const PLATE_ALPHA = 0.8;
 export const AA = 4.5;
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -21,103 +18,82 @@ export function normalizeColors(
 	return valid.length > 0 ? valid : [NEUTRAL_COLOR];
 }
 
-/** Fondo CSS de una mitad: color plano con 1 color, `linear-gradient` con 2 o 3 (en orden). */
-export function buildHalfBackground(
-	colors: readonly string[] | null | undefined,
-	angle = 135,
-): string {
-	const list = normalizeColors(colors);
-	if (list.length === 1) return list[0];
-	return `linear-gradient(${angle}deg, ${list.join(", ")})`;
+const WHITE: Rgb = [255, 255, 255];
+const BLACK: Rgb = [0, 0, 0];
+
+/** Blanco o casi blanco, o negro o casi negro. */
+function extreme(hex: string): boolean {
+	const l = luminance(parseHex(hex));
+	return l > 0.85 || l < 0.012;
 }
 
-/** Puntos de color del gradiente (interpolacion sRGB, paradas equiespaciadas). */
-export function sampleHalf(
-	colors: readonly string[] | null | undefined,
-	steps = 12,
-): Rgb[] {
-	const list = normalizeColors(colors).map(parseHex);
-	if (list.length === 1) return [list[0]];
-	const out: Rgb[] = [];
-	const seg = list.length - 1;
-	for (let i = 0; i <= steps; i++) {
-		const t = (i / steps) * seg;
-		const k = Math.min(Math.floor(t), seg - 1);
-		out.push(mix(list[k + 1], (t - k) * 100, list[k]));
-	}
-	return out;
-}
+export type EdgeKind = "light" | "dark";
 
-export interface HalfStyle {
+export interface HalfPaint {
+	/** Fondo CSS de la mitad (degradado a 135 grados, interpolado en oklab: sin tramos turbios entre dos colores). */
 	background: string;
-	/** Color del texto (`#rrggbb`). */
-	color: string;
-	/** Placa detras del nombre, `rgb(r g b / a)`, o null si el texto solo ya llega a AA. */
-	plate: string | null;
-	/** Peor contraste del texto elegido sobre el fondo (con la placa si hay). */
-	minContrast: number;
-}
-
-function worstContrast(text: Rgb, backgrounds: Rgb[]): number {
-	return Math.min(...backgrounds.map((b) => contrastRatio(text, b)));
+	/** Contorno estatico del escudo: claro sobre fondos oscuros, oscuro sobre claros. */
+	edge: EdgeKind;
 }
 
 /**
- * Elige el color de texto de una mitad. Prueba texto claro y oscuro contra
- * todo el gradiente y se queda con el de mejor peor-caso. Si ese peor caso no
- * llega a AA (un tramo claro o blanco en la mitad), agrega una placa oscura
- * semitransparente con texto claro: sobre cualquier fondo queda >= 4.5.
+ * Fondo de una mitad de la tarjeta versus (solo lleva el escudo, ningun
+ * texto). Dos colores cromaticos: degradado entre ambos. Si el segundo es
+ * blanco o negro (o hay un solo color), degradado tonal del color principal
+ * (un poco mas claro arriba, mas oscuro abajo): el escudo se distingue mejor
+ * que sobre un tramo blanco. Un color casi negro se aclara a un gris oscuro.
+ * `edge` indica el contorno del escudo segun la luminancia media del fondo.
  */
-export function halfStyle(
+export function halfPaint(
 	colors: readonly string[] | null | undefined,
-	angle = 135,
-): HalfStyle {
-	const samples = sampleHalf(colors);
-	const light = parseHex(LIGHT_TEXT);
-	const dark = parseHex(DARK_TEXT);
-	const lightMin = worstContrast(light, samples);
-	const darkMin = worstContrast(dark, samples);
-	const background = buildHalfBackground(colors, angle);
-	const best =
-		lightMin >= darkMin
-			? { c: LIGHT_TEXT, min: lightMin }
-			: { c: DARK_TEXT, min: darkMin };
-	if (best.min >= AA) {
-		return { background, color: best.c, plate: null, minContrast: best.min };
+): HalfPaint {
+	const list = normalizeColors(colors);
+	const first = list[0];
+	const second = list[1];
+	let stops: string[];
+	if (second && !extreme(second) && !extreme(first)) {
+		stops = [first, second];
+	} else {
+		let base = parseHex(first);
+		if (extreme(first) && second && !extreme(second)) base = parseHex(second);
+		else if (luminance(base) < 0.03) base = mix(WHITE, 30, base);
+		else if (luminance(base) > 0.85) base = mix(BLACK, 25, base);
+		stops = [
+			rgbToHex(mix(WHITE, 14, base)),
+			rgbToHex(base),
+			rgbToHex(mix(BLACK, 22, base)),
+		];
 	}
-	const plated = samples.map((s) => mix(PLATE_RGB, PLATE_ALPHA * 100, s));
+	const mid = mix(parseHex(stops[stops.length - 1]), 50, parseHex(stops[0]));
 	return {
-		background,
-		color: LIGHT_TEXT,
-		plate: `rgb(${PLATE_RGB.join(" ")} / ${PLATE_ALPHA})`,
-		minContrast: worstContrast(light, plated),
+		background: `linear-gradient(135deg in oklab, ${stops.join(", ")})`,
+		edge: luminance(mid) < 0.3 ? "light" : "dark",
 	};
 }
 
-/**
- * Colores de la tarjeta de lider: mismo gradiente que las mitades del versus.
- * Con un solo color se deriva un degradado sutil (un poco mas claro arriba, un
- * poco mas oscuro abajo) para que no quede plano; con 2 o 3 se usan tal cual.
- * Sin colores: fondo neutro. El texto se elige con `halfStyle` sobre el
- * degradado ya derivado, asi el AA se calcula sobre lo que realmente se pinta.
- */
-export function leaderStops(
-	colors: readonly string[] | null | undefined,
-): string[] {
-	const list = normalizeColors(colors);
-	if (list.length > 1) return list;
-	const base = parseHex(list[0]);
-	return [
-		rgbToHex(mix([255, 255, 255], 12, base)),
-		list[0],
-		rgbToHex(mix([0, 0, 0], 16, base)),
-	];
+export interface StripParts {
+	/** Dia legible con la primera letra en mayuscula ("Dom, 29 nov"). */
+	day: string;
+	/** Hora `HH:mm` (obligatoria: sin dato queda `--:--`). */
+	time: string;
+	/** Fase: Octavos, Cuartos o Fecha N. */
+	tag: string;
 }
 
-export function leaderStyle(
-	colors: readonly string[] | null | undefined,
-): HalfStyle {
-	return halfStyle(leaderStops(colors), 160);
+const TIME = /^\d{1,2}:\d{2}$/;
+
+/** Compone las partes de la franja inferior de la tarjeta versus (dia, hora, fase). */
+export function stripParts(input: {
+	day: string;
+	time: string;
+	tag: string;
+}): StripParts {
+	const day = input.day.trim();
+	return {
+		day: day.charAt(0).toLocaleUpperCase() + day.slice(1),
+		time: TIME.test(input.time.trim()) ? input.time.trim() : "--:--",
+		tag: input.tag.trim(),
+	};
 }
 
 /**

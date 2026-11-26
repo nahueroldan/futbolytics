@@ -8,44 +8,30 @@ import {
 	formatTime,
 } from "@/lib/format";
 import { Link } from "@/lib/i18n";
-import {
-	getAmbientSrc,
-	getCrestHdSrc,
-	getCrestSrc,
-	getTeamColors,
-} from "@/lib/teams";
-import { gridColumns, halfStyle } from "@/lib/ui/match-card";
+import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
+import { gridColumns, halfPaint, stripParts } from "@/lib/ui/match-card";
 import { FavoriteMatchMark } from "./favorite-mark";
 
 type Team = Match["home"];
 
 function Half({ team, side }: { team: Team; side: "home" | "away" }) {
 	const crest = getCrestSrc(team.slug);
-	const ambient = getAmbientSrc(team.slug);
-	const style = halfStyle(crest ? getTeamColors(team.slug).colors : null);
+	const paint = halfPaint(crest ? getTeamColors(team.slug).colors : null);
 	return (
 		<>
 			<span
 				aria-hidden="true"
 				className={`mcard-half mcard-half-${side}`}
-				style={{ background: style.background }}
-			>
-				{/* Textura ambiental: el escudo en 96 px ya desenfocado (npm run crests:ambient), ampliado por CSS sin filter. */}
-				{ambient ? (
-					<span
-						className="mcard-amb"
-						style={{ backgroundImage: `url(${ambient})` }}
-					/>
-				) : null}
-			</span>
-			<span className={`mcard-team mcard-team-${side}`}>
+				style={{ background: paint.background }}
+			/>
+			<span className={`mcard-team mcard-team-${side}`} data-edge={paint.edge}>
 				{crest ? (
 					// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
 					<img
 						src={getCrestHdSrc(team.slug) ?? crest}
 						alt=""
 						width={112}
-						height={131}
+						height={112}
 						loading="lazy"
 						decoding="async"
 						className="mcard-crest"
@@ -63,12 +49,12 @@ function Half({ team, side }: { team: Team; side: "home" | "away" }) {
 }
 
 /**
- * Tarjeta de un partido PROXIMO. Cada mitad toma el color (o gradiente) del
- * escudo de su equipo mas una textura ambiental (el mismo escudo, grande y
- * desenfocado), separadas por una diagonal "/". En el centro, "VS" grande y
- * debajo el chip con dia, hora y fase. Todo es estatico: los
- * colores salen de lib/teams/colors.json en build. Es un enlace al dia del
- * partido (con todos los partidos de esa jornada).
+ * Tarjeta de un partido PROXIMO. Arriba, dos mitades separadas por una
+ * diagonal "/", cada una con el color (o degradado) del escudo de su equipo y
+ * SOLO el escudo HD: ningun texto va sobre el color del equipo. En la
+ * diagonal, una insignia "VS" de superficie neutra. Abajo, una franja neutra
+ * (colores de superficie del sitio) con dia, hora (obligatoria) y fase. Es un
+ * enlace al dia del partido (con todos los partidos de esa jornada).
  */
 export function MatchCard({ match }: { match: Match }) {
 	const t = useTranslations("MatchCard");
@@ -77,13 +63,16 @@ export function MatchCard({ match }: { match: Match }) {
 	const locale = useLocale();
 	const stageKey =
 		match.phaseKind === "playoff" ? playoffStage(match.round) : null;
-	const tag = stageKey ? tStage(stageKey) : tFix("round", { n: match.round });
-	const time = formatTime(match.date, locale);
+	const strip = stripParts({
+		day: formatShortDay(match.date, locale),
+		time: formatTime(match.date, locale),
+		tag: stageKey ? tStage(stageKey) : tFix("round", { n: match.round }),
+	});
 	const label = t("label", {
 		home: match.home.name,
 		away: match.away.name,
 		date: formatLongDay(match.date, locale),
-		time,
+		time: strip.time,
 	});
 	return (
 		<div className="lift rounded-2xl">
@@ -92,27 +81,32 @@ export function MatchCard({ match }: { match: Match }) {
 				aria-label={label}
 				className="mcard"
 			>
-				<Half team={match.home} side="home" />
-				<Half team={match.away} side="away" />
-				<span aria-hidden="true" className="mcard-cut" />
-				<span className="mcard-mid" aria-hidden="true">
-					<span className="mcard-vs">VS</span>
-					<span className="mcard-chip">
-						<span className="mcard-date">
-							{formatShortDay(match.date, locale)}
+				<span className="mcard-zone">
+					<Half team={match.home} side="home" />
+					<Half team={match.away} side="away" />
+					<span aria-hidden="true" className="mcard-cut" />
+					<span aria-hidden="true" className="mcard-vs">
+						VS
+					</span>
+					<FavoriteMatchMark
+						home={match.home.slug}
+						away={match.away.slug}
+						label={t("favorite")}
+					/>
+				</span>
+				<span className="mcard-strip">
+					<span className="mcard-when">
+						<span className="mcard-date">{strip.day}</span>
+						<span aria-hidden="true" className="mcard-sep">
+							·
 						</span>
 						<time dateTime={match.date} className="mcard-time num">
-							{time}
+							{strip.time}
 							<span className="mcard-hs">{t("time")}</span>
 						</time>
-						<span className="mcard-tag">{tag}</span>
 					</span>
+					<span className="mcard-tag">{strip.tag}</span>
 				</span>
-				<FavoriteMatchMark
-					home={match.home.slug}
-					away={match.away.slug}
-					label={t("favorite")}
-				/>
 			</Link>
 		</div>
 	);
