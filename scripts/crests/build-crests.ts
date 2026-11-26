@@ -1,6 +1,9 @@
 /**
- * Descarga los escudos de db/seeds/crest_sources.json y deja versiones
- * optimizadas (webp con transparencia) en public/crests/<slug>.webp.
+ * Descarga los escudos de db/seeds/crest_sources.json (fuente primaria: PNG de
+ * 500 px del CDN de ESPN por espnId; respaldo por club documentado en el JSON)
+ * y deja dos versiones recortadas al contenido, con margen consistente y
+ * transparencia: public/crests/<slug>.webp (<= 128 px, tablas y chips) y
+ * public/crests/hd/<slug>.webp (<= 400 px, tarjetas grandes).
  *
  * Reglas de cortesia: User-Agent honesto, /robots.txt respetado antes de pedir
  * un dominio, una request a la vez con pausa >= 2 s por host, y si el sitio
@@ -21,17 +24,28 @@ import sharp from "sharp";
 const USER_AGENT =
 	"FutbolyticsBot/1.0 (+https://github.com/nahueroldan/futbolytics)";
 const PAUSE_MS = 2000;
-const MAX_HEIGHT = 192;
-const MAX_WIDTH = 192;
-const WEBP_QUALITY = 85;
+/** Lado maximo (alto y ancho) de cada salida, margen transparente incluido. */
+export const SMALL_SIZE = 128;
+export const HD_SIZE = 400;
+/** Margen transparente alrededor del contenido, en % del lado maximo. */
+export const MARGIN_PCT = 0.03;
+/** Debajo de este lado (px, contenido recortado) el original se considera de baja resolucion. */
+export const MIN_SOURCE_PX = 400;
 
 const ROOT = path.resolve(__dirname, "../..");
 const SOURCES = path.join(ROOT, "db/seeds/crest_sources.json");
 const OUT_DIR = path.join(ROOT, "public/crests");
+const HD_DIR = path.join(OUT_DIR, "hd");
 const SRC_DIR =
 	process.env.CRESTS_SRC_DIR ?? path.join(tmpdir(), "futbolytics-crests-src");
 
-type CrestSource = { url: string; source: string; page?: string };
+type CrestSource = {
+	url: string;
+	source: string;
+	date?: string;
+	page?: string;
+	note?: string;
+};
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -102,18 +116,55 @@ async function download(slug: string, url: string): Promise<Buffer> {
 	return buf;
 }
 
-async function optimize(input: Buffer): Promise<Buffer> {
-	return sharp(input)
+/** Rasteriza SVG a 1024 px (si el original es vectorial) y recorta al contenido. */
+async function trimmed(input: Buffer): Promise<{ buf: Buffer; side: number }> {
+	const isSvg = input.subarray(0, 512).toString("utf8").includes("<svg");
+	const base = isSvg
+		? sharp(input, { density: 300 }).resize(1024, 1024, { fit: "inside" })
+		: sharp(input);
+	const buf = await base
 		.ensureAlpha()
-		.trim({ threshold: 5 }) // saca margenes transparentes para unificar el tamano visual
+		.png()
+		.toBuffer()
+		.then((b) => sharp(b).trim({ threshold: 5 }).png().toBuffer());
+	const m = await sharp(buf).metadata();
+	return { buf, side: Math.max(m.width ?? 0, m.height ?? 0) };
+}
+
+/**
+ * Escudo recortado al contenido y centrado en un lienzo de a lo sumo
+ * `size` x `size` con margen transparente fijo. Sin agrandar el original.
+ */
+export async function renderCrest(
+	input: Buffer,
+	size: number,
+	lossless = true,
+): Promise<{ out: Buffer; sourceSide: number }> {
+	const { buf, side } = await trimmed(input);
+	const margin = Math.max(1, Math.round(size * MARGIN_PCT));
+	const inner = size - margin * 2;
+	const fitted = await sharp(buf)
 		.resize({
-			width: MAX_WIDTH,
-			height: MAX_HEIGHT,
+			width: inner,
+			height: inner,
 			fit: "inside",
 			withoutEnlargement: true,
 		})
-		.webp({ quality: WEBP_QUALITY, effort: 6, alphaQuality: 90 })
+		.extend({
+			top: margin,
+			bottom: margin,
+			left: margin,
+			right: margin,
+			background: { r: 0, g: 0, b: 0, alpha: 0 },
+		});
+	const out = await fitted
+		.webp(
+			lossless
+				? { lossless: true, effort: 6 }
+				: { quality: 92, effort: 6, alphaQuality: 100 },
+		)
 		.toBuffer();
+	return { out, sourceSide: side };
 }
 
 async function main() {
@@ -130,18 +181,33 @@ async function main() {
 	};
 	await mkdir(SRC_DIR, { recursive: true });
 	await mkdir(OUT_DIR, { recursive: true });
+	await mkdir(HD_DIR, { recursive: true });
 
-	let total = 0;
+	let small = 0;
+	let hd = 0;
+	const low: string[] = [];
 	for (const [slug, { url }] of Object.entries(crests)) {
 		if (only.length && !only.includes(slug)) continue;
-		const out = await optimize(await download(slug, url));
-		await writeFile(path.join(OUT_DIR, `${slug}.webp`), out);
-		total += out.length;
-		console.log(`${slug}.webp ${(out.length / 1024).toFixed(1)} KB`);
+		const src = await download(slug, url);
+		const s = await renderCrest(src, SMALL_SIZE);
+		// HD: lossless si pesa poco; si no, calidad 92 con alfa sin perdida.
+		let h = await renderCrest(src, HD_SIZE);
+		if (h.out.length > 40 * 1024) h = await renderCrest(src, HD_SIZE, false);
+		await writeFile(path.join(OUT_DIR, `${slug}.webp`), s.out);
+		await writeFile(path.join(HD_DIR, `${slug}.webp`), h.out);
+		small += s.out.length;
+		hd += h.out.length;
+		const flag = s.sourceSide < MIN_SOURCE_PX ? "  BAJA RESOLUCION" : "";
+		if (flag) low.push(slug);
+		console.log(
+			`${slug.padEnd(26)} original ${s.sourceSide}px  chico ${(s.out.length / 1024).toFixed(1)} KB  hd ${(h.out.length / 1024).toFixed(1)} KB${flag}`,
+		);
 	}
 	console.log(
-		`Total: ${(total / 1024).toFixed(1)} KB (originales en ${SRC_DIR})`,
+		`Total chicos: ${(small / 1024).toFixed(1)} KB, hd: ${(hd / 1024).toFixed(1)} KB (originales en ${SRC_DIR})`,
 	);
+	if (low.length)
+		console.log(`Baja resolucion (< ${MIN_SOURCE_PX}px): ${low.join(", ")}`);
 }
 
 if (require.main === module) {
