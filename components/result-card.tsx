@@ -38,16 +38,20 @@ function TeamBlock({
 				won && "rcard-team-won",
 			)}
 		>
-			<TeamBadge
-				slug={team.slug}
-				name={team.name}
-				shortCode={team.shortCode}
-				size="xl"
-			/>
-			<span className="rcard-name">
+			<span className="rcard-crest">
+				<TeamBadge
+					slug={team.slug}
+					name={team.name}
+					shortCode={team.shortCode}
+					size="xl"
+				/>
 				{won ? (
-					<Check aria-hidden="true" className="rcard-check size-4 shrink-0" />
+					<span aria-hidden="true" className="rcard-won">
+						<Check className="size-3.5" strokeWidth={3} />
+					</span>
 				) : null}
+			</span>
+			<span className="rcard-name">
 				<span>{team.name}</span>
 				{won ? <span className="sr-only">({t("won")})</span> : null}
 			</span>
