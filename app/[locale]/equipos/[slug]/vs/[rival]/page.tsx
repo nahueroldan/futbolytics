@@ -8,7 +8,6 @@ import { TeamBadge } from "@/components/team-badge";
 import { headToHead } from "@/lib/analytics/matches";
 import {
 	getHeadToHeadMatches,
-	getLastSuccessfulSync,
 	getSeasonContext,
 	getTeamBySlug,
 } from "@/lib/data";
@@ -43,10 +42,9 @@ export default async function HeadToHeadPage({ params }: Props) {
 	if (!a || !b || a.id === b.id) notFound();
 
 	const t = await getTranslations("H2H");
-	const [ctx, matches, syncedAt] = await Promise.all([
+	const [ctx, matches] = await Promise.all([
 		getSeasonContext(),
 		getHeadToHeadMatches(a.id, b.id),
-		getLastSuccessfulSync(),
 	]);
 	const h = headToHead(matches, a.id, b.id);
 	const season = ctx?.season.name ?? "";
@@ -64,7 +62,6 @@ export default async function HeadToHeadPage({ params }: Props) {
 					</span>
 				}
 				lead={t("scopeNote", { season })}
-				syncedAt={syncedAt}
 			>
 				<p className="mt-4 flex gap-3">
 					<Link

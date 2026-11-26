@@ -123,7 +123,7 @@ Hacemos: requests en serie, con `User-Agent: FutbolyticsBot/1.0 (+https://github
 
 No hacemos: no enviamos `Origin`, `Referer` ni otros headers que simulen ser el sitio de la fuente, no evadimos bloqueos ni límites, no redistribuimos los payloads originales ni usamos logos o marcas de terceros, salvo los escudos de los clubes descriptos en [Escudos](#escudos). Si una fuente deja de responder sin esos headers, el pipeline falla y se reporta; no se falsifica.
 
-Atribución que se muestra en el sitio: **Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.** Futbolytics Argentina no está afiliado a la Liga Profesional de Fútbol, la AFA ni a los clubes.
+El pie del sitio muestra solo la hora de los datos ("Datos al ...", del último sync exitoso) y el copyright "© año Futbolytics · nahuroldan.dev". La atribución de fuentes, el aviso de no afiliación y el enlace de contacto fueron retirados del footer por decisión del dueño. Futbolytics Argentina no está afiliado a la Liga Profesional de Fútbol, la AFA ni a los clubes.
 
 ## Escudos
 

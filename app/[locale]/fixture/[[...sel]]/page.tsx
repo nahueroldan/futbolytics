@@ -4,15 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { FixtureList } from "@/components/fixture-list";
 import { MatchCardGrid } from "@/components/match-card";
-import { PageHeader } from "@/components/page-header";
 import { PillNav } from "@/components/pill-nav";
 import { playoffStage } from "@/lib/analytics/matches";
-import {
-	getFixtureIndex,
-	getLastSuccessfulSync,
-	getRoundMatches,
-	getSeasonContext,
-} from "@/lib/data";
+import { getFixtureIndex, getRoundMatches, getSeasonContext } from "@/lib/data";
 import { fixtureViewItems } from "@/lib/fixture/views";
 import { dayKey, formatLongDay } from "@/lib/format";
 import { routing } from "@/lib/i18n";
@@ -46,16 +40,15 @@ export default async function FixturePage({ params }: Props) {
 	const tPhase = await getTranslations("Phase");
 	const tStage = await getTranslations("Stage");
 
-	const [ctx, index, syncedAt] = await Promise.all([
+	const [ctx, index] = await Promise.all([
 		getSeasonContext(),
 		getFixtureIndex(),
-		getLastSuccessfulSync(),
 	]);
 
 	if (!ctx || index.length === 0) {
 		return (
 			<>
-				<PageHeader title={t("title")} syncedAt={syncedAt} />
+				<h1 className="sr-only">{t("title")}</h1>
 				<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 			</>
 		);
@@ -99,7 +92,7 @@ export default async function FixturePage({ params }: Props) {
 
 	return (
 		<>
-			<PageHeader title={t("title")} lead={t("lead")} syncedAt={syncedAt} />
+			<h1 className="sr-only">{t("title")}</h1>
 			<div className="space-y-5">
 				<PillNav
 					label={t("viewLabel")}
