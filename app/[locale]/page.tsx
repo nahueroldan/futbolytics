@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CompetitionHeading } from "@/components/competition-heading";
 import { EmptyState } from "@/components/empty-state";
 import { FreshnessBadge } from "@/components/freshness-badge";
 import { KpiCard } from "@/components/kpi-card";
@@ -54,7 +55,9 @@ export default async function HomePage({ params }: Props) {
 	if (!ctx || (zones.length === 0 && annual.length === 0)) {
 		return (
 			<>
-				<h1 className="display t-page mb-6">{t("title")}</h1>
+				<div className="mb-6">
+					<CompetitionHeading />
+				</div>
 				<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 			</>
 		);
@@ -66,6 +69,8 @@ export default async function HomePage({ params }: Props) {
 		ctx.currentPhase.slug,
 		ctx.currentPhase.name,
 	);
+	// "Clausura · playoffs · 2026": torneo en curso y temporada, de los datos.
+	const tournament = [...phaseName.split(/,\s*/), ctx.season.name].join(" · ");
 	const zoneList = zoneNames(zones);
 	const upcomingCards = upcoming.filter((m) => m.status === "scheduled");
 	const upcomingRows = upcoming.filter((m) => m.status !== "scheduled");
@@ -75,10 +80,9 @@ export default async function HomePage({ params }: Props) {
 			<section className="hero-dark px-6 py-10 sm:px-10 sm:py-14">
 				<PitchLines />
 				<div className="relative">
-					<p className="eyebrow mb-3 text-gold">{ctx.season.name}</p>
-					<h1 className="display t-hero">{t("title")}</h1>
-					<p className="mt-4 max-w-[48ch] text-base text-chalk/85 sm:text-lg">
-						{t("lead", { phase: phaseName, season: ctx.season.name })}
+					<CompetitionHeading />
+					<p className="mt-4 text-base font-semibold text-chalk/85 sm:text-lg">
+						{tournament}
 					</p>
 				</div>
 			</section>

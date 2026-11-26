@@ -7,13 +7,11 @@ export function PendingPage({
 	title,
 	status,
 	body,
-	next,
 	syncedAt,
 }: {
 	title: string;
 	status: string;
 	body: ReactNode;
-	next: ReactNode;
 	syncedAt: string | null;
 }) {
 	return (
@@ -25,7 +23,6 @@ export function PendingPage({
 					<span id="estado">{status}</span>
 				</p>
 				<div className="mt-4 space-y-3 text-lg">{body}</div>
-				<div className="mt-6 text-muted">{next}</div>
 			</section>
 		</>
 	);

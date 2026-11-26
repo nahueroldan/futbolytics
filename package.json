@@ -23,7 +23,8 @@
 		"db:seed:mappings": "tsx scripts/seed-mappings.ts",
 		"test:integration": "vitest run --config vitest.integration.config.ts",
 		"crests:build": "tsx scripts/crests/build-crests.ts",
-		"crests:colors": "tsx scripts/crests/extract-colors.ts"
+		"crests:colors": "tsx scripts/crests/extract-colors.ts",
+		"competitions:logos": "tsx scripts/competitions/build-logos.ts"
 	},
 	"lint-staged": {
 		"*.{ts,tsx,js,jsx}": [

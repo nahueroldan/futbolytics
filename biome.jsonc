@@ -4,7 +4,8 @@
 			"**/*.{css,js,jsx,json,jsonc,ts,tsx}",
 			"!node_modules/**/*",
 			"!.next/**/*",
-			"!coverage/**/*"
+			"!coverage/**/*",
+			"!.claude"
 		]
 	},
 	"linter": {
