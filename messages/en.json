@@ -16,10 +16,6 @@
 		"h2hDescription": "Wins, draws and goals between {a} and {b} in the 2026 Liga Profesional season.",
 		"promediosTitle": "Relegation averages",
 		"promediosDescription": "Averages are under construction: we are verifying the official rulebook.",
-		"simuladorTitle": "Table simulator",
-		"simuladorDescription": "The simulator is under construction: we are verifying the official rulebook.",
-		"methodologyTitle": "Methodology, sources and credits",
-		"methodologyDescription": "Where the data comes from, how we compute points, tables and form, how often it updates and how to request a removal.",
 		"fixtureDayTitle": "Fixtures by day",
 		"fixtureDayDescription": "Every Liga Profesional match on a given day, grouped by phase, with previous and next day navigation.",
 		"fixtureDayPageTitle": "Fixtures for {day}",
@@ -39,8 +35,6 @@
 		"fixture": "Fixtures",
 		"teams": "Teams",
 		"averages": "Averages",
-		"simulator": "Simulator",
-		"methodology": "Methodology",
 		"bracket": "Bracket",
 		"stats": "Stats",
 		"homeLink": "Futbolytics Argentina, go to home"
@@ -48,7 +42,6 @@
 	"Footer": {
 		"attribution": "Results: Promiedos and ESPN. Own calculations. Not affiliated.",
 		"disclaimer": "Futbolytics Argentina is not affiliated with the Liga Profesional de Fútbol, AFA or any club.",
-		"methodology": "Methodology",
 		"repo": "Code and contact on GitHub"
 	},
 	"Common": {
@@ -239,70 +232,7 @@
 		"title": "Averages",
 		"status": "Under construction",
 		"body": "We are verifying the official rulebook before computing the relegation averages.",
-		"promise": "We will not show numbers until we confirm how they are calculated. We would rather wait than publish a figure that may be wrong.",
-		"seeMore": "In the meantime, see what data we use and what is missing in the",
-		"methodologyLink": "methodology"
-	},
-	"Simulator": {
-		"title": "Simulator",
-		"status": "Under construction",
-		"body": "We are verifying the official rulebook before simulating how the tournament ends.",
-		"promise": "We will not show probabilities until the rulebook is confirmed. A probability built on the wrong rules is worse than none.",
-		"seeMore": "In the meantime, see what data we use and what is missing in the",
-		"methodologyLink": "methodology"
-	},
-	"Method": {
-		"title": "Methodology",
-		"lead": "Where the data comes from and how we turn it into tables.",
-		"sources": {
-			"heading": "Sources and credits",
-			"paragraphs": [
-				"Results: Promiedos and ESPN. Own calculations. Not affiliated.",
-				"We take dates, teams and scores from those two sources and reconcile them before publishing. Tables, form and head-to-head are computed by us from finished matches."
-			]
-		},
-		"points": {
-			"heading": "How points are computed",
-			"paragraphs": [
-				"A win is worth 3 points, a draw 1 and a defeat 0. Official point adjustments (for example, sanctions) are added to the relevant phase and carried into the annual table.",
-				"Goal difference is goals scored minus goals conceded."
-			]
-		},
-		"tables": {
-			"heading": "How tables are built",
-			"paragraphs": [
-				"Each zone is sorted by points, goal difference and goals scored. If two teams are level on all three, we mark them with an equals sign (=) because the remaining tiebreakers are not applied yet.",
-				"The annual table adds up the year's zone stages. Playoffs do not count towards it.",
-				"The playoff qualification line comes from the data: we count the teams in the first playoff round and split them between the zones. We do not mark a relegation zone because the rulebook is not confirmed yet."
-			]
-		},
-		"form": {
-			"heading": "How form is computed",
-			"paragraphs": [
-				"Form is a team's latest finished matches, oldest to newest: W won, D drew, L lost. We show the last 5 and 10, plus home and away records.",
-				"Head-to-head uses the 2026 season only: earlier years are not loaded yet."
-			]
-		},
-		"updates": {
-			"heading": "How often it updates",
-			"paragraphs": [
-				"Pages are regenerated at most every 6 hours. The “Data as of” date and time show the last successful sync with the sources, in Argentina time."
-			]
-		},
-		"missing": {
-			"heading": "What is missing",
-			"paragraphs": [
-				"These sections are under construction until we confirm the official rulebook. We show no numbers or probabilities until then:"
-			],
-			"averages": "Relegation averages",
-			"simulator": "Table simulator"
-		},
-		"contact": {
-			"heading": "Contact and removals",
-			"paragraphs": [
-				"If you are a club or a source and want us to remove something, fix a figure or ask a question, open an issue on the GitHub repository:"
-			]
-		}
+		"promise": "We will not show numbers until we confirm how they are calculated. We would rather wait than publish a figure that may be wrong."
 	},
 	"Favorite": {
 		"toggle": "Set {team} as my team",

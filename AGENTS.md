@@ -24,7 +24,7 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 
 ## Architecture
 
-- Next.js 15 App Router con next-intl (`es`, `en`, prefijo siempre presente). Rutas en `app/[locale]/`: inicio, `tablas/[[...view]]`, `fixture/[[...sel]]`, `equipos`, `equipos/[slug]`, `equipos/[slug]/vs/[rival]`, `metodologia`, `promedios` y `simulador` (estas dos en construcción). También `app/robots.ts` y `app/sitemap.ts` (el sitemap, `metadataBase` y la línea `sitemap` de robots solo se emiten si existe `SITE_URL`; no hay dominio inventado).
+- Next.js 15 App Router con next-intl (`es`, `en`, prefijo siempre presente). Rutas en `app/[locale]/`: inicio, `tablas/[[...view]]`, `fixture/[[...sel]]`, `equipos`, `equipos/[slug]`, `equipos/[slug]/vs/[rival]` y `promedios` (en construcción). También `app/robots.ts` y `app/sitemap.ts` (el sitemap, `metadataBase` y la línea `sitemap` de robots solo se emiten si existe `SITE_URL`; no hay dominio inventado).
 - Las páginas son Server Components y consultan Neon Postgres a través de `lib/data/` (fixtures, season, standings, sync, teams, types; se importa desde `@/lib/data`), que usa `lib/db.ts` (driver `pg`). Cálculos puros en `lib/analytics/`.
 - Componentes propios en `components/` (tablas, fixture, badges, header, footer, etc.); no hay librería de UI (se eliminó shadcn). Estilos con Tailwind 4; helper `cn` en `lib/utils.ts`.
 - No hay API REST pública. `api/index.ts` (Hono, montado en `app/api/[[...route]]`) expone solo:

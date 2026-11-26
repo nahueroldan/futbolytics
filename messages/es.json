@@ -16,10 +16,6 @@
 		"h2hDescription": "Balance de victorias, empates y goles entre {a} y {b} en la temporada 2026 de la Liga Profesional.",
 		"promediosTitle": "Promedios del descenso",
 		"promediosDescription": "Los promedios todavía están en construcción: estamos verificando el reglamento oficial.",
-		"simuladorTitle": "Simulador de la tabla",
-		"simuladorDescription": "El simulador todavía está en construcción: estamos verificando el reglamento oficial.",
-		"methodologyTitle": "Metodología, fuentes y atribución",
-		"methodologyDescription": "De dónde salen los datos, cómo calculamos puntos, tablas y forma, cada cuánto se actualiza y cómo pedir una baja.",
 		"fixtureDayTitle": "Fixture por día",
 		"fixtureDayDescription": "Todos los partidos de la Liga Profesional de un día, agrupados por fase, con navegación al día anterior y siguiente.",
 		"fixtureDayPageTitle": "Fixture del {day}",
@@ -39,8 +35,6 @@
 		"fixture": "Fixture",
 		"teams": "Equipos",
 		"averages": "Promedios",
-		"simulator": "Simulador",
-		"methodology": "Metodología",
 		"bracket": "Llaves",
 		"stats": "Estadísticas",
 		"homeLink": "Futbolytics Argentina, ir al inicio"
@@ -48,7 +42,6 @@
 	"Footer": {
 		"attribution": "Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.",
 		"disclaimer": "Futbolytics Argentina no está afiliado a la Liga Profesional de Fútbol, la AFA ni a los clubes.",
-		"methodology": "Metodología",
 		"repo": "Código y contacto en GitHub"
 	},
 	"Common": {
@@ -239,70 +232,7 @@
 		"title": "Promedios",
 		"status": "En construcción",
 		"body": "Estamos verificando el reglamento oficial para calcular los promedios del descenso.",
-		"promise": "No mostramos números hasta confirmar cómo se calculan. Preferimos esperar antes que publicar un dato que puede estar mal.",
-		"seeMore": "Mientras tanto, mirá qué datos usamos y qué falta en la",
-		"methodologyLink": "metodología"
-	},
-	"Simulator": {
-		"title": "Simulador",
-		"status": "En construcción",
-		"body": "Estamos verificando el reglamento oficial para simular el cierre del torneo.",
-		"promise": "No mostramos probabilidades hasta que el reglamento esté confirmado. Una probabilidad con reglas equivocadas es peor que ninguna.",
-		"seeMore": "Mientras tanto, mirá qué datos usamos y qué falta en la",
-		"methodologyLink": "metodología"
-	},
-	"Method": {
-		"title": "Metodología",
-		"lead": "De dónde salen los datos y cómo los convertimos en tablas.",
-		"sources": {
-			"heading": "Fuentes y atribución",
-			"paragraphs": [
-				"Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.",
-				"Tomamos fechas, equipos y marcadores de esas dos fuentes y los reconciliamos antes de publicarlos. Las tablas, la forma y los cruces los calculamos nosotros a partir de los partidos terminados."
-			]
-		},
-		"points": {
-			"heading": "Cómo se calculan los puntos",
-			"paragraphs": [
-				"Ganar da 3 puntos, empatar 1 y perder 0. Cuando hay ajustes de puntos oficiales (por ejemplo, sanciones) se suman a la fase que corresponde y se aplican a la tabla anual.",
-				"La diferencia de gol es goles a favor menos goles en contra."
-			]
-		},
-		"tables": {
-			"heading": "Cómo se arman las tablas",
-			"paragraphs": [
-				"Cada zona se ordena por puntos, diferencia de gol y goles a favor. Si dos equipos empatan en los tres, los marcamos con un signo igual (=) porque los demás criterios de desempate todavía no están aplicados.",
-				"La tabla anual suma las fases de zonas del año. Los playoffs no suman a la anual.",
-				"La línea de clasificación a playoffs sale de los datos: contamos los equipos de la primera ronda de playoffs y los dividimos entre las zonas. No marcamos zona de descenso porque el reglamento todavía no está confirmado."
-			]
-		},
-		"form": {
-			"heading": "Cómo se calcula la forma",
-			"paragraphs": [
-				"La forma son los últimos partidos terminados del equipo, del más viejo al más reciente: G ganó, E empató, P perdió. Mostramos los últimos 5 y 10, y el rendimiento de local y de visitante.",
-				"Los cruces entre dos equipos usan solo la temporada 2026: todavía no cargamos años anteriores."
-			]
-		},
-		"updates": {
-			"heading": "Cada cuánto se actualiza",
-			"paragraphs": [
-				"Las páginas se regeneran como máximo cada 6 horas. La fecha y hora de “Datos al” indican la última sincronización exitosa con las fuentes, en hora de Argentina."
-			]
-		},
-		"missing": {
-			"heading": "Qué falta",
-			"paragraphs": [
-				"Estas secciones están en construcción hasta confirmar el reglamento oficial. No mostramos números ni probabilidades hasta entonces:"
-			],
-			"averages": "Promedios del descenso",
-			"simulator": "Simulador de la tabla"
-		},
-		"contact": {
-			"heading": "Contacto y bajas",
-			"paragraphs": [
-				"Si sos un club o una fuente y querés que quitemos algo, corregir un dato o consultarnos, escribinos abriendo un issue en el repositorio de GitHub:"
-			]
-		}
+		"promise": "No mostramos números hasta confirmar cómo se calculan. Preferimos esperar antes que publicar un dato que puede estar mal."
 	},
 	"Favorite": {
 		"toggle": "Marcar {team} como mi equipo",

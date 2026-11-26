@@ -1,7 +1,5 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { FEATURES } from "@/lib/features";
-import { Link } from "@/lib/i18n";
 
 export const REPO_URL = "https://github.com/nahueroldan/futbolytics";
 
@@ -21,20 +19,7 @@ export function SiteFooter() {
 				<p>{t("attribution")}</p>
 				<p>{t("disclaimer")}</p>
 				<p>
-					{FEATURES.methodology ? (
-						<>
-							<Link
-								href="/metodologia"
-								className="font-medium text-chalk underline"
-							>
-								{t("methodology")}
-							</Link>{" "}
-						</>
-					) : null}
-					<a
-						href={REPO_URL}
-						className={`${FEATURES.methodology ? "ml-4 " : ""}font-medium text-chalk underline`}
-					>
+					<a href={REPO_URL} className="font-medium text-chalk underline">
 						{t("repo")}
 					</a>
 				</p>

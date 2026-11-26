@@ -1,6 +1,6 @@
 # Futbolytics Argentina
 
-Analytics de la Liga Profesional de Fútbol argentina: tablas de posiciones, fixture, páginas de equipos y comparaciones cara a cara (H2H). Los promedios (descenso) y el simulador están en construcción. Disponible en español e inglés.
+Analytics de la Liga Profesional de Fútbol argentina: tablas de posiciones, fixture, páginas de equipos y comparaciones cara a cara (H2H). Los promedios (descenso) están en construcción. Disponible en español e inglés.
 
 ## Estado
 
@@ -10,9 +10,7 @@ Analytics de la Liga Profesional de Fútbol argentina: tablas de posiciones, fix
 | Tablas | `/[locale]/tablas` | Disponible |
 | Fixture | `/[locale]/fixture` | Disponible |
 | Equipos y H2H | `/[locale]/equipos`, `/[locale]/equipos/[slug]`, `/[locale]/equipos/[slug]/vs/[rival]` | Disponible |
-| Metodología | `/[locale]/metodologia` | Disponible |
 | Promedios | `/[locale]/promedios` | En construcción |
-| Simulador | `/[locale]/simulador` | En construcción |
 
 ## Stack
 
@@ -68,7 +66,7 @@ Variables de entorno (`.env.local`, no se versiona):
 
 ```
 app/
-  [locale]/           Páginas (inicio, tablas, fixture, equipos, H2H, promedios, simulador, metodologia)
+  [locale]/           Páginas (inicio, tablas, fixture, equipos, H2H, promedios)
   api/[[...route]]/   Handler de Hono para /api/*
   robots.ts           robots.txt
   sitemap.ts          sitemap.xml (solo si existe SITE_URL)
