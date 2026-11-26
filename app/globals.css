@@ -635,6 +635,23 @@
 		top: 100%;
 		--tip-from: -4px;
 	}
+	/* A un costado del boton (centrado en vertical): no tapa lo de arriba ni lo de abajo. */
+	.tip[data-side="right"],
+	.tip[data-side="left"] {
+		top: 50%;
+		bottom: auto;
+		padding: 0 0.5rem;
+		transform: translateY(-50%);
+	}
+	.tip[data-side="right"] {
+		left: 100%;
+		--tip-from: -4px;
+	}
+	.tip[data-side="left"] {
+		left: auto;
+		right: 100%;
+		--tip-from: 4px;
+	}
 	.tip[data-open="true"] {
 		display: block;
 	}
@@ -1551,6 +1568,9 @@
 		align-items: center;
 		gap: 0.25rem 0.5rem;
 		padding: 0.5rem 0 0.25rem;
+		/* Ancho util acotado y centrado: escudo, nombre y marcador quedan juntos en pantallas anchas. */
+		max-width: 56rem;
+		margin-inline: auto;
 	}
 	.rcard-team {
 		display: flex;
@@ -1684,6 +1704,8 @@
 	.rcard-tl {
 		display: grid;
 		gap: 0.375rem;
+		max-width: 56rem;
+		margin-inline: auto;
 	}
 	.rcard-ev {
 		display: grid;
@@ -1923,8 +1945,18 @@
 				translateY(var(--tip-from, 4px));
 		}
 	}
+	@keyframes tip-in-h {
+		from {
+			opacity: 0;
+			transform: translateY(-50%) translateX(var(--tip-from, -4px));
+		}
+	}
 	.tip[data-open="true"] {
 		animation: tip-in 0.12s ease-out both;
+	}
+	.tip[data-side="right"][data-open="true"],
+	.tip[data-side="left"][data-open="true"] {
+		animation: tip-in-h 0.12s ease-out both;
 	}
 	@keyframes star-pop {
 		0% {

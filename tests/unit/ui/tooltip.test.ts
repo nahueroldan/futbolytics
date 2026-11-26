@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickSide, tooltipShift } from "@/lib/ui/tooltip";
+import { pickHorizontalSide, pickSide, tooltipShift } from "@/lib/ui/tooltip";
 
 describe("tooltipShift", () => {
 	it("centrado: sin desplazamiento", () => {
@@ -27,5 +27,20 @@ describe("pickSide", () => {
 	});
 	it("si no entra en ninguno, el lado con mas lugar", () => {
 		expect(pickSide(100, 140, 500, 300, "top")).toBe("bottom");
+	});
+});
+
+describe("pickHorizontalSide", () => {
+	it("usa el preferido si entra", () => {
+		expect(pickHorizontalSide(150, 194, 120, 375, "right")).toBe("right");
+		expect(pickHorizontalSide(200, 244, 120, 375, "left")).toBe("left");
+	});
+	it("invierte si no entra", () => {
+		expect(pickHorizontalSide(300, 344, 120, 375, "right")).toBe("left");
+		expect(pickHorizontalSide(20, 64, 120, 375, "left")).toBe("right");
+	});
+	it("si no entra en ninguno, el lado con mas lugar", () => {
+		expect(pickHorizontalSide(100, 144, 300, 300, "right")).toBe("right");
+		expect(pickHorizontalSide(200, 244, 300, 300, "right")).toBe("left");
 	});
 });

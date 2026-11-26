@@ -200,6 +200,7 @@ export function ResultCard({
 					<div className="rcard-toggle">
 						<IconButton
 							label={toggleLabel}
+							side="right"
 							icon={ChevronDown}
 							iconClassName={cn("rcard-chev", open && "rcard-chev-open")}
 							expanded={open}
