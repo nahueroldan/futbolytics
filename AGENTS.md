@@ -55,7 +55,7 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 - Un partido finished nunca vuelve atras; los goles 0 se guardan como 0; la identidad del partido es `(phase_id, home, away)` y una reprogramacion actualiza `match_date`.
 - HTTP: User-Agent honesto, nada de `Origin`/`Referer`/`x-ver` falsos. Si una fuente exige headers de otro cliente, se deja el error y se reporta.
 - Tests: unitarios en `tests/unit/pipeline` (capturas en `tests/fixtures/sources`); integracion en `tests/integration/*.int.ts` con `npm run test:integration` (schema temporal en `DATABASE_URL_UNPOOLED`, no corre en `npm run test`).
-- Workflow: `.github/workflows/sync.yml`. Atribucion: "Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación."
+- Workflow: `.github/workflows/sync.yml`. El footer del sitio ya no lleva atribución de fuentes, aviso de no afiliación ni contacto (retirados por decisión del dueño): solo "Datos al ..." (último sync exitoso, `getLastSuccessfulSync` en `components/site-footer.tsx`) y "© año Futbolytics · nahuroldan.dev".
 
 ## Escudos
 
@@ -63,7 +63,7 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 - Los escudos son propiedad de sus clubes; se usan solo para identificar equipos en un sitio no comercial. No los uses en otro contexto ni los edites.
 - Regenerar: `npm run crests:build` (cortesía: User-Agent `FutbolyticsBot/1.0`, >= 2 s entre requests por host, `robots.txt` primero, sin reintentos ante 403/429; originales fuera del repo en `CRESTS_SRC_DIR`) y `npm run crests:colors` (overrides manuales documentados en `scripts/crests/extract-colors.ts`). `sharp` es devDependency solo para estos scripts.
 - Código: `components/team-badge.tsx` (requiere `slug`; sin archivo cae al escudo de iniciales), `lib/teams/` (`getTeamColors(slug)`, `getCrestSrc(slug)`, funciones puras en `color-utils.ts`).
-- Baja: el contacto son los issues del repo. Para retirar un escudo: borrar `public/crests/<slug>.webp` y su entrada en `crest_sources.json`, correr `npm run crests:colors`.
+- Baja: el contacto son los issues del repo (el footer ya no enlaza al repositorio). Para retirar un escudo: borrar `public/crests/<slug>.webp` y su entrada en `crest_sources.json`, correr `npm run crests:colors`.
 
 ## Competencias y paises
 
@@ -76,6 +76,7 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 ## Diseño y GUI
 
 - Tipografía: Montserrat (`next/font/google` en `app/[locale]/layout.tsx`, una fuente variable latin autohospedada en build, `display: swap`, variable `--font-montserrat` en `<html>`). Las clases `.display` y `.t-hero/.t-page/.t-h1..t-h4/.t-stat/.t-kpi` (en `globals.css`) fijan escala fluida con `clamp`, peso 800 y tracking negativo en títulos; las tablas usan `.num` (`tnum`).
+- Encabezados: las páginas de tablas, fixture, llaves, estadísticas y la lista de equipos no llevan tarjeta informativa; conservan un `<h1 className="sr-only">`. `components/page-header.tsx` solo lo usan la ficha de equipo, H2H y las secciones en construcción. No hay "Datos al ..." en las páginas: va en el footer.
 - Paleta y capas: tokens en `app/globals.css` (`paper` < `surface` < `raised`, verde `pitch*`, dorado `gold`/`accent`). Todo par de color nuevo se agrega a `PAIRS` en `lib/contrast.ts` y se verifica con `npx tsx scripts/contrast.ts` (y el test de contraste).
 - Logos: los originales NO están en el repo (`logo-large.png`, blanco sobre transparente; `logo-ball.png` es una esfera con halo y `logo-short.png` trae marca de agua de un generador de IA: no usar ninguno de los dos). `npx tsx scripts/build-logos.ts` (con `LOGOS_SRC_DIR` apuntando a la carpeta con `logo-large.png`) genera `public/logos/futbolytics-logo.webp`, `futbolytics-ball.webp`, `public/og/futbolytics-og.png`, `app/icon.png` y `app/apple-icon.png` con `sharp`. La pelota sale recortada de `logo-large.png`.
 - `components/icon-button.tsx` + `components/tooltip.tsx` (sin dependencias; geometría pura en `lib/ui/tooltip.ts`): botón de acción 44x44 con `label` obligatorio (aria-label + tooltip, hover y foco, Escape, sin overflow). Los componentes de servidor solo pueden pasar `glyph` (no funciones de icono).

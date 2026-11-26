@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CompetitionHeading } from "@/components/competition-heading";
 import { EmptyState } from "@/components/empty-state";
-import { FreshnessBadge } from "@/components/freshness-badge";
 import { LeaderCard } from "@/components/leader-card";
 import { MatchCardGrid } from "@/components/match-card";
 import { MatchRow } from "@/components/match-row";
@@ -12,7 +11,6 @@ import { leagueChampion } from "@/lib/analytics/champion";
 import { buildTeamSummaries } from "@/lib/analytics/summaries";
 import {
 	getAnnualStandings,
-	getLastSuccessfulSync,
 	getRecentResults,
 	getSeasonContext,
 	getSeasonMatches,
@@ -47,7 +45,6 @@ export default async function HomePage({ params }: Props) {
 		annual,
 		recent,
 		upcoming,
-		syncedAt,
 		teams,
 		seasonMatches,
 		zoneProgress,
@@ -57,7 +54,6 @@ export default async function HomePage({ params }: Props) {
 		getAnnualStandings(),
 		getRecentResults(6),
 		getUpcomingMatches(6),
-		getLastSuccessfulSync(),
 		getTeams(),
 		getSeasonMatches(),
 		getZonePhaseProgress(),
@@ -107,7 +103,6 @@ export default async function HomePage({ params }: Props) {
 				<h2 id="kpis" className="sr-only">
 					{t("kpiHeading")}
 				</h2>
-				<FreshnessBadge syncedAt={syncedAt} />
 				<div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
 					{annualLeader ? (
 						<LeaderCard

@@ -2,14 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
-import { PageHeader } from "@/components/page-header";
 import { PillNav } from "@/components/pill-nav";
 import { StandingsTable } from "@/components/standings-table";
 import { qualifiersPerZone } from "@/lib/analytics/matches";
 import {
 	getAnnualStandings,
 	getCurrentTournament,
-	getLastSuccessfulSync,
 	getPlayoffMatches,
 	getSeasonContext,
 	getZoneStandings,
@@ -81,12 +79,11 @@ export default async function TablesPage({ params }: Props) {
 
 	const current = await getCurrentTournament();
 	const torneo = parsed.torneo ?? current;
-	const [ctx, zoneRows, annualRows, playoffs, syncedAt] = await Promise.all([
+	const [ctx, zoneRows, annualRows, playoffs] = await Promise.all([
 		getSeasonContext(),
 		getZoneStandings(torneo),
 		getAnnualStandings(),
 		getPlayoffMatches(torneo),
-		getLastSuccessfulSync(),
 	]);
 
 	const zones = zoneNames(zoneRows);
@@ -98,7 +95,7 @@ export default async function TablesPage({ params }: Props) {
 	if (!ctx || (zoneRows.length === 0 && annualRows.length === 0)) {
 		return (
 			<>
-				<PageHeader title={t("title")} syncedAt={syncedAt} />
+				<h1 className="sr-only">{t("title")}</h1>
 				<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 			</>
 		);
@@ -143,15 +140,7 @@ export default async function TablesPage({ params }: Props) {
 
 	return (
 		<>
-			<PageHeader
-				title={t("title")}
-				lead={
-					isAnnual
-						? t("leadAnnual", { season: ctx.season.name })
-						: t("leadZone", { phase })
-				}
-				syncedAt={syncedAt}
-			/>
+			<h1 className="sr-only">{t("title")}</h1>
 			<div className="space-y-4">
 				<PillNav label={t("tournamentLabel")} items={tournamentItems} />
 				{isAnnual ? null : (

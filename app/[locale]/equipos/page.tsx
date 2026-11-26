@@ -2,14 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { FavoriteButton } from "@/components/favorite-button";
-import { PageHeader } from "@/components/page-header";
 import { TeamBadge } from "@/components/team-badge";
-import {
-	getAnnualStandings,
-	getLastSuccessfulSync,
-	getTeams,
-	getZoneStandings,
-} from "@/lib/data";
+import { getAnnualStandings, getTeams, getZoneStandings } from "@/lib/data";
 import { Link } from "@/lib/i18n";
 
 export const revalidate = 21600;
@@ -26,20 +20,15 @@ export default async function TeamsPage({ params }: Props) {
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations("Teams");
-	const [teams, zones, annual, syncedAt] = await Promise.all([
+	const [teams, zones, annual] = await Promise.all([
 		getTeams(),
 		getZoneStandings(),
 		getAnnualStandings(),
-		getLastSuccessfulSync(),
 	]);
 
 	return (
 		<>
-			<PageHeader
-				title={t("title")}
-				lead={t("lead", { n: teams.length })}
-				syncedAt={syncedAt}
-			/>
+			<h1 className="sr-only">{t("title")}</h1>
 			{teams.length === 0 ? (
 				<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 			) : (

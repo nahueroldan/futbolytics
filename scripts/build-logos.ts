@@ -8,7 +8,7 @@
  *
  * Salidas:
  *   public/logos/futbolytics-logo.webp  horizontal recortado (para la barra de marca)
- *   public/logos/futbolytics-ball.webp  solo la pelota (pie de pagina)
+ *   public/logos/futbolytics-ball.webp  solo la pelota
  *   public/og/futbolytics-og.png        imagen Open Graph 1200x630
  *   app/icon.png, app/apple-icon.png    favicon e icono de app (pelota sobre verde de marca)
  *

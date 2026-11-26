@@ -39,9 +39,8 @@
 		"homeLink": "Futbolytics Argentina, ir al inicio"
 	},
 	"Footer": {
-		"attribution": "Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.",
-		"disclaimer": "Futbolytics Argentina no está afiliado a la Liga Profesional de Fútbol, la AFA ni a los clubes.",
-		"repo": "Código y contacto en GitHub"
+		"dataAsOf": "Datos al",
+		"tzNote": "(hora de Argentina)"
 	},
 	"Common": {
 		"noData": "Sin datos",
@@ -56,9 +55,6 @@
 			"D": "Empató",
 			"L": "Perdió"
 		},
-		"dataAsOf": "Datos al",
-		"tzNote": "(hora de Argentina)",
-		"noSync": "Sin sincronización registrada",
 		"finalShort": "Final",
 		"status": {
 			"scheduled": "Programado",
@@ -96,8 +92,6 @@
 	},
 	"Tables": {
 		"title": "Tablas",
-		"leadZone": "{phase}. Cada zona con la forma de los últimos 5 partidos y la línea de clasificación a playoffs.",
-		"leadAnnual": "Tabla anual {season}: suma de los puntos de las fases de zonas.",
 		"zone": "Zona {zone}",
 		"annual": "Anual",
 		"viewsLabel": "Elegir tabla",
@@ -143,7 +137,6 @@
 	},
 	"Fixture": {
 		"title": "Fixture",
-		"lead": "Resultados y próximas fechas, por fase y fecha.",
 		"emptyTitle": "Sin partidos para mostrar",
 		"emptyBody": "Esta fecha no tiene partidos cargados o la base de datos no responde.",
 		"round": "Fecha {n}",
@@ -186,7 +179,6 @@
 	},
 	"Teams": {
 		"title": "Equipos",
-		"lead": "Los {n} equipos de la Liga Profesional. Elegí uno para ver su forma, su local y visitante y sus próximos partidos.",
 		"emptyTitle": "No hay equipos para mostrar",
 		"emptyBody": "La base de datos no respondió. Volvé a intentar más tarde.",
 		"zonePos": "Zona {zone}, {n}.º",
@@ -255,7 +247,6 @@
 	},
 	"Bracket": {
 		"title": "Llaves",
-		"lead": "Cuadro de eliminatorias del {torneo}: octavos, cuartos, semifinal y final.",
 		"tournamentLabel": "Elegir torneo",
 		"apertura": "Apertura",
 		"clausura": "Clausura",
@@ -280,7 +271,6 @@
 	},
 	"Stats": {
 		"title": "Estadísticas",
-		"lead": "Rankings de los {n} equipos con los resultados de la fase de zonas de la temporada {season}.",
 		"tournamentLabel": "Elegir torneo",
 		"annual": "Anual",
 		"scopeApertura": "Apertura, fase de zonas",

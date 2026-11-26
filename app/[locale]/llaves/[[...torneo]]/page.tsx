@@ -3,14 +3,9 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BracketView } from "@/components/bracket";
 import { EmptyState } from "@/components/empty-state";
-import { PageHeader } from "@/components/page-header";
 import { PillNav } from "@/components/pill-nav";
 import { buildBracket } from "@/lib/analytics/bracket";
-import {
-	getCurrentTournament,
-	getLastSuccessfulSync,
-	getPlayoffMatches,
-} from "@/lib/data";
+import { getCurrentTournament, getPlayoffMatches } from "@/lib/data";
 import { routing } from "@/lib/i18n";
 import { parseTournament, TOURNAMENTS } from "@/lib/tournaments";
 
@@ -55,10 +50,7 @@ export default async function BracketPage({ params }: Props) {
 	const t = await getTranslations("Bracket");
 	const current = await getCurrentTournament();
 	const id = parsed.id ?? current;
-	const [matches, syncedAt] = await Promise.all([
-		getPlayoffMatches(id),
-		getLastSuccessfulSync(),
-	]);
+	const matches = await getPlayoffMatches(id);
 	const bracket = buildBracket(matches);
 	const name = t(id);
 
@@ -70,11 +62,7 @@ export default async function BracketPage({ params }: Props) {
 
 	return (
 		<>
-			<PageHeader
-				title={t("title")}
-				lead={t("lead", { torneo: name })}
-				syncedAt={syncedAt}
-			/>
+			<h1 className="sr-only">{t("title")}</h1>
 			<div className="space-y-6">
 				<PillNav label={t("tournamentLabel")} items={items} />
 				{bracket.rounds.length === 0 ? (
