@@ -92,6 +92,8 @@
 		"annualLeader": "Annual table leader",
 		"zoneLeader": "Zone {zone} leader",
 		"ptsIn": "points in {n} matches",
+		"champion": "League Champion {season}",
+		"leaderAria": "{label}: {team}, {points} points in {n} matches",
 		"zonesHeading": "The zones",
 		"fullTables": "See full tables",
 		"zoneTitle": "Zone {zone}",

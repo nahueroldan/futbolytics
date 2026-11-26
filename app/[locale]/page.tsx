@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { FreshnessBadge } from "@/components/freshness-badge";
-import { KpiCard } from "@/components/kpi-card";
+import { LeaderCard } from "@/components/leader-card";
 import { MatchCardGrid } from "@/components/match-card";
 import { MatchRow } from "@/components/match-row";
 import { MyTeamCard } from "@/components/my-team-card";
 import { StandingsTable } from "@/components/standings-table";
+import { leagueChampion } from "@/lib/analytics/champion";
 import { buildTeamSummaries } from "@/lib/analytics/summaries";
 import {
 	getAnnualStandings,
@@ -16,6 +17,7 @@ import {
 	getSeasonMatches,
 	getTeams,
 	getUpcomingMatches,
+	getZonePhaseProgress,
 	getZoneStandings,
 	zoneNames,
 } from "@/lib/data";
@@ -38,17 +40,27 @@ export default async function HomePage({ params }: Props) {
 	const t = await getTranslations("Home");
 	const tPhase = await getTranslations("Phase");
 
-	const [ctx, zones, annual, recent, upcoming, syncedAt, teams, seasonMatches] =
-		await Promise.all([
-			getSeasonContext(),
-			getZoneStandings(),
-			getAnnualStandings(),
-			getRecentResults(6),
-			getUpcomingMatches(6),
-			getLastSuccessfulSync(),
-			getTeams(),
-			getSeasonMatches(),
-		]);
+	const [
+		ctx,
+		zones,
+		annual,
+		recent,
+		upcoming,
+		syncedAt,
+		teams,
+		seasonMatches,
+		zoneProgress,
+	] = await Promise.all([
+		getSeasonContext(),
+		getZoneStandings(),
+		getAnnualStandings(),
+		getRecentResults(6),
+		getUpcomingMatches(6),
+		getLastSuccessfulSync(),
+		getTeams(),
+		getSeasonMatches(),
+		getZonePhaseProgress(),
+	]);
 	const summaries = buildTeamSummaries(teams, zones, annual, seasonMatches);
 
 	if (!ctx || (zones.length === 0 && annual.length === 0)) {
@@ -61,6 +73,8 @@ export default async function HomePage({ params }: Props) {
 	}
 
 	const annualLeader = annual[0];
+	// Campeon de Liga (art. 24.2): solo con ambas fases de zonas completas y un unico primero.
+	const champion = leagueChampion(zoneProgress, annual);
 	const phaseName = phaseLabel(
 		tPhase,
 		ctx.currentPhase.slug,
@@ -90,46 +104,32 @@ export default async function HomePage({ params }: Props) {
 					{t("kpiHeading")}
 				</h2>
 				<FreshnessBadge syncedAt={syncedAt} />
-				<div className="grid gap-6 sm:grid-cols-3">
+				<div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
 					{annualLeader ? (
-						<KpiCard
-							label={t("annualLeader")}
-							value={annualLeader.points}
-							hint={
-								<Link
-									href={`/equipos/${annualLeader.team.slug}`}
-									className="font-semibold"
-								>
-									{annualLeader.team.name}
-								</Link>
+						<LeaderCard
+							label={
+								champion
+									? t("champion", { season: ctx.season.name })
+									: t("annualLeader")
 							}
-						>
-							<p className="mt-1 text-sm text-muted">
-								{t("ptsIn", { n: annualLeader.played })}
-							</p>
-						</KpiCard>
+							team={annualLeader.team}
+							points={annualLeader.points}
+							played={annualLeader.played}
+							champion={champion !== null}
+							className="sm:col-span-2 lg:col-span-1"
+						/>
 					) : null}
 					{zoneList.map((z) => {
 						const lead = zones.find((r) => r.group === z && r.position === 1);
 						if (!lead) return null;
 						return (
-							<KpiCard
+							<LeaderCard
 								key={z}
 								label={t("zoneLeader", { zone: z })}
-								value={lead.points}
-								hint={
-									<Link
-										href={`/equipos/${lead.team.slug}`}
-										className="font-semibold"
-									>
-										{lead.team.name}
-									</Link>
-								}
-							>
-								<p className="mt-1 text-sm text-muted">
-									{t("ptsIn", { n: lead.played })}
-								</p>
-							</KpiCard>
+								team={lead.team}
+								points={lead.points}
+								played={lead.played}
+							/>
 						);
 					})}
 				</div>

@@ -92,6 +92,8 @@
 		"annualLeader": "Líder de la tabla anual",
 		"zoneLeader": "Líder de la Zona {zone}",
 		"ptsIn": "puntos en {n} partidos",
+		"champion": "Campeón de Liga {season}",
+		"leaderAria": "{label}: {team}, {points} puntos en {n} partidos",
 		"zonesHeading": "Las zonas",
 		"fullTables": "Ver tablas completas",
 		"zoneTitle": "Zona {zone}",

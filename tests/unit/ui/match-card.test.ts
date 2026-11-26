@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contrastRatio, mix, parseHex } from "@/lib/contrast";
 import { getTeamColors } from "@/lib/teams";
@@ -5,8 +6,11 @@ import {
 	AA,
 	buildHalfBackground,
 	DARK_TEXT,
+	gridColumns,
 	halfStyle,
 	LIGHT_TEXT,
+	leaderStops,
+	leaderStyle,
 	NEUTRAL_COLOR,
 	normalizeColors,
 	sampleHalf,
@@ -108,5 +112,63 @@ describe("colores fijos de la tarjeta (AA)", () => {
 		expect(
 			contrastRatio(parseHex("#5c3700"), parseHex("#fbeccb")),
 		).toBeGreaterThanOrEqual(AA);
+	});
+});
+
+describe("tarjeta de lider: mismo gradiente que el versus", () => {
+	it("2 o 3 colores: mismas paradas que la mitad del versus", () => {
+		expect(leaderStops(["#07458c", "#f9b919"])).toEqual(["#07458c", "#f9b919"]);
+		expect(leaderStops(["#111111", "#222222", "#333333"])).toHaveLength(3);
+		expect(leaderStyle(["#07458c", "#f9b919"]).background).toBe(
+			"linear-gradient(160deg, #07458c, #f9b919)",
+		);
+	});
+	it("1 color: degradado sutil de 3 paradas (mas claro, base, mas oscuro)", () => {
+		const stops = leaderStops(["#07458c"]);
+		expect(stops).toHaveLength(3);
+		expect(stops[1]).toBe("#07458c");
+		expect(
+			contrastRatio(parseHex(stops[0]), parseHex(stops[2])),
+		).toBeGreaterThan(1);
+		expect(leaderStyle(["#07458c"]).background).toContain("linear-gradient");
+	});
+	it("sin colores: fondo neutro", () => {
+		expect(leaderStops(null)[1]).toBe(NEUTRAL_COLOR);
+		expect(leaderStops([])[1]).toBe(NEUTRAL_COLOR);
+		expect(leaderStyle(undefined).minContrast).toBeGreaterThanOrEqual(AA);
+	});
+	it("texto AA para todos los escudos, con placa si hace falta", () => {
+		const slugs = readdirSync("public/crests")
+			.filter((f) => f.endsWith(".webp"))
+			.map((f) => f.replace(".webp", ""));
+		expect(slugs.length).toBeGreaterThanOrEqual(30);
+		for (const slug of slugs) {
+			const s = leaderStyle(getTeamColors(slug).colors);
+			expect(s.minContrast, slug).toBeGreaterThanOrEqual(AA);
+			expect([LIGHT_TEXT, DARK_TEXT]).toContain(s.color);
+			if (s.plate) expect(s.color).toBe(LIGHT_TEXT);
+		}
+	});
+	it("equipos de colores claros (River, Racing) quedan legibles", () => {
+		for (const slug of ["river-plate", "racing-club", "boca-juniors"]) {
+			expect(
+				leaderStyle(getTeamColors(slug).colors).minContrast,
+			).toBeGreaterThanOrEqual(AA);
+		}
+	});
+});
+
+describe("gridColumns", () => {
+	it("2 o 4 tarjetas en 3 columnas usan 2", () => {
+		expect(gridColumns(4, 3)).toBe(2);
+		expect(gridColumns(2, 3)).toBe(2);
+	});
+	it("1 tarjeta: 1 columna; 3, 5 y 6: 3; con max 2 siempre 2", () => {
+		expect(gridColumns(1, 3)).toBe(1);
+		expect(gridColumns(0, 3)).toBe(1);
+		expect(gridColumns(3, 3)).toBe(3);
+		expect(gridColumns(5, 3)).toBe(3);
+		expect(gridColumns(6, 3)).toBe(3);
+		expect(gridColumns(5, 2)).toBe(2);
 	});
 });
