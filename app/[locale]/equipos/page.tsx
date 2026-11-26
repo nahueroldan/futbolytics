@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
-import { FavoriteButton } from "@/components/favorite-button";
-import { TeamBadge } from "@/components/team-badge";
+import { TeamsGrid } from "@/components/teams-grid";
 import { getAnnualStandings, getTeams, getZoneStandings } from "@/lib/data";
-import { Link } from "@/lib/i18n";
 
 export const revalidate = 21600;
 
@@ -32,48 +30,22 @@ export default async function TeamsPage({ params }: Props) {
 			{teams.length === 0 ? (
 				<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 			) : (
-				<ul className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-					{teams.map((team) => {
+				<TeamsGrid
+					locale={locale}
+					tiles={teams.map((team) => {
 						const zone = zones.find((r) => r.team.id === team.id);
 						const ann = annual.find((r) => r.team.id === team.id);
-						return (
-							<li key={team.id} className="card lift flex items-center pr-2">
-								<Link
-									href={`/equipos/${team.slug}`}
-									className="flex min-h-20 min-w-0 flex-1 items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4 no-underline"
-								>
-									<TeamBadge
-										slug={team.slug}
-										name={team.name}
-										shortCode={team.shortCode}
-										size="md"
-									/>
-									<span className="min-w-0 flex-1">
-										<span className="line-clamp-2 break-words font-bold leading-tight">
-											{team.name}
-										</span>
-										<span className="block text-sm text-muted">
-											{zone
-												? t("zonePos", {
-														zone: zone.group ?? "",
-														n: zone.position,
-													})
-												: null}
-											{zone && ann ? " / " : null}
-											{ann ? t("annualPos", { n: ann.position }) : null}
-										</span>
-									</span>
-									{ann ? (
-										<span className="display num t-stat" title={t("annualPts")}>
-											{ann.points}
-										</span>
-									) : null}
-								</Link>
-								<FavoriteButton slug={team.slug} name={team.name} />
-							</li>
-						);
+						return {
+							team,
+							zone: zone
+								? { group: zone.group, position: zone.position }
+								: null,
+							annual: ann
+								? { position: ann.position, points: ann.points }
+								: null,
+						};
 					})}
-				</ul>
+				/>
 			)}
 		</>
 	);

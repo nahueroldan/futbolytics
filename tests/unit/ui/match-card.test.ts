@@ -22,10 +22,10 @@ describe("normalizeColors", () => {
 });
 
 describe("halfPaint (mitades solo con escudo)", () => {
-	it("dos colores cromaticos: degradado entre ambos (Boca)", () => {
+	it("dos colores cromaticos: dos bloques planos con corte diagonal (Boca)", () => {
 		const p = halfPaint(getTeamColors("boca-juniors").colors);
 		expect(p.background).toBe(
-			"linear-gradient(135deg in oklab, #07458c, #f9b919)",
+			"linear-gradient(135deg, #07458c 0 50%, #f9b919 50% 100%)",
 		);
 	});
 	it("segundo color blanco (River, Racing): degradado tonal del principal, sin tramo blanco", () => {

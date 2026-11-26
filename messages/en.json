@@ -196,7 +196,11 @@
 		"emptyBody": "The database did not respond. Try again later.",
 		"zonePos": "Zone {zone}, #{n}",
 		"annualPos": "Annual #{n}",
-		"annualPts": "Annual table points"
+		"annualPts": "Annual table points",
+		"sortAz": "Alphabetical",
+		"sortAnnual": "Annual table",
+		"sortZone": "By zone",
+		"sortLabel": "Sort teams"
 	},
 	"Team": {
 		"last5": "Last 5",
