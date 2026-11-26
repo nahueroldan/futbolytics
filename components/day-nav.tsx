@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { argentinaDayKey, resolveToday } from "@/lib/fixture/days";
 import {
@@ -8,11 +8,8 @@ import {
 	formatDayKeyShort,
 	formatMonthOfDayKey,
 } from "@/lib/format";
-import { Link, useRouter } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
-
-const BTN =
-	"inline-flex min-h-11 min-w-11 items-center justify-center gap-1 border border-line bg-surface px-3 text-sm font-semibold no-underline";
+import { useRouter } from "@/lib/i18n";
+import { IconButton } from "./icon-button";
 
 /**
  * Navegador de dia: anterior / siguiente (saltan a dias con partidos), selector
@@ -48,59 +45,37 @@ export function DayNav({
 
 	return (
 		<nav aria-label={t("dayNavLabel")} className="space-y-3">
-			<p className="display text-3xl first-letter:uppercase sm:text-4xl">
+			<p className="display t-h2 first-letter:uppercase">
 				{formatDayKeyLong(current, locale)}
 			</p>
 			<div className="flex flex-wrap items-center gap-2">
 				{prev ? (
-					<Link
+					<IconButton
 						href={`/fixture/dia/${prev}`}
-						className={BTN}
 						rel="prev"
-						title={formatDayKeyShort(prev, locale)}
-					>
-						<ChevronLeft aria-hidden="true" className="size-5" />
-						<span className="sr-only sm:not-sr-only">{t("prevDay")}</span>
-					</Link>
+						icon={ChevronLeft}
+						label={`${t("prevDay")}: ${formatDayKeyShort(prev, locale)}`}
+					/>
 				) : (
-					<button
-						type="button"
-						disabled
-						className={cn(BTN, "cursor-not-allowed opacity-50")}
-					>
-						<ChevronLeft aria-hidden="true" className="size-5" />
-						<span className="sr-only sm:not-sr-only">{t("prevDay")}</span>
-					</button>
+					<IconButton icon={ChevronLeft} label={t("prevDay")} disabled />
 				)}
-				<button type="button" className={BTN} onClick={goToday}>
-					{t("today")}
-				</button>
+				<IconButton icon={CalendarCheck} label={t("today")} onClick={goToday} />
 				{next ? (
-					<Link
+					<IconButton
 						href={`/fixture/dia/${next}`}
-						className={BTN}
 						rel="next"
-						title={formatDayKeyShort(next, locale)}
-					>
-						<span className="sr-only sm:not-sr-only">{t("nextDay")}</span>
-						<ChevronRight aria-hidden="true" className="size-5" />
-					</Link>
+						icon={ChevronRight}
+						label={`${t("nextDay")}: ${formatDayKeyShort(next, locale)}`}
+					/>
 				) : (
-					<button
-						type="button"
-						disabled
-						className={cn(BTN, "cursor-not-allowed opacity-50")}
-					>
-						<span className="sr-only sm:not-sr-only">{t("nextDay")}</span>
-						<ChevronRight aria-hidden="true" className="size-5" />
-					</button>
+					<IconButton icon={ChevronRight} label={t("nextDay")} disabled />
 				)}
 				<label className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-auto">
 					<span className="sr-only">{t("pickDay")}</span>
 					<select
 						value={current}
 						onChange={(e) => router.push(`/fixture/dia/${e.target.value}`)}
-						className="min-h-11 w-full min-w-0 border border-line bg-surface px-2 text-sm font-semibold sm:w-auto sm:min-w-56"
+						className="min-h-11 w-full min-w-0 rounded-xl border border-line-strong bg-raised px-3 text-sm font-semibold sm:w-auto sm:min-w-56"
 					>
 						{months.map((m) => (
 							<optgroup key={m.label} label={m.label}>

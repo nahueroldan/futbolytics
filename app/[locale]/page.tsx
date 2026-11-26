@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { FreshnessBadge } from "@/components/freshness-badge";
 import { KpiCard } from "@/components/kpi-card";
+import { MatchCardGrid } from "@/components/match-card";
 import { MatchRow } from "@/components/match-row";
 import { MyTeamCard } from "@/components/my-team-card";
 import { StandingsTable } from "@/components/standings-table";
@@ -53,7 +54,7 @@ export default async function HomePage({ params }: Props) {
 	if (!ctx || (zones.length === 0 && annual.length === 0)) {
 		return (
 			<>
-				<h1 className="display mb-6 text-5xl sm:text-7xl">{t("title")}</h1>
+				<h1 className="display t-page mb-6">{t("title")}</h1>
 				<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 			</>
 		);
@@ -66,14 +67,17 @@ export default async function HomePage({ params }: Props) {
 		ctx.currentPhase.name,
 	);
 	const zoneList = zoneNames(zones);
+	const upcomingCards = upcoming.filter((m) => m.status === "scheduled");
+	const upcomingRows = upcoming.filter((m) => m.status !== "scheduled");
 
 	return (
-		<div className="space-y-12">
-			<section className="relative overflow-hidden bg-pitch px-6 py-10 text-chalk sm:px-10 sm:py-14">
+		<div className="stagger-host space-y-10 sm:space-y-12">
+			<section className="hero-dark px-6 py-10 sm:px-10 sm:py-14">
 				<PitchLines />
 				<div className="relative">
-					<h1 className="display text-6xl sm:text-8xl">{t("title")}</h1>
-					<p className="mt-4 max-w-[48ch] text-lg text-chalk/85">
+					<p className="eyebrow mb-3 text-gold">{ctx.season.name}</p>
+					<h1 className="display t-hero">{t("title")}</h1>
+					<p className="mt-4 max-w-[48ch] text-base text-chalk/85 sm:text-lg">
 						{t("lead", { phase: phaseName, season: ctx.season.name })}
 					</p>
 				</div>
@@ -134,7 +138,7 @@ export default async function HomePage({ params }: Props) {
 			{zoneList.length > 0 ? (
 				<section aria-labelledby="zonas" className="space-y-4">
 					<div className="flex items-end justify-between gap-4">
-						<h2 id="zonas" className="display text-4xl">
+						<h2 id="zonas" className="display t-h2">
 							{t("zonesHeading")}
 						</h2>
 						<Link href="/tablas" className="text-sm font-semibold underline">
@@ -159,41 +163,44 @@ export default async function HomePage({ params }: Props) {
 				</section>
 			) : null}
 
-			<div className="grid gap-10 lg:grid-cols-2">
-				<section aria-labelledby="ultimos" className="min-w-0">
-					<div className="mb-2 flex items-end justify-between gap-4">
-						<h2 id="ultimos" className="display text-4xl">
-							{t("recent")}
-						</h2>
-						<Link href="/fixture" className="text-sm font-semibold underline">
-							{t("fullFixture")}
-						</Link>
-					</div>
-					{recent.length ? (
-						<ul>
-							{recent.map((m) => (
-								<MatchRow key={m.id} match={m} stacked />
-							))}
-						</ul>
-					) : (
-						<p className="text-muted">{t("noRecent")}</p>
-					)}
-				</section>
-				<section aria-labelledby="proximos" className="min-w-0">
-					<h2 id="proximos" className="display mb-2 text-4xl">
+			<section aria-labelledby="proximos" className="min-w-0 space-y-4">
+				<div className="flex items-end justify-between gap-4">
+					<h2 id="proximos" className="display t-h2">
 						{t("upcoming")}
 					</h2>
-					{upcoming.length ? (
-						<ul>
-							{upcoming.map((m) => (
-								<MatchRow key={m.id} match={m} stacked />
-							))}
-						</ul>
-					) : (
-						<p className="text-muted">{t("noUpcoming")}</p>
-					)}
-				</section>
-			</div>
+					<Link href="/fixture" className="text-sm font-semibold underline">
+						{t("fullFixture")}
+					</Link>
+				</div>
+				{upcomingCards.length ? (
+					<MatchCardGrid matches={upcomingCards} />
+				) : null}
+				{upcomingRows.length ? (
+					<ul className="match-list">
+						{upcomingRows.map((m) => (
+							<MatchRow key={m.id} match={m} stacked />
+						))}
+					</ul>
+				) : null}
+				{upcoming.length === 0 ? (
+					<p className="text-muted">{t("noUpcoming")}</p>
+				) : null}
+			</section>
+
+			<section aria-labelledby="ultimos" className="min-w-0 space-y-3">
+				<h2 id="ultimos" className="display t-h2">
+					{t("recent")}
+				</h2>
+				{recent.length ? (
+					<ul className="match-list">
+						{recent.map((m) => (
+							<MatchRow key={m.id} match={m} stacked />
+						))}
+					</ul>
+				) : (
+					<p className="text-muted">{t("noRecent")}</p>
+				)}
+			</section>
 		</div>
 	);
 }

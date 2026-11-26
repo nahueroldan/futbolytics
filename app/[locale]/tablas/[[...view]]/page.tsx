@@ -157,7 +157,7 @@ export default async function TablesPage({ params }: Props) {
 				{isAnnual ? null : (
 					<PillNav label={t("zonesLabel")} items={zoneItems} />
 				)}
-				<h2 className="display text-4xl">
+				<h2 className="display t-h2">
 					{isAnnual ? t("annual") : t("zone", { zone: zone as string })}
 				</h2>
 				{rows.length ? (

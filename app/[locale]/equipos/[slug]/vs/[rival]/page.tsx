@@ -100,7 +100,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 				<div className="space-y-12">
 					{h.played > 0 ? (
 						<section aria-labelledby="bal" className="space-y-4">
-							<h2 id="bal" className="display text-4xl">
+							<h2 id="bal" className="display t-h2">
 								{t("balance")}
 							</h2>
 							<div
@@ -142,7 +142,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 										/>
 										{t("winsOf", { team: a.name })}
 									</dt>
-									<dd className="display num text-4xl">{h.winsA}</dd>
+									<dd className="display num t-stat">{h.winsA}</dd>
 								</div>
 								<div>
 									<dt className="text-muted">
@@ -152,7 +152,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 										/>
 										{t("draws")}
 									</dt>
-									<dd className="display num text-4xl">{h.draws}</dd>
+									<dd className="display num t-stat">{h.draws}</dd>
 								</div>
 								<div>
 									<dt className="text-muted">
@@ -162,7 +162,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 										/>
 										{t("winsOf", { team: b.name })}
 									</dt>
-									<dd className="display num text-4xl">{h.winsB}</dd>
+									<dd className="display num t-stat">{h.winsB}</dd>
 								</div>
 							</dl>
 							<p className="num text-lg">
@@ -178,7 +178,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 					) : null}
 
 					<section aria-labelledby="part">
-						<h2 id="part" className="display mb-2 text-4xl">
+						<h2 id="part" className="display t-h2 mb-2">
 							{t("matches")}
 						</h2>
 						<ul>

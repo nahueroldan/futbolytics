@@ -42,7 +42,8 @@
 		"simulator": "Simulador",
 		"methodology": "Metodología",
 		"bracket": "Llaves",
-		"stats": "Estadísticas"
+		"stats": "Estadísticas",
+		"homeLink": "Futbolytics Argentina, ir al inicio"
 	},
 	"Footer": {
 		"attribution": "Resultados: Promiedos y ESPN. Cálculos propios. Sin afiliación.",
@@ -393,5 +394,12 @@
 		"legendTopTerm": "Barra de color",
 		"legendSortTerm": "Orden",
 		"legendBasisTerm": "Datos"
+	},
+	"MatchCard": {
+		"label": "{home} vs {away}, {date}, {time}",
+		"favorite": "Juega tu equipo",
+		"time": "hs",
+		"featured": "Próximos partidos",
+		"viewDay": "Ver el día"
 	}
 }

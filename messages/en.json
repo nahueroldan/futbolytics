@@ -42,7 +42,8 @@
 		"simulator": "Simulator",
 		"methodology": "Methodology",
 		"bracket": "Bracket",
-		"stats": "Stats"
+		"stats": "Stats",
+		"homeLink": "Futbolytics Argentina, go to home"
 	},
 	"Footer": {
 		"attribution": "Results: Promiedos and ESPN. Own calculations. Not affiliated.",
@@ -393,5 +394,12 @@
 		"legendTopTerm": "Coloured bar",
 		"legendSortTerm": "Sorting",
 		"legendBasisTerm": "Data"
+	},
+	"MatchCard": {
+		"label": "{home} vs {away}, {date}, {time}",
+		"favorite": "Your team plays",
+		"time": "",
+		"featured": "Upcoming matches",
+		"viewDay": "View the day"
 	}
 }

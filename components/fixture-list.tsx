@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { Match } from "@/lib/data/types";
 import {
 	countByStatus,
@@ -26,13 +26,30 @@ export interface FixtureGroup {
  * colapsables con contador y resaltado de los partidos del equipo favorito.
  * El HTML inicial (servidor) muestra "Todos" y todo expandido.
  */
-export function FixtureList({ groups }: { groups: FixtureGroup[] }) {
+export function FixtureList({
+	groups,
+	featured,
+	featuredCount = 0,
+}: {
+	groups: FixtureGroup[];
+	/** Tarjetas de los partidos programados (se arman en el servidor). */
+	featured?: ReactNode;
+	/** Cuantos partidos programados hay en `featured`: suman a Todos y Proximos. */
+	featuredCount?: number;
+}) {
 	const t = useTranslations("Fixture");
+	const tCard = useTranslations("MatchCard");
 	const [filter, setFilter] = useState<StatusFilter>("all");
 	const [favorite] = useFavorite();
 
 	const all = groups.flatMap((g) => g.matches.map((m) => m.match));
-	const counts = countByStatus(all);
+	const base = countByStatus(all);
+	const counts = {
+		...base,
+		all: base.all + featuredCount,
+		upcoming: base.upcoming + featuredCount,
+	};
+	const showFeatured = featuredCount > 0 && filter !== "finished";
 	const visible = groups
 		.map((g) => ({
 			...g,
@@ -45,7 +62,15 @@ export function FixtureList({ groups }: { groups: FixtureGroup[] }) {
 	return (
 		<div className="space-y-6">
 			<StatusFilterBar value={filter} onChange={setFilter} counts={counts} />
-			{visible.length === 0 ? (
+			{showFeatured ? (
+				<section aria-labelledby="proximos-tarjetas" className="space-y-3">
+					<h3 id="proximos-tarjetas" className="eyebrow text-muted">
+						{tCard("featured")}
+					</h3>
+					{featured}
+				</section>
+			) : null}
+			{visible.length === 0 && !showFeatured ? (
 				<p role="status" className="text-muted">
 					{t("filterEmpty")}
 				</p>
@@ -63,11 +88,11 @@ export function FixtureList({ groups }: { groups: FixtureGroup[] }) {
 									<span className="ml-2 text-muted">{g.subtitle}</span>
 								) : null}
 							</span>
-							<span className="num rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold">
+							<span className="num rounded-full border border-line-strong bg-raised px-2.5 py-0.5 text-xs font-semibold">
 								{t("groupCount", { n: g.matches.length })}
 							</span>
 						</summary>
-						<ul>
+						<ul className="match-list">
 							{g.matches.map(({ match, stage }) => (
 								<MatchRow
 									key={match.id}

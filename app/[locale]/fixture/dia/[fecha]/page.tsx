@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DayNav } from "@/components/day-nav";
 import { FixtureList } from "@/components/fixture-list";
+import { MatchCardGrid } from "@/components/match-card";
 import { PageHeader } from "@/components/page-header";
 import { PillNav } from "@/components/pill-nav";
 import { playoffStage } from "@/lib/analytics/matches";
@@ -66,8 +67,10 @@ export default async function FixtureDayPage({ params }: Props) {
 		return t("round", { n: m.round });
 	};
 
+	// Los programados van como tarjetas destacadas; el resto, en filas.
+	const scheduled = matches.filter((m) => m.status === "scheduled");
 	const byPhase = new Map<string, Match[]>();
-	for (const m of matches) {
+	for (const m of matches.filter((x) => x.status !== "scheduled")) {
 		byPhase.set(m.phaseSlug, [...(byPhase.get(m.phaseSlug) ?? []), m]);
 	}
 	const groups = ctx.phases
@@ -92,7 +95,11 @@ export default async function FixtureDayPage({ params }: Props) {
 					items={fixtureViewItems("day", t("viewRound"), t("viewDay"))}
 				/>
 				<DayNav days={days} current={fecha} prev={prev} next={next} />
-				<FixtureList groups={groups} />
+				<FixtureList
+					groups={groups}
+					featured={<MatchCardGrid matches={scheduled} />}
+					featuredCount={scheduled.length}
+				/>
 			</div>
 		</>
 	);

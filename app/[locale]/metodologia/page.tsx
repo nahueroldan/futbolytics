@@ -40,7 +40,7 @@ export default async function MethodologyPage({ params }: Props) {
 
 	return (
 		<article className="max-w-[68ch]">
-			<h1 className="display text-5xl sm:text-7xl">{t("title")}</h1>
+			<h1 className="display t-page">{t("title")}</h1>
 			<p className="mt-3 text-lg text-muted">{t("lead")}</p>
 			<div className="mt-4">
 				<FreshnessBadge syncedAt={syncedAt} />
@@ -48,7 +48,7 @@ export default async function MethodologyPage({ params }: Props) {
 			<div className="mt-10 space-y-10">
 				{SECTIONS.map((s) => (
 					<section key={s} aria-labelledby={s} className="space-y-3">
-						<h2 id={s} className="display text-3xl">
+						<h2 id={s} className="display t-h3">
 							{t(`${s}.heading`)}
 						</h2>
 						{(t.raw(`${s}.paragraphs`) as string[]).map((p) => (

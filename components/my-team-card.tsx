@@ -1,12 +1,13 @@
 "use client";
 
-import { Star } from "lucide-react";
+import { Star, StarOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { TeamSummary } from "@/lib/analytics/summaries";
 import { formatShortDay, formatTime } from "@/lib/format";
 import { Link } from "@/lib/i18n";
 import { useFavorite } from "@/lib/use-favorite";
 import { FormStrip } from "./form-strip";
+import { IconButton } from "./icon-button";
 import { TeamBadge } from "./team-badge";
 
 /**
@@ -28,23 +29,18 @@ export function MyTeamCard({
 	return (
 		<section
 			aria-labelledby="mi-equipo"
-			className="border border-line border-l-4 border-l-fav bg-fav-bg/60 p-5 sm:p-6"
+			className="card border-l-4 border-l-fav bg-fav-bg/60 p-5 sm:p-6"
 		>
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<h2
-					id="mi-equipo"
-					className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-fav"
-				>
+				<h2 id="mi-equipo" className="eyebrow flex items-center gap-2 text-fav">
 					<Star aria-hidden="true" className="size-4 fill-fav" />
 					{t("title")}
 				</h2>
-				<button
-					type="button"
+				<IconButton
+					icon={StarOff}
+					label={t("remove")}
 					onClick={() => setFavorite(null)}
-					className="inline-flex min-h-11 items-center border border-line bg-surface px-3 text-sm font-semibold"
-				>
-					{t("remove")}
-				</button>
+				/>
 			</div>
 			<div className="mt-3 flex items-center gap-4">
 				<TeamBadge
@@ -55,7 +51,7 @@ export function MyTeamCard({
 				/>
 				<Link
 					href={`/equipos/${team.slug}`}
-					className="display text-4xl no-underline hover:underline sm:text-5xl"
+					className="display t-h1 no-underline hover:underline"
 				>
 					{team.name}
 				</Link>
@@ -67,7 +63,7 @@ export function MyTeamCard({
 							? tT("zoneLabel", { zone: team.zone.group })
 							: t("noZone")}
 					</dt>
-					<dd className="display num text-3xl">
+					<dd className="display num t-stat">
 						{team.zone ? tT("position", { n: team.zone.position }) : "–"}
 						{team.zone ? (
 							<span className="ml-2 text-lg text-muted">
@@ -78,7 +74,7 @@ export function MyTeamCard({
 				</div>
 				<div>
 					<dt className="text-sm text-muted">{tT("annualLabel")}</dt>
-					<dd className="display num text-3xl">
+					<dd className="display num t-stat">
 						{team.annual ? tT("position", { n: team.annual.position }) : "–"}
 						{team.annual ? (
 							<span className="ml-2 text-lg text-muted">

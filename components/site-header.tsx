@@ -1,5 +1,7 @@
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n";
+import { IconButton } from "./icon-button";
 import { NavLinks } from "./nav-links";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -8,27 +10,38 @@ export function SiteHeader() {
 	const locale = useLocale();
 	const other = locale === "es" ? "en" : "es";
 	return (
-		<header className="relative z-30 border-b border-line bg-paper">
-			<div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-				<Link href="/" className="display text-2xl leading-none no-underline">
-					Futbolytics
-					<span className="ml-2 text-sm font-semibold text-muted [font-stretch:100%]">
-						Argentina
-					</span>
+		<header className="brand-bar relative z-30">
+			<div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
+				<Link
+					href="/"
+					className="brand-link on-dark no-underline"
+					aria-label={t("homeLink")}
+				>
+					<Image
+						src="/logos/futbolytics-logo.webp"
+						alt=""
+						width={165}
+						height={28}
+						priority
+						unoptimized
+						className="h-7 w-auto"
+					/>
 				</Link>
-				<div className="flex items-center gap-3">
+				<div className="flex items-center gap-2">
 					<NavLinks />
 					<ThemeToggle />
-					<Link
+					<IconButton
+						variant="dark"
 						href="/"
 						locale={other}
 						hrefLang={other}
 						lang={other}
-						aria-label={t("switchTo")}
-						className="inline-flex size-11 items-center justify-center border border-line bg-surface text-sm font-bold uppercase"
-					>
-						{other}
-					</Link>
+						label={t("switchTo")}
+						side="bottom"
+						glyph={
+							<span className="text-xs font-extrabold uppercase">{other}</span>
+						}
+					/>
 				</div>
 			</div>
 		</header>

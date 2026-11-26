@@ -164,9 +164,7 @@ function Round({
 	const tStage = useTranslations("Stage");
 	return (
 		<li className="bracket-round">
-			<h2 className="display mb-3 text-2xl">
-				{stageLabel(tStage, round.stage)}
-			</h2>
+			<h2 className="display t-h4 mb-3">{stageLabel(tStage, round.stage)}</h2>
 			<ol className="bracket-slots">
 				{round.nodes.map((n) => (
 					<li
