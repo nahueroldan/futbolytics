@@ -7,7 +7,7 @@ export function SiteFooter() {
 	const t = useTranslations("Footer");
 	return (
 		<footer className="mt-16 border-t-4 border-gold bg-pitch-deep text-chalk">
-			<div className="mx-auto flex max-w-6xl flex-col gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 text-sm text-chalk/80">
+			<div className="mx-auto flex max-w-6xl flex-col gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] pt-8 text-sm text-chalk/80">
 				<Image
 					src="/logos/futbolytics-ball.webp"
 					alt=""

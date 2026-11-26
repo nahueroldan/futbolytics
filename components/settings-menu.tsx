@@ -1,0 +1,317 @@
+"use client";
+
+import { Check, Monitor, Moon, Settings2, Sun, X } from "lucide-react";
+import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import {
+	type KeyboardEvent,
+	useCallback,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from "react";
+import { COUNTRIES, getCompetitions } from "@/lib/competitions";
+import { usePathname, useRouter } from "@/lib/i18n";
+import {
+	applyThemeAnimated,
+	readTheme,
+	THEMES,
+	type ThemeChoice,
+	writeTheme,
+} from "@/lib/theme";
+import {
+	nextFabVisible,
+	nextFocusIndex,
+	visibleSections,
+} from "@/lib/ui/settings-menu";
+import { useStored } from "@/lib/use-stored";
+import { useCompetition } from "./competition-provider";
+import { CountryFlag } from "./country-flag";
+import { IconButton } from "./icon-button";
+
+const THEME_ICON = { system: Monitor, light: Sun, dark: Moon } as const;
+const LANG_NAME = { es: "Español", en: "English" } as const;
+const LOCALE_ORDER = ["es", "en"] as const;
+const FOCUSABLE =
+	'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+/**
+ * Boton flotante de ajustes. Abre un popover (desktop) o un panel inferior
+ * (movil) con Tema, Idioma, Pais y Competencia. Se oculta al bajar el scroll y
+ * reaparece al subir (un listener pasivo con rAF, sin layout).
+ */
+export function SettingsMenu() {
+	const t = useTranslations("Settings");
+	const tTheme = useTranslations("Theme");
+	const locale = useLocale() as keyof typeof LANG_NAME;
+	const router = useRouter();
+	const pathname = usePathname();
+	const panelId = useId();
+	const titleId = useId();
+	const fabRef = useRef<HTMLButtonElement>(null);
+	const panelRef = useRef<HTMLDivElement>(null);
+	const [open, setOpen] = useState(false);
+	const [visible, setVisible] = useState(true);
+	const [announcement, setAnnouncement] = useState("");
+	const openRef = useRef(open);
+	openRef.current = open;
+
+	const [theme, setTheme] = useStored<ThemeChoice>(
+		readTheme,
+		writeTheme,
+		"system",
+	);
+	const { selection, setCountry, setCompetition } = useCompetition();
+	const competitions = getCompetitions(selection.country);
+	const sections = visibleSections({
+		countries: COUNTRIES.length,
+		competitions: competitions.length,
+	});
+
+	const close = useCallback(() => {
+		setOpen(false);
+		setAnnouncement(t("closed"));
+		fabRef.current?.focus();
+	}, [t]);
+
+	// Visibilidad por direccion de scroll: pasivo, una lectura de scrollY por frame.
+	useEffect(() => {
+		let prevY = window.scrollY;
+		let frame = 0;
+		let current = true;
+		const tick = () => {
+			frame = 0;
+			const y = window.scrollY;
+			const next = nextFabVisible({
+				prevY,
+				y,
+				visible: current,
+				pinned: openRef.current,
+			});
+			prevY = y;
+			if (next !== current) {
+				current = next;
+				setVisible(next);
+			}
+		};
+		const onScroll = () => {
+			if (!frame) frame = requestAnimationFrame(tick);
+		};
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => {
+			window.removeEventListener("scroll", onScroll);
+			if (frame) cancelAnimationFrame(frame);
+		};
+	}, []);
+
+	// Foco inicial al abrir el dialogo.
+	useEffect(() => {
+		if (!open) return;
+		panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+	}, [open]);
+
+	const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+		if (e.key === "Escape") {
+			e.stopPropagation();
+			close();
+			return;
+		}
+		if (e.key !== "Tab") return;
+		const items = Array.from(
+			panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [],
+		).filter((el) => el.getAttribute("aria-disabled") !== "true");
+		const idx = nextFocusIndex(
+			items.length,
+			items.indexOf(document.activeElement as HTMLElement),
+			e.shiftKey,
+		);
+		if (idx < 0) return;
+		e.preventDefault();
+		items[idx].focus();
+	};
+
+	const chooseTheme = (next: ThemeChoice) => {
+		applyThemeAnimated(next);
+		setTheme(next);
+		setAnnouncement(t("themeChanged", { theme: tTheme(next) }));
+	};
+
+	const chooseLocale = (next: string) => {
+		if (next === locale) return;
+		setAnnouncement(
+			t("languageChanged", {
+				language: LANG_NAME[next as keyof typeof LANG_NAME],
+			}),
+		);
+		setOpen(false);
+		router.replace(pathname, { locale: next });
+		fabRef.current?.focus();
+	};
+
+	return (
+		<div>
+			<button
+				ref={fabRef}
+				type="button"
+				className="fab"
+				data-visible={visible || open}
+				aria-label={open ? t("close") : t("open")}
+				aria-haspopup="dialog"
+				aria-expanded={open}
+				aria-controls={open ? panelId : undefined}
+				onClick={() => {
+					if (open) close();
+					else {
+						setOpen(true);
+						setAnnouncement(t("opened"));
+					}
+				}}
+				onFocus={() => setVisible(true)}
+			>
+				<Settings2 aria-hidden="true" className="size-6" />
+			</button>
+			<div role="status" aria-live="polite" className="sr-only">
+				{announcement}
+			</div>
+			{open ? (
+				<>
+					<div className="settings-scrim" onClick={close} aria-hidden="true" />
+					<div
+						ref={panelRef}
+						id={panelId}
+						role="dialog"
+						aria-modal="true"
+						aria-labelledby={titleId}
+						className="settings-panel"
+						onKeyDown={onKeyDown}
+					>
+						<div className="mb-3 flex shrink-0 items-center justify-between gap-3">
+							<h2 id={titleId} className="display t-h3">
+								{t("title")}
+							</h2>
+							<IconButton
+								icon={X}
+								label={t("close")}
+								side="bottom"
+								onClick={close}
+							/>
+						</div>
+						<div className="settings-body space-y-5">
+							{sections.map((id) => (
+								<section key={id} aria-labelledby={`${panelId}-${id}`}>
+									<h3
+										id={`${panelId}-${id}`}
+										className="eyebrow mb-2 text-muted"
+									>
+										{t(id)}
+									</h3>
+									{id === "theme" ? (
+										<div className="flex gap-2">
+											{THEMES.map((th) => (
+												<IconButton
+													key={th}
+													icon={THEME_ICON[th]}
+													label={tTheme(th)}
+													pressed={theme === th}
+													side="top"
+													onClick={() => chooseTheme(th)}
+												/>
+											))}
+										</div>
+									) : null}
+									{id === "language" ? (
+										<div className="flex gap-2">
+											{LOCALE_ORDER.map((l) => (
+												<IconButton
+													key={l}
+													label={LANG_NAME[l]}
+													pressed={locale === l}
+													side="top"
+													glyph={
+														<span className="text-xs font-extrabold uppercase">
+															{l}
+														</span>
+													}
+													onClick={() => chooseLocale(l)}
+												/>
+											))}
+										</div>
+									) : null}
+									{id === "country" ? (
+										<ul className="space-y-2" aria-label={t("countryList")}>
+											{COUNTRIES.map((c) => (
+												<li key={c.code}>
+													<button
+														type="button"
+														className="settings-opt"
+														aria-pressed={selection.country === c.code}
+														onClick={() => {
+															setCountry(c.code);
+															setAnnouncement(
+																t("countryChanged", {
+																	country: c.name[locale],
+																}),
+															);
+														}}
+													>
+														<CountryFlag
+															code={c.code}
+															className="h-4 w-6 shrink-0 rounded-[2px]"
+														/>
+														<span className="min-w-0 flex-1 truncate">
+															{c.name[locale]}
+														</span>
+														{selection.country === c.code ? (
+															<Check aria-hidden="true" className="size-4" />
+														) : null}
+													</button>
+												</li>
+											))}
+										</ul>
+									) : null}
+									{id === "competition" ? (
+										<ul className="space-y-2" aria-label={t("competitionList")}>
+											{competitions.map((c) => (
+												<li key={c.slug}>
+													<button
+														type="button"
+														className="settings-opt"
+														aria-pressed={selection.competition === c.slug}
+														onClick={() => {
+															setCompetition(c.slug);
+															setAnnouncement(
+																t("competitionChanged", {
+																	competition: c.name[locale],
+																}),
+															);
+														}}
+													>
+														<Image
+															src={c.logo}
+															alt=""
+															width={c.logoWidth}
+															height={c.logoHeight}
+															unoptimized
+															className="h-6 w-auto shrink-0 rounded-[3px]"
+														/>
+														<span className="min-w-0 flex-1 truncate">
+															{c.name[locale]}
+														</span>
+														{selection.competition === c.slug ? (
+															<Check aria-hidden="true" className="size-4" />
+														) : null}
+													</button>
+												</li>
+											))}
+										</ul>
+									) : null}
+								</section>
+							))}
+						</div>
+					</div>
+				</>
+			) : null}
+		</div>
+	);
+}

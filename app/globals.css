@@ -1007,10 +1007,155 @@
 		outline: 3px solid var(--accent);
 		outline-offset: 3px;
 	}
+
+	/* ---- Menu flotante de ajustes (FAB + popover / bottom sheet) -------- */
+	.fab {
+		position: fixed;
+		z-index: 40;
+		right: max(1rem, env(safe-area-inset-right));
+		bottom: max(1rem, env(safe-area-inset-bottom));
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 3.5rem;
+		height: 3.5rem;
+		border-radius: 999px;
+		border: 2px solid var(--ink);
+		background: var(--gold);
+		color: var(--pitch-deep);
+		box-shadow: var(--shadow-2);
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+		transition:
+			transform 0.2s ease-out,
+			opacity 0.2s ease-out;
+	}
+	.fab[data-visible="false"] {
+		opacity: 0;
+		transform: translateY(calc(100% + 1.5rem));
+		pointer-events: none;
+	}
+	.fab:active {
+		transform: scale(0.94);
+	}
+	.settings-scrim {
+		position: fixed;
+		inset: 0;
+		z-index: 45;
+		background: rgb(0 0 0 / 0.5);
+	}
+	.settings-panel {
+		position: fixed;
+		z-index: 50;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		display: flex;
+		flex-direction: column;
+		max-height: 85dvh;
+		padding: 0.75rem max(1.25rem, env(safe-area-inset-right))
+			max(1.25rem, env(safe-area-inset-bottom))
+			max(1.25rem, env(safe-area-inset-left));
+		background: var(--surface);
+		color: var(--ink);
+		border: 1px solid var(--line-strong);
+		border-bottom: 0;
+		border-radius: 24px 24px 0 0;
+		box-shadow: var(--shadow-2);
+	}
+	.settings-panel::before {
+		content: "";
+		display: block;
+		width: 2.5rem;
+		height: 0.25rem;
+		margin: 0 auto 0.75rem;
+		border-radius: 999px;
+		background: var(--line-strong);
+	}
+	/* Solo el cuerpo hace scroll: el tooltip del boton Cerrar no queda recortado. */
+	.settings-body {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		/* aire para que el anillo de foco no se recorte */
+		margin: -0.25rem;
+		padding: 0.25rem;
+	}
+	.settings-opt {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		width: 100%;
+		min-height: 2.75rem;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 12px;
+		background: var(--raised);
+		color: var(--ink);
+		font-size: 0.9375rem;
+		font-weight: 600;
+		text-align: left;
+		cursor: pointer;
+		touch-action: manipulation;
+	}
+	.settings-opt[aria-pressed="true"] {
+		background: var(--ink);
+		color: var(--paper);
+		border-color: var(--ink);
+	}
+	@media (min-width: 640px) {
+		.settings-scrim {
+			background: transparent;
+		}
+		.settings-panel {
+			left: auto;
+			right: max(1rem, env(safe-area-inset-right));
+			bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.25rem);
+			width: 21rem;
+			max-height: min(36rem, calc(100dvh - 7rem));
+			padding: 1.25rem;
+			border-bottom: 1px solid var(--line-strong);
+			border-radius: 20px;
+		}
+		.settings-panel::before {
+			display: none;
+		}
+	}
 }
 
 /* ---- Movimiento: solo transform y opacity; nada si el usuario lo pide ---- */
 @media (prefers-reduced-motion: no-preference) {
+	@keyframes sheet-in {
+		from {
+			opacity: 0;
+			transform: translateY(24px);
+		}
+	}
+	@keyframes pop-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px) scale(0.97);
+		}
+	}
+	@keyframes scrim-in {
+		from {
+			opacity: 0;
+		}
+	}
+	.settings-panel {
+		animation: sheet-in 0.22s ease-out both;
+	}
+	.settings-scrim {
+		animation: scrim-in 0.2s ease-out both;
+	}
+	@media (min-width: 640px) {
+		.settings-panel {
+			transform-origin: bottom right;
+			animation: pop-in 0.16s ease-out both;
+		}
+	}
 	@keyframes rise {
 		from {
 			opacity: 0;

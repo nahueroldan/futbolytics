@@ -28,7 +28,6 @@
 		"label": "Main",
 		"menu": "Open menu",
 		"close": "Close menu",
-		"switchTo": "Cambiar a Español",
 		"skip": "Skip to content",
 		"home": "Home",
 		"tables": "Tables",
@@ -77,8 +76,6 @@
 		}
 	},
 	"Home": {
-		"title": "How is the race going?",
-		"lead": "{phase} of the {season} season: who leads each zone, who tops the year and what is at stake now.",
 		"emptyTitle": "No data to show yet",
 		"emptyBody": "We could not read the database, or it has no matches loaded yet. Try again in a while.",
 		"kpiHeading": "Leaders",
@@ -252,8 +249,7 @@
 	"Theme": {
 		"system": "System",
 		"light": "Light",
-		"dark": "Dark",
-		"change": "Theme: {current}. Switch to {next}"
+		"dark": "Dark"
 	},
 	"Bracket": {
 		"title": "Bracket",
@@ -331,5 +327,22 @@
 		"time": "",
 		"featured": "Upcoming matches",
 		"viewDay": "View the day"
+	},
+	"Settings": {
+		"open": "Open settings",
+		"close": "Close settings",
+		"title": "Settings",
+		"theme": "Theme",
+		"language": "Language",
+		"country": "Country",
+		"competition": "Competition",
+		"themeChanged": "Theme: {theme}",
+		"languageChanged": "Language: {language}",
+		"countryChanged": "Country: {country}",
+		"competitionChanged": "Competition: {competition}",
+		"opened": "Settings opened",
+		"closed": "Settings closed",
+		"countryList": "Countries",
+		"competitionList": "Competitions"
 	}
 }

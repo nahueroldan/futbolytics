@@ -28,7 +28,6 @@
 		"label": "Principal",
 		"menu": "Abrir menú",
 		"close": "Cerrar menú",
-		"switchTo": "Cambiar a English",
 		"skip": "Saltar al contenido",
 		"home": "Inicio",
 		"tables": "Tablas",
@@ -77,8 +76,6 @@
 		}
 	},
 	"Home": {
-		"title": "¿Cómo está la pelea?",
-		"lead": "{phase} de la temporada {season}: quién manda en cada zona, quién lidera el año y qué se juega ahora.",
 		"emptyTitle": "Todavía no hay datos para mostrar",
 		"emptyBody": "No pudimos leer la base de datos o aún no tiene partidos cargados. Probá de nuevo en un rato.",
 		"kpiHeading": "Líderes",
@@ -252,8 +249,7 @@
 	"Theme": {
 		"system": "Sistema",
 		"light": "Claro",
-		"dark": "Oscuro",
-		"change": "Tema: {current}. Cambiar a {next}"
+		"dark": "Oscuro"
 	},
 	"Bracket": {
 		"title": "Llaves",
@@ -331,5 +327,22 @@
 		"time": "hs",
 		"featured": "Próximos partidos",
 		"viewDay": "Ver el día"
+	},
+	"Settings": {
+		"open": "Abrir ajustes",
+		"close": "Cerrar ajustes",
+		"title": "Ajustes",
+		"theme": "Tema",
+		"language": "Idioma",
+		"country": "País",
+		"competition": "Competencia",
+		"themeChanged": "Tema: {theme}",
+		"languageChanged": "Idioma: {language}",
+		"countryChanged": "País: {country}",
+		"competitionChanged": "Competencia: {competition}",
+		"opened": "Ajustes abiertos",
+		"closed": "Ajustes cerrados",
+		"countryList": "Países",
+		"competitionList": "Competencias"
 	}
 }
