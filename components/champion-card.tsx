@@ -2,10 +2,7 @@ import { Star, Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Margin } from "@/lib/analytics/champion";
 import type { TeamRef } from "@/lib/data/types";
-import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
-import { cardPaint } from "@/lib/ui/card-paint";
-import { CrestLink } from "./crest-link";
-import { PlayWhenVisible } from "./play-when-visible";
+import { SummaryCard } from "./summary-card";
 
 /**
  * Confeti minimo y fijo (10 piezas en los bordes (4 solo desde 640 px), sin azar: el HTML estatico no
@@ -49,14 +46,9 @@ function Confetti() {
 }
 
 /**
- * Tarjeta compacta de ancho completo: campeon de liga (art. 24.2, trofeo y
- * confeti minimo) o, sin campeon, lider de la tabla anual (estrella, sin
- * confeti). Fondo en diagonal con los colores del escudo: el extremo del texto
- * se oscurece o aclara hasta AA (`cardPaint`), sin placa ni recuadro; el
- * extremo del escudo queda con el color vivo. A la derecha, el escudo HD con
- * resplandor (opacity) y flotacion leve (transform). Pausa fuera de pantalla
- * con una IntersectionObserver y queda estatica con prefers-reduced-motion. El
- * nombre va como texto para lectores y en el tooltip del escudo.
+ * Campeon de liga (art. 24.2, trofeo y confeti minimo) o, sin campeon, lider de
+ * la tabla anual (estrella, sin confeti). Usa el sistema de diseno del versus
+ * (`SummaryCard`): ancho completo, zona de color con el escudo y franja neutra.
  */
 export function ChampionCard({
 	champion,
@@ -74,76 +66,28 @@ export function ChampionCard({
 	margin: Margin | null;
 }) {
 	const t = useTranslations("Home");
-	const crest = getCrestSrc(team.slug);
-	const paint = cardPaint(crest ? getTeamColors(team.slug).colors : null);
-	const Icon = champion ? Trophy : Star;
-	const titleId = champion ? "champion-title" : "annual-title";
 	return (
-		<section
-			aria-labelledby={titleId}
-			className="ccard"
-			data-edge={paint.edge}
-			data-champion={champion ? "true" : undefined}
-			style={
-				{
-					background: paint.background,
-					"--cc-fg": paint.color,
-					"--cc-halo": paint.halo,
-				} as React.CSSProperties
-			}
-		>
-			{champion ? <Confetti /> : null}
-			<div className="ccard-body">
-				<span aria-hidden="true" className="ccard-badge">
-					<Icon className={champion ? "size-5" : "size-5 fill-current"} />
-				</span>
-				<div className="ccard-text">
-					<h3 id={titleId} className="ccard-label">
-						{label}
-					</h3>
-					<span className="sr-only">{team.name}</span>
-					<p className="ccard-pts">
-						<span className="ccard-num num">{points}</span>
-						<span className="ccard-unit">
-							{t("championPoints", { n: points })}
-						</span>
-					</p>
-					<p className="ccard-sub">
-						{t("championIn", { n: played })}
-						{margin && margin.diff > 0 ? (
-							<>
-								<span aria-hidden="true" className="ccard-dot">
-									·
-								</span>
-								{t("championAhead", {
-									n: margin.diff,
-									team: margin.rival.name,
-								})}
-							</>
-						) : null}
-					</p>
-				</div>
-			</div>
-			<CrestLink
-				href={`/equipos/${team.slug}`}
-				name={team.name}
-				className="ccard-crest-link"
-			>
-				<span aria-hidden="true" className="ccard-crest">
-					{crest ? (
-						// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
-						<img
-							src={getCrestHdSrc(team.slug) ?? crest}
-							alt=""
-							width={150}
-							height={150}
-							decoding="async"
-							className="ccard-img"
-						/>
+		<SummaryCard
+			label={label}
+			titleId={champion ? "champion-title" : "annual-title"}
+			icon={champion ? Trophy : Star}
+			iconFilled={!champion}
+			team={team}
+			points={points}
+			unit={t("championPoints", { n: points })}
+			champion={champion}
+			confetti={champion ? <Confetti /> : null}
+			detail={
+				<>
+					{t("championIn", { n: played })}
+					{margin && margin.diff > 0 ? (
+						<>
+							<span aria-hidden="true"> · </span>
+							{t("championAhead", { n: margin.diff, team: margin.rival.name })}
+						</>
 					) : null}
-				</span>
-			</CrestLink>
-			{champion ? <PlayWhenVisible /> : null}
-		</section>
+				</>
+			}
+		/>
 	);
 }
