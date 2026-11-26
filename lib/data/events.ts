@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import { query } from "./query";
 import type { MatchEvent, MatchEventsByFixture } from "./types";
 
 interface Raw {

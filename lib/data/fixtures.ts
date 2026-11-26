@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { query } from "@/lib/db";
+import { query } from "./query";
 import { getSeasonContext } from "./season";
 import type { Match, PhaseKind } from "./types";
 

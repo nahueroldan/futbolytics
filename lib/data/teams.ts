@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { query } from "@/lib/db";
+import { query } from "./query";
 import type { TeamRef } from "./types";
 
 /** Los 30 equipos, por nombre. */

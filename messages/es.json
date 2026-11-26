@@ -39,7 +39,7 @@
 		"homeLink": "Futbolytics Argentina, ir al inicio"
 	},
 	"Footer": {
-		"dataAsOf": "Datos al",
+		"dataAsOf": "Última sincronización de datos:",
 		"tzNote": "(hora de Argentina)"
 	},
 	"Common": {
