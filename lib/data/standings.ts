@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { Outcome } from "@/lib/analytics/matches";
-import { query } from "@/lib/db";
 import type { Tournament } from "@/lib/tournaments";
+import { query } from "./query";
 import { getSeasonContext } from "./season";
 import type { StandingRow } from "./types";
 

@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { ZonePhaseProgress } from "@/lib/analytics/champion";
 import { qualifiersPerZone } from "@/lib/analytics/matches";
-import { query } from "@/lib/db";
+import { query } from "./query";
 import type { Phase, PhaseKind, Season, SeasonContext } from "./types";
 
 const LEAGUE_SLUG = "liga-profesional";

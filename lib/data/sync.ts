@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { query } from "@/lib/db";
+import { query } from "./query";
 
 /** Fin de la ultima sincronizacion exitosa (ISO), o null si no hay. */
 export const getLastSuccessfulSync = cache(async (): Promise<string | null> => {
