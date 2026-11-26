@@ -176,7 +176,8 @@
 			"finished": "Finished"
 		},
 		"filterEmpty": "No matches for this filter.",
-		"groupCount": "{n, plural, one {# match} other {# matches}}"
+		"groupCount": "{n, plural, one {# match} other {# matches}}",
+		"goToDay": "Go"
 	},
 	"Phase": {
 		"apertura": "Apertura, zone stage",

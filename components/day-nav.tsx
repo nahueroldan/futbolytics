@@ -2,6 +2,7 @@
 
 import { CalendarCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { argentinaDayKey, resolveToday } from "@/lib/fixture/days";
 import {
 	formatDayKeyLong,
@@ -29,6 +30,9 @@ export function DayNav({
 	const t = useTranslations("Fixture");
 	const locale = useLocale();
 	const router = useRouter();
+	// El selector no navega al cambiar (con teclado cada flecha dispararia un cambio): se confirma con "Ir".
+	const [picked, setPicked] = useState(current);
+	useEffect(() => setPicked(current), [current]);
 
 	const months: { label: string; days: string[] }[] = [];
 	for (const d of days) {
@@ -70,24 +74,38 @@ export function DayNav({
 				) : (
 					<IconButton icon={ChevronRight} label={t("nextDay")} disabled />
 				)}
-				<label className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-auto">
-					<span className="sr-only">{t("pickDay")}</span>
-					<select
-						value={current}
-						onChange={(e) => router.push(`/fixture/dia/${e.target.value}`)}
-						className="min-h-11 w-full min-w-0 rounded-xl border border-line-strong bg-raised px-3 text-sm font-semibold sm:w-auto sm:min-w-56"
+				<form
+					className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-auto"
+					onSubmit={(e) => {
+						e.preventDefault();
+						if (picked !== current) router.push(`/fixture/dia/${picked}`);
+					}}
+				>
+					<label className="flex min-w-0 flex-1 items-center">
+						<span className="sr-only">{t("pickDay")}</span>
+						<select
+							value={picked}
+							onChange={(e) => setPicked(e.target.value)}
+							className="min-h-11 w-full min-w-0 rounded-xl border border-line-strong bg-raised px-3 text-sm font-semibold sm:w-auto sm:min-w-56"
+						>
+							{months.map((m) => (
+								<optgroup key={m.label} label={m.label}>
+									{m.days.map((d) => (
+										<option key={d} value={d}>
+											{formatDayKeyShort(d, locale)}
+										</option>
+									))}
+								</optgroup>
+							))}
+						</select>
+					</label>
+					<button
+						type="submit"
+						className="min-h-11 shrink-0 rounded-xl border border-line-strong bg-raised px-4 text-sm font-semibold hover:border-accent"
 					>
-						{months.map((m) => (
-							<optgroup key={m.label} label={m.label}>
-								{m.days.map((d) => (
-									<option key={d} value={d}>
-										{formatDayKeyShort(d, locale)}
-									</option>
-								))}
-							</optgroup>
-						))}
-					</select>
-				</label>
+						{t("goToDay")}
+					</button>
+				</form>
 			</div>
 		</nav>
 	);

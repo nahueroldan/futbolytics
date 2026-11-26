@@ -1,11 +1,9 @@
 "use client";
 
 import {
-	cloneElement,
 	type ReactElement,
 	useCallback,
 	useEffect,
-	useId,
 	useLayoutEffect,
 	useRef,
 	useState,
@@ -17,13 +15,12 @@ import {
 	tooltipShift,
 } from "@/lib/ui/tooltip";
 
-type TriggerProps = { "aria-describedby"?: string };
-
 /**
  * Tooltip sin dependencias. Aparece con hover y con foco de teclado (en tactil,
  * con el foco del tap, y se cierra solo), se cierra con Escape, no se sale del
- * viewport y solo anima opacity/transform. El hijo unico recibe
- * `aria-describedby`; el texto vive en un `role="tooltip"`.
+ * viewport y solo anima opacity/transform. Es ayuda visual: el hijo ya tiene su
+ * nombre accesible (aria-label), asi que el cartel va `aria-hidden` y no se
+ * vincula con aria-describedby (el lector repetiria el mismo texto).
  */
 export function Tooltip({
 	label,
@@ -32,9 +29,8 @@ export function Tooltip({
 }: {
 	label: string;
 	side?: TooltipSide;
-	children: ReactElement<TriggerProps>;
+	children: ReactElement;
 }) {
-	const id = useId();
 	const wrapRef = useRef<HTMLSpanElement>(null);
 	const tipRef = useRef<HTMLSpanElement>(null);
 	const touchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -118,11 +114,10 @@ export function Tooltip({
 				if (e.key === "Escape") close();
 			}}
 		>
-			{cloneElement(children, { "aria-describedby": id })}
+			{children}
 			<span
 				ref={tipRef}
-				id={id}
-				role="tooltip"
+				aria-hidden="true"
 				className="tip"
 				data-side={actualSide}
 				data-open={open}
