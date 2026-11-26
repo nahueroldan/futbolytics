@@ -176,7 +176,8 @@
 			"finished": "Finalizados"
 		},
 		"filterEmpty": "No hay partidos con este filtro.",
-		"groupCount": "{n, plural, one {# partido} other {# partidos}}"
+		"groupCount": "{n, plural, one {# partido} other {# partidos}}",
+		"goToDay": "Ir"
 	},
 	"Phase": {
 		"apertura": "Apertura, fase de zonas",

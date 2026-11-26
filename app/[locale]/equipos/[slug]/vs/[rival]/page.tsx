@@ -57,8 +57,8 @@ export default async function HeadToHeadPage({ params }: Props) {
 			<PageHeader
 				title={
 					<span className="block">
-						<span className="block">{a.name}</span>
-						<span className="block text-3xl text-muted sm:text-4xl">vs</span>
+						<span className="block">{a.name}</span>{" "}
+						<span className="block text-3xl text-muted sm:text-4xl">vs</span>{" "}
 						<span className="block">{b.name}</span>
 					</span>
 				}
