@@ -471,3 +471,144 @@ export async function applySnapshot(
 	}
 	return result;
 }
+
+export interface MatchEventsResult {
+	/** Partidos cuyo conjunto de eventos se reemplazo. */
+	fixtures: number;
+	/** Eventos escritos en total. */
+	events: number;
+	/** Eventos omitidos por equipo sin mapping. */
+	skipped: number;
+}
+
+/**
+ * Reemplaza los goles y tarjetas de cada partido finished/live que la fuente
+ * informa con `events` (incluido `[]`). Un partido sin `events` (el payload no
+ * trajo `details`) NO se toca: nunca se borra detalle porque la fuente no lo
+ * envie. Idempotente: el conjunto de un partido se borra y se vuelve a escribir
+ * dentro de la misma transaccion que el snapshot, asi que aplicar dos veces el
+ * mismo payload deja lo mismo y un evento corregido por la fuente se corrige.
+ *
+ * Funciona con cualquier politica (tambien `verify-only`): el detalle no entra
+ * en conflicto con la fuente que escribe el resultado. El partido se ubica por
+ * el mapping de la fuente o, si no hay, por (fase, local, visitante) en cualquier
+ * orientacion.
+ */
+export async function applyMatchEvents(
+	client: PoolClient,
+	snapshot: SourceSnapshot,
+	opts: Pick<WriteOptions, "seasonYear" | "leagueSlug">,
+): Promise<MatchEventsResult> {
+	const result: MatchEventsResult = { fixtures: 0, events: 0, skipped: 0 };
+	const withEvents = snapshot.fixtures.filter(
+		(f) => f.events != null && (f.status === "finished" || f.status === "live"),
+	);
+	if (withEvents.length === 0) return result;
+	const source = snapshot.source;
+
+	const teams = new Map<string, string>(
+		(
+			await client.query(
+				`SELECT external_id, internal_id FROM source_mappings WHERE source = $1 AND entity_type = 'team'`,
+				[source],
+			)
+		).rows.map((r) => [r.external_id as string, r.internal_id as string]),
+	);
+	const byExt = new Map<string, string>(
+		(
+			await client.query(
+				`SELECT external_id, internal_id FROM source_mappings WHERE source = $1 AND entity_type = 'fixture'`,
+				[source],
+			)
+		).rows.map((r) => [r.external_id as string, r.internal_id as string]),
+	);
+	const rows = (
+		await client.query(
+			`SELECT f.id, f.phase_id, p.slug AS phase_slug, f.home_team_id, f.away_team_id, f.status
+			   FROM fixtures f
+			   JOIN season_phases p ON p.id = f.phase_id
+			   JOIN seasons s ON s.id = f.season_id
+			   JOIN leagues l ON l.id = s.league_id
+			  WHERE l.slug = $1 AND s.year_start = $2`,
+			[opts.leagueSlug ?? "liga-profesional", opts.seasonYear],
+		)
+	).rows as Array<{
+		id: string;
+		phase_slug: string;
+		home_team_id: string;
+		away_team_id: string;
+		status: string;
+	}>;
+	const byId = new Map(rows.map((r) => [r.id, r]));
+	const byIdentity = new Map(
+		rows.map((r) => [`${r.phase_slug}|${r.home_team_id}|${r.away_team_id}`, r]),
+	);
+
+	const ids: string[] = [];
+	const cols = {
+		fixture: [] as string[],
+		team: [] as string[],
+		type: [] as string[],
+		minute: [] as number[],
+		extra: [] as Array<number | null>,
+		name: [] as Array<string | null>,
+		jersey: [] as Array<number | null>,
+		ext: [] as string[],
+		seq: [] as number[],
+	};
+	for (const f of withEvents) {
+		const home = teams.get(f.homeTeamExtId);
+		const away = teams.get(f.awayTeamExtId);
+		if (!home || !away || !f.phaseHint) continue;
+		const mappedId = byExt.get(f.externalId);
+		const cur =
+			(mappedId ? byId.get(mappedId) : undefined) ??
+			byIdentity.get(`${f.phaseHint}|${home}|${away}`) ??
+			byIdentity.get(`${f.phaseHint}|${away}|${home}`);
+		// Solo partidos ya jugados o en juego en la base.
+		if (!cur || (cur.status !== "finished" && cur.status !== "live")) continue;
+		ids.push(cur.id);
+		for (const e of f.events ?? []) {
+			const team = teams.get(e.teamExtId);
+			if (!team) {
+				result.skipped++;
+				continue;
+			}
+			cols.fixture.push(cur.id);
+			cols.team.push(team);
+			cols.type.push(e.type);
+			cols.minute.push(e.minute);
+			cols.extra.push(e.minuteExtra);
+			cols.name.push(e.playerName);
+			cols.jersey.push(e.jersey);
+			cols.ext.push(e.externalId);
+			cols.seq.push(e.seq);
+		}
+	}
+	if (ids.length === 0) return result;
+
+	await client.query(
+		`DELETE FROM match_events WHERE fixture_id = ANY($1::uuid[])`,
+		[ids],
+	);
+	if (cols.fixture.length) {
+		await client.query(
+			`INSERT INTO match_events (fixture_id, team_id, type, minute, minute_extra, player_name, jersey, external_id, seq)
+			 SELECT * FROM unnest($1::uuid[], $2::uuid[], $3::text[], $4::int[], $5::int[], $6::text[], $7::int[], $8::text[], $9::int[])`,
+			[
+				cols.fixture,
+				cols.team,
+				cols.type,
+				cols.minute,
+				cols.extra,
+				cols.name,
+				cols.jersey,
+				cols.ext,
+				cols.seq,
+			],
+		);
+	}
+	result.fixtures = ids.length;
+	result.events = cols.fixture.length;
+	return result;
+}

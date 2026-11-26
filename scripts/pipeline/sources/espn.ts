@@ -1,15 +1,20 @@
 import {
+	type EspnDetail,
 	type EspnScoreboard,
 	type EspnStandings,
+	espnDetailSchema,
 	espnScoreboardSchema,
 	espnStandingsSchema,
 	findUnknownKeys,
 	KNOWN_KEYS,
 } from "./espn.schema";
 import {
+	type MatchEventType,
 	type NormalizedFixture,
+	type NormalizedMatchEvent,
 	type NormalizedStanding,
 	normalizedFixtureSchema,
+	normalizedMatchEventSchema,
 	normalizedStandingSchema,
 	type SnapshotContext,
 	type SourceAdapter,
@@ -61,6 +66,100 @@ function mapStatus(
 
 function parseScore(raw: string): number | null {
 	return /^\d+$/.test(raw) ? Number.parseInt(raw, 10) : null;
+}
+
+/** Tipo interno de una jugada clave, o null si no es gol ni tarjeta del partido. */
+function eventType(d: EspnDetail): MatchEventType | null {
+	// La tanda de penales (shootout) no es parte del marcador ni del minutaje.
+	if (d.shootout) return null;
+	if (d.scoringPlay) {
+		if (d.ownGoal) return "own_goal";
+		return d.penaltyKick ? "penalty_goal" : "goal";
+	}
+	if (d.redCard) return "red_card";
+	if (d.yellowCard) return "yellow_card";
+	return null;
+}
+
+/** "45'" -> 45; "90'+2'" -> 90 + 2 de adicional; null si no se entiende. */
+export function parseClock(
+	display: string | undefined,
+	value: number | undefined,
+): { minute: number; minuteExtra: number | null } | null {
+	const m = /^(\d+)'?(?:\s*\+\s*(\d+)'?)?$/.exec((display ?? "").trim());
+	if (m)
+		return {
+			minute: Number.parseInt(m[1], 10),
+			minuteExtra: m[2] ? Number.parseInt(m[2], 10) : null,
+		};
+	if (typeof value === "number" && value >= 0)
+		return { minute: Math.floor(value / 60), minuteExtra: null };
+	return null;
+}
+
+/**
+ * Goles y tarjetas de un partido a partir de `details[]`. Devuelve `null` si el
+ * payload no trae `details` (no se debe tocar lo guardado). Orden cronologico;
+ * las jugadas que no se entienden se omiten con warning.
+ */
+export function normalizeMatchEvents(
+	eventId: string,
+	details: unknown[] | undefined,
+	warnings: string[],
+): NormalizedMatchEvent[] | null {
+	if (!details) return null;
+	const parsed: Array<{
+		type: MatchEventType;
+		teamExtId: string;
+		minute: number;
+		minuteExtra: number | null;
+		playerName: string | null;
+		jersey: number | null;
+		order: number;
+	}> = [];
+	details.forEach((raw, order) => {
+		const d = espnDetailSchema.safeParse(raw);
+		if (!d.success) {
+			warnings.push(
+				`espn: jugada ${order} del evento ${eventId} no valida, omitida`,
+			);
+			return;
+		}
+		const type = eventType(d.data);
+		if (!type) return;
+		const clock = parseClock(d.data.clock?.displayValue, d.data.clock?.value);
+		if (!clock) {
+			warnings.push(
+				`espn: jugada ${order} del evento ${eventId} sin minuto, omitida`,
+			);
+			return;
+		}
+		const athlete = d.data.athletesInvolved?.[0];
+		const jersey = /^\d{1,3}$/.test(athlete?.jersey ?? "")
+			? Number.parseInt(athlete?.jersey as string, 10)
+			: null;
+		parsed.push({
+			type,
+			teamExtId: d.data.team.id,
+			...clock,
+			playerName: athlete?.displayName?.trim() || null,
+			jersey,
+			order,
+		});
+	});
+	parsed.sort(
+		(a, b) =>
+			a.minute - b.minute ||
+			(a.minuteExtra ?? 0) - (b.minuteExtra ?? 0) ||
+			a.order - b.order,
+	);
+	return parsed.map(({ order: _order, ...e }, seq) =>
+		normalizedMatchEventSchema.parse({
+			...e,
+			seq,
+			externalId: `${eventId}:${seq}`,
+		}),
+	);
 }
 
 export function normalizeScoreboard(
@@ -117,6 +216,10 @@ export function normalizeScoreboard(
 			status,
 			homeScore: hasScore ? parseScore(home.score) : null,
 			awayScore: hasScore ? parseScore(away.score) : null,
+			events:
+				status === "finished" || status === "live"
+					? normalizeMatchEvents(ev.id, comp.details, warnings)
+					: null,
 			_stage: phase?.stage ?? null,
 		});
 	}

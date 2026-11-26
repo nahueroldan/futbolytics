@@ -29,8 +29,45 @@ const competitionSchema = z
 			.passthrough(),
 		group: z.object({ name: z.string() }).passthrough().nullish(),
 		competitors: z.array(competitorSchema).length(2),
+		/**
+		 * Jugadas clave (goles y tarjetas). Se valida cada una por separado en
+		 * `normalizeMatchEvents`: una jugada rara no debe invalidar el scoreboard.
+		 */
+		details: z.array(z.unknown()).optional(),
 	})
 	.passthrough();
+
+/** Jugada clave de `competitions[0].details[]` (verificado sobre el scoreboard real). */
+export const espnDetailSchema = z
+	.object({
+		type: z.object({ id: z.string(), text: z.string() }).passthrough(),
+		clock: z
+			.object({
+				value: z.number().optional(),
+				displayValue: z.string().optional(),
+			})
+			.passthrough()
+			.optional(),
+		team: z.object({ id: z.string() }).passthrough(),
+		scoringPlay: z.boolean().optional(),
+		yellowCard: z.boolean().optional(),
+		redCard: z.boolean().optional(),
+		penaltyKick: z.boolean().optional(),
+		ownGoal: z.boolean().optional(),
+		shootout: z.boolean().optional(),
+		athletesInvolved: z
+			.array(
+				z
+					.object({
+						displayName: z.string().optional(),
+						jersey: z.string().optional(),
+					})
+					.passthrough(),
+			)
+			.optional(),
+	})
+	.passthrough();
+export type EspnDetail = z.infer<typeof espnDetailSchema>;
 
 const eventSchema = z
 	.object({
