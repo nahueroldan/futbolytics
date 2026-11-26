@@ -9,6 +9,8 @@ import {
 } from "next-intl/server";
 import type { ReactNode } from "react";
 import "@/app/globals.css";
+import { CompetitionProvider } from "@/components/competition-provider";
+import { SettingsMenu } from "@/components/settings-menu";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/lib/i18n";
@@ -117,20 +119,23 @@ export default async function LocaleLayout({ children, params }: Props) {
 			</head>
 			<body className="antialiased">
 				<NextIntlClientProvider messages={messages}>
-					<a
-						href="#contenido"
-						className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
-					>
-						{t("skip")}
-					</a>
-					<SiteHeader />
-					<main
-						id="contenido"
-						className="page-enter mx-auto max-w-6xl pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-8 sm:py-12"
-					>
-						{children}
-					</main>
-					<SiteFooter />
+					<CompetitionProvider>
+						<a
+							href="#contenido"
+							className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
+						>
+							{t("skip")}
+						</a>
+						<SiteHeader />
+						<main
+							id="contenido"
+							className="page-enter mx-auto max-w-6xl pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-8 sm:py-12"
+						>
+							{children}
+						</main>
+						<SiteFooter />
+						<SettingsMenu />
+					</CompetitionProvider>
 				</NextIntlClientProvider>
 			</body>
 		</html>

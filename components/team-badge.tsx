@@ -3,13 +3,13 @@ import { getCrestSrc } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
-	sm: "size-6 text-[0.5rem]",
-	md: "size-8 text-[0.625rem]",
-	lg: "size-20 text-xl",
+	sm: "size-8 text-[0.625rem]",
+	md: "size-11 text-xs",
+	lg: "size-26 text-3xl",
 } as const;
 
-/** Lado en px de cada tamano (size-6/8/20): width/height fijos evitan layout shift. */
-const PIXELS = { sm: 24, md: 32, lg: 80 } as const;
+/** Lado en px de cada tamano (size-8/11/26): width/height fijos evitan layout shift. */
+const PIXELS = { sm: 32, md: 44, lg: 104 } as const;
 
 /**
  * Escudo del equipo. Si tenemos el archivo en public/crests/<slug>.webp lo

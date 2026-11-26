@@ -26,5 +26,24 @@ export function nextTheme(theme: ThemeChoice): ThemeChoice {
 	return THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
 }
 
+export function applyTheme(theme: ThemeChoice) {
+	const root = document.documentElement;
+	if (theme === "system") root.removeAttribute("data-theme");
+	else root.setAttribute("data-theme", theme);
+}
+
+/** Cambia el tema con un crossfade del navegador (View Transitions) si hay y no hay reduced-motion. */
+export function applyThemeAnimated(theme: ThemeChoice) {
+	const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const doc = document as Document & {
+		startViewTransition?: (cb: () => void) => unknown;
+	};
+	if (!reduce && doc.startViewTransition) {
+		doc.startViewTransition(() => applyTheme(theme));
+	} else {
+		applyTheme(theme);
+	}
+}
+
 /** Script inline para el <head>: aplica data-theme antes de pintar. */
 export const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;

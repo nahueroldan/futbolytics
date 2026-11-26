@@ -247,6 +247,37 @@ export const PAIRS: Pair[] = [
 		fg: c("accent"),
 		bg: c("surface"),
 	},
+	// --- Menu flotante de ajustes ---
+	{
+		name: "ajustes: icono del boton flotante pitch-deep / gold",
+		min: 4.5,
+		fg: c("pitch-deep"),
+		bg: c("gold"),
+	},
+	{
+		name: "ajustes: opcion elegida paper / ink",
+		min: 4.5,
+		fg: c("paper"),
+		bg: c("ink"),
+	},
+	{
+		name: "ajustes: texto ink / raised (opciones)",
+		min: 4.5,
+		fg: c("ink"),
+		bg: c("raised"),
+	},
+	{
+		name: "ajustes: borde del boton flotante ink / paper (3:1)",
+		min: 3,
+		fg: c("ink"),
+		bg: c("paper"),
+	},
+	{
+		name: "ajustes: borde de opciones line-strong / surface (3:1)",
+		min: 3,
+		fg: c("line-strong"),
+		bg: c("surface"),
+	},
 	// --- Rediseño: capas, barra de marca, hero, tablas y controles ---
 	{
 		name: "barra de marca: chalk / pitch-deep",

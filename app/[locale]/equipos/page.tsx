@@ -51,7 +51,7 @@ export default async function TeamsPage({ params }: Props) {
 							<li key={team.id} className="card lift flex items-center pr-2">
 								<Link
 									href={`/equipos/${team.slug}`}
-									className="flex min-h-20 min-w-0 flex-1 items-center gap-4 px-4 py-3 no-underline"
+									className="flex min-h-20 min-w-0 flex-1 items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4 no-underline"
 								>
 									<TeamBadge
 										slug={team.slug}
@@ -60,7 +60,7 @@ export default async function TeamsPage({ params }: Props) {
 										size="md"
 									/>
 									<span className="min-w-0 flex-1">
-										<span className="block truncate font-bold">
+										<span className="line-clamp-2 break-words font-bold leading-tight">
 											{team.name}
 										</span>
 										<span className="block text-sm text-muted">

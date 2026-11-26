@@ -1,0 +1,10 @@
+{
+	"_comment": "Logo de cada competencia. Fuente: sitio oficial de la Liga Profesional (cabecera de https://www.ligaprofesional.ar/, emblema LPF sin texto). Es marca de la liga: se usa solo para identificar la competencia en un sitio no comercial.",
+	"competitions": {
+		"ar-liga-profesional": {
+			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2026/01/Logo-solo-2026-derecha.png",
+			"source": "ligaprofesional.ar",
+			"page": "https://www.ligaprofesional.ar/"
+		}
+	}
+}
