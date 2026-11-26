@@ -372,5 +372,11 @@
 			"yellow_card": "Yellow card",
 			"red_card": "Red card"
 		}
+	},
+	"NotFound": {
+		"title": "We couldn't find that page",
+		"body": "The link may be mistyped or the section no longer exists. Go back home or check the tables.",
+		"home": "Go to home",
+		"tables": "See tables"
 	}
 }
