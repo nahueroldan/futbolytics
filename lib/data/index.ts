@@ -1,3 +1,4 @@
+export * from "./events";
 export * from "./fixtures";
 export * from "./season";
 export * from "./standings";
