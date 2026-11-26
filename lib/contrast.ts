@@ -449,6 +449,36 @@ export const PAIRS: Pair[] = [
 		fg: c("muted"),
 		bg: mixed("fav-bg", 60, "surface"),
 	},
+	{
+		name: "tarjetas: tooltip del escudo paper / ink",
+		min: 4.5,
+		fg: c("paper"),
+		bg: c("ink"),
+	},
+	{
+		name: "tarjetas: icono trofeo/estrella #1a1200 / dorado (3:1)",
+		min: 3,
+		fg: () => parseHex("#1a1200"),
+		bg: () => parseHex("#f6b93b"),
+	},
+	{
+		name: "tarjetas: etiqueta de fase #1a1200 / dorado",
+		min: 4.5,
+		fg: () => parseHex("#1a1200"),
+		bg: () => parseHex("#f6b93b"),
+	},
+	{
+		name: "tarjetas: chip central blanco / rgb(6 20 13 / .82) sobre blanco",
+		min: 4.5,
+		fg: () => parseHex("#ffffff"),
+		bg: () => mix([6, 20, 13], 82, [255, 255, 255]),
+	},
+	{
+		name: "tarjetas: borde del icono rgb(6 20 13 / .85) / dorado (3:1)",
+		min: 3,
+		fg: () => mix([6, 20, 13], 85, parseHex("#f6b93b")),
+		bg: () => parseHex("#f6b93b"),
+	},
 ];
 
 export interface PairResult {

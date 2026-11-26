@@ -1,4 +1,5 @@
 import { contrastRatio, mix, parseHex, type Rgb } from "@/lib/contrast";
+import { rgbToHex } from "@/lib/teams/color-utils";
 
 /** Texto sobre cada mitad: claro u oscuro segun el color o gradiente del escudo. */
 export const LIGHT_TEXT = "#ffffff";
@@ -91,4 +92,40 @@ export function halfStyle(
 		plate: `rgb(${PLATE_RGB.join(" ")} / ${PLATE_ALPHA})`,
 		minContrast: worstContrast(light, plated),
 	};
+}
+
+/**
+ * Colores de la tarjeta de lider: mismo gradiente que las mitades del versus.
+ * Con un solo color se deriva un degradado sutil (un poco mas claro arriba, un
+ * poco mas oscuro abajo) para que no quede plano; con 2 o 3 se usan tal cual.
+ * Sin colores: fondo neutro. El texto se elige con `halfStyle` sobre el
+ * degradado ya derivado, asi el AA se calcula sobre lo que realmente se pinta.
+ */
+export function leaderStops(
+	colors: readonly string[] | null | undefined,
+): string[] {
+	const list = normalizeColors(colors);
+	if (list.length > 1) return list;
+	const base = parseHex(list[0]);
+	return [
+		rgbToHex(mix([255, 255, 255], 12, base)),
+		list[0],
+		rgbToHex(mix([0, 0, 0], 16, base)),
+	];
+}
+
+export function leaderStyle(
+	colors: readonly string[] | null | undefined,
+): HalfStyle {
+	return halfStyle(leaderStops(colors), 160);
+}
+
+/**
+ * Columnas de la grilla de tarjetas: el maximo pedido, salvo 2 o 4 tarjetas
+ * (en 3 columnas dejarian una huerfana o una fila de una sola): usan 2.
+ */
+export function gridColumns(count: number, max: 2 | 3 = 3): 1 | 2 | 3 {
+	if (count <= 1) return 1;
+	if (max === 2 || count === 2 || count === 4) return 2;
+	return 3;
 }

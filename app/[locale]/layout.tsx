@@ -23,6 +23,21 @@ const montserrat = Montserrat({
 	variable: "--font-montserrat",
 });
 
+/**
+ * Solo para el numero grande de las tarjetas de lideres (cursiva semibold):
+ * un unico peso (600) en italica, sin preload para no pesar en las paginas que
+ * no la usan. La familia que genera next/font es distinta de la normal, por eso
+ * va en su propia variable.
+ */
+const montserratItalic = Montserrat({
+	subsets: ["latin"],
+	style: "italic",
+	weight: "600",
+	display: "swap",
+	preload: false,
+	variable: "--font-montserrat-italic",
+});
+
 type Props = {
 	children: ReactNode;
 	params: Promise<{ locale: string }>;
@@ -93,7 +108,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 	return (
 		<html
 			lang={locale}
-			className={montserrat.variable}
+			className={`${montserrat.variable} ${montserratItalic.variable}`}
 			suppressHydrationWarning
 		>
 			<head>

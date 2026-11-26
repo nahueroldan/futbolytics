@@ -9,7 +9,7 @@ import {
 } from "@/lib/format";
 import { Link } from "@/lib/i18n";
 import { getCrestSrc, getTeamColors } from "@/lib/teams";
-import { halfStyle } from "@/lib/ui/match-card";
+import { gridColumns, halfStyle } from "@/lib/ui/match-card";
 import { FavoriteMatchMark } from "./favorite-mark";
 
 type Team = Match["home"];
@@ -24,30 +24,25 @@ function Half({ team, side }: { team: Team; side: "home" | "away" }) {
 				className={`mcard-half mcard-half-${side}`}
 				style={{ background: style.background }}
 			/>
-			<span
-				className={`mcard-team mcard-team-${side}`}
-				style={
-					{
-						"--mc-fg": style.color,
-						"--mc-plate": style.plate ?? "transparent",
-					} as React.CSSProperties
-				}
-			>
+			<span className={`mcard-team mcard-team-${side}`}>
 				{crest ? (
 					// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
 					<img
 						src={crest}
 						alt=""
-						width={56}
-						height={56}
+						width={112}
+						height={131}
 						loading="lazy"
 						decoding="async"
-						className="mcard-crest object-contain"
+						className="mcard-crest"
 					/>
 				) : (
 					<span aria-hidden="true" className="mcard-crest" />
 				)}
-				<span className="mcard-name">{team.name}</span>
+				{/* El nombre no se muestra: tooltip al pasar el mouse o con foco; el aria-label del enlace ya lo dice. */}
+				<span aria-hidden="true" className="mcard-tip">
+					{team.name}
+				</span>
 			</span>
 		</>
 	);
@@ -103,7 +98,7 @@ export function MatchCard({ match }: { match: Match }) {
 	);
 }
 
-/** Grilla responsive de tarjetas: 1 columna en movil, 2 desde 640 px, 3 desde 1024 px. */
+/** Grilla responsive de tarjetas: 1 columna en movil, 2 desde 640 px, 3 desde 1024 px (con 2 o 4 tarjetas, 2 columnas: sin huerfanas). */
 export function MatchCardGrid({
 	matches,
 	columns = 3,
@@ -111,9 +106,10 @@ export function MatchCardGrid({
 	matches: Match[];
 	columns?: 2 | 3;
 }) {
+	const cols = gridColumns(matches.length, columns);
 	return (
 		<ul
-			className={`stagger grid grid-cols-1 gap-3 sm:grid-cols-2 ${columns === 3 ? "lg:grid-cols-3" : ""}`}
+			className={`stagger grid grid-cols-1 gap-3 ${cols >= 2 ? "sm:grid-cols-2" : ""} ${cols === 3 ? "lg:grid-cols-3" : ""}`}
 		>
 			{matches.map((m) => (
 				<li key={m.id} className="min-w-0">

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { ZonePhaseProgress } from "@/lib/analytics/champion";
 import { qualifiersPerZone } from "@/lib/analytics/matches";
 import { query } from "@/lib/db";
 import type { Phase, PhaseKind, Season, SeasonContext } from "./types";
@@ -81,5 +82,27 @@ export const getSeasonContext = cache(
 			standingsPhase,
 			qualifiersPerZone: qualifiersPerZone(firstRoundTeams),
 		};
+	},
+);
+
+/**
+ * Avance de las fases de zonas que cuentan para la tabla anual (partidos
+ * totales y finished): con eso se decide si ya hay Campeon de Liga.
+ */
+export const getZonePhaseProgress = cache(
+	async (): Promise<ZonePhaseProgress[]> => {
+		const ctx = await getSeasonContext();
+		if (!ctx) return [];
+		const { data } = await query<ZonePhaseProgress>(
+			`SELECT p.slug, count(f.id)::int AS total,
+			        (count(*) FILTER (WHERE f.status = 'finished'))::int AS finished
+			   FROM season_phases p
+			   JOIN fixtures f ON f.phase_id = p.id
+			  WHERE p.season_id = $1 AND p.kind = 'regular' AND p.counts_for_annual
+			  GROUP BY p.slug
+			  ORDER BY p.slug`,
+			[ctx.season.id],
+		);
+		return data ?? [];
 	},
 );
