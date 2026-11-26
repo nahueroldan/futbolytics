@@ -8,45 +8,9 @@ import {
 	formatTime,
 } from "@/lib/format";
 import { Link } from "@/lib/i18n";
-import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
-import { gridColumns, halfPaint, stripParts } from "@/lib/ui/match-card";
+import { gridColumns, stripParts } from "@/lib/ui/match-card";
 import { FavoriteMatchMark } from "./favorite-mark";
-
-type Team = Match["home"];
-
-function Half({ team, side }: { team: Team; side: "home" | "away" }) {
-	const crest = getCrestSrc(team.slug);
-	const paint = halfPaint(crest ? getTeamColors(team.slug).colors : null);
-	return (
-		<>
-			<span
-				aria-hidden="true"
-				className={`mcard-half mcard-half-${side}`}
-				style={{ background: paint.background }}
-			/>
-			<span className={`mcard-team mcard-team-${side}`} data-edge={paint.edge}>
-				{crest ? (
-					// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
-					<img
-						src={getCrestHdSrc(team.slug) ?? crest}
-						alt=""
-						width={112}
-						height={112}
-						loading="lazy"
-						decoding="async"
-						className="mcard-crest"
-					/>
-				) : (
-					<span aria-hidden="true" className="mcard-crest" />
-				)}
-				{/* El nombre no se muestra: tooltip al pasar el mouse o con foco; el aria-label del enlace ya lo dice. */}
-				<span aria-hidden="true" className="mcard-tip">
-					{team.name}
-				</span>
-			</span>
-		</>
-	);
-}
+import { VersusZone } from "./versus-zone";
 
 /**
  * Tarjeta de un partido PROXIMO. Arriba, dos mitades separadas por una
@@ -81,19 +45,13 @@ export function MatchCard({ match }: { match: Match }) {
 				aria-label={label}
 				className="mcard"
 			>
-				<span className="mcard-zone">
-					<Half team={match.home} side="home" />
-					<Half team={match.away} side="away" />
-					<span aria-hidden="true" className="mcard-cut" />
-					<span aria-hidden="true" className="mcard-vs">
-						VS
-					</span>
+				<VersusZone home={match.home} away={match.away}>
 					<FavoriteMatchMark
 						home={match.home.slug}
 						away={match.away.slug}
 						label={t("favorite")}
 					/>
-				</span>
+				</VersusZone>
 				<span className="mcard-strip">
 					<span className="mcard-when">
 						<span className="mcard-date">{strip.day}</span>

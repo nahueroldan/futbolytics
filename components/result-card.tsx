@@ -1,11 +1,10 @@
 "use client";
 
-import { Check, ChevronDown, CircleDot, Goal, Star, Undo2 } from "lucide-react";
+import { ChevronDown, CircleDot, Goal, Star, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import type { Match, MatchEvent } from "@/lib/data/types";
 import { formatShortDay, formatTime } from "@/lib/format";
-import { Link } from "@/lib/i18n";
 import {
 	detailRows,
 	detailState,
@@ -15,49 +14,7 @@ import {
 import { useFavorite } from "@/lib/use-favorite";
 import { cn } from "@/lib/utils";
 import { IconButton } from "./icon-button";
-import { TeamBadge } from "./team-badge";
-
-type Team = Match["home"];
-
-function TeamBlock({
-	team,
-	side,
-	won,
-}: {
-	team: Team;
-	side: "home" | "away";
-	won: boolean;
-}) {
-	const t = useTranslations("ResultCard");
-	return (
-		<Link
-			href={`/equipos/${team.slug}`}
-			className={cn(
-				"rcard-team",
-				side === "away" && "rcard-team-away",
-				won && "rcard-team-won",
-			)}
-		>
-			<span className="rcard-crest">
-				<TeamBadge
-					slug={team.slug}
-					name={team.name}
-					shortCode={team.shortCode}
-					size="xl"
-				/>
-				{won ? (
-					<span aria-hidden="true" className="rcard-won">
-						<Check className="size-3.5" strokeWidth={3} />
-					</span>
-				) : null}
-			</span>
-			<span className="rcard-name">
-				<span>{team.name}</span>
-				{won ? <span className="sr-only">({t("won")})</span> : null}
-			</span>
-		</Link>
-	);
-}
+import { VersusZone } from "./versus-zone";
 
 function EventIcon({ type }: { type: MatchEvent["type"] }) {
 	const t = useTranslations("ResultCard");
@@ -165,35 +122,40 @@ export function ResultCard({
 				</span>
 			</div>
 
-			<div className="rcard-row">
-				<TeamBlock team={match.home} side="home" won={winner === "home"} />
-				<p className="rcard-score num">
-					<span className="sr-only">
-						{t("scoreAria", {
-							home: match.home.name,
-							hs: score(match.homeScore),
-							away: match.away.name,
-							as: score(match.awayScore),
-						})}
-					</span>
-					<span
-						aria-hidden="true"
-						className={cn(winner === "away" && "rcard-lost")}
-					>
-						{score(match.homeScore)}
-					</span>
-					<span aria-hidden="true" className="rcard-dash">
-						-
-					</span>
-					<span
-						aria-hidden="true"
-						className={cn(winner === "home" && "rcard-lost")}
-					>
-						{score(match.awayScore)}
-					</span>
-				</p>
-				<TeamBlock team={match.away} side="away" won={winner === "away"} />
-			</div>
+			<VersusZone
+				home={match.home}
+				away={match.away}
+				linkTeams
+				scoreBadge
+				className="mcard-zone-solo mt-2"
+				center={
+					<>
+						<span className="sr-only">
+							{t("scoreAria", {
+								home: match.home.name,
+								hs: score(match.homeScore),
+								away: match.away.name,
+								as: score(match.awayScore),
+							})}
+						</span>
+						<span
+							aria-hidden="true"
+							className={cn(winner === "away" && "rcard-lost")}
+						>
+							{score(match.homeScore)}
+						</span>
+						<span aria-hidden="true" className="rcard-dash">
+							-
+						</span>
+						<span
+							aria-hidden="true"
+							className={cn(winner === "home" && "rcard-lost")}
+						>
+							{score(match.awayScore)}
+						</span>
+					</>
+				}
+			/>
 
 			<div className="rcard-foot">
 				{js ? (

@@ -4,14 +4,13 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { MatchRow } from "@/components/match-row";
 import { PageHeader } from "@/components/page-header";
-import { TeamBadge } from "@/components/team-badge";
+import { VersusZone } from "@/components/versus-zone";
 import { headToHead } from "@/lib/analytics/matches";
 import {
 	getHeadToHeadMatches,
 	getSeasonContext,
 	getTeamBySlug,
 } from "@/lib/data";
-import { Link } from "@/lib/i18n";
 
 export const revalidate = 21600;
 
@@ -63,32 +62,9 @@ export default async function HeadToHeadPage({ params }: Props) {
 				}
 				lead={t("scopeNote", { season })}
 			>
-				<p className="mt-4 flex gap-3">
-					<Link
-						href={`/equipos/${a.slug}`}
-						className="flex items-center gap-2 font-semibold underline"
-					>
-						<TeamBadge
-							slug={a.slug}
-							name={a.name}
-							shortCode={a.shortCode}
-							size="sm"
-						/>
-						{a.name}
-					</Link>
-					<Link
-						href={`/equipos/${b.slug}`}
-						className="flex items-center gap-2 font-semibold underline"
-					>
-						<TeamBadge
-							slug={b.slug}
-							name={b.name}
-							shortCode={b.shortCode}
-							size="sm"
-						/>
-						{b.name}
-					</Link>
-				</p>
+				<div className="mt-4 max-w-xl">
+					<VersusZone home={a} away={b} linkTeams className="mcard-zone-solo" />
+				</div>
 			</PageHeader>
 
 			{h.played === 0 && matches.length === 0 ? (

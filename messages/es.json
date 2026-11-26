@@ -196,7 +196,11 @@
 		"emptyBody": "La base de datos no respondió. Volvé a intentar más tarde.",
 		"zonePos": "Zona {zone}, {n}.º",
 		"annualPos": "Anual {n}.º",
-		"annualPts": "Puntos de la tabla anual"
+		"annualPts": "Puntos de la tabla anual",
+		"sortAz": "Orden alfabético",
+		"sortAnnual": "Tabla anual",
+		"sortZone": "Por zona",
+		"sortLabel": "Ordenar equipos"
 	},
 	"Team": {
 		"last5": "Últimos 5",
