@@ -29,6 +29,7 @@ export function StatusFilterBar({
 					icon={ICON[f]}
 					label={t(`filter.${f}`)}
 					count={counts[f]}
+					side="bottom"
 					pressed={value === f}
 					onClick={() => onChange(f)}
 				/>

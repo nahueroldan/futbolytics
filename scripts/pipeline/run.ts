@@ -21,7 +21,12 @@ import {
 	saveArtifact,
 	startSync,
 } from "./sync-log";
-import { applySnapshot, type WritePolicy, type WriteResult } from "./write";
+import {
+	applyMatchEvents,
+	applySnapshot,
+	type WritePolicy,
+	type WriteResult,
+} from "./write";
 
 export interface RunOptions {
 	mode: SyncMode;
@@ -247,9 +252,16 @@ export async function runSync(
 			snap: SourceSnapshot,
 			policy: WritePolicy,
 		): Promise<WriteResult> =>
-			withTransaction(pool, (client) =>
-				applySnapshot(client, snap, { policy, seasonYear }),
-			);
+			withTransaction(pool, async (client) => {
+				const res = await applySnapshot(client, snap, { policy, seasonYear });
+				// Goles y tarjetas (solo ESPN los informa) en la misma transaccion.
+				const ev = await applyMatchEvents(client, snap, { seasonYear });
+				if (ev.fixtures > 0)
+					res.warnings.push(
+						`detalle: ${ev.events} evento(s) en ${ev.fixtures} partido(s)${ev.skipped ? `, ${ev.skipped} omitidos por equipo sin mapping` : ""}`,
+					);
+				return res;
+			});
 
 		const snapshots: SourceSnapshot[] = [];
 		let schemaFailure = false;

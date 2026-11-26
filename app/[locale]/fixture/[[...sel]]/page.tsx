@@ -6,7 +6,12 @@ import { FixtureList } from "@/components/fixture-list";
 import { MatchCardGrid } from "@/components/match-card";
 import { PillNav } from "@/components/pill-nav";
 import { playoffStage } from "@/lib/analytics/matches";
-import { getFixtureIndex, getRoundMatches, getSeasonContext } from "@/lib/data";
+import {
+	getFixtureIndex,
+	getMatchEvents,
+	getRoundMatches,
+	getSeasonContext,
+} from "@/lib/data";
 import { fixtureViewItems } from "@/lib/fixture/views";
 import { dayKey, formatLongDay } from "@/lib/format";
 import { routing } from "@/lib/i18n";
@@ -63,6 +68,9 @@ export default async function FixturePage({ params }: Props) {
 	const phase = ctx.phases.find((p) => p.slug === phaseSlug);
 	const isPlayoff = phase?.kind === "playoff";
 	const matches = await getRoundMatches(phaseSlug, round);
+	const events = await getMatchEvents(
+		matches.filter((m) => m.status === "finished").map((m) => m.id),
+	);
 
 	const stageName = (r: number) =>
 		isPlayoff
@@ -111,6 +119,7 @@ export default async function FixturePage({ params }: Props) {
 					<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 				) : (
 					<FixtureList
+						events={events}
 						featured={<MatchCardGrid matches={scheduled} />}
 						featuredCount={scheduled.length}
 						groups={[...groups].map(([k, list]) => ({

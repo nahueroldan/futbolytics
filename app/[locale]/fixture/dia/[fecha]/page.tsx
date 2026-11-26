@@ -9,6 +9,7 @@ import { playoffStage } from "@/lib/analytics/matches";
 import {
 	getDayMatches,
 	getFixtureDays,
+	getMatchEvents,
 	getSeasonContext,
 	type Match,
 } from "@/lib/data";
@@ -55,6 +56,9 @@ export default async function FixtureDayPage({ params }: Props) {
 		getDayMatches(fecha),
 	]);
 	if (!ctx || matches.length === 0) notFound();
+	const events = await getMatchEvents(
+		matches.filter((m) => m.status === "finished").map((m) => m.id),
+	);
 
 	const stageOf = (m: Match) => {
 		if (m.phaseKind === "playoff") {
@@ -93,6 +97,7 @@ export default async function FixtureDayPage({ params }: Props) {
 				/>
 				<DayNav days={days} current={fecha} prev={prev} next={next} />
 				<FixtureList
+					events={events}
 					groups={groups}
 					featured={<MatchCardGrid matches={scheduled} />}
 					featuredCount={scheduled.length}
