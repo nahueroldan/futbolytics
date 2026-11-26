@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCrestSrc, getTeamColors } from "@/lib/teams";
+import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
 import {
 	colorDistance,
 	dominantColors,
@@ -211,5 +211,13 @@ describe("getTeamColors / getCrestSrc", () => {
 	it("getCrestSrc da la ruta solo si hay escudo", () => {
 		expect(getCrestSrc("boca-juniors")).toBe("/crests/boca-juniors.webp");
 		expect(getCrestSrc("no-existe")).toBeNull();
+	});
+
+	it("getCrestHdSrc da la ruta HD solo si hay escudo", () => {
+		expect(getCrestHdSrc("boca-juniors")).toBe("/crests/hd/boca-juniors.webp");
+		expect(getCrestHdSrc("no-existe")).toBeNull();
+		expect(getCrestHdSrc("constructor")).toBeNull();
+		expect(getCrestHdSrc(null)).toBeNull();
+		expect(getCrestHdSrc(undefined)).toBeNull();
 	});
 });

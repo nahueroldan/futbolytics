@@ -1,5 +1,5 @@
 import { initialsOf } from "@/lib/analytics/matches";
-import { getCrestSrc } from "@/lib/teams";
+import { getCrestHdSrc, getCrestSrc } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
@@ -11,9 +11,12 @@ const SIZES = {
 /** Lado en px de cada tamano (size-8/11/26): width/height fijos evitan layout shift. */
 const PIXELS = { sm: 32, md: 44, lg: 104 } as const;
 
+/** Desde este alto (px) se usa el escudo HD (/crests/hd) en vez del chico (<= 128 px). */
+export const HD_MIN_PX = 80;
+
 /**
  * Escudo del equipo. Si tenemos el archivo en public/crests/<slug>.webp lo
- * muestra; si falta (o no se pasa slug) cae al escudo generico con iniciales.
+ * muestra (o el HD, public/crests/hd/<slug>.webp, cuando se renderiza a >= 80 px); si falta (o no se pasa slug) cae al escudo generico con iniciales.
  * El alt va vacio porque el nombre del equipo siempre se muestra al lado y el
  * badge es decorativo (aria-hidden).
  */
@@ -30,7 +33,8 @@ export function TeamBadge({
 	size?: keyof typeof SIZES;
 	className?: string;
 }) {
-	const crest = getCrestSrc(slug);
+	const crest =
+		PIXELS[size] >= HD_MIN_PX ? getCrestHdSrc(slug) : getCrestSrc(slug);
 	if (crest) {
 		return (
 			<span
