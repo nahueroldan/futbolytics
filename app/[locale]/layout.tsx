@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Montserrat } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import {
@@ -13,9 +14,26 @@ import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/lib/i18n";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
+/** Autohospedada en build; una sola fuente variable (latin) cubre todos los pesos. */
+const montserrat = Montserrat({
+	subsets: ["latin"],
+	display: "swap",
+	variable: "--font-montserrat",
+});
+
 type Props = {
 	children: ReactNode;
 	params: Promise<{ locale: string }>;
+};
+
+export const viewport: Viewport = {
+	width: "device-width",
+	initialScale: 1,
+	viewportFit: "cover",
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#062a1c" },
+		{ media: "(prefers-color-scheme: dark)", color: "#04140d" },
+	],
 };
 
 export function generateStaticParams() {
@@ -33,7 +51,30 @@ export async function generateMetadata({
 		...(site ? { metadataBase: new URL(site) } : {}),
 		title: { default: t("siteTitle"), template: `%s | ${t("siteName")}` },
 		description: t("siteDescription"),
-		icons: { icon: "/logos/logo-ball.png", apple: "/logos/logo-ball.png" },
+		// Iconos: app/icon.png y app/apple-icon.png (convencion de archivos de Next).
+		// Sin SITE_URL no hay dominio absoluto para la imagen OG: no se declara.
+		...(site
+			? {
+					openGraph: {
+						title: t("siteTitle"),
+						description: t("siteDescription"),
+						siteName: t("siteName"),
+						type: "website",
+						images: [
+							{
+								url: "/og/futbolytics-og.png",
+								width: 1200,
+								height: 630,
+								alt: t("siteName"),
+							},
+						],
+					},
+					twitter: {
+						card: "summary_large_image",
+						images: ["/og/futbolytics-og.png"],
+					},
+				}
+			: {}),
 	};
 }
 
@@ -48,33 +89,30 @@ export default async function LocaleLayout({ children, params }: Props) {
 	const t = await getTranslations({ locale, namespace: "Nav" });
 
 	return (
-		<html lang={locale} suppressHydrationWarning>
+		<html
+			lang={locale}
+			className={montserrat.variable}
+			suppressHydrationWarning
+		>
 			<head>
 				<script
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: script constante, evita el flash de tema
 					dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
-				/>
-				<link rel="preconnect" href="https://fonts.googleapis.com" />
-				<link
-					rel="preconnect"
-					href="https://fonts.gstatic.com"
-					crossOrigin="anonymous"
-				/>
-				<link
-					href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Instrument+Sans:wght@400..700&display=swap"
-					rel="stylesheet"
 				/>
 			</head>
 			<body className="antialiased">
 				<NextIntlClientProvider messages={messages}>
 					<a
 						href="#contenido"
-						className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
+						className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
 					>
 						{t("skip")}
 					</a>
 					<SiteHeader />
-					<main id="contenido" className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+					<main
+						id="contenido"
+						className="page-enter mx-auto max-w-6xl pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-8 sm:py-12"
+					>
 						{children}
 					</main>
 					<SiteFooter />

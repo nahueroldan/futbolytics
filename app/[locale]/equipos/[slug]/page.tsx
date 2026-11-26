@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { type Column, DataTable } from "@/components/data-table";
 import { FavoriteButton } from "@/components/favorite-button";
 import { FormStrip } from "@/components/form-strip";
+import { MatchCard } from "@/components/match-card";
 import { MatchRow } from "@/components/match-row";
 import { PageHeader } from "@/components/page-header";
 import { TeamBadge } from "@/components/team-badge";
@@ -73,6 +74,8 @@ export default async function TeamPage({ params }: Props) {
 	const upcoming = matches.filter((m) => !isPlayed(m)).slice(0, 5);
 	const last = [...played].reverse().slice(0, 5);
 	const next = upcoming[0];
+	const restUpcoming =
+		next?.status === "scheduled" ? upcoming.slice(1) : upcoming;
 	const nextRival = next
 		? next.homeId === team.id
 			? next.away
@@ -151,7 +154,7 @@ export default async function TeamPage({ params }: Props) {
 				syncedAt={syncedAt}
 			>
 				<div className="mt-4">
-					<FavoriteButton slug={team.slug} name={team.name} showLabel />
+					<FavoriteButton slug={team.slug} name={team.name} />
 				</div>
 				<ul className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
 					{zone ? (
@@ -159,7 +162,7 @@ export default async function TeamPage({ params }: Props) {
 							<p className="text-sm text-muted">
 								{t("zoneLabel", { zone: zone.group ?? "" })}
 							</p>
-							<p className="display num text-4xl">
+							<p className="display num t-stat">
 								{t("position", { n: zone.position })}
 								<span className="ml-2 text-xl text-muted">
 									{t("pts", { n: zone.points })}
@@ -170,7 +173,7 @@ export default async function TeamPage({ params }: Props) {
 					{ann ? (
 						<li>
 							<p className="text-sm text-muted">{t("annualLabel")}</p>
-							<p className="display num text-4xl">
+							<p className="display num t-stat">
 								{t("position", { n: ann.position })}
 								<span className="ml-2 text-xl text-muted">
 									{t("pts", { n: ann.points })}
@@ -189,7 +192,7 @@ export default async function TeamPage({ params }: Props) {
 
 			<div className="space-y-12">
 				<section aria-labelledby="rend" className="space-y-3">
-					<h2 id="rend" className="display text-4xl">
+					<h2 id="rend" className="display t-h2">
 						{t("performance")}
 					</h2>
 					{played.length ? (
@@ -207,11 +210,11 @@ export default async function TeamPage({ params }: Props) {
 
 				<div className="grid gap-10 lg:grid-cols-2">
 					<section aria-labelledby="ult">
-						<h2 id="ult" className="display mb-2 text-4xl">
+						<h2 id="ult" className="display t-h2 mb-2">
 							{t("lastMatches")}
 						</h2>
 						{last.length ? (
-							<ul>
+							<ul className="match-list">
 								{last.map((m) => (
 									<MatchRow
 										key={m.id}
@@ -226,20 +229,27 @@ export default async function TeamPage({ params }: Props) {
 						)}
 					</section>
 					<section aria-labelledby="prox">
-						<h2 id="prox" className="display mb-2 text-4xl">
+						<h2 id="prox" className="display t-h2 mb-2">
 							{t("nextMatches")}
 						</h2>
 						{upcoming.length ? (
-							<ul>
-								{upcoming.map((m) => (
-									<MatchRow
-										key={m.id}
-										match={m}
-										perspective={team.id}
-										stacked
-									/>
-								))}
-							</ul>
+							<div className="space-y-3">
+								{next?.status === "scheduled" ? (
+									<MatchCard match={next} />
+								) : null}
+								{restUpcoming.length ? (
+									<ul className="match-list">
+										{restUpcoming.map((m) => (
+											<MatchRow
+												key={m.id}
+												match={m}
+												perspective={team.id}
+												stacked
+											/>
+										))}
+									</ul>
+								) : null}
+							</div>
 						) : (
 							<p className="text-muted">{t("noUpcoming")}</p>
 						)}
@@ -247,7 +257,7 @@ export default async function TeamPage({ params }: Props) {
 				</div>
 
 				<section aria-labelledby="h2h" className="space-y-3">
-					<h2 id="h2h" className="display text-4xl">
+					<h2 id="h2h" className="display t-h2">
 						{t("h2hHeading")}
 					</h2>
 					{nextRival ? (

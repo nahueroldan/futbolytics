@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { FixtureList } from "@/components/fixture-list";
+import { MatchCardGrid } from "@/components/match-card";
 import { PageHeader } from "@/components/page-header";
 import { PillNav } from "@/components/pill-nav";
 import { playoffStage } from "@/lib/analytics/matches";
@@ -88,8 +89,10 @@ export default async function FixturePage({ params }: Props) {
 		current: r === round,
 	}));
 
+	// Los programados van como tarjetas destacadas; el resto, en filas.
+	const scheduled = matches.filter((m) => m.status === "scheduled");
 	const groups = new Map<string, typeof matches>();
-	for (const m of matches) {
+	for (const m of matches.filter((x) => x.status !== "scheduled")) {
 		const k = dayKey(m.date);
 		groups.set(k, [...(groups.get(k) ?? []), m]);
 	}
@@ -107,7 +110,7 @@ export default async function FixturePage({ params }: Props) {
 					label={isPlayoff ? t("stagesLabel") : t("roundsLabel")}
 					items={roundItems}
 				/>
-				<h2 className="display text-4xl">
+				<h2 className="display t-h2">
 					{phaseLabel(tPhase, phaseSlug, phase?.name ?? phaseSlug)}
 					<span className="ml-3 text-2xl text-muted">{stageName(round)}</span>
 				</h2>
@@ -115,6 +118,8 @@ export default async function FixturePage({ params }: Props) {
 					<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 				) : (
 					<FixtureList
+						featured={<MatchCardGrid matches={scheduled} />}
+						featuredCount={scheduled.length}
 						groups={[...groups].map(([k, list]) => ({
 							key: k,
 							title: formatLongDay(list[0].date, locale),

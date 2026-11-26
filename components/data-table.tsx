@@ -58,11 +58,7 @@ export function DataTable<T>({
 	rowTeam?: (row: T) => string | null;
 }) {
 	return (
-		<section
-			aria-label={caption}
-			tabIndex={0}
-			className="overflow-x-auto border border-line bg-surface"
-		>
+		<section aria-label={caption} tabIndex={0} className="table-card">
 			<table className="data-table">
 				<caption>{caption}</caption>
 				<thead>

@@ -19,11 +19,8 @@ export function PendingPage({
 	return (
 		<>
 			<PageHeader title={title} syncedAt={syncedAt} showFreshness={false} />
-			<section
-				aria-labelledby="estado"
-				className="max-w-2xl border border-line bg-surface p-6 sm:p-8"
-			>
-				<p className="inline-flex items-center gap-2 border border-accent px-2 py-1 text-sm font-bold text-accent">
+			<section aria-labelledby="estado" className="card max-w-2xl p-6 sm:p-8">
+				<p className="inline-flex items-center gap-2 rounded-full border border-accent px-3 py-1 text-sm font-bold text-accent">
 					<Hammer aria-hidden className="size-4" />
 					<span id="estado">{status}</span>
 				</p>

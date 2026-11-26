@@ -44,3 +44,27 @@ export function FavoriteRow({
 		</tr>
 	);
 }
+
+/** Resalta una tarjeta de partido si juega el favorito: anillo, estrella y texto (no solo color). */
+export function FavoriteMatchMark({
+	home,
+	away,
+	label,
+}: {
+	home: string;
+	away: string;
+	label: string;
+}) {
+	const [favorite] = useFavorite();
+	if (favorite === null || (favorite !== home && favorite !== away))
+		return null;
+	return (
+		<>
+			<span aria-hidden="true" className="mcard-fav-ring" />
+			<span className="mcard-fav">
+				<Star aria-hidden="true" className="size-3 fill-current" />
+				{label}
+			</span>
+		</>
+	);
+}

@@ -15,10 +15,12 @@ export function PageHeader({
 	children?: ReactNode;
 }) {
 	return (
-		<header className="mb-8 border-b border-line pb-6">
-			<h1 className="display text-5xl sm:text-7xl">{title}</h1>
+		<header className="page-hero mb-8">
+			<h1 className="display t-page">{title}</h1>
 			{lead ? (
-				<p className="mt-3 max-w-[60ch] text-lg text-muted">{lead}</p>
+				<p className="mt-3 max-w-[60ch] text-base text-muted sm:text-lg">
+					{lead}
+				</p>
 			) : null}
 			{children}
 			{showFreshness ? (

@@ -43,15 +43,15 @@ export default async function TeamsPage({ params }: Props) {
 			{teams.length === 0 ? (
 				<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 			) : (
-				<ul className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+				<ul className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{teams.map((team) => {
 						const zone = zones.find((r) => r.team.id === team.id);
 						const ann = annual.find((r) => r.team.id === team.id);
 						return (
-							<li key={team.id} className="flex items-center bg-surface pr-2">
+							<li key={team.id} className="card lift flex items-center pr-2">
 								<Link
 									href={`/equipos/${team.slug}`}
-									className="flex min-h-20 min-w-0 flex-1 items-center gap-4 px-4 py-3 no-underline hover:bg-paper"
+									className="flex min-h-20 min-w-0 flex-1 items-center gap-4 px-4 py-3 no-underline"
 								>
 									<TeamBadge
 										slug={team.slug}
@@ -75,10 +75,7 @@ export default async function TeamsPage({ params }: Props) {
 										</span>
 									</span>
 									{ann ? (
-										<span
-											className="display num text-3xl"
-											title={t("annualPts")}
-										>
+										<span className="display num t-stat" title={t("annualPts")}>
 											{ann.points}
 										</span>
 									) : null}
