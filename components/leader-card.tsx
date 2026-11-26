@@ -1,7 +1,7 @@
 import { Star, Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { TeamRef } from "@/lib/data/types";
-import { getCrestSrc, getTeamColors } from "@/lib/teams";
+import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
 import { leaderStyle } from "@/lib/ui/match-card";
 import { cn } from "@/lib/utils";
 import { CrestLink } from "./crest-link";
@@ -57,7 +57,7 @@ export function LeaderCard({
 					{crest ? (
 						// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
 						<img
-							src={crest}
+							src={getCrestHdSrc(team.slug) ?? crest}
 							alt=""
 							width={128}
 							height={128}

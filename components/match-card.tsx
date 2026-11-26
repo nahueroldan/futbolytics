@@ -8,7 +8,12 @@ import {
 	formatTime,
 } from "@/lib/format";
 import { Link } from "@/lib/i18n";
-import { getAmbientSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
+import {
+	getAmbientSrc,
+	getCrestHdSrc,
+	getCrestSrc,
+	getTeamColors,
+} from "@/lib/teams";
 import { gridColumns, halfStyle } from "@/lib/ui/match-card";
 import { FavoriteMatchMark } from "./favorite-mark";
 
@@ -37,7 +42,7 @@ function Half({ team, side }: { team: Team; side: "home" | "away" }) {
 				{crest ? (
 					// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
 					<img
-						src={crest}
+						src={getCrestHdSrc(team.slug) ?? crest}
 						alt=""
 						width={112}
 						height={131}

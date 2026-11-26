@@ -1,7 +1,7 @@
 import { Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { TeamRef } from "@/lib/data/types";
-import { getCrestSrc, getTeamColors } from "@/lib/teams";
+import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
 import {
 	bannerStyle,
 	confetti,
@@ -94,7 +94,7 @@ export function ChampionBanner({
 						{crest ? (
 							// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
 							<img
-								src={crest}
+								src={getCrestHdSrc(team.slug) ?? crest}
 								alt=""
 								width={192}
 								height={192}

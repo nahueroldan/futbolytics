@@ -1,5 +1,6 @@
 /**
- * Calcula los colores dominantes de cada escudo de public/crests/ y escribe
+ * Calcula los colores dominantes de cada escudo (se leen las versiones HD de
+ * public/crests/hd/, las mas fieles) y escribe
  * lib/teams/colors.json con { [slug]: { colors, primary, secondary } }.
  *
  *   npm run crests:colors
@@ -16,6 +17,7 @@ import { dominantColors } from "../../lib/teams/color-utils";
 
 const ROOT = path.resolve(__dirname, "../..");
 const CRESTS_DIR = path.join(ROOT, "public/crests");
+const HD_DIR = path.join(CRESTS_DIR, "hd");
 const OUT_FILE = path.join(ROOT, "lib/teams/colors.json");
 const SAMPLE_SIZE = 96;
 
@@ -29,7 +31,7 @@ const SAMPLE_SIZE = 96;
  * Gimnasia LP, Platense, Boca, Argentinos y Rosario Central traen manchas de sombra o detalle.
  * Los hex salen de los pixeles del propio escudo; el blanco es #ffffff y el
  * negro #000000. Los que no estan aca (Atletico Tucuman, Defensa y Justicia,
- * San Lorenzo, Tigre) salen bien del algoritmo y se dejan automaticos.
+ * San Lorenzo) salen bien del algoritmo y se dejan automaticos.
  */
 export const OVERRIDES: Record<string, string[]> = {
 	"argentinos-juniors": ["#1260a5", "#eb2e34"], // azul y rojo; sin el celeste claro del aro
@@ -56,6 +58,7 @@ export const OVERRIDES: Record<string, string[]> = {
 	"rosario-central": ["#0b5084", "#f4e044"], // azul y amarillo; sin el verde del laurel
 	"sarmiento-junin": ["#02834a", "#ffffff"], // verde y blanco
 	talleres: ["#051e46", "#ffffff"], // azul marino y blanco
+	tigre: ["#00468f", "#ff0928"], // azul y rojo; sin el rosa de antialiasing que el HD agrega como 3er color
 	union: ["#fa0b14", "#ffffff"], // rojo y blanco
 	"velez-sarsfield": ["#0763ad", "#ffffff"], // azul y blanco
 };
@@ -70,7 +73,7 @@ async function main() {
 	> = {};
 	for (const file of files) {
 		const slug = file.replace(/\.webp$/, "");
-		const { data } = await sharp(await readFile(path.join(CRESTS_DIR, file)))
+		const { data } = await sharp(await readFile(path.join(HD_DIR, file)))
 			.ensureAlpha()
 			.resize(SAMPLE_SIZE, SAMPLE_SIZE, { fit: "inside" })
 			.raw()

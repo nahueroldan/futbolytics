@@ -10,9 +10,9 @@
 		"secondary": "#eb2e34"
 	},
 	"atletico-tucuman": {
-		"colors": ["#58c6e8", "#d8b165"],
-		"primary": "#58c6e8",
-		"secondary": "#d8b165"
+		"colors": ["#61bbf0", "#c2a261"],
+		"primary": "#61bbf0",
+		"secondary": "#c2a261"
 	},
 	"banfield": {
 		"colors": ["#01a162", "#ffffff"],
@@ -40,9 +40,9 @@
 		"secondary": "#ffffff"
 	},
 	"defensa-y-justicia": {
-		"colors": ["#417846", "#f7dd2f"],
-		"primary": "#417846",
-		"secondary": "#f7dd2f"
+		"colors": ["#007321", "#fadc02"],
+		"primary": "#007321",
+		"secondary": "#fadc02"
 	},
 	"deportivo-riestra": {
 		"colors": ["#000000", "#ffffff"],
@@ -120,9 +120,9 @@
 		"secondary": "#f4e044"
 	},
 	"san-lorenzo": {
-		"colors": ["#2b4565", "#db3540"],
-		"primary": "#2b4565",
-		"secondary": "#db3540"
+		"colors": ["#133652", "#e13035"],
+		"primary": "#133652",
+		"secondary": "#e13035"
 	},
 	"sarmiento-junin": {
 		"colors": ["#02834a", "#ffffff"],
@@ -135,9 +135,9 @@
 		"secondary": "#ffffff"
 	},
 	"tigre": {
-		"colors": ["#304383", "#ca1c2e"],
-		"primary": "#304383",
-		"secondary": "#ca1c2e"
+		"colors": ["#00468f", "#ff0928"],
+		"primary": "#00468f",
+		"secondary": "#ff0928"
 	},
 	"union": {
 		"colors": ["#fa0b14", "#ffffff"],
