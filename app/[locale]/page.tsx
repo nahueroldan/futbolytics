@@ -30,6 +30,7 @@ import {
 } from "@/lib/data";
 import { Link } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
+import { seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
 
@@ -38,7 +39,11 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const { locale } = await params;
 	const t = await getTranslations({ locale, namespace: "Meta" });
-	return { title: t("homeTitle"), description: t("homeDescription") };
+	return {
+		title: t("homeTitle"),
+		description: t("homeDescription"),
+		alternates: seoAlternates(locale, ""),
+	};
 }
 
 export default async function HomePage({ params }: Props) {

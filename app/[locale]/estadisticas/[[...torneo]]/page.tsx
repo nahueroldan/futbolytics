@@ -8,6 +8,7 @@ import { isPlayed } from "@/lib/analytics/matches";
 import { computeTeamStats } from "@/lib/analytics/team-stats";
 import { getCurrentTournament, getTeams, getZoneMatches } from "@/lib/data";
 import { routing } from "@/lib/i18n";
+import { joinPath, seoAlternates } from "@/lib/seo";
 import { parseTournament, TOURNAMENTS } from "@/lib/tournaments";
 
 export const revalidate = 21600;
@@ -36,9 +37,13 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale } = await params;
+	const { locale, torneo } = await params;
 	const t = await getTranslations({ locale, namespace: "Meta" });
-	return { title: t("statsTitle"), description: t("statsDescription") };
+	return {
+		title: t("statsTitle"),
+		description: t("statsDescription"),
+		alternates: seoAlternates(locale, `/estadisticas${joinPath(torneo)}`),
+	};
 }
 
 export default async function StatsPage({ params }: Props) {

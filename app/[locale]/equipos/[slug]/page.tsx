@@ -22,6 +22,7 @@ import {
 	getZoneStandings,
 } from "@/lib/data";
 import { Link, routing } from "@/lib/i18n";
+import { seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
 
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	return {
 		title: team.name,
 		description: t("teamDescription", { team: team.name }),
+		alternates: seoAlternates(locale, `/equipos/${slug}`),
 	};
 }
 

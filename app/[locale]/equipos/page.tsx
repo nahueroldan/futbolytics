@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { TeamsGrid } from "@/components/teams-grid";
 import { getAnnualStandings, getTeams, getZoneStandings } from "@/lib/data";
+import { seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
 
@@ -11,7 +12,11 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const { locale } = await params;
 	const t = await getTranslations({ locale, namespace: "Meta" });
-	return { title: t("teamsTitle"), description: t("teamsDescription") };
+	return {
+		title: t("teamsTitle"),
+		description: t("teamsDescription"),
+		alternates: seoAlternates(locale, "/equipos"),
+	};
 }
 
 export default async function TeamsPage({ params }: Props) {

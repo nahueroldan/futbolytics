@@ -7,6 +7,7 @@ import { PillNav } from "@/components/pill-nav";
 import { buildBracket } from "@/lib/analytics/bracket";
 import { getCurrentTournament, getPlayoffMatches } from "@/lib/data";
 import { routing } from "@/lib/i18n";
+import { joinPath, seoAlternates } from "@/lib/seo";
 import { parseTournament, TOURNAMENTS } from "@/lib/tournaments";
 
 export const revalidate = 21600;
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	return {
 		title: t("bracketTitle", values),
 		description: t("bracketDescription", values),
+		alternates: seoAlternates(locale, `/llaves${joinPath(torneo)}`),
 	};
 }
 

@@ -18,6 +18,7 @@ import { fixtureViewItems } from "@/lib/fixture/views";
 import { formatDayKeyLong } from "@/lib/format";
 import { routing } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
+import { seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
 
@@ -37,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	return {
 		title: t("fixtureDayPageTitle", { day: formatDayKeyLong(fecha, locale) }),
 		description: t("fixtureDayDescription"),
+		alternates: seoAlternates(locale, `/fixture/dia/${fecha}`),
 	};
 }
 
