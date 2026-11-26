@@ -960,6 +960,187 @@
 		pointer-events: none;
 	}
 
+	/* ---- Banner del campeon de liga ------------------------------------ */
+	.cbanner {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		display: grid;
+		place-items: center;
+		min-height: 19rem;
+		padding: 1.25rem 1rem;
+		border-radius: 20px;
+		color: var(--cb-fg);
+		box-shadow: var(--shadow-1);
+	}
+	@media (min-width: 640px) {
+		.cbanner {
+			min-height: 22rem;
+			padding: 1.25rem 2rem;
+		}
+	}
+	/* Bandas diagonales suaves (maximo 8% de blanco: lo cuenta bannerStyle para el AA). */
+	.cbanner::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background: repeating-linear-gradient(
+			115deg,
+			rgb(255 255 255 / 0.08) 0 22px,
+			transparent 22px 60px,
+			rgb(255 255 255 / 0.05) 60px 150px,
+			transparent 150px 220px
+		);
+		pointer-events: none;
+	}
+	.cbanner-inner {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.5rem;
+		width: 100%;
+		min-width: 0;
+		text-align: center;
+	}
+	.cbanner-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		max-width: 100%;
+		padding: 0.3rem 1rem 0.3rem 0.3rem;
+		border-radius: 999px;
+		background: var(--cb-plate, transparent);
+		font-size: clamp(0.875rem, 0.7rem + 1vw, 1.3rem);
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		line-height: 1.15;
+		text-transform: uppercase;
+	}
+	.cbanner-badge {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 999px;
+		background: #f6b93b;
+		color: #1a1200;
+		border: 2px solid rgb(6 20 13 / 0.85);
+	}
+	.cbanner-crest-link {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: clamp(7.5rem, 28vw, 10.5rem);
+		aspect-ratio: 1;
+		border-radius: 24px;
+		color: inherit;
+	}
+	.cbanner-crest-link:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 4px;
+	}
+	/* Resplandor detras del escudo: gradiente radial estatico; solo su opacidad respira. */
+	.cbanner-glow {
+		position: absolute;
+		inset: -28%;
+		border-radius: 50%;
+		background: radial-gradient(
+			closest-side,
+			rgb(255 255 255 / 0.62),
+			rgb(255 255 255 / 0.22) 55%,
+			rgb(255 255 255 / 0)
+		);
+	}
+	.cbanner-crest {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.cbanner-stats {
+		padding: 0.25rem 1rem 0.35rem;
+		border-radius: 16px;
+		background: var(--cb-plate, transparent);
+	}
+	.cbanner-pts {
+		display: flex;
+		align-items: baseline;
+		justify-content: center;
+		gap: 0.5rem;
+		line-height: 1;
+	}
+	/* Los puntos: cursiva semibold (Montserrat italic 600); "PUNTOS" mas chico. */
+	.cbanner-num {
+		font-family:
+			var(--font-montserrat-italic), var(--font-montserrat), ui-sans-serif,
+			system-ui, sans-serif;
+		font-style: italic;
+		font-weight: 600;
+		font-size: clamp(3.5rem, 2rem + 6vw, 5rem);
+		letter-spacing: -0.03em;
+	}
+	.cbanner-unit {
+		font-size: clamp(1.1rem, 0.85rem + 1.2vw, 1.75rem);
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.cbanner-sub {
+		margin-top: 0.15rem;
+		font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 0.9375rem);
+		font-weight: 600;
+		line-height: 1.35;
+	}
+	.cbanner-dot {
+		margin: 0 0.5rem;
+	}
+	/* Confeti: posiciones deterministas inline; reposo estatico, movimiento solo con prefers-reduced-motion: no-preference. */
+	.cbanner-confetti {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		pointer-events: none;
+	}
+	.cp {
+		position: absolute;
+		width: var(--s);
+		height: var(--s);
+		opacity: var(--o);
+		transform: rotate(var(--r));
+	}
+	.cp-rect {
+		height: calc(var(--s) * 0.45);
+		border-radius: 1px;
+	}
+	.cp-star {
+		clip-path: polygon(
+			50% 0,
+			61% 35%,
+			98% 35%,
+			68% 57%,
+			79% 91%,
+			50% 70%,
+			21% 91%,
+			32% 57%,
+			2% 35%,
+			39% 35%
+		);
+	}
+	.cp-t0 {
+		background: #f6b93b;
+	}
+	.cp-t1 {
+		background: #ffffff;
+	}
+	.cp-t2 {
+		background: #fde7ae;
+	}
+
 	/* ---- Tarjeta de proximo partido ------------------------------------ */
 	.mcard {
 		--mc-ratio: 2;
@@ -998,6 +1179,22 @@
 		width: calc(55% + 1px);
 		clip-path: polygon(calc(10% / 0.55 + 1px) 0, 100% 0, 100% 100%, 0 100%);
 	}
+	/* Textura ambiental: el escudo ya desenfocado (96 px) ampliado ~180% del alto de la mitad, a baja opacidad. */
+	.mcard-amb {
+		position: absolute;
+		top: 50%;
+		left: 38%;
+		height: 240%;
+		aspect-ratio: 1;
+		transform: translate(-50%, -50%);
+		background-position: center;
+		background-repeat: no-repeat;
+		background-size: 100% 100%;
+		opacity: 0.45;
+	}
+	.mcard-half-away .mcard-amb {
+		left: 62%;
+	}
 	/* Linea clara fina en el corte. */
 	.mcard-cut {
 		position: absolute;
@@ -1020,16 +1217,16 @@
 	}
 	.mcard-team-home {
 		grid-column: 1;
-		padding-right: 5cqw;
+		padding-right: 8cqw;
 	}
 	.mcard-team-away {
 		grid-column: 2;
-		padding-left: 5cqw;
+		padding-left: 8cqw;
 	}
 	.mcard-crest {
-		height: min(88%, 40cqw);
+		height: min(84%, 36cqw);
 		width: auto;
-		max-width: 40cqw;
+		max-width: 36cqw;
 		aspect-ratio: 112 / 131;
 		object-fit: contain;
 		transition: transform 0.2s ease-out;
@@ -1065,16 +1262,16 @@
 		transition: opacity 0.12s ease-out;
 	}
 	.mcard-team-home .mcard-tip {
-		left: calc(50% - 2.5cqw);
+		left: calc(50% - 4cqw);
 	}
 	.mcard-team-away .mcard-tip {
-		left: calc(50% + 2.5cqw);
+		left: calc(50% + 4cqw);
 	}
 	.mcard-team:hover .mcard-tip,
 	.mcard:focus-visible .mcard-tip {
 		opacity: 1;
 	}
-	/* Chip central compacto sobre la diagonal: hora, dia y fase. */
+	/* Centro: "VS" grande (blanco con contorno dorado) y debajo el chip con dia, hora y fase. */
 	.mcard-mid {
 		z-index: 2;
 		position: absolute;
@@ -1084,35 +1281,91 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.1rem;
-		padding: 0.3rem 0.5rem;
-		border-radius: 10px;
-		background: rgb(6 20 13 / 0.82);
-		color: #ffffff;
+		gap: 0.2rem;
 		text-align: center;
 		line-height: 1.1;
-		box-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
 	}
-	.mcard-time {
-		font-size: 1rem;
-		font-weight: 800;
+	.mcard-vs {
+		/* Montserrat variable (ya cargada) en peso 900; la cursiva es sintetica (Montserrat italic es una oblicua): ahorra otro archivo de fuente. */
+		font-family: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+		font-style: italic;
+		font-weight: 900;
+		font-size: clamp(1.75rem, 12cqw, 3.25rem);
+		line-height: 0.95;
 		letter-spacing: -0.02em;
+		color: #ffffff;
+		/* Contorno dorado por fuera del relleno + sombra oscura en capas: se lee sobre claros y oscuros. */
+		-webkit-text-stroke: 0.13em #f6b93b;
+		paint-order: stroke fill;
+		text-shadow:
+			0 0.05em 0 rgb(6 20 13 / 0.6),
+			0 0.1em 0.18em rgb(6 20 13 / 0.5);
+	}
+	/* Chip oscuro con borde dorado y esquinas biseladas (dos capas con el mismo polygon). */
+	.mcard-chip {
+		--bv: 7px;
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.05rem;
+		padding: 0.3rem 0.85rem 0.35rem;
+		background: #f6b93b;
+		color: #ffffff;
+		clip-path: polygon(
+			var(--bv) 0,
+			calc(100% - var(--bv)) 0,
+			100% var(--bv),
+			100% calc(100% - var(--bv)),
+			calc(100% - var(--bv)) 100%,
+			var(--bv) 100%,
+			0 calc(100% - var(--bv)),
+			0 var(--bv)
+		);
+	}
+	.mcard-chip::before {
+		content: "";
+		position: absolute;
+		inset: 1.5px;
+		z-index: -1;
+		background: rgb(6 20 13 / 0.92);
+		clip-path: polygon(
+			calc(var(--bv) - 1px) 0,
+			calc(100% - var(--bv) + 1px) 0,
+			100% calc(var(--bv) - 1px),
+			100% calc(100% - var(--bv) + 1px),
+			calc(100% - var(--bv) + 1px) 100%,
+			calc(var(--bv) - 1px) 100%,
+			0 calc(100% - var(--bv) + 1px),
+			0 calc(var(--bv) - 1px)
+		);
 	}
 	.mcard-date {
-		font-size: 0.625rem;
-		font-weight: 600;
+		font-size: 0.6875rem;
+		font-weight: 700;
 		text-transform: capitalize;
+		white-space: nowrap;
+	}
+	.mcard-time {
+		font-size: 1.125rem;
+		font-weight: 800;
+		letter-spacing: -0.01em;
+		white-space: nowrap;
+	}
+	.mcard-hs {
+		margin-left: 0.2rem;
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0;
 	}
 	.mcard-tag {
-		margin-top: 0.1rem;
-		padding: 0.05rem 0.4rem;
-		border-radius: 999px;
-		background: #f6b93b;
-		color: #1a1200;
-		font-size: 0.5625rem;
+		color: #f6b93b;
+		font-size: 0.625rem;
 		font-weight: 800;
-		letter-spacing: 0.03em;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
+		white-space: nowrap;
 	}
 	.mcard-fav {
 		position: absolute;
@@ -1365,6 +1618,58 @@
 	}
 	.lcard-sheen {
 		animation: lcard-sheen 7s ease-in-out infinite;
+	}
+	/* Banner del campeon: confeti que deriva y estrellas que titilan, resplandor que respira; todo transform/opacity y pausado fuera de pantalla. */
+	@keyframes cp-drift {
+		from {
+			transform: translateY(0) rotate(var(--r));
+		}
+		to {
+			transform: translateY(-12px) rotate(calc(var(--r) + 50deg));
+		}
+	}
+	@keyframes cp-twinkle {
+		from {
+			opacity: calc(var(--o) * 0.3);
+			transform: rotate(var(--r)) scale(0.8);
+		}
+		to {
+			opacity: var(--o);
+			transform: rotate(calc(var(--r) + 20deg)) scale(1.15);
+		}
+	}
+	@keyframes cb-glow {
+		from {
+			opacity: 0.55;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+	@keyframes cb-float {
+		from {
+			transform: translateY(3px);
+		}
+		to {
+			transform: translateY(-5px);
+		}
+	}
+	.cp-rect {
+		animation: cp-drift var(--t) ease-in-out var(--d) infinite alternate;
+	}
+	.cp-star {
+		animation: cp-twinkle var(--t) ease-in-out var(--d) infinite alternate;
+	}
+	.cbanner-glow {
+		animation: cb-glow 4s ease-in-out infinite alternate;
+	}
+	.cbanner-crest {
+		animation: cb-float 4.6s ease-in-out infinite alternate;
+	}
+	.cbanner[data-paused="true"] .cp,
+	.cbanner[data-paused="true"] .cbanner-glow,
+	.cbanner[data-paused="true"] .cbanner-crest {
+		animation-play-state: paused;
 	}
 	.rise {
 		animation: rise 0.45s ease-out both;
