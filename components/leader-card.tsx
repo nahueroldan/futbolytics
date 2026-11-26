@@ -1,50 +1,45 @@
-import { Star, Trophy } from "lucide-react";
+import { Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { TeamRef } from "@/lib/data/types";
 import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
-import { leaderStyle } from "@/lib/ui/match-card";
+import { cardPaint } from "@/lib/ui/card-paint";
 import { cn } from "@/lib/utils";
 import { CrestLink } from "./crest-link";
 
 /**
- * Tarjeta de lider (tabla anual o zona). Mismo fondo que las mitades de las
- * tarjetas versus: colores del escudo en degradado (un color: plano con un
- * degradado sutil). El escudo es el protagonista; el nombre del equipo no se
- * muestra: va en el tooltip del escudo (hover y foco) y como texto para
- * lectores. Con `champion` el escudo flota con un halo (solo transform y
- * opacity, sin animacion con prefers-reduced-motion).
+ * Tarjeta de lider de zona. Sin placa: el degradado en diagonal con los
+ * colores del escudo se oscurece (o aclara) del lado del texto hasta AA
+ * (`cardPaint`, el mismo metodo de la tarjeta del campeon) y deja el color vivo
+ * del club del lado del escudo. El nombre del equipo no se muestra: va en el
+ * tooltip del escudo (hover y foco) y como texto para lectores.
  */
 export function LeaderCard({
 	label,
 	team,
 	points,
 	played,
-	champion = false,
 	className,
 }: {
 	label: string;
 	team: TeamRef;
 	points: number;
 	played: number;
-	champion?: boolean;
 	className?: string;
 }) {
 	const t = useTranslations("Home");
 	const crest = getCrestSrc(team.slug);
-	const style = leaderStyle(crest ? getTeamColors(team.slug).colors : null);
-	const Icon = champion ? Trophy : Star;
+	const paint = cardPaint(crest ? getTeamColors(team.slug).colors : null);
 	return (
 		<div
-			className={cn("lcard lift", champion && "lcard-champion", className)}
+			className={cn("lcard lift", className)}
+			data-edge={paint.edge}
 			style={
 				{
-					background: style.background,
-					"--lc-fg": style.color,
-					"--lc-plate": style.plate ?? "transparent",
+					background: paint.background,
+					"--lc-fg": paint.color,
 				} as React.CSSProperties
 			}
 		>
-			{champion ? <span aria-hidden="true" className="lcard-sheen" /> : null}
 			<div className="lcard-body">
 				<p className="eyebrow lcard-label">{label}</p>
 				<span className="sr-only">{team.name}</span>
@@ -52,7 +47,6 @@ export function LeaderCard({
 				<p className="lcard-sub">{t("ptsIn", { n: played })}</p>
 			</div>
 			<CrestLink href={`/equipos/${team.slug}`} name={team.name}>
-				<span aria-hidden="true" className="lcard-halo" />
 				<span aria-hidden="true" className="lcard-crest">
 					{crest ? (
 						// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
@@ -67,7 +61,7 @@ export function LeaderCard({
 					) : null}
 				</span>
 				<span aria-hidden="true" className="lcard-badge">
-					<Icon className="size-4 fill-current" />
+					<Star className="size-4 fill-current" />
 				</span>
 			</CrestLink>
 		</div>

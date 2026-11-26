@@ -558,6 +558,60 @@ export const PAIRS: Pair[] = [
 		fg: c("line-strong"),
 		bg: c("paper"),
 	},
+	{
+		name: "versus: franja, fecha muted / surface",
+		min: 4.5,
+		fg: c("muted"),
+		bg: c("surface"),
+	},
+	{
+		name: "versus: franja, hora ink / surface",
+		min: 4.5,
+		fg: c("ink"),
+		bg: c("surface"),
+	},
+	{
+		name: "versus: franja, fase accent / surface",
+		min: 4.5,
+		fg: c("accent"),
+		bg: c("surface"),
+	},
+	{
+		name: "versus: insignia VS ink / paper",
+		min: 4.5,
+		fg: c("ink"),
+		bg: c("paper"),
+	},
+	{
+		name: "versus: borde de la insignia VS line-strong / paper (3:1)",
+		min: 3,
+		fg: c("line-strong"),
+		bg: c("paper"),
+	},
+	{
+		name: "versus: tooltip del nombre paper / ink",
+		min: 4.5,
+		fg: c("paper"),
+		bg: c("ink"),
+	},
+	{
+		name: "versus: marca de favorito #5c3700 / #fbeccb",
+		min: 4.5,
+		fg: () => parseHex("#5c3700"),
+		bg: () => parseHex("#fbeccb"),
+	},
+	{
+		name: "tarjetas: trofeo y estrella #1a1200 / dorado (3:1)",
+		min: 3,
+		fg: () => parseHex("#1a1200"),
+		bg: () => parseHex("#f6b93b"),
+	},
+	{
+		name: "tarjetas: borde de la insignia dorada / dorado (3:1)",
+		min: 3,
+		fg: () => parseHex("#06140d"),
+		bg: () => parseHex("#f6b93b"),
+	},
 ];
 
 export interface PairResult {

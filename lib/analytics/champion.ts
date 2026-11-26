@@ -39,3 +39,31 @@ export function leagueChampion(
 	if (top.length !== 1 || top[0].tieUnresolved) return null;
 	return top[0].team;
 }
+
+/** Diferencia de puntos con el segundo y quien es (el mejor de los demas equipos de la tabla anual). */
+export interface Margin {
+	diff: number;
+	rival: TeamRef;
+}
+
+/**
+ * Ventaja de un equipo sobre el segundo de la tabla anual, calculada de las
+ * filas: sus puntos menos los del mejor de los demas. Con empate de puntos en
+ * el segundo puesto se queda con el primero de la lista. Sin otro equipo en la
+ * tabla (o sin el equipo) devuelve null.
+ */
+export function marginOverSecond(
+	annual: readonly StandingRow[],
+	teamSlug: string,
+): Margin | null {
+	const own = annual.find((r) => r.team.slug === teamSlug);
+	if (!own) return null;
+	let second: StandingRow | null = null;
+	for (const r of annual) {
+		if (r.team.slug === teamSlug) continue;
+		if (!second || r.points > second.points) second = r;
+	}
+	return second
+		? { diff: own.points - second.points, rival: second.team }
+		: null;
+}
