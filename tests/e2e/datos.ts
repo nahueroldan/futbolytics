@@ -1,0 +1,135 @@
+import { loadTeamMappings } from "../../scripts/seed-mappings";
+
+/**
+ * Datos de la base de prueba E2E. Es un subconjunto chico de la temporada 2026
+ * de la Liga Profesional (6 equipos de db/seeds/team_mappings.json): dos zonas de
+ * 3, partidos terminados y programados, y un par de cruces de playoffs.
+ * Lo usan el seed (seed.ts) y los tests (rutas y fechas).
+ */
+export const EQUIPOS = loadTeamMappings().teams.slice(0, 6);
+
+/** Zona A: equipos 0-2. Zona B: equipos 3-5. */
+export const ZONA = (i: number) => (i < 3 ? "A" : "B");
+
+/** Dias (hora de Argentina) con partidos: sirven para /fixture/dia/<fecha>. */
+export const DIA_TERMINADO = "2026-01-20";
+export const DIA_SIGUIENTE = "2026-01-27";
+/** Dia programado a futuro, para que siga "programado" cuando corra el CI. */
+export const DIA_PROGRAMADO = "2099-01-10";
+
+export interface PartidoSeed {
+	/** Indices en EQUIPOS. */
+	local: number;
+	visitante: number;
+	fase: "apertura" | "apertura-playoffs";
+	ronda: number;
+	kickoffUtc: string;
+	/** null = programado. */
+	resultado: [number, number] | null;
+}
+
+export const PARTIDOS: PartidoSeed[] = [
+	// Zonas, fecha 1 (terminada).
+	{
+		local: 0,
+		visitante: 1,
+		fase: "apertura",
+		ronda: 1,
+		kickoffUtc: "2026-01-20T18:00:00.000Z",
+		resultado: [2, 1],
+	},
+	{
+		local: 3,
+		visitante: 4,
+		fase: "apertura",
+		ronda: 1,
+		kickoffUtc: "2026-01-20T20:00:00.000Z",
+		resultado: [0, 0],
+	},
+	// Zonas, fecha 2 (terminada).
+	{
+		local: 1,
+		visitante: 2,
+		fase: "apertura",
+		ronda: 2,
+		kickoffUtc: "2026-01-27T18:00:00.000Z",
+		resultado: [1, 3],
+	},
+	{
+		local: 4,
+		visitante: 5,
+		fase: "apertura",
+		ronda: 2,
+		kickoffUtc: "2026-01-27T20:00:00.000Z",
+		resultado: [2, 2],
+	},
+	// Zonas, fecha 3 (programada).
+	{
+		local: 2,
+		visitante: 0,
+		fase: "apertura",
+		ronda: 3,
+		kickoffUtc: `${DIA_PROGRAMADO}T18:00:00.000Z`,
+		resultado: null,
+	},
+	{
+		local: 5,
+		visitante: 3,
+		fase: "apertura",
+		ronda: 3,
+		kickoffUtc: `${DIA_PROGRAMADO}T20:00:00.000Z`,
+		resultado: null,
+	},
+	// Playoffs: dos cruces de octavos terminados y uno de cuartos programado.
+	{
+		local: 0,
+		visitante: 5,
+		fase: "apertura-playoffs",
+		ronda: 1,
+		kickoffUtc: "2026-02-10T18:00:00.000Z",
+		resultado: [2, 1],
+	},
+	{
+		local: 2,
+		visitante: 3,
+		fase: "apertura-playoffs",
+		ronda: 1,
+		kickoffUtc: "2026-02-10T20:00:00.000Z",
+		resultado: [0, 1],
+	},
+	{
+		local: 0,
+		visitante: 3,
+		fase: "apertura-playoffs",
+		ronda: 2,
+		kickoffUtc: `${DIA_PROGRAMADO}T22:00:00.000Z`,
+		resultado: null,
+	},
+];
+
+/** Rutas publicas que se prueban, con el status esperado. */
+export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
+	{ nombre: "home", ruta: "/es", status: 200 },
+	{ nombre: "tablas", ruta: "/es/tablas", status: 200 },
+	{ nombre: "fixture", ruta: "/es/fixture", status: 200 },
+	{
+		nombre: "fixture-dia",
+		ruta: `/es/fixture/dia/${DIA_TERMINADO}`,
+		status: 200,
+	},
+	{ nombre: "llaves", ruta: "/es/llaves", status: 200 },
+	{ nombre: "estadisticas", ruta: "/es/estadisticas", status: 200 },
+	{ nombre: "equipos", ruta: "/es/equipos", status: 200 },
+	{
+		nombre: "equipo",
+		ruta: `/es/equipos/${EQUIPOS[0].slug}`,
+		status: 200,
+	},
+	{
+		nombre: "cara-a-cara",
+		ruta: `/es/equipos/${EQUIPOS[0].slug}/vs/${EQUIPOS[3].slug}`,
+		status: 200,
+	},
+	{ nombre: "tablas-en", ruta: "/en/tablas", status: 200 },
+	{ nombre: "404", ruta: "/es/no-existe", status: 404 },
+];
