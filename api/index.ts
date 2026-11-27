@@ -13,6 +13,8 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 app.get("/health", async (c) => {
+	// Cache corto en el CDN: un monitor frecuente no debe despertar Neon en cada ping.
+	c.header("Cache-Control", "public, s-maxage=60");
 	const { error } = await query("select 1");
 	// 503 si la base esta caida: los monitores y el balanceador lo ven como fallo.
 	return error
