@@ -13,7 +13,9 @@ import {
 } from "react";
 import { COUNTRIES, getCompetitions } from "@/lib/competitions";
 import { usePathname, useRouter } from "@/lib/i18n";
+import { browserStorage } from "@/lib/storage";
 import {
+	applyTheme,
 	applyThemeAnimated,
 	readTheme,
 	THEMES,
@@ -74,6 +76,13 @@ export function SettingsMenu() {
 		setAnnouncement(t("closed"));
 		fabRef.current?.focus();
 	}, [t]);
+
+	// En el 404 el servidor entrega un shell (`__next_error__`) sin el script de
+	// tema del <head>: se reaplica el tema guardado al montar (en el resto de las
+	// paginas es un no-op, ya lo dejo ese script).
+	useEffect(() => {
+		applyTheme(readTheme(browserStorage()));
+	}, []);
 
 	// Visibilidad por direccion de scroll: pasivo, una lectura de scrollY por frame.
 	useEffect(() => {
