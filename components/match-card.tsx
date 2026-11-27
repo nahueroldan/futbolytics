@@ -1,12 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { playoffStage } from "@/lib/analytics/matches";
 import type { Match } from "@/lib/data/types";
-import {
-	dayKey,
-	formatLongDay,
-	formatShortDay,
-	formatTime,
-} from "@/lib/format";
+import { dayKey, formatShortDay, formatTime } from "@/lib/format";
 import { Link } from "@/lib/i18n";
 import { gridColumns, stripParts } from "@/lib/ui/match-card";
 import { FavoriteMatchMark } from "./favorite-mark";
@@ -32,19 +27,9 @@ export function MatchCard({ match }: { match: Match }) {
 		time: formatTime(match.date, locale),
 		tag: stageKey ? tStage(stageKey) : tFix("round", { n: match.round }),
 	});
-	const label = t("label", {
-		home: match.home.name,
-		away: match.away.name,
-		date: formatLongDay(match.date, locale),
-		time: strip.time,
-	});
 	return (
 		<div className="lift rounded-2xl">
-			<Link
-				href={`/fixture/dia/${dayKey(match.date)}`}
-				aria-label={label}
-				className="mcard"
-			>
+			<Link href={`/fixture/dia/${dayKey(match.date)}`} className="mcard">
 				<VersusZone home={match.home} away={match.away}>
 					<FavoriteMatchMark
 						home={match.home.slug}
@@ -55,9 +40,7 @@ export function MatchCard({ match }: { match: Match }) {
 				<span className="mcard-strip">
 					<span className="mcard-when">
 						<span className="mcard-date">{strip.day}</span>
-						<span aria-hidden="true" className="mcard-sep">
-							·
-						</span>
+						<span aria-hidden="true" className="mcard-sep" />
 						<time dateTime={match.date} className="mcard-time num">
 							{strip.time}
 							<span className="mcard-hs">{t("time")}</span>

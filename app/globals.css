@@ -1496,8 +1496,12 @@
 		color: var(--muted);
 		font-weight: 600;
 	}
+	/* El punto va en CSS: asi no cuenta como texto visible (WCAG 2.5.3). */
 	.mcard-sep {
 		color: var(--muted);
+	}
+	.mcard-sep::before {
+		content: "·";
 	}
 	.mcard-time {
 		color: var(--ink);
