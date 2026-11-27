@@ -48,7 +48,7 @@ export type IconButtonProps = AsButton | AsLink;
  */
 export function IconButton(props: IconButtonProps) {
 	const { label, icon: Icon, glyph, count, variant = "default", side } = props;
-	const name = count === undefined ? label : `${label} (${count})`;
+	const name = count === undefined ? label : `${count} ${label}`;
 	const cls = cn(
 		"ibtn",
 		variant === "dark" && "ibtn-dark on-dark",

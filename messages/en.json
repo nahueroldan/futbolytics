@@ -332,7 +332,6 @@
 		"legendBasisTerm": "Data"
 	},
 	"MatchCard": {
-		"label": "{home} vs {away}, {date}, {time}",
 		"favorite": "Your team plays",
 		"time": "",
 		"featured": "Upcoming matches",
