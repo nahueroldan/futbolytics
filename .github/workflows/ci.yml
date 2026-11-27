@@ -100,7 +100,7 @@ jobs:
   # tests/e2e/seed.ts. Nunca usa secrets ni toca Neon.
   test-e2e:
     name: E2E Tests (Playwright)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright aun no soporta ubuntu-latest (26.04)
     needs: [build]
     services:
       postgres:
