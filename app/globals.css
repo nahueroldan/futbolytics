@@ -2407,9 +2407,10 @@
 			animation: pop-in 0.16s ease-out both;
 		}
 	}
+	/* Solo desplazamiento: con opacity 0 inicial el LCP esperaba al fin del
+	 * retraso y la animacion (hasta ~0.7 s) aunque el contenido ya estuviera. */
 	@keyframes rise {
 		from {
-			opacity: 0;
 			transform: translateY(8px);
 		}
 	}
