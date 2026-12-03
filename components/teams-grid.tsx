@@ -1,20 +1,32 @@
 "use client";
 
-import { ArrowDownAZ, Columns2, Trophy } from "lucide-react";
+import {
+	ArrowDownAZ,
+	ChevronLeft,
+	ChevronRight,
+	Columns2,
+	Trophy,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
-import type { TeamRef } from "@/lib/data/types";
-import { Link } from "@/lib/i18n";
-import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
-import { halfPaint } from "@/lib/ui/match-card";
-import { FavoriteButton } from "./favorite-button";
+import {
+	type FocusEvent,
+	type KeyboardEvent,
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
+import {
+	cardDistance,
+	cardTransform,
+	nearestIndex,
+} from "@/lib/ui/team-carousel";
 import { IconButton } from "./icon-button";
+import { TeamCard, type TeamTile } from "./team-card";
 
-export interface TeamTile {
-	team: TeamRef;
-	zone: { group: string | null; position: number } | null;
-	annual: { position: number; points: number } | null;
-}
+export type { TeamTile } from "./team-card";
 
 type Sort = "az" | "annual" | "zone";
 const SORTS = [
@@ -46,104 +58,187 @@ function sortTiles(tiles: TeamTile[], sort: Sort, locale: string): TeamTile[] {
 	});
 }
 
-function Tile({ tile }: { tile: TeamTile }) {
-	const t = useTranslations("Teams");
-	const { team, zone, annual } = tile;
-	const crest = getCrestSrc(team.slug);
-	const paint = halfPaint(crest ? getTeamColors(team.slug).colors : null);
-	return (
-		<li className="lift h-full rounded-2xl">
-			<div className="mcard flex h-full flex-col">
-				<Link
-					href={`/equipos/${team.slug}`}
-					aria-label={team.name}
-					className="tcard-zone mcard-team"
-					data-edge={paint.edge}
-					style={{ background: paint.background }}
-				>
-					{crest ? (
-						// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
-						<img
-							src={getCrestHdSrc(team.slug) ?? crest}
-							alt=""
-							width={112}
-							height={112}
-							loading="lazy"
-							decoding="async"
-							className="mcard-crest"
-						/>
-					) : (
-						<span aria-hidden="true" className="mcard-crest" />
-					)}
-				</Link>
-				<div className="mcard-strip tcard-strip">
-					<span className="min-w-0 flex-1">
-						<Link
-							href={`/equipos/${team.slug}`}
-							className="block truncate font-bold no-underline"
-						>
-							{team.name}
-						</Link>
-						<span className="block text-xs text-muted">
-							{zone
-								? t("zonePos", { zone: zone.group ?? "", n: zone.position })
-								: null}
-							{zone && annual ? " / " : null}
-							{annual ? t("annualPos", { n: annual.position }) : null}
-						</span>
-					</span>
-					<span className="flex items-center gap-1">
-						{annual ? (
-							<span
-								className="display num text-xl font-semibold italic"
-								title={t("annualPts")}
-							>
-								{annual.points}
-							</span>
-						) : null}
-						<FavoriteButton slug={team.slug} name={team.name} />
-					</span>
-				</div>
-			</div>
-		</li>
-	);
+/** true si el usuario pidio menos movimiento: sin giro 3D del carrusel, scroll plano. */
+function useReducedMotion(): boolean {
+	const [reduced, setReduced] = useState(false);
+	useEffect(() => {
+		const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+		setReduced(mq.matches);
+		const on = (e: MediaQueryListEvent) => setReduced(e.matches);
+		mq.addEventListener("change", on);
+		return () => mq.removeEventListener("change", on);
+	}, []);
+	return reduced;
 }
 
 /**
- * Grilla de equipos con la tarjeta de color del versus (escudo HD sobre los
- * colores del club). Orden por defecto: alfabetico; tambien por tabla anual o
- * por zona. Los filtros son botones de icono con tooltip.
+ * Cartas de equipos en un carrusel horizontal con scroll-snap: la carta del
+ * centro queda de frente y las laterales giran en Y (rotateY + escala +
+ * opacidad, sin deformar), calculado en cada frame de scroll con
+ * requestAnimationFrame y escrito directo en el DOM (solo transform/opacity).
+ * Orden por defecto alfabetico; tambien por tabla anual o por zona. Flechas
+ * (botones y teclado) y swipe nativo. Con prefers-reduced-motion no hay giro 3D.
  */
 export function TeamsGrid({
 	tiles,
 	locale,
+	season,
 }: {
 	tiles: TeamTile[];
 	locale: string;
+	season: string;
 }) {
 	const t = useTranslations("Teams");
 	const [sort, setSort] = useState<Sort>("az");
+	const [active, setActive] = useState(0);
+	const reduced = useReducedMotion();
+	const scroller = useRef<HTMLUListElement>(null);
+	const frame = useRef(0);
+	// Destino de un desplazamiento por flecha en curso: varias pulsaciones seguidas se acumulan.
+	const target = useRef<number | null>(null);
 	const sorted = useMemo(
 		() => sortTiles(tiles, sort, locale),
 		[tiles, sort, locale],
 	);
+
+	const update = useCallback(() => {
+		frame.current = 0;
+		const el = scroller.current;
+		if (!el) return;
+		const items = Array.from(el.children) as HTMLElement[];
+		if (items.length === 0) return;
+		const viewCenter = el.scrollLeft + el.clientWidth / 2;
+		const pitch =
+			items.length > 1
+				? items[1].offsetLeft - items[0].offsetLeft
+				: items[0].offsetWidth;
+		const distances = items.map((it) =>
+			cardDistance(it.offsetLeft + it.offsetWidth / 2, viewCenter, pitch),
+		);
+		items.forEach((it, i) => {
+			if (reduced) {
+				it.style.transform = "";
+				it.style.opacity = "";
+			} else {
+				const c = cardTransform(distances[i]);
+				it.style.transform = c.transform;
+				it.style.opacity = String(c.opacity);
+			}
+		});
+		const nearest = nearestIndex(distances);
+		if (target.current === nearest) target.current = null;
+		setActive(nearest);
+	}, [reduced]);
+
+	const schedule = useCallback(() => {
+		if (!frame.current) frame.current = requestAnimationFrame(update);
+	}, [update]);
+
+	// Al cambiar el orden o la preferencia de movimiento: vuelve a la primera y recalcula.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `sorted` dispara el recalculo cuando cambia el orden
+	useLayoutEffect(() => {
+		scroller.current?.scrollTo({ left: 0 });
+		update();
+	}, [sorted, update]);
+
+	useEffect(() => {
+		window.addEventListener("resize", schedule);
+		return () => {
+			window.removeEventListener("resize", schedule);
+			if (frame.current) cancelAnimationFrame(frame.current);
+			frame.current = 0;
+		};
+	}, [schedule]);
+
+	const goTo = useCallback(
+		(index: number) => {
+			const el = scroller.current;
+			const item = el?.children[index] as HTMLElement | undefined;
+			if (!el || !item) return;
+			target.current = index;
+			el.scrollTo({
+				left: item.offsetLeft + item.offsetWidth / 2 - el.clientWidth / 2,
+				behavior: reduced ? "auto" : "smooth",
+			});
+		},
+		[reduced],
+	);
+	const last = sorted.length - 1;
+	const step = (dir: 1 | -1) =>
+		goTo(Math.min(last, Math.max(0, (target.current ?? active) + dir)));
+
+	const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
+		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		if (e.key === "ArrowLeft") {
+			e.preventDefault();
+			step(-1);
+		} else if (e.key === "ArrowRight") {
+			e.preventDefault();
+			step(1);
+		}
+	};
+
+	// Una carta que recibe el foco con Tab se centra (si no, el carrusel quedaria desfasado).
+	const onFocus = (e: FocusEvent<HTMLUListElement>) => {
+		const el = scroller.current;
+		if (!el) return;
+		const index = Array.from(el.children).findIndex((c) =>
+			c.contains(e.target),
+		);
+		if (index >= 0 && index !== active) goTo(index);
+	};
+
 	return (
-		<div className="space-y-4">
-			<fieldset className="flex gap-2" aria-label={t("sortLabel")}>
-				{SORTS.map((s) => (
+		<div className="space-y-2">
+			<div className="flex items-center justify-between gap-2">
+				<fieldset className="flex gap-2" aria-label={t("sortLabel")}>
+					{SORTS.map((s) => (
+						<IconButton
+							key={s.key}
+							icon={s.icon}
+							label={t(s.label)}
+							side="bottom"
+							pressed={sort === s.key}
+							onClick={() => setSort(s.key)}
+						/>
+					))}
+				</fieldset>
+				<div className="flex gap-2">
 					<IconButton
-						key={s.key}
-						icon={s.icon}
-						label={t(s.label)}
+						icon={ChevronLeft}
+						label={t("prev")}
 						side="bottom"
-						pressed={sort === s.key}
-						onClick={() => setSort(s.key)}
+						disabled={active <= 0}
+						onClick={() => step(-1)}
 					/>
-				))}
-			</fieldset>
-			<ul className="stagger grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+					<IconButton
+						icon={ChevronRight}
+						label={t("next")}
+						side="bottom"
+						disabled={active >= last}
+						onClick={() => step(1)}
+					/>
+				</div>
+			</div>
+			<ul
+				ref={scroller}
+				className="tcar"
+				aria-label={t("carouselLabel")}
+				aria-roledescription={t("carouselRole")}
+				onScroll={schedule}
+				onPointerDown={() => {
+					target.current = null;
+				}}
+				onWheel={() => {
+					target.current = null;
+				}}
+				onKeyDown={onKeyDown}
+				onFocus={onFocus}
+			>
 				{sorted.map((tile) => (
-					<Tile key={tile.team.id} tile={tile} />
+					<li key={tile.team.id} className="tcar-item">
+						<TeamCard tile={tile} season={season} />
+					</li>
 				))}
 			</ul>
 		</div>

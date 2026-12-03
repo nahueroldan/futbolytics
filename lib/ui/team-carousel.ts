@@ -1,0 +1,90 @@
+/** Rotacion maxima (grados) de las cartas laterales del carrusel. */
+export const MAX_ROTATE = 70;
+/** Escala y opacidad minimas a una carta de distancia o mas. */
+export const MIN_SCALE = 0.84;
+export const MIN_OPACITY = 0.45;
+/** Perspectiva (px) de cada carta: la deformacion es solo la del giro 3D, sin curvado. */
+export const PERSPECTIVE = 1100;
+
+export interface CardTransform {
+	/** Giro en Y (grados): 0 en el centro, negativo a la derecha y positivo a la izquierda (miran al centro). */
+	rotate: number;
+	scale: number;
+	opacity: number;
+	/** Valor listo para `style.transform`. */
+	transform: string;
+}
+
+const clamp = (n: number, lo: number, hi: number) =>
+	Math.min(hi, Math.max(lo, n));
+
+/**
+ * Transformacion de una carta segun su distancia al centro, medida en pasos de
+ * carta (0 = centrada, 1 = la vecina, -1 = la vecina de la izquierda). Solo
+ * rotateY + scale + opacity, sin deformar. A partir de una carta de distancia
+ * se queda en el maximo.
+ */
+export function cardTransform(distance: number): CardTransform {
+	const d = Number.isFinite(distance) ? distance : 0;
+	const t = clamp(Math.abs(d), 0, 1);
+	// 0 + 0 evita el -0 cuando la carta esta centrada.
+	const rotate = (d === 0 ? 0 : -Math.sign(d) * MAX_ROTATE * t) + 0;
+	const scale = 1 - (1 - MIN_SCALE) * t;
+	const opacity = 1 - (1 - MIN_OPACITY) * t;
+	const r = round(rotate);
+	const s = round(scale);
+	return {
+		rotate: r,
+		scale: s,
+		opacity: round(opacity),
+		transform: `perspective(${PERSPECTIVE}px) rotateY(${r}deg) scale(${s})`,
+	};
+}
+
+/**
+ * Distancia (en pasos de carta) del centro de una carta al centro visible del
+ * carrusel. `itemCenter` y `viewCenter` en px, `pitch` = ancho de carta + hueco.
+ */
+export function cardDistance(
+	itemCenter: number,
+	viewCenter: number,
+	pitch: number,
+): number {
+	return pitch > 0 ? (itemCenter - viewCenter) / pitch : 0;
+}
+
+/** Indice de la carta mas cercana al centro, o -1 sin cartas. */
+export function nearestIndex(distances: readonly number[]): number {
+	let best = -1;
+	let bestAbs = Number.POSITIVE_INFINITY;
+	distances.forEach((d, i) => {
+		const a = Math.abs(d);
+		if (a < bestAbs) {
+			bestAbs = a;
+			best = i;
+		}
+	});
+	return best;
+}
+
+/** Posicion con ceros a la izquierda ("001"); `n` invalido devuelve "---". */
+export function padPosition(n: number | null | undefined, width = 3): string {
+	if (n === null || n === undefined || !Number.isFinite(n) || n < 0) {
+		return "-".repeat(width);
+	}
+	return String(Math.trunc(n)).padStart(width, "0");
+}
+
+/**
+ * Tamano (en cqw, relativo al ancho de la carta) del nombre del club: grande
+ * para nombres cortos y mas chico para los largos, para que entre en la
+ * pestana de la placa sin cortarse.
+ */
+export function nameSize(name: string, max = 6.4, budget = 108): number {
+	const len = Math.max(name.trim().length, 1);
+	return round(Math.min(max, budget / len));
+}
+
+function round(n: number): number {
+	return Math.round(n * 100) / 100;
+}

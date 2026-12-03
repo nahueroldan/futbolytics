@@ -2,6 +2,7 @@
 
 import { Star } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { TooltipSide } from "@/lib/ui/tooltip";
 import { useFavorite } from "@/lib/use-favorite";
 import { cn } from "@/lib/utils";
 import { IconButton } from "./icon-button";
@@ -14,10 +15,12 @@ export function FavoriteButton({
 	slug,
 	name,
 	className,
+	side,
 }: {
 	slug: string;
 	name: string;
 	className?: string;
+	side?: TooltipSide;
 }) {
 	const t = useTranslations("Favorite");
 	const [favorite, setFavorite] = useFavorite();
@@ -31,6 +34,7 @@ export function FavoriteButton({
 			pressed={pressed}
 			onClick={() => setFavorite(pressed ? null : slug)}
 			className={className}
+			side={side}
 		/>
 	);
 }
