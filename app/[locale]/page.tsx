@@ -9,6 +9,7 @@ import { MatchCardGrid } from "@/components/match-card";
 import { MatchRow } from "@/components/match-row";
 import { MyTeamCard } from "@/components/my-team-card";
 import { ResultCard } from "@/components/result-card";
+import { ResultsGrid } from "@/components/results-grid";
 import { StandingsTable } from "@/components/standings-table";
 import { buildBracket } from "@/lib/analytics/bracket";
 import { playoffProgress } from "@/lib/analytics/playoff-progress";
@@ -219,11 +220,11 @@ export default async function HomePage({ params }: Props) {
 					{t("recent")}
 				</h2>
 				{recent.matches.length ? (
-					<ul className="match-list">
+					<ResultsGrid>
 						{recent.matches.map((m) => (
 							<ResultCard key={m.id} match={m} events={recent.events[m.id]} />
 						))}
-					</ul>
+					</ResultsGrid>
 				) : (
 					<p className="text-muted">{t("noRecent")}</p>
 				)}
