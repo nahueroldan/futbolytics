@@ -14,6 +14,7 @@ import { buildBracket } from "@/lib/analytics/bracket";
 import { leagueChampion, marginOverSecond } from "@/lib/analytics/champion";
 import { playoffProgress } from "@/lib/analytics/playoff-progress";
 import { buildTeamSummaries } from "@/lib/analytics/summaries";
+import { DEFAULT_COUNTRY, getDefaultCompetition } from "@/lib/competitions";
 import {
 	getAnnualStandings,
 	getCurrentTournament,
@@ -51,6 +52,10 @@ export default async function HomePage({ params }: Props) {
 	setRequestLocale(locale);
 	const t = await getTranslations("Home");
 	const tPhase = await getTranslations("Phase");
+	const competitionName =
+		getDefaultCompetition(DEFAULT_COUNTRY)?.name[
+			locale === "en" ? "en" : "es"
+		] ?? "";
 
 	const [
 		ctx,
@@ -112,15 +117,12 @@ export default async function HomePage({ params }: Props) {
 
 	return (
 		<div className="stagger-host space-y-10 sm:space-y-12">
-			<section className="hero-dark px-6 py-10 sm:px-10 sm:py-14">
-				<PitchLines />
-				<div className="relative">
-					<CompetitionHeading />
-					<p className="mt-4 text-base font-semibold text-chalk/85 sm:text-lg">
-						{tournament}
-					</p>
-				</div>
-			</section>
+			<header>
+				<h1 className="sr-only">{competitionName}</h1>
+				<p className="text-base font-semibold text-muted sm:text-lg">
+					{tournament}
+				</p>
+			</header>
 
 			<MyTeamCard summaries={summaries} />
 
@@ -236,25 +238,5 @@ export default async function HomePage({ params }: Props) {
 				)}
 			</section>
 		</div>
-	);
-}
-
-/** Marcas de cancha como textura: circulo central y linea de medio. */
-function PitchLines() {
-	return (
-		<svg
-			aria-hidden="true"
-			viewBox="0 0 400 240"
-			preserveAspectRatio="xMaxYMid slice"
-			className="pointer-events-none absolute inset-y-0 right-0 h-full w-full max-w-3xl opacity-25"
-		>
-			<g fill="none" stroke="#f4f7f1" strokeWidth="2">
-				<line x1="300" y1="-10" x2="300" y2="250" />
-				<circle cx="300" cy="120" r="64" />
-				<circle cx="300" cy="120" r="3" fill="#f4f7f1" />
-				<rect x="380" y="60" width="60" height="120" />
-				<rect x="220" y="-40" width="160" height="60" />
-			</g>
-		</svg>
 	);
 }
