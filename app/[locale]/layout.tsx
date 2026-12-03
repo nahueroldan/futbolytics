@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Archivo, JetBrains_Mono, Montserrat } from "next/font/google";
+import { Anton, Archivo, JetBrains_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import {
@@ -16,38 +16,33 @@ import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/lib/i18n";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
-/** Autohospedada en build; una sola fuente variable (latin) cubre todos los pesos. */
-const montserrat = Montserrat({
-	subsets: ["latin"],
-	display: "swap",
-	variable: "--font-montserrat",
-});
-
 /**
- * Tipografias de las cartas de /equipos (.font-card-display, .font-card-mono,
- * .font-card-title en globals.css). Autohospedadas en build y sin preload: solo
- * las usa esa seccion, no pesan en el resto de las paginas.
+ * Tipografias del sitio, autohospedadas en build por next/font (con las metricas
+ * de fallback ajustadas: size-adjust, sin salto de layout).
+ * - Archivo: fuente base de texto y UI. Variable con ejes wght y wdth (los
+ *   titulos usan la version expandida con font-stretch). Preload.
+ * - Anton: titulos de pagina y numeros grandes (.t-hero/.t-page/.t-stat/.t-kpi,
+ *   marcadores). Se usa en el inicio (banners): preload.
+ * - JetBrains Mono: cifras de tablas, fechas, horas y etiquetas (.num/.eyebrow).
+ *   Se usa en el inicio: preload.
+ * Cada una expone su variable CSS (--font-archivo, --font-anton, --font-mono-stats).
  */
+const archivo = Archivo({
+	subsets: ["latin"],
+	axes: ["wdth"],
+	display: "swap",
+	variable: "--font-archivo",
+});
 const anton = Anton({
 	subsets: ["latin"],
 	weight: "400",
 	display: "swap",
-	preload: false,
 	variable: "--font-anton",
 });
 const jetbrainsMono = JetBrains_Mono({
 	subsets: ["latin"],
 	display: "swap",
-	preload: false,
 	variable: "--font-mono-stats",
-});
-/** Variable con eje de ancho (wdth): nombres y titulos de carta en condensada. */
-const archivo = Archivo({
-	subsets: ["latin"],
-	axes: ["wdth"],
-	display: "swap",
-	preload: false,
-	variable: "--font-archivo",
 });
 
 type Props = {
@@ -120,7 +115,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 	return (
 		<html
 			lang={locale}
-			className={`${montserrat.variable} ${anton.variable} ${jetbrainsMono.variable} ${archivo.variable}`}
+			className={`${archivo.variable} ${anton.variable} ${jetbrainsMono.variable}`}
 			suppressHydrationWarning
 		>
 			<head>

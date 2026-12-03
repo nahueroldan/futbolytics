@@ -140,7 +140,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 									<dd className="display num t-stat">{h.winsB}</dd>
 								</div>
 							</dl>
-							<p className="num text-lg">
+							<p className="text-lg">
 								{t("goals", {
 									a: a.name,
 									ga: h.goalsA,
