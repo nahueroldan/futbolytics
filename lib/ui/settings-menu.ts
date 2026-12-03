@@ -4,22 +4,29 @@
 export const SECTION_ORDER = [
 	"theme",
 	"language",
+	"home",
 	"country",
 	"competition",
 ] as const;
 export type SectionId = (typeof SECTION_ORDER)[number];
 
-/** Secciones visibles: Pais y Competencia solo si hay algo que elegir o mostrar. */
+/**
+ * Secciones visibles: Pais y Competencia solo si hay algo que elegir o mostrar;
+ * Inicio solo en el inicio (`home`), donde se ve el efecto de lo que se elige.
+ */
 export function visibleSections(counts: {
 	countries: number;
 	competitions: number;
+	home?: boolean;
 }): SectionId[] {
 	return SECTION_ORDER.filter((id) =>
 		id === "country"
 			? counts.countries > 0
 			: id === "competition"
 				? counts.competitions > 0
-				: true,
+				: id === "home"
+					? counts.home === true
+					: true,
 	);
 }
 
@@ -58,4 +65,30 @@ export function nextFocusIndex(
 	if (count <= 0) return -1;
 	if (current < 0) return backwards ? count - 1 : 0;
 	return (current + (backwards ? -1 : 1) + count) % count;
+}
+
+/**
+ * Opcion de un radiogroup al pulsar una tecla (flechas con vuelta, Home, End);
+ * -1 si la tecla no navega.
+ */
+export function nextRadioIndex(
+	count: number,
+	current: number,
+	key: string,
+): number {
+	if (count <= 0) return -1;
+	switch (key) {
+		case "ArrowRight":
+		case "ArrowDown":
+			return (current + 1) % count;
+		case "ArrowLeft":
+		case "ArrowUp":
+			return (current - 1 + count) % count;
+		case "Home":
+			return 0;
+		case "End":
+			return count - 1;
+		default:
+			return -1;
+	}
 }

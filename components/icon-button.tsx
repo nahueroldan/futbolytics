@@ -27,6 +27,10 @@ type AsButton = Common & {
 	type?: "button" | "submit";
 	onClick?: () => void;
 	pressed?: boolean;
+	/** Opcion de un grupo `radiogroup`: `role="radio"` con aria-checked (en lugar de aria-pressed). */
+	checked?: boolean;
+	/** Para el tabindex itinerante de un radiogroup. */
+	tabIndex?: number;
 	expanded?: boolean;
 	controls?: string;
 	disabled?: boolean;
@@ -100,10 +104,14 @@ export function IconButton(props: IconButtonProps) {
 
 	return (
 		<Tooltip label={label} side={side}>
+			{/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-checked solo se escribe con role="radio" (prop checked) */}
 			<button
 				type={props.type ?? "button"}
+				role={props.checked === undefined ? undefined : "radio"}
 				aria-label={name}
+				aria-checked={props.checked}
 				aria-pressed={props.pressed}
+				tabIndex={props.tabIndex}
 				aria-expanded={props.expanded}
 				aria-controls={props.controls}
 				aria-disabled={props.disabled ? true : undefined}

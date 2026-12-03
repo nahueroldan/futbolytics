@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 import { playoffStage } from "@/lib/analytics/matches";
 import type { Match } from "@/lib/data/types";
 import { dayKey, formatShortDay, formatTime } from "@/lib/format";
@@ -54,18 +55,37 @@ export function MatchCard({ match }: { match: Match }) {
 	);
 }
 
-/** Grilla responsive de tarjetas: 1 columna en movil, 2 desde 640 px, 3 desde 1024 px (con 2 o 4 tarjetas, 2 columnas: sin huerfanas). */
+/**
+ * Grilla responsive de tarjetas: 1 columna en movil, 2 desde 640 px, 3 desde 1024 px
+ * (con 2 o 4 tarjetas, 2 columnas: sin huerfanas). Con `userColumns` (solo el inicio)
+ * la preferencia del usuario (`--home-cols-upcoming`, desde 640 px) reemplaza esas
+ * columnas; sin preferencia vale lo automatico de siempre (`.upcoming-grid`, globals.css).
+ */
 export function MatchCardGrid({
 	matches,
 	columns = 3,
+	userColumns = false,
 }: {
 	matches: Match[];
 	columns?: 2 | 3;
+	userColumns?: boolean;
 }) {
 	const cols = gridColumns(matches.length, columns);
 	return (
 		<ul
-			className={`stagger grid grid-cols-1 gap-3 ${cols >= 2 ? "sm:grid-cols-2" : ""} ${cols === 3 ? "lg:grid-cols-3" : ""}`}
+			className={
+				userColumns
+					? "stagger upcoming-grid"
+					: `stagger grid grid-cols-1 gap-3 ${cols >= 2 ? "sm:grid-cols-2" : ""} ${cols === 3 ? "lg:grid-cols-3" : ""}`
+			}
+			style={
+				userColumns
+					? ({
+							"--auto-sm": Math.min(cols, 2),
+							"--auto-lg": cols,
+						} as CSSProperties)
+					: undefined
+			}
 		>
 			{matches.map((m) => (
 				<li key={m.id} className="min-w-0">

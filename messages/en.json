@@ -381,7 +381,16 @@
 		"opened": "Settings opened",
 		"closed": "Settings closed",
 		"countryList": "Countries",
-		"competitionList": "Competitions"
+		"competitionList": "Competitions",
+		"home": "Home",
+		"homeHint": "Only from 640 px wide; on phones it is always 1 column.",
+		"homeResults": "Latest results",
+		"homeUpcoming": "Upcoming matches",
+		"columns": "{count, plural, one {# column} other {# columns}}",
+		"columnsAuto": "Automatic",
+		"homeChanged": "{block}: {value}",
+		"homeReset": "Reset",
+		"homeResetDone": "Home layout reset"
 	},
 	"ResultCard": {
 		"won": "won",

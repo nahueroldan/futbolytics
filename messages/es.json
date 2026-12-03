@@ -381,7 +381,16 @@
 		"opened": "Ajustes abiertos",
 		"closed": "Ajustes cerrados",
 		"countryList": "Países",
-		"competitionList": "Competencias"
+		"competitionList": "Competencias",
+		"home": "Inicio",
+		"homeHint": "Solo desde 640 px de ancho; en el celular siempre es 1 columna.",
+		"homeResults": "Últimos resultados",
+		"homeUpcoming": "Próximos partidos",
+		"columns": "{count, plural, one {# columna} other {# columnas}}",
+		"columnsAuto": "Automático",
+		"homeChanged": "{block}: {value}",
+		"homeReset": "Restablecer",
+		"homeResetDone": "Distribución del inicio restablecida"
 	},
 	"ResultCard": {
 		"won": "ganó",

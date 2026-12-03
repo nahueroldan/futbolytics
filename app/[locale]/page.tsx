@@ -202,7 +202,7 @@ export default async function HomePage({ params }: Props) {
 					</Link>
 				</div>
 				{upcomingCards.length ? (
-					<MatchCardGrid matches={upcomingCards} />
+					<MatchCardGrid matches={upcomingCards} userColumns />
 				) : null}
 				{upcomingRows.length ? (
 					<ul className="match-list">
