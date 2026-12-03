@@ -1,0 +1,165 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { type CSSProperties, useState } from "react";
+import type { TeamRef } from "@/lib/data/types";
+import { Link } from "@/lib/i18n";
+import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
+import { accentOnPlate, patternPaint } from "@/lib/ui/pattern-paint";
+import { nameSize, padPosition } from "@/lib/ui/team-carousel";
+import { FavoriteButton } from "./favorite-button";
+
+export interface TeamTile {
+	team: TeamRef;
+	zone: { group: string | null; position: number } | null;
+	annual: {
+		position: number;
+		points: number;
+		played: number;
+		won: number;
+		drawn: number;
+		lost: number;
+		goalsFor: number;
+		goalsAgainst: number;
+	} | null;
+}
+
+type CardVars = CSSProperties & Record<`--${string}`, string>;
+
+/**
+ * Carta coleccionable de un equipo. Frente: fondo plano con las bandas de la
+ * camiseta, escudo HD y placa oscura con las estadisticas de la temporada.
+ * Dorso: escudo en mosaico sobre los mismos colores. Un <button> da vuelta la
+ * carta (rotateY 180); "Ver ficha" es un enlace aparte (la carta no es un <a>).
+ * La cara que no se ve queda aria-hidden e inert (fuera del orden de tab).
+ */
+export function TeamCard({ tile, season }: { tile: TeamTile; season: string }) {
+	const t = useTranslations("Teams");
+	const { team, zone, annual } = tile;
+	const [flipped, setFlipped] = useState(false);
+	const crest = getCrestSrc(team.slug);
+	const { colors, pattern } = getTeamColors(team.slug);
+	const vars: CardVars = {
+		"--tc-paint": patternPaint(colors, pattern),
+		"--tc-accent": accentOnPlate(colors),
+		"--tc-name": `${nameSize(team.name)}cqw`,
+	};
+	if (crest) vars["--tc-crest"] = `url(${crest})`;
+	const seasonLabel = t("season", { year: season });
+	const flipLabel = t("flip", { team: team.name });
+	const num = (n: number | undefined) => (annual ? String(n) : "-");
+	const stats = [
+		{ key: "statPlayed", value: num(annual?.played) },
+		{ key: "statWon", value: num(annual?.won) },
+		{ key: "statDrawn", value: num(annual?.drawn) },
+		{ key: "statLost", value: num(annual?.lost) },
+		{ key: "statGf", value: num(annual?.goalsFor) },
+		{ key: "statGa", value: num(annual?.goalsAgainst) },
+	] as const;
+	const rank = zone?.position ?? annual?.position;
+
+	return (
+		<div className="tc" data-flipped={flipped} style={vars}>
+			<div className="tc-inner">
+				<div className="tc-face tc-front" aria-hidden={flipped} inert={flipped}>
+					<div className="tc-art" style={{ background: "var(--tc-paint)" }}>
+						{crest ? (
+							// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
+							<img
+								src={getCrestHdSrc(team.slug) ?? crest}
+								alt=""
+								width={176}
+								height={176}
+								loading="lazy"
+								decoding="async"
+								className="tc-crest"
+							/>
+						) : null}
+					</div>
+					<div className="tc-plate" />
+					<div className="tc-tab" />
+					<div className="tc-info">
+						<h2 className="tc-name font-card-title">{team.name}</h2>
+						<p className="tc-season font-card-mono">{seasonLabel}</p>
+					</div>
+					<dl
+						className="tc-stats font-card-mono"
+						aria-label={
+							annual
+								? t("statsLabel", {
+										year: season,
+										played: annual.played,
+										won: annual.won,
+										drawn: annual.drawn,
+										lost: annual.lost,
+										gf: annual.goalsFor,
+										ga: annual.goalsAgainst,
+									})
+								: t("noStats")
+						}
+					>
+						{stats.map((s) => (
+							<div key={s.key} className="tc-stat">
+								<dt>{t(s.key)}</dt>
+								<dd>{s.value}</dd>
+							</div>
+						))}
+					</dl>
+					<div className="tc-foot">
+						<span className="tc-num font-card-display">
+							{annual ? (
+								<span className="sr-only">
+									{t("annualRank", { n: annual.position })}
+								</span>
+							) : null}
+							<span aria-hidden="true">{padPosition(annual?.position)}</span>
+						</span>
+						<span className="tc-pos font-card-mono">
+							{rank === undefined ? "" : t("posLabel", { n: rank })}
+						</span>
+					</div>
+					<button
+						type="button"
+						className="tc-flip"
+						aria-pressed={flipped}
+						aria-label={flipLabel}
+						onClick={() => setFlipped(true)}
+					/>
+					<Link
+						href={`/equipos/${team.slug}`}
+						aria-label={t("seeProfileLabel", { team: team.name })}
+						className="tc-link font-card-title"
+					>
+						{t("seeProfile")}
+					</Link>
+					<div className="tc-fav">
+						<FavoriteButton slug={team.slug} name={team.name} side="bottom" />
+					</div>
+				</div>
+				<div
+					className="tc-face tc-back"
+					aria-hidden={!flipped}
+					inert={!flipped}
+				>
+					<div className="tc-art tc-art-back">
+						<div className="tc-mosaic" />
+					</div>
+					<div className="tc-plate" />
+					<div className="tc-tab" />
+					<div className="tc-back-info">
+						<p className="tc-name tc-name-back font-card-title">{team.name}</p>
+						<span className="tc-rule" />
+						<p className="tc-season font-card-mono">{seasonLabel}</p>
+					</div>
+					<button
+						type="button"
+						className="tc-flip"
+						aria-pressed={flipped}
+						aria-label={flipLabel}
+						onClick={() => setFlipped(false)}
+					/>
+				</div>
+			</div>
+		</div>
+	);
+}

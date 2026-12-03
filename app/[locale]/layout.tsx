@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
+import { Anton, Archivo, JetBrains_Mono, Montserrat } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import {
@@ -36,6 +36,33 @@ const montserratItalic = Montserrat({
 	display: "swap",
 	preload: false,
 	variable: "--font-montserrat-italic",
+});
+
+/**
+ * Tipografias de las cartas de /equipos (.font-card-display, .font-card-mono,
+ * .font-card-title en globals.css). Autohospedadas en build y sin preload: solo
+ * las usa esa seccion, no pesan en el resto de las paginas.
+ */
+const anton = Anton({
+	subsets: ["latin"],
+	weight: "400",
+	display: "swap",
+	preload: false,
+	variable: "--font-anton",
+});
+const jetbrainsMono = JetBrains_Mono({
+	subsets: ["latin"],
+	display: "swap",
+	preload: false,
+	variable: "--font-mono-stats",
+});
+/** Variable con eje de ancho (wdth): nombres y titulos de carta en condensada. */
+const archivo = Archivo({
+	subsets: ["latin"],
+	axes: ["wdth"],
+	display: "swap",
+	preload: false,
+	variable: "--font-archivo",
 });
 
 type Props = {
@@ -108,7 +135,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 	return (
 		<html
 			lang={locale}
-			className={`${montserrat.variable} ${montserratItalic.variable}`}
+			className={`${montserrat.variable} ${montserratItalic.variable} ${anton.variable} ${jetbrainsMono.variable} ${archivo.variable}`}
 			suppressHydrationWarning
 		>
 			<head>

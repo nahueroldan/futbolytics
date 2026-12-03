@@ -1406,24 +1406,282 @@
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 	}
-	/* Tarjeta de equipo: una sola zona de color con el escudo y franja con el nombre. */
-	.mcard-strip.tcard-strip {
-		flex: 1;
-		flex-wrap: nowrap;
-		gap: 0.5rem;
+	/* ---- Cartas de equipo (/equipos) ------------------------------------
+	   Frente y dorso en una carta 3:4 que gira en Y (backface-visibility). El
+	   carrusel (.tcar) usa scroll-snap; el giro de las laterales lo escribe
+	   TeamsGrid en cada frame (solo transform/opacity). Medidas en cqw: la carta
+	   escala completa con su ancho. */
+	.font-card-display {
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-weight: 400;
 	}
-	.tcard-zone {
+	.font-card-mono {
+		font-family:
+			var(--font-mono-stats), ui-monospace, "SF Mono", Menlo, monospace;
+	}
+	.font-card-title {
+		font-family: var(--font-archivo), var(--font-sans);
+		font-stretch: 75%;
+		font-weight: 800;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+	}
+	.tcar {
+		--tc-w: min(72vw, 19rem);
 		position: relative;
+		display: flex;
+		gap: 1rem;
+		margin: 0;
+		padding: 1.75rem calc(50% - var(--tc-w) / 2);
+		list-style: none;
+		overflow-x: auto;
+		overflow-y: hidden;
+		scroll-snap-type: x mandatory;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+	}
+	.tcar::-webkit-scrollbar {
+		display: none;
+	}
+	.tcar-item {
+		flex: none;
+		width: var(--tc-w);
+		scroll-snap-align: center;
+	}
+	.tc {
+		--tc-ink: #1a1a1a;
+		container-type: inline-size;
+		position: relative;
+		aspect-ratio: 3 / 4;
+		perspective: 1400px;
+	}
+	.tc-inner {
+		position: absolute;
+		inset: 0;
+		transform-style: preserve-3d;
+		transition: transform 0.6s cubic-bezier(0.4, 0.1, 0.2, 1);
+	}
+	.tc[data-flipped="true"] .tc-inner {
+		transform: rotateY(180deg);
+	}
+	.tc-face {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border: 1.7cqw solid #0d0d0d;
+		border-radius: 8cqw;
+		background: var(--tc-ink);
+		color: #fff;
+		backface-visibility: hidden;
+		-webkit-backface-visibility: hidden;
+		box-shadow: 0 0.6rem 1.5rem rgb(0 0 0 / 0.28);
+	}
+	.tc-back {
+		transform: rotateY(180deg);
+	}
+	.tc-art {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 58%;
 		display: grid;
 		place-items: center;
-		height: 7.75rem;
-		text-decoration: none;
+		padding-bottom: 12%;
 	}
-	.tcard-zone .mcard-crest {
-		height: 76%;
+	.tc-art-back {
+		inset: 0;
+		height: auto;
+		padding: 0;
+		background: var(--tc-paint);
 	}
-	.tcard-zone:hover .mcard-crest {
-		transform: scale(1.06);
+	.tc-crest {
+		display: block;
+		width: 44cqw;
+		height: auto;
+		aspect-ratio: 1;
+		object-fit: contain;
+	}
+	/* Dorso: el escudo repetido en mosaico, girado -20 grados sobre los colores del club. */
+	.tc-mosaic {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+	.tc-mosaic::before {
+		content: "";
+		position: absolute;
+		inset: -40%;
+		background: var(--tc-crest, none) 0 0 / 56px 56px repeat;
+		opacity: 0.9;
+		transform: rotate(-20deg);
+	}
+	/* Placa oscura con pestana redondeada arriba a la izquierda. */
+	.tc-plate {
+		position: absolute;
+		inset: var(--tc-plate, 58%) 0 0;
+		background: var(--tc-ink);
+	}
+	.tc-tab {
+		position: absolute;
+		left: 0;
+		top: calc(var(--tc-plate, 58%) - 7%);
+		width: var(--tc-tab, 68%);
+		height: calc(7% + 1px);
+		border-radius: 6cqw 6cqw 0 0;
+		background: var(--tc-ink);
+	}
+	.tc-tab::after {
+		content: "";
+		position: absolute;
+		left: 100%;
+		bottom: 0;
+		width: 5cqw;
+		height: 5cqw;
+		background: radial-gradient(
+			circle 5cqw at 100% 0,
+			transparent 4.9cqw,
+			var(--tc-ink) 5cqw
+		);
+	}
+	.tc-info {
+		position: absolute;
+		left: 6cqw;
+		right: 6cqw;
+		top: 51.4%;
+	}
+	.tc-name {
+		margin: 0;
+		display: flex;
+		align-items: center;
+		height: 10cqw;
+		font-size: var(--tc-name, 6cqw);
+		line-height: 1;
+		white-space: nowrap;
+		color: #fff;
+	}
+	.tc-season {
+		margin: 0;
+		font-size: max(11px, 3.7cqw);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #a3a3a3;
+	}
+	.tc-stats {
+		position: absolute;
+		left: 4cqw;
+		right: 4cqw;
+		top: 68%;
+		display: grid;
+		grid-template-columns: repeat(6, 1fr);
+		margin: 0;
+	}
+	.tc-stat {
+		text-align: center;
+		border-left: 1px solid color-mix(in srgb, var(--tc-accent) 75%, transparent);
+	}
+	.tc-stat:first-child {
+		border-left: 0;
+	}
+	.tc-stat dt {
+		font-size: max(11px, 3.6cqw);
+		color: #a3a3a3;
+	}
+	.tc-stat dd {
+		margin: 0.6cqw 0 0;
+		font-size: 8.4cqw;
+		font-weight: 700;
+		line-height: 1.1;
+		color: #fff;
+	}
+	.tc-foot {
+		position: absolute;
+		left: 6cqw;
+		right: 6cqw;
+		bottom: 4cqw;
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+	}
+	.tc-num {
+		font-size: 11cqw;
+		line-height: 1;
+		letter-spacing: 0.02em;
+		color: #fff;
+	}
+	.tc-pos {
+		font-size: max(11px, 3.9cqw);
+		letter-spacing: 0.04em;
+		color: #a3a3a3;
+	}
+	/* Boton que cubre la cara entera para darla vuelta; el enlace y la estrella van encima. */
+	.tc-flip {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		padding: 0;
+		border: 0;
+		border-radius: inherit;
+		background: transparent;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+	}
+	.tc-flip:focus-visible,
+	.tc-link:focus-visible {
+		outline: 3px solid #fff;
+		outline-offset: -3px;
+		box-shadow: inset 0 0 0 6px #000;
+	}
+	.tc-link {
+		position: absolute;
+		z-index: 2;
+		left: 50%;
+		bottom: 3cqw;
+		transform: translateX(-50%);
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 0.5rem;
+		border-radius: 8px;
+		font-size: max(11px, 3.8cqw);
+		letter-spacing: 0.08em;
+		color: #fff;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		white-space: nowrap;
+	}
+	.tc-fav {
+		position: absolute;
+		z-index: 2;
+		top: 3.5cqw;
+		right: 3.5cqw;
+	}
+	.tc-back {
+		--tc-plate: 76%;
+		--tc-tab: 62%;
+	}
+	.tc-back-info {
+		position: absolute;
+		inset: 76% 0 0;
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 2cqw;
+		text-align: center;
+	}
+	.tc-name-back {
+		height: auto;
+		justify-content: center;
+		font-size: min(var(--tc-name, 6cqw), 6.6cqw);
+	}
+	.tc-rule {
+		width: 14cqw;
+		height: max(2px, 0.6cqw);
+		background: var(--tc-accent);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.tcar {
+			scroll-behavior: auto;
+		}
 	}
 	/* Tooltip del nombre (CSS puro, mismo aspecto que .tip-bubble): hover sobre la mitad o foco del enlace. */
 	.mcard-tip {
