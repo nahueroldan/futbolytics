@@ -3,7 +3,7 @@
 		"siteName": "Futbolytics Argentina",
 		"siteTitle": "Futbolytics: todopelota",
 		"siteDescription": "Tablas, fixture, forma y cruces de la Liga Profesional argentina, ordenados por las preguntas del hincha. Resultados de ESPN y cálculos propios.",
-		"homeTitle": "Cómo está la pelea en la Liga Profesional",
+		"homeTitle": "Todopelota",
 		"homeDescription": "Posiciones de cada zona, líder de la tabla anual, últimos resultados y próxima fecha de la Liga Profesional argentina.",
 		"tablesTitle": "Tablas de posiciones: Apertura, Clausura y Anual",
 		"tablesDescription": "Tablas de la Liga Profesional por torneo y zona, con forma de los últimos 5 partidos y la línea de clasificación a playoffs.",
@@ -36,7 +36,7 @@
 		"averages": "Promedios",
 		"bracket": "Llaves",
 		"stats": "Estadísticas",
-		"homeLink": "Futbolytics Argentina, ir al inicio"
+		"homeLink": "{competition}, ir al inicio"
 	},
 	"Footer": {
 		"dataAsOf": "Datos actualizados al",
