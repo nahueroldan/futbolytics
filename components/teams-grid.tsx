@@ -91,6 +91,10 @@ export function TeamsGrid({
 	const t = useTranslations("Teams");
 	const [sort, setSort] = useState<Sort>("az");
 	const [active, setActive] = useState(0);
+	const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set());
+	const [announce, setAnnounce] = useState("");
+	// El anuncio de aria-live solo arranca con la interaccion del usuario (no al cargar).
+	const touched = useRef(false);
 	const reduced = useReducedMotion();
 	const scroller = useRef<HTMLUListElement>(null);
 	const frame = useRef(0);
@@ -167,14 +171,42 @@ export function TeamsGrid({
 	const step = (dir: 1 | -1) =>
 		goTo(Math.min(last, Math.max(0, (target.current ?? active) + dir)));
 
+	/** Indice de la carta que contiene el foco (o la activa si el foco esta fuera). */
+	const focusedIndex = () => {
+		const el = scroller.current;
+		const idx = el
+			? Array.from(el.children).findIndex((c) =>
+					c.contains(document.activeElement),
+				)
+			: -1;
+		return idx >= 0 ? idx : active;
+	};
+	/** Centra la carta y le pasa el foco (boton de la cara visible). */
+	const focusCard = (index: number) => {
+		const i = Math.min(last, Math.max(0, index));
+		const item = scroller.current?.children[i] as HTMLElement | undefined;
+		item
+			?.querySelector<HTMLElement>(".tc-face:not([inert]) .tc-flip")
+			?.focus({ preventScroll: true });
+		goTo(i);
+	};
+
 	const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
 		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		touched.current = true;
+		const from = target.current ?? focusedIndex();
 		if (e.key === "ArrowLeft") {
 			e.preventDefault();
-			step(-1);
+			focusCard(from - 1);
 		} else if (e.key === "ArrowRight") {
 			e.preventDefault();
-			step(1);
+			focusCard(from + 1);
+		} else if (e.key === "Home") {
+			e.preventDefault();
+			focusCard(0);
+		} else if (e.key === "End") {
+			e.preventDefault();
+			focusCard(last);
 		}
 	};
 
@@ -185,11 +217,47 @@ export function TeamsGrid({
 		const index = Array.from(el.children).findIndex((c) =>
 			c.contains(e.target),
 		);
+		touched.current = true;
 		if (index >= 0 && index !== active) goTo(index);
 	};
 
+	const onFlipChange = useCallback((slug: string, value: boolean) => {
+		touched.current = true;
+		setFlipped((prev) => {
+			const next = new Set(prev);
+			if (value) next.add(slug);
+			else next.delete(slug);
+			return next;
+		});
+	}, []);
+
+	// Anuncio ("Carta 3 de 30: Boca Juniors, de frente") con un pequeno retraso: durante
+	// un desplazamiento la carta activa cambia varias veces y solo importa la final.
+	const current = sorted[active];
+	const currentSide = current && flipped.has(current.team.slug);
+	useEffect(() => {
+		if (!touched.current || !current) return;
+		const id = setTimeout(
+			() =>
+				setAnnounce(
+					t("announce", {
+						n: active + 1,
+						total: sorted.length,
+						team: current.team.name,
+						side: t(currentSide ? "sideBack" : "sideFront"),
+					}),
+				),
+			250,
+		);
+		return () => clearTimeout(id);
+	}, [active, current, currentSide, sorted.length, t]);
+
 	return (
-		<div className="space-y-2">
+		<section
+			className="space-y-2"
+			aria-roledescription={t("carouselRole")}
+			aria-label={t("carouselLabel")}
+		>
 			<div className="flex items-center justify-between gap-2">
 				<fieldset className="flex gap-2" aria-label={t("sortLabel")}>
 					{SORTS.map((s) => (
@@ -223,8 +291,6 @@ export function TeamsGrid({
 			<ul
 				ref={scroller}
 				className="tcar"
-				aria-label={t("carouselLabel")}
-				aria-roledescription={t("carouselRole")}
 				onScroll={schedule}
 				onPointerDown={() => {
 					target.current = null;
@@ -235,12 +301,23 @@ export function TeamsGrid({
 				onKeyDown={onKeyDown}
 				onFocus={onFocus}
 			>
-				{sorted.map((tile) => (
-					<li key={tile.team.id} className="tcar-item">
-						<TeamCard tile={tile} season={season} />
+				{sorted.map((tile, i) => (
+					<li
+						key={tile.team.id}
+						className="tcar-item"
+						aria-label={t("cardLabel", {
+							n: i + 1,
+							total: sorted.length,
+							team: tile.team.name,
+						})}
+					>
+						<TeamCard tile={tile} season={season} onFlipChange={onFlipChange} />
 					</li>
 				))}
 			</ul>
-		</div>
+			<p className="sr-only" aria-live="polite" aria-atomic="true">
+				{announce}
+			</p>
+		</section>
 	);
 }
