@@ -1,6 +1,11 @@
 "use client";
 
-import { CalendarCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+	ArrowRight,
+	CalendarCheck,
+	ChevronLeft,
+	ChevronRight,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { argentinaDayKey, resolveToday } from "@/lib/fixture/days";
@@ -99,12 +104,7 @@ export function DayNav({
 							))}
 						</select>
 					</label>
-					<button
-						type="submit"
-						className="min-h-11 shrink-0 rounded-xl border border-line-strong bg-raised px-4 text-sm font-semibold hover:border-accent"
-					>
-						{t("goToDay")}
-					</button>
+					<IconButton type="submit" icon={ArrowRight} label={t("goToDay")} />
 				</form>
 			</div>
 		</nav>

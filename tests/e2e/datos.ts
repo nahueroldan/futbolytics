@@ -26,6 +26,17 @@ export interface PartidoSeed {
 	kickoffUtc: string;
 	/** null = programado. */
 	resultado: [number, number] | null;
+	/** Goles y tarjetas (solo de partidos terminados). Sin la clave = sin detalle. */
+	eventos?: EventoSeed[];
+}
+
+export interface EventoSeed {
+	tipo: "goal" | "penalty_goal" | "own_goal" | "yellow_card" | "red_card";
+	equipo: "local" | "visitante";
+	minuto: number;
+	extra?: number;
+	jugador: string;
+	dorsal: number | null;
 }
 
 export const PARTIDOS: PartidoSeed[] = [
@@ -37,6 +48,37 @@ export const PARTIDOS: PartidoSeed[] = [
 		ronda: 1,
 		kickoffUtc: "2026-01-20T18:00:00.000Z",
 		resultado: [2, 1],
+		eventos: [
+			{
+				tipo: "goal",
+				equipo: "local",
+				minuto: 12,
+				jugador: "Juan Perez",
+				dorsal: 9,
+			},
+			{
+				tipo: "yellow_card",
+				equipo: "visitante",
+				minuto: 33,
+				jugador: "Luis Gomez",
+				dorsal: 5,
+			},
+			{
+				tipo: "penalty_goal",
+				equipo: "visitante",
+				minuto: 45,
+				extra: 2,
+				jugador: "Diego Ruiz",
+				dorsal: 10,
+			},
+			{
+				tipo: "goal",
+				equipo: "local",
+				minuto: 78,
+				jugador: "Mateo Silva",
+				dorsal: 11,
+			},
+		],
 	},
 	{
 		local: 3,
@@ -54,6 +96,36 @@ export const PARTIDOS: PartidoSeed[] = [
 		ronda: 2,
 		kickoffUtc: "2026-01-27T18:00:00.000Z",
 		resultado: [1, 3],
+		eventos: [
+			{
+				tipo: "goal",
+				equipo: "visitante",
+				minuto: 8,
+				jugador: "Tomas Vega",
+				dorsal: 7,
+			},
+			{
+				tipo: "own_goal",
+				equipo: "visitante",
+				minuto: 40,
+				jugador: "Hugo Sosa",
+				dorsal: 2,
+			},
+			{
+				tipo: "red_card",
+				equipo: "local",
+				minuto: 61,
+				jugador: "Pablo Mora",
+				dorsal: 4,
+			},
+			{
+				tipo: "goal",
+				equipo: "visitante",
+				minuto: 85,
+				jugador: "Tomas Vega",
+				dorsal: 7,
+			},
+		],
 	},
 	{
 		local: 4,

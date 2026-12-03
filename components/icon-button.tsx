@@ -23,6 +23,8 @@ type Common = {
 
 type AsButton = Common & {
 	href?: undefined;
+	/** `submit` para confirmar un formulario (por defecto `button`). */
+	type?: "button" | "submit";
 	onClick?: () => void;
 	pressed?: boolean;
 	expanded?: boolean;
@@ -99,7 +101,7 @@ export function IconButton(props: IconButtonProps) {
 	return (
 		<Tooltip label={label} side={side}>
 			<button
-				type="button"
+				type={props.type ?? "button"}
 				aria-label={name}
 				aria-pressed={props.pressed}
 				aria-expanded={props.expanded}
