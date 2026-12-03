@@ -1,5 +1,6 @@
 "use client";
 
+import { RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import type { TeamRef } from "@/lib/data/types";
@@ -37,11 +38,14 @@ export function TeamCard({
 	tile,
 	season,
 	onFlipChange,
+	priority = false,
 }: {
 	tile: TeamTile;
 	season: string;
 	/** Avisa cada vez que la carta cambia de cara (el carrusel lo anuncia con aria-live). */
 	onFlipChange?: (slug: string, flipped: boolean) => void;
+	/** Primera carta visible: el escudo es el LCP de la pagina, se carga sin demora. */
+	priority?: boolean;
 }) {
 	const t = useTranslations("Teams");
 	const { team, zone, annual } = tile;
@@ -103,7 +107,15 @@ export function TeamCard({
 			}}
 		>
 			<div className="tc-inner">
-				<div className="tc-face tc-front" aria-hidden={flipped} inert={flipped}>
+				{/* biome-ignore lint/a11y/noStaticElementInteractions: comodidad para mouse y tactil; con teclado se usa el boton de girar */}
+				<div
+					className="tc-face tc-front"
+					aria-hidden={flipped}
+					inert={flipped}
+					onClick={(e) => {
+						if (!(e.target as HTMLElement).closest("a,button")) flip(true);
+					}}
+				>
 					<div className="tc-art" style={{ background: "var(--tc-paint)" }}>
 						{crest ? (
 							// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
@@ -112,7 +124,8 @@ export function TeamCard({
 								alt=""
 								width={176}
 								height={176}
-								loading="lazy"
+								loading={priority ? "eager" : "lazy"}
+								fetchPriority={priority ? "high" : undefined}
 								decoding="async"
 								className="tc-crest"
 							/>
@@ -166,7 +179,9 @@ export function TeamCard({
 						aria-pressed={flipped}
 						aria-label={flipLabel}
 						onClick={() => flip(true)}
-					/>
+					>
+						<RotateCw aria-hidden="true" className="size-5" />
+					</button>
 					<Link
 						href={`/equipos/${team.slug}`}
 						aria-label={t("seeProfileLabel", { team: team.name })}
@@ -178,10 +193,14 @@ export function TeamCard({
 						<FavoriteButton slug={team.slug} name={team.name} side="bottom" />
 					</div>
 				</div>
+				{/* biome-ignore lint/a11y/noStaticElementInteractions: comodidad para mouse y tactil; con teclado se usa el boton de girar */}
 				<div
 					className="tc-face tc-back"
 					aria-hidden={!flipped}
 					inert={!flipped}
+					onClick={(e) => {
+						if (!(e.target as HTMLElement).closest("a,button")) flip(false);
+					}}
 				>
 					<div className="tc-art tc-art-back">
 						{crest ? (
@@ -233,7 +252,9 @@ export function TeamCard({
 						aria-pressed={flipped}
 						aria-label={flipLabel}
 						onClick={() => flip(false)}
-					/>
+					>
+						<RotateCw aria-hidden="true" className="size-5" />
+					</button>
 				</div>
 			</div>
 		</div>
