@@ -67,9 +67,14 @@ async function main() {
 	const files = (await readdir(CRESTS_DIR))
 		.filter((f) => f.endsWith(".webp"))
 		.sort();
+	// El patron de bandas de la camiseta es un dato manual: se conserva al regenerar.
+	const previous = JSON.parse(await readFile(OUT_FILE, "utf8")) as Record<
+		string,
+		{ pattern?: string }
+	>;
 	const out: Record<
 		string,
-		{ colors: string[]; primary: string; secondary: string }
+		{ colors: string[]; primary: string; secondary: string; pattern?: string }
 	> = {};
 	for (const file of files) {
 		const slug = file.replace(/\.webp$/, "");
@@ -84,6 +89,7 @@ async function main() {
 			colors,
 			primary: colors[0],
 			secondary: colors[1] ?? colors[0],
+			pattern: previous[slug]?.pattern,
 		};
 		console.log(
 			`${slug.padEnd(26)} ${colors.join(" ")}${OVERRIDES[slug] ? "  (override)" : ""}`,

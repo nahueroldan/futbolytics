@@ -2,151 +2,181 @@
 	"aldosivi": {
 		"colors": ["#eec709", "#048a40"],
 		"primary": "#eec709",
-		"secondary": "#048a40"
+		"secondary": "#048a40",
+		"pattern": "vertical"
 	},
 	"argentinos-juniors": {
 		"colors": ["#1260a5", "#eb2e34"],
 		"primary": "#1260a5",
-		"secondary": "#eb2e34"
+		"secondary": "#eb2e34",
+		"pattern": "solid"
 	},
 	"atletico-tucuman": {
 		"colors": ["#61bbf0", "#c2a261"],
 		"primary": "#61bbf0",
-		"secondary": "#c2a261"
+		"secondary": "#c2a261",
+		"pattern": "vertical"
 	},
 	"banfield": {
 		"colors": ["#01a162", "#ffffff"],
 		"primary": "#01a162",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"barracas-central": {
 		"colors": ["#e40c19", "#ffffff"],
 		"primary": "#e40c19",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "solid"
 	},
 	"belgrano": {
 		"colors": ["#0ba0d7", "#ffffff"],
 		"primary": "#0ba0d7",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "solid"
 	},
 	"boca-juniors": {
 		"colors": ["#07458c", "#f9b919"],
 		"primary": "#07458c",
-		"secondary": "#f9b919"
+		"secondary": "#f9b919",
+		"pattern": "horizontal"
 	},
 	"central-cordoba-sde": {
 		"colors": ["#000000", "#ffffff"],
 		"primary": "#000000",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"defensa-y-justicia": {
 		"colors": ["#007321", "#fadc02"],
 		"primary": "#007321",
-		"secondary": "#fadc02"
+		"secondary": "#fadc02",
+		"pattern": "vertical"
 	},
 	"deportivo-riestra": {
 		"colors": ["#000000", "#ffffff"],
 		"primary": "#000000",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"estudiantes-de-la-plata": {
 		"colors": ["#ed1e27", "#ffffff"],
 		"primary": "#ed1e27",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"estudiantes-rio-cuarto": {
 		"colors": ["#038dd5", "#ffffff"],
 		"primary": "#038dd5",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"gimnasia-la-plata": {
 		"colors": ["#0b4467", "#ffffff"],
 		"primary": "#0b4467",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"gimnasia-mendoza": {
 		"colors": ["#000000", "#ffffff"],
 		"primary": "#000000",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"huracan": {
 		"colors": ["#ef2824", "#ffffff"],
 		"primary": "#ef2824",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "sash"
 	},
 	"independiente-rivadavia": {
 		"colors": ["#2a1b72", "#ffffff"],
 		"primary": "#2a1b72",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"independiente": {
 		"colors": ["#bf0913", "#ffffff"],
 		"primary": "#bf0913",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "solid"
 	},
 	"instituto": {
 		"colors": ["#e42233", "#ffffff"],
 		"primary": "#e42233",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"lanus": {
 		"colors": ["#751e30", "#ffffff"],
 		"primary": "#751e30",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "solid"
 	},
 	"newells-old-boys": {
 		"colors": ["#c8151a", "#000000"],
 		"primary": "#c8151a",
-		"secondary": "#000000"
+		"secondary": "#000000",
+		"pattern": "halves"
 	},
 	"platense": {
 		"colors": ["#4e2507", "#ffffff"],
 		"primary": "#4e2507",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "horizontal"
 	},
 	"racing-club": {
 		"colors": ["#0ca5e2", "#ffffff"],
 		"primary": "#0ca5e2",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"river-plate": {
 		"colors": ["#e3221c", "#ffffff"],
 		"primary": "#e3221c",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "sash"
 	},
 	"rosario-central": {
 		"colors": ["#0b5084", "#f4e044"],
 		"primary": "#0b5084",
-		"secondary": "#f4e044"
+		"secondary": "#f4e044",
+		"pattern": "vertical"
 	},
 	"san-lorenzo": {
 		"colors": ["#133652", "#e13035"],
 		"primary": "#133652",
-		"secondary": "#e13035"
+		"secondary": "#e13035",
+		"pattern": "vertical"
 	},
 	"sarmiento-junin": {
 		"colors": ["#02834a", "#ffffff"],
 		"primary": "#02834a",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "solid"
 	},
 	"talleres": {
 		"colors": ["#051e46", "#ffffff"],
 		"primary": "#051e46",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"tigre": {
 		"colors": ["#00468f", "#ff0928"],
 		"primary": "#00468f",
-		"secondary": "#ff0928"
+		"secondary": "#ff0928",
+		"pattern": "solid"
 	},
 	"union": {
 		"colors": ["#fa0b14", "#ffffff"],
 		"primary": "#fa0b14",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "vertical"
 	},
 	"velez-sarsfield": {
 		"colors": ["#0763ad", "#ffffff"],
 		"primary": "#0763ad",
-		"secondary": "#ffffff"
+		"secondary": "#ffffff",
+		"pattern": "sash"
 	}
 }
