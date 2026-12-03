@@ -11,7 +11,6 @@ import { MyTeamCard } from "@/components/my-team-card";
 import { ResultCard } from "@/components/result-card";
 import { StandingsTable } from "@/components/standings-table";
 import { buildBracket } from "@/lib/analytics/bracket";
-import { leagueChampion, marginOverSecond } from "@/lib/analytics/champion";
 import { playoffProgress } from "@/lib/analytics/playoff-progress";
 import { buildTeamSummaries } from "@/lib/analytics/summaries";
 import { DEFAULT_COUNTRY, getDefaultCompetition } from "@/lib/competitions";
@@ -32,6 +31,7 @@ import {
 import { Link } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
 import { seoAlternates } from "@/lib/seo";
+import { heroBanner, zoneLeaders } from "@/lib/ui/home-banners";
 
 export const revalidate = 21600;
 
@@ -98,12 +98,8 @@ export default async function HomePage({ params }: Props) {
 		);
 	}
 
-	const annualLeader = annual[0];
-	// Campeon de Liga (art. 24.2): solo con ambas fases de zonas completas y un unico primero.
-	const champion = leagueChampion(zoneProgress, annual);
-	const championRow = champion
-		? annual.find((r) => r.team.slug === champion.slug)
-		: undefined;
+	// Campeon de Liga (art. 24.2) o, sin campeon, el lider anual (lib/ui/home-banners).
+	const hero = heroBanner(zoneProgress, annual);
 	const phaseName = phaseLabel(
 		tPhase,
 		ctx.currentPhase.slug,
@@ -112,6 +108,7 @@ export default async function HomePage({ params }: Props) {
 	// "Clausura · playoffs · 2026": torneo en curso y temporada, de los datos.
 	const tournament = [...phaseName.split(/,\s*/), ctx.season.name].join(" · ");
 	const zoneList = zoneNames(zones);
+	const leaders = zoneLeaders(zones, zoneList);
 	const upcomingCards = upcoming.filter((m) => m.status === "scheduled");
 	const upcomingRows = upcoming.filter((m) => m.status !== "scheduled");
 
@@ -130,41 +127,35 @@ export default async function HomePage({ params }: Props) {
 				<h2 id="kpis" className="sr-only">
 					{t("kpiHeading")}
 				</h2>
-				{champion && championRow ? (
-					<ChampionCard
-						champion
-						label={t("champion", { season: ctx.season.name })}
-						team={champion}
-						points={championRow.points}
-						played={championRow.played}
-						margin={marginOverSecond(annual, champion.slug)}
-					/>
-				) : annualLeader ? (
-					<ChampionCard
-						champion={false}
-						label={t("annualLeader")}
-						team={annualLeader.team}
-						points={annualLeader.points}
-						played={annualLeader.played}
-						margin={marginOverSecond(annual, annualLeader.team.slug)}
-					/>
-				) : null}
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
-					{zoneList.map((z) => {
-						const lead = zones.find((r) => r.group === z && r.position === 1);
-						if (!lead) return null;
-						return (
-							<LeaderCard
-								key={z}
-								label={t("zoneLeader", { zone: z })}
-								titleId={`zone-leader-${z}`}
-								team={lead.team}
-								points={lead.points}
-								played={lead.played}
+				<ul className="bnr">
+					{hero ? (
+						<li>
+							<ChampionCard
+								champion={hero.kind === "champion"}
+								label={
+									hero.kind === "champion"
+										? t("champion", { season: ctx.season.name })
+										: t("annualLeader")
+								}
+								team={hero.team}
+								points={hero.points}
+								played={hero.played}
+								margin={hero.margin}
 							/>
-						);
-					})}
-				</div>
+						</li>
+					) : null}
+					{leaders.map((l) => (
+						<li key={l.zone}>
+							<LeaderCard
+								label={t("zoneLeader", { zone: l.zone })}
+								titleId={`zone-leader-${l.zone}`}
+								team={l.team}
+								points={l.points}
+								played={l.played}
+							/>
+						</li>
+					))}
+				</ul>
 			</section>
 
 			{progress ? (
