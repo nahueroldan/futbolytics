@@ -161,12 +161,11 @@ jobs:
 
   # Lighthouse contra el build de produccion y la base sembrada del E2E. Los
   # resultados quedan como artifact (no se suben a servicios publicos). Hoy
-  # informa: no bloquea el merge hasta tener una linea base estable.
+  # informa (el paso tolera fallas): el job no bloquea hasta tener linea base.
   lighthouse:
     name: Lighthouse
     runs-on: ubuntu-24.04
     needs: [build]
-    continue-on-error: true
     services:
       postgres:
         image: postgres:17
@@ -207,6 +206,7 @@ jobs:
         run: npx tsx tests/e2e/seed.ts
 
       - name: Run Lighthouse
+        continue-on-error: true # informativo: el job queda verde aunque haya avisos
         run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.json
 
       - name: Upload Lighthouse results
@@ -214,7 +214,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse
-          path: .lighthouseci/
+          path: lighthouse-results/
           retention-days: 7
 
   # Verifica que las migraciones aplican limpias sobre una base vacia.
