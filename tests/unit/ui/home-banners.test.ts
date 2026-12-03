@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { ZonePhaseProgress } from "@/lib/analytics/champion";
 import type { StandingRow, TeamRef } from "@/lib/data/types";
-import { bannerNameSize, heroBanner, zoneLeaders } from "@/lib/ui/home-banners";
+import {
+	bannerNameSize,
+	bannerNameSizeMobile,
+	heroBanner,
+	zoneLeaders,
+} from "@/lib/ui/home-banners";
 
 const team = (slug: string): TeamRef => ({ slug, name: slug }) as TeamRef;
 
@@ -110,5 +115,18 @@ describe("bannerNameSize", () => {
 			expect(s).toBeGreaterThan(0);
 			expect(s).toBeLessThanOrEqual(9);
 		}
+	});
+});
+
+describe("bannerNameSizeMobile", () => {
+	it("el principal usa un tope menor que el de zona (es mucho mas ancho)", () => {
+		expect(bannerNameSizeMobile("Boca", true)).toBe(6.2);
+		expect(bannerNameSizeMobile("Boca", false)).toBe(9);
+	});
+
+	it("achica los nombres largos para que entren en dos lineas", () => {
+		const largo = bannerNameSizeMobile("Independiente Rivadavia", false);
+		expect(largo).toBeLessThan(9);
+		expect(largo).toBeGreaterThan(0);
 	});
 });

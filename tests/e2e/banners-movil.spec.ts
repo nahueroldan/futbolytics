@@ -1,0 +1,160 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+/**
+ * Banners del inicio (campeon o lider anual y lideres de zona) en movil: grilla
+ * de 2 columnas sin scroll horizontal, cartas con frente minimo y dorso con los
+ * datos. En escritorio no hay dorso ni boton de girar.
+ */
+test.describe("inicio: banners en movil (390px)", () => {
+	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+	test.beforeEach(async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto("/es");
+		await expect(page.locator("ul.bnr")).toBeVisible();
+	});
+
+	test("sin scroll horizontal: el principal ocupa 2 columnas y los lideres van lado a lado", async ({
+		page,
+	}) => {
+		const lista = page.locator("ul.bnr");
+		const sobra = await lista.evaluate((el) => el.scrollWidth - el.clientWidth);
+		expect(sobra).toBeLessThanOrEqual(0);
+		const pagina = await page.evaluate(
+			() => document.documentElement.scrollWidth - window.innerWidth,
+		);
+		expect(pagina).toBeLessThanOrEqual(0);
+
+		const cartas = page.locator("ul.bnr > li");
+		expect(await cartas.count()).toBeGreaterThanOrEqual(3);
+		const [hero, a, b] = await Promise.all(
+			[0, 1, 2].map((i) => cartas.nth(i).boundingBox()),
+		);
+		if (!hero || !a || !b) throw new Error("faltan banners");
+		const ancho = (await lista.boundingBox())?.width ?? 0;
+		// Principal: todo el ancho y mas bajo que antes (~15rem); lideres: mitad de ancho, mismo alto y misma fila.
+		expect(hero.width).toBeGreaterThan(ancho - 2);
+		expect(hero.height).toBeLessThanOrEqual(16 * 16);
+		expect(a.width).toBeLessThan(ancho / 2 + 1);
+		expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+		expect(Math.abs(a.height - b.height)).toBeLessThan(1);
+		expect(a.height).toBeLessThanOrEqual(12.5 * 16);
+		expect(b.x).toBeGreaterThan(a.x + a.width - 1);
+	});
+
+	test("el frente no muestra puntos ni partidos; el dorso si, al tocar la carta", async ({
+		page,
+	}) => {
+		const carta = page.locator(".bn-flip").nth(1);
+		await expect(carta).toHaveAttribute("data-flipped", "false");
+		await expect(carta.locator(".bn-front .bn-name")).toBeVisible();
+		await expect(carta.locator(".bn-front .bn-num")).toBeHidden();
+		await expect(carta.locator(".bn-front .bn-detail")).toBeHidden();
+		await expect(carta.locator(".bn-back")).toHaveAttribute(
+			"aria-hidden",
+			"true",
+		);
+
+		// Tocar el escudo (el enlace del frente no captura el toque) gira la carta.
+		await carta.locator(".bn-front").click({ position: { x: 70, y: 90 } });
+		await expect(carta).toHaveAttribute("data-flipped", "true");
+		await expect(carta.locator(".bn-front")).toHaveAttribute(
+			"aria-hidden",
+			"true",
+		);
+		await expect(carta.locator(".bn-back .bn-num")).toBeVisible();
+		await expect(carta.locator(".bn-back .bn-unit")).toHaveText(/puntos?/i);
+		await expect(carta.locator(".bn-back .bn-detail")).toContainText(
+			/en \d+ partidos/,
+		);
+		const enlace = carta.getByRole("link", { name: /^Ver equipo/ });
+		await expect(enlace).toBeVisible();
+		expect((await enlace.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+
+		// Tocar el dorso (fuera del enlace y del boton) vuelve al frente.
+		await carta.locator(".bn-back").click({ position: { x: 100, y: 100 } });
+		await expect(carta).toHaveAttribute("data-flipped", "false");
+	});
+
+	test("con teclado: boton de girar, foco al dorso, Escape vuelve", async ({
+		page,
+	}) => {
+		const carta = page.locator(".bn-flip").first();
+		const abrir = carta.getByRole("button", { name: /^Ver datos de / });
+		await expect(abrir).toHaveAttribute("aria-pressed", "false");
+		const caja = await abrir.boundingBox();
+		expect(caja?.width).toBeGreaterThanOrEqual(44);
+		expect(caja?.height).toBeGreaterThanOrEqual(44);
+
+		await abrir.focus();
+		await page.keyboard.press("Enter");
+		await expect(carta).toHaveAttribute("data-flipped", "true");
+		await expect(carta.locator(".bn-back .bn-num")).toBeVisible();
+		const volver = carta.getByRole("button", { name: "Volver" });
+		await expect(volver).toBeFocused();
+		await expect(volver).toHaveAttribute("aria-pressed", "true");
+
+		await page.keyboard.press("Escape");
+		await expect(carta).toHaveAttribute("data-flipped", "false");
+		await expect(abrir).toBeFocused();
+
+		// Espacio tambien gira, y "Volver" lo deshace.
+		await page.keyboard.press("Space");
+		await expect(carta).toHaveAttribute("data-flipped", "true");
+		await volver.click();
+		await expect(carta).toHaveAttribute("data-flipped", "false");
+	});
+});
+
+for (const tema of ["light", "dark"] as const) {
+	for (const ancho of [390, 360]) {
+		test(`axe: banners girados (dorso) en tema ${tema} a ${ancho}px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: ancho, height: 844 });
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.addInitScript((t) => {
+				try {
+					localStorage.setItem("futbolytics:theme", t);
+				} catch {}
+			}, tema);
+			await page.goto("/es");
+			await expect(page.locator("html")).toHaveAttribute("data-theme", tema);
+			const abrir = page.getByRole("button", { name: /^Ver datos de / });
+			const total = await abrir.count();
+			expect(total).toBeGreaterThanOrEqual(3);
+			// Al girar, el frente queda aria-hidden y deja de contar: siempre el primero.
+			for (let i = 0; i < total; i++) await abrir.first().click();
+			await expect(page.locator('.bn-flip[data-flipped="true"]')).toHaveCount(
+				total,
+			);
+			const { violations } = await new AxeBuilder({ page }).analyze();
+			expect(
+				violations
+					.filter((v) => v.impact === "serious" || v.impact === "critical")
+					.map((v) => ({
+						regla: v.id,
+						nodos: v.nodes.map((n) => n.target.join(" ")),
+					})),
+			).toEqual([]);
+		});
+	}
+}
+
+test.describe("inicio: banners en escritorio (1280px)", () => {
+	test.use({ viewport: { width: 1280, height: 900 } });
+
+	test("no hay dorso ni boton de girar y los datos siguen en la placa", async ({
+		page,
+	}) => {
+		await page.goto("/es");
+		const carta = page.locator(".bn-flip").nth(1);
+		await expect(carta.locator(".bn-back")).toBeHidden();
+		await expect(carta.locator(".bn-flip-btn")).toHaveCount(2);
+		await expect(carta.locator(".bn-flip-btn").first()).toBeHidden();
+		await expect(carta.locator(".bn-front .bn-num")).toBeVisible();
+		await expect(carta.locator(".bn-front .bn-detail")).toBeVisible();
+		await expect(carta.getByRole("heading", { level: 3 })).toBeVisible();
+	});
+});
