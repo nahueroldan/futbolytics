@@ -844,48 +844,6 @@
 		--edge: drop-shadow(0 0 1px rgb(6 20 13 / 0.9))
 			drop-shadow(0 0 1.5px rgb(6 20 13 / 0.6));
 	}
-	/* Confeti minimo: posiciones fijas inline; solo se mueve con movimiento permitido. */
-	.bn-confetti {
-		position: absolute;
-		inset: 0;
-		z-index: 1;
-		pointer-events: none;
-	}
-	.ccp {
-		position: absolute;
-		width: var(--s);
-		height: var(--s);
-		opacity: 0.8;
-		transform: rotate(var(--r));
-	}
-	.ccp-rect {
-		height: calc(var(--s) * 0.45);
-		border-radius: 1px;
-	}
-	.ccp-star {
-		clip-path: polygon(
-			50% 0,
-			61% 35%,
-			98% 35%,
-			68% 57%,
-			79% 91%,
-			50% 70%,
-			21% 91%,
-			32% 57%,
-			2% 35%,
-			39% 35%
-		);
-	}
-	.ccp-c0 {
-		background: #f6b93b;
-	}
-	.ccp-c1 {
-		background: #ffffff;
-	}
-	.ccp-c2 {
-		background: #fde7ae;
-	}
-
 	/* ---- Tarjeta de proximo partido (versus) ----------------------------
 	   Arriba la zona de color con SOLO los escudos; abajo una franja neutra
 	   (superficie del sitio) con dia, hora y fase. */
@@ -1054,6 +1012,7 @@
 	.bnr {
 		--bn-gap: 1rem;
 		display: flex;
+		align-items: stretch;
 		gap: var(--bn-gap);
 		margin: 0;
 		padding: 0.25rem 0 1rem;
@@ -1063,6 +1022,8 @@
 		scroll-snap-type: x mandatory;
 		scrollbar-width: thin;
 	}
+	/* Todos los banners del inicio miden lo mismo de alto: los li se estiran a
+	   la fila y el banner llena su li. El campeon (primero) es un poco mas ancho. */
 	.bnr > li {
 		flex: none;
 		width: min(76vw, 17.5rem);
@@ -1074,8 +1035,8 @@
 	@media (min-width: 1024px) {
 		.bnr {
 			display: grid;
-			grid-template-columns: 1.35fr 1fr 1fr;
-			align-items: end;
+			grid-template-columns: 1.2fr 1fr 1fr;
+			align-items: stretch;
 			gap: 1.5rem;
 			padding: 0;
 			overflow: visible;
@@ -1097,10 +1058,11 @@
 		isolation: isolate;
 		display: flex;
 		flex-direction: column;
-		aspect-ratio: 3 / 4;
+		aspect-ratio: 5 / 8;
+		height: 100%;
 		overflow: hidden;
-		border: 1.7cqw solid #0d0d0d;
-		border-radius: 8cqw;
+		border: 4px solid #0d0d0d;
+		border-radius: 12px;
 		background: var(--bn-paint);
 		color: #fff;
 		box-shadow: 0 0.6rem 1.5rem rgb(0 0 0 / 0.28);
@@ -1178,7 +1140,7 @@
 		align-self: flex-start;
 		width: var(--bn-tab, 84%);
 		padding: 2.6cqw 6cqw 0.4cqw;
-		border-radius: 6cqw 6cqw 0 0;
+		border-radius: 4cqw 4cqw 0 0;
 		background: var(--bn-ink);
 	}
 	.bn-head::after {
@@ -1186,12 +1148,12 @@
 		position: absolute;
 		left: 100%;
 		bottom: 0;
-		width: 5cqw;
-		height: 5cqw;
+		width: 4cqw;
+		height: 4cqw;
 		background: radial-gradient(
-			circle 5cqw at 100% 0,
-			transparent 4.9cqw,
-			var(--bn-ink) 5cqw
+			circle 4cqw at 100% 0,
+			transparent 3.9cqw,
+			var(--bn-ink) 4cqw
 		);
 	}
 	.bn-label {
@@ -1296,8 +1258,8 @@
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
-		border: 1.7cqw solid #0d0d0d;
-		border-radius: 8cqw;
+		border: 4px solid #0d0d0d;
+		border-radius: 12px;
 		background: var(--tc-ink);
 		color: #fff;
 		backface-visibility: hidden;
@@ -1328,19 +1290,17 @@
 		aspect-ratio: 1;
 		object-fit: contain;
 	}
-	/* Dorso: el escudo repetido en mosaico, girado -20 grados sobre los colores del club. */
+	/* Dorso: el escudo en gris repetido en un mosaico espaciado (SVG <pattern>:
+	   ficha de 28,5 y escudo de 17, ~16 escudos visibles con huecos claros), girado
+	   -20 grados sobre los colores planos del club. Monocromo: sin color propio,
+	   claro y con poco contraste para no competir con el nombre de la placa. */
 	.tc-mosaic {
 		position: absolute;
 		inset: 0;
-		overflow: hidden;
-	}
-	.tc-mosaic::before {
-		content: "";
-		position: absolute;
-		inset: -40%;
-		background: var(--tc-crest, none) 0 0 / 56px 56px repeat;
-		opacity: 0.9;
-		transform: rotate(-20deg);
+		width: 100%;
+		height: 100%;
+		filter: grayscale(1) contrast(0.85) brightness(1.15);
+		opacity: 0.5;
 	}
 	/* Placa oscura con pestana redondeada arriba a la izquierda. */
 	.tc-plate {
@@ -1354,7 +1314,7 @@
 		top: calc(var(--tc-plate, 58%) - 7%);
 		width: var(--tc-tab, 68%);
 		height: calc(7% + 1px);
-		border-radius: 6cqw 6cqw 0 0;
+		border-radius: 4cqw 4cqw 0 0;
 		background: var(--tc-ink);
 	}
 	.tc-tab::after {
@@ -1362,12 +1322,12 @@
 		position: absolute;
 		left: 100%;
 		bottom: 0;
-		width: 5cqw;
-		height: 5cqw;
+		width: 4cqw;
+		height: 4cqw;
 		background: radial-gradient(
-			circle 5cqw at 100% 0,
-			transparent 4.9cqw,
-			var(--tc-ink) 5cqw
+			circle 4cqw at 100% 0,
+			transparent 3.9cqw,
+			var(--tc-ink) 4cqw
 		);
 	}
 	.tc-info {
@@ -2201,37 +2161,12 @@
 			opacity: 1;
 		}
 	}
-	@keyframes ccp-drift {
-		from {
-			transform: translateY(0) rotate(var(--r));
-		}
-		to {
-			transform: translateY(-8px) rotate(calc(var(--r) + 40deg));
-		}
-	}
-	@keyframes ccp-twinkle {
-		from {
-			opacity: 0.3;
-			transform: rotate(var(--r)) scale(0.85);
-		}
-		to {
-			opacity: 0.85;
-			transform: rotate(calc(var(--r) + 20deg)) scale(1.1);
-		}
-	}
 	.bn[data-champion="true"] .bn-crest {
 		animation: cc-float 4.6s ease-in-out infinite alternate;
 	}
 	.bn[data-champion="true"] .bn-crest-link::before {
 		animation: cc-halo 4s ease-in-out infinite alternate;
 	}
-	.ccp-rect {
-		animation: ccp-drift var(--t) ease-in-out var(--d) infinite alternate;
-	}
-	.ccp-star {
-		animation: ccp-twinkle var(--t) ease-in-out var(--d) infinite alternate;
-	}
-	.bn[data-paused="true"] .ccp,
 	.bn[data-paused="true"] .bn-crest,
 	.bn[data-paused="true"] .bn-crest-link::before {
 		animation-play-state: paused;

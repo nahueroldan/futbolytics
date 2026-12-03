@@ -17,7 +17,7 @@ type BannerVars = CSSProperties & Record<`--${string}`, string>;
  * (nada sobre el color del club). El titulo (h3) va en la pestana: en el
  * banner principal es la frase grande en Anton, en un lider es la etiqueta en
  * mono. El escudo es el enlace a la ficha. Con `champion` suma el halo y la
- * flotacion del escudo (pausa fuera de pantalla) y el confeti.
+ * flotacion del escudo (pausa fuera de pantalla).
  */
 export function BannerCard({
 	variant,
@@ -30,7 +30,6 @@ export function BannerCard({
 	unit,
 	detail,
 	champion = false,
-	confetti,
 	className,
 }: {
 	variant: "hero" | "leader";
@@ -43,7 +42,6 @@ export function BannerCard({
 	unit: string;
 	detail: ReactNode;
 	champion?: boolean;
-	confetti?: ReactNode;
 	className?: string;
 }) {
 	const crest = getCrestSrc(team.slug);
@@ -62,7 +60,6 @@ export function BannerCard({
 			style={vars}
 		>
 			<div className="bn-stage">
-				{confetti}
 				<CrestLink
 					href={`/equipos/${team.slug}`}
 					name={team.name}
