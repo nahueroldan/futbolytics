@@ -84,8 +84,8 @@ test.describe("equipos: cartas con carrusel", () => {
 			page,
 		}) => {
 			await page.goto("/es/equipos");
-			const grupo = page.getByRole("group", { name: "Cartas de equipos" });
-			await expect(grupo).toHaveAttribute("aria-roledescription", "carrusel");
+			const region = page.getByRole("region", { name: "Cartas de equipos" });
+			await expect(region).toHaveAttribute("aria-roledescription", "carrusel");
 			const items = page.locator(".tcar > li");
 			await expect(items.first()).toHaveAttribute(
 				"aria-label",
