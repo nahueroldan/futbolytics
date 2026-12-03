@@ -1,7 +1,7 @@
-// biome-ignore-all lint/a11y/noNoninteractiveTabindex: region con scroll horizontal, accesible por teclado
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { FavoriteRow } from "./favorite-mark";
+import { ScrollFrame } from "./scroll-frame";
 
 export interface Column<T> {
 	key: string;
@@ -14,6 +14,8 @@ export interface Column<T> {
 	sticky?: string;
 	/** Ultima columna fija: dibuja el borde de separacion. */
 	stickyLast?: boolean;
+	/** El contenido va en el casillero de posicion (relleno si la fila tiene tono). */
+	chip?: boolean;
 	/** La celda es el encabezado de fila (`th scope="row"`). */
 	rowHeader?: boolean;
 	className?: string;
@@ -44,6 +46,8 @@ export function DataTable<T>({
 	toneLabel,
 	separatorAfter,
 	rowTeam,
+	rowPaint,
+	footer,
 }: {
 	caption: string;
 	columns: Column<T>[];
@@ -56,9 +60,13 @@ export function DataTable<T>({
 	separatorAfter?: (row: T, index: number) => string | null;
 	/** Slug del equipo de la fila: si es el favorito, la fila se destaca. */
 	rowTeam?: (row: T) => string | null;
+	/** Barra lateral de 4px con el color del club (`background` CSS plano). */
+	rowPaint?: (row: T) => string | null;
+	/** Placa inferior (leyenda) dentro del marco. */
+	footer?: ReactNode;
 }) {
 	return (
-		<section aria-label={caption} tabIndex={0} className="table-card">
+		<ScrollFrame label={caption} footer={footer}>
 			<table className="data-table">
 				<caption>{caption}</caption>
 				<thead>
@@ -92,11 +100,16 @@ export function DataTable<T>({
 						const tone = rowTone?.(row, i) ?? null;
 						const sep = separatorAfter?.(row, i) ?? null;
 						const teamSlug = rowTeam?.(row) ?? null;
+						const paint = rowPaint?.(row) ?? null;
+						const rowStyle: CSSProperties | undefined = paint
+							? ({ "--row-paint": paint } as CSSProperties)
+							: undefined;
 						return (
 							<RowGroup key={rowKey(row)} sep={sep} span={columns.length}>
 								<FavoriteRow
 									slug={teamSlug}
 									className={tone ? `tone-${tone}` : undefined}
+									style={rowStyle}
 								>
 									{columns.map((c, ci) => {
 										const Cell = c.rowHeader ? "th" : "td";
@@ -113,7 +126,11 @@ export function DataTable<T>({
 													c.className,
 												)}
 											>
-												{c.cell(row, i)}
+												{c.chip ? (
+													<span className="pos-chip">{c.cell(row, i)}</span>
+												) : (
+													c.cell(row, i)
+												)}
 												{ci === 0 && tone && toneLabel ? (
 													<span className="sr-only"> ({toneLabel(tone)})</span>
 												) : null}
@@ -126,7 +143,7 @@ export function DataTable<T>({
 					})}
 				</tbody>
 			</table>
-		</section>
+		</ScrollFrame>
 	);
 }
 
@@ -144,7 +161,9 @@ function RowGroup({
 			{children}
 			{sep ? (
 				<tr className="cutline">
-					<td colSpan={span}>{sep}</td>
+					<td colSpan={span}>
+						<span className="cutline-label">{sep}</span>
+					</td>
 				</tr>
 			) : null}
 		</>

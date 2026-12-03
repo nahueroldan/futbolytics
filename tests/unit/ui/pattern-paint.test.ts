@@ -3,6 +3,7 @@ import { FALLBACK_TEAM_COLORS, getTeamColors, KIT_PATTERNS } from "@/lib/teams";
 import colors from "@/lib/teams/colors.json";
 import {
 	accentOnPlate,
+	barPaint,
 	PLATE_COLOR,
 	patternPaint,
 	VERTICAL_STRIPES,
@@ -127,4 +128,21 @@ describe("patron por club (colors.json)", () => {
 
 it("la placa es oscura", () => {
 	expect(PLATE_COLOR).toBe("#1a1a1a");
+});
+
+describe("barPaint", () => {
+	it("dos colores: principal arriba y secundario abajo con corte duro", () => {
+		expect(barPaint([RED, WHITE])).toBe(
+			`linear-gradient(180deg, ${RED} 0 50%, ${WHITE} 50% 100%)`,
+		);
+	});
+
+	it("un solo color o colores repetidos: barra lisa", () => {
+		expect(barPaint([RED])).toBe(`linear-gradient(${RED}, ${RED})`);
+		expect(barPaint([RED, RED])).toBe(`linear-gradient(${RED}, ${RED})`);
+	});
+
+	it("sin colores validos: usa el neutro", () => {
+		expect(barPaint(null)).toMatch(/^linear-gradient\(#/);
+	});
 });

@@ -100,8 +100,7 @@
 		},
 		"bracketProgress": "Round progress",
 		"roundDone": "round finished",
-		"fullBracket": "View full bracket",
-		"bracketScoreAria": "{hs} to {as}"
+		"fullBracket": "View full bracket"
 	},
 	"Tables": {
 		"title": "Tables",
@@ -112,7 +111,7 @@
 		"captionAnnual": "{season} annual table",
 		"emptyTitle": "No table for now",
 		"emptyBody": "No matches are loaded or the database is not responding. Try again later.",
-		"legendQualifiesTerm": "Green bar",
+		"legendQualifiesTerm": "Green box",
 		"legendQualifies": "Qualifies for the playoffs (top {n} of each zone).",
 		"legendTie": "Level on points, goal difference and goals scored: the other tiebreakers are not applied yet.",
 		"form": "Form",
@@ -298,6 +297,7 @@
 		"advanced": "Advanced",
 		"eliminated": "Eliminated",
 		"champion": "Champion",
+		"championFinal": "Final {gf}-{gc} vs {rival}",
 		"penalties": "Decided on penalties",
 		"unconfirmed": "Winner to be confirmed",
 		"scoreAria": "{home} {hs}, {away} {as}",
@@ -350,7 +350,7 @@
 		"legendWinless": "Winless adds up the draws and defeats of the stage; it is not a streak.",
 		"apertura": "Apertura",
 		"clausura": "Clausura",
-		"legendTopTerm": "Coloured bar",
+		"legendTopTerm": "Gold box",
 		"legendSortTerm": "Sorting",
 		"legendBasisTerm": "Data"
 	},

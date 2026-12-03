@@ -11,6 +11,8 @@ import {
 } from "@/lib/analytics/team-stats";
 import type { TeamRef } from "@/lib/data/types";
 import { Link } from "@/lib/i18n";
+import { getTeamColors } from "@/lib/teams";
+import { barPaint } from "@/lib/ui/pattern-paint";
 import { type Column, DataTable } from "./data-table";
 import { FavoriteMark } from "./favorite-mark";
 import { TeamBadge } from "./team-badge";
@@ -41,9 +43,12 @@ const SORTABLE: { metric: StatMetric; key: string }[] = [
 export function StatsTable({
 	caption,
 	rows,
+	footer,
 }: {
 	caption: string;
 	rows: StatsTableRow[];
+	/** Placa inferior dentro del marco (leyenda). */
+	footer?: ReactNode;
 }) {
 	const t = useTranslations("Stats");
 	const locale = useLocale();
@@ -114,13 +119,14 @@ export function StatsTable({
 			title: t("rank"),
 			align: "right",
 			sticky: "0",
-			className: "w-10 min-w-10",
+			chip: true,
+			className: "w-12 min-w-12",
 			cell: (r) => r.rank ?? "–",
 		},
 		{
 			key: "team",
 			header: t("team"),
-			sticky: "2.5rem",
+			sticky: "3rem",
 			stickyLast: true,
 			rowHeader: true,
 			className: "min-w-40 max-w-44 sm:max-w-none",
@@ -135,7 +141,7 @@ export function StatsTable({
 						shortCode={r.team.shortCode}
 						size="sm"
 					/>
-					<span className="truncate">{r.team.name}</span>
+					<span className="team-name">{r.team.name}</span>
 					<FavoriteMark slug={r.team.slug} />
 				</Link>
 			),
@@ -202,6 +208,8 @@ export function StatsTable({
 				rows={data}
 				rowKey={(r) => r.team.id}
 				rowTeam={(r) => r.team.slug}
+				footer={footer}
+				rowPaint={(r) => barPaint(getTeamColors(r.team.slug).colors)}
 				rowTone={(r) => (r.rank !== null && r.rank <= TOP ? "top" : null)}
 				toneLabel={() => t("top")}
 			/>
