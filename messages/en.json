@@ -3,7 +3,7 @@
 		"siteName": "Futbolytics Argentina",
 		"siteTitle": "Futbolytics: todopelota",
 		"siteDescription": "Tables, fixtures, form and head-to-head for Argentina's Liga Profesional, organised around the questions fans ask. Results from ESPN and own calculations.",
-		"homeTitle": "How the title race looks in the Liga Profesional",
+		"homeTitle": "Todopelota",
 		"homeDescription": "Standings for each zone, annual table leader, latest results and next matchday in Argentina's Liga Profesional.",
 		"tablesTitle": "Standings: Apertura, Clausura and Annual",
 		"tablesDescription": "Liga Profesional tables by tournament and zone, with last-5 form and the playoff qualification line.",
@@ -36,7 +36,7 @@
 		"averages": "Averages",
 		"bracket": "Bracket",
 		"stats": "Stats",
-		"homeLink": "Futbolytics Argentina, go to home"
+		"homeLink": "{competition}, go to home"
 	},
 	"Footer": {
 		"dataAsOf": "Data updated as of",
