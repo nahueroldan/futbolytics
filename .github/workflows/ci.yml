@@ -159,6 +159,64 @@ jobs:
             test-results/
           retention-days: 7
 
+  # Lighthouse contra el build de produccion y la base sembrada del E2E. Los
+  # resultados quedan como artifact (no se suben a servicios publicos). Hoy
+  # informa (el paso tolera fallas): el job no bloquea hasta tener linea base.
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-24.04
+    needs: [build]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: futbolytics_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/futbolytics_e2e?sslmode=disable
+      SITE_URL: http://localhost:3000
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply migrations
+        run: >-
+          npx dbmate
+          --url "$DATABASE_URL"
+          --migrations-dir db/migrations --no-dump-schema up
+
+      - name: Seed test data
+        run: npx tsx tests/e2e/seed.ts
+
+      - name: Run Lighthouse
+        continue-on-error: true # informativo: el job queda verde aunque haya avisos
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.json
+
+      - name: Upload Lighthouse results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: lighthouse-results/
+          retention-days: 7
+
   # Verifica que las migraciones aplican limpias sobre una base vacia.
   # No usa secrets, asi que tambien corre en PRs de forks.
   db-migrations:
