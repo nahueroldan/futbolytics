@@ -834,31 +834,25 @@
 		border-color: var(--pitch-soft);
 	}
 
-	/* ---- Contorno del escudo sobre el color del club (versus) ------------
-	   El contorno del escudo (--edge) es estatico: un drop-shadow fino. */
-	[data-edge="light"] {
-		--edge: drop-shadow(0 0 1px rgb(255 255 255 / 0.95))
-			drop-shadow(0 0 1.5px rgb(255 255 255 / 0.7));
-	}
-	[data-edge="dark"] {
-		--edge: drop-shadow(0 0 1px rgb(6 20 13 / 0.9))
-			drop-shadow(0 0 1.5px rgb(6 20 13 / 0.6));
-	}
-	/* ---- Tarjeta de proximo partido (versus) ----------------------------
-	   Arriba la zona de color con SOLO los escudos; abajo una franja neutra
-	   (superficie del sitio) con dia, hora y fase. */
+	/* ---- Tarjeta de proximo partido y versus (mismo lenguaje que las cartas) ----
+	   Marco oscuro fino con radio sutil; arriba el versus con el patron plano de
+	   bandas de cada club y SOLO escudos en 2D; abajo la placa #1a1a1a con la misma
+	   pestana redondeada y muesca que las cartas de /equipos. Texto claro sobre la
+	   placa (AA); nada de texto sobre el color del club. */
 	.mcard {
+		--mc-ink: #1a1a1a;
+		--mc-r: min(4cqw, 0.875rem);
 		container-type: inline-size;
 		position: relative;
 		isolation: isolate;
 		overflow: hidden;
 		display: block;
-		border-radius: 16px;
-		border: 1px solid var(--line);
-		background: var(--surface);
-		color: var(--ink);
+		border: 4px solid #0d0d0d;
+		border-radius: 12px;
+		background: var(--mc-ink);
+		color: #fff;
 		text-decoration: none;
-		box-shadow: var(--shadow-1);
+		box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.22);
 	}
 	.mcard-zone {
 		container-type: inline-size;
@@ -911,26 +905,20 @@
 	}
 	.mcard-team-home {
 		grid-column: 1;
-		padding-right: 5cqw;
+		padding: 0 5cqw 8% 0;
 	}
 	.mcard-team-away {
 		grid-column: 2;
-		padding-left: 5cqw;
+		padding: 0 0 8% 5cqw;
 	}
 	.mcard-crest {
 		display: block;
-		height: 76%;
+		height: 68%;
 		aspect-ratio: 1;
 		max-width: 80%;
 		object-fit: contain;
-		/* contorno fino + sombra suave: el escudo se despega del color de fondo */
-		filter: var(--edge, drop-shadow(0 0 0 transparent))
-			drop-shadow(0 3px 5px rgb(0 0 0 / 0.38));
+		/* 2D: sin contorno ni sombra, igual que el escudo de las cartas */
 		transition: transform 0.2s ease-out;
-	}
-	span.mcard-crest {
-		/* sin escudo: placeholder del mismo tamano, sin nada que mostrar */
-		filter: none;
 	}
 	@media (hover: hover) {
 		.mcard:hover .mcard-crest,
@@ -966,9 +954,8 @@
 		color: var(--muted);
 		font-weight: 500;
 	}
-	/* Zona suelta (resultados, cara a cara): bordes redondeados propios. */
+	/* Zona de resultados y cara a cara (con marco propio, ver .mcard-framed). */
 	.mcard-zone-solo {
-		border-radius: 12px;
 		height: 9.5rem;
 	}
 	@media (min-width: 640px) {
@@ -1475,7 +1462,7 @@
 	.mcard-tip {
 		position: absolute;
 		left: 50%;
-		bottom: 0.4rem;
+		bottom: 1.9rem;
 		z-index: 3;
 		max-width: 92%;
 		padding: 0.3rem 0.55rem;
@@ -1518,19 +1505,45 @@
 		letter-spacing: 0.02em;
 		line-height: 1;
 	}
-	/* Franja neutra: dia, hora y fase en una linea (dos si no entra). */
-	.mcard-strip {
+	/* Placa oscura: dia y hora; la fase va en la pestana (arriba a la izquierda). */
+	.mcard-plate {
+		position: relative;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: 0.15rem 0.75rem;
 		min-height: 2.75rem;
-		padding: 0.5rem 0.875rem;
-		border-top: 1px solid var(--line);
-		background: var(--surface);
+		padding: 0.5rem 0.875rem 0.5rem;
+		background: var(--mc-ink);
 		font-size: 0.8125rem;
 		line-height: 1.3;
+	}
+	/* Pestana redondeada y muesca, como .tc-tab de las cartas de equipos. */
+	.mcard-tab,
+	.mcard-tabcut {
+		position: absolute;
+		left: 0;
+		bottom: calc(100% - 1px);
+		display: flex;
+		align-items: center;
+		min-width: min(34%, 10rem);
+		height: calc(1.6rem + 1px);
+		padding: 0 0.875rem;
+		border-radius: var(--mc-r) var(--mc-r) 0 0;
+		background: var(--mc-ink);
+	}
+	.mcard-tab::after,
+	.mcard-tabcut::after {
+		content: "";
+		position: absolute;
+		left: 100%;
+		bottom: 0;
+		width: var(--mc-r);
+		height: var(--mc-r);
+		background: radial-gradient(
+			circle var(--mc-r) at 100% 0,
+			transparent calc(var(--mc-r) - 0.1cqw),
+			var(--mc-ink) var(--mc-r)
+		);
 	}
 	.mcard-when {
 		display: inline-flex;
@@ -1539,18 +1552,18 @@
 		gap: 0 0.4rem;
 	}
 	.mcard-date {
-		color: var(--muted);
+		color: #a3a3a3;
 		font-weight: 600;
 	}
 	/* El punto va en CSS: asi no cuenta como texto visible (WCAG 2.5.3). */
 	.mcard-sep {
-		color: var(--muted);
+		color: #a3a3a3;
 	}
 	.mcard-sep::before {
 		content: "·";
 	}
 	.mcard-time {
-		color: var(--ink);
+		color: #fff;
 		font-size: 0.9375rem;
 		font-weight: 800;
 		white-space: nowrap;
@@ -1561,12 +1574,34 @@
 		font-weight: 700;
 	}
 	.mcard-tag {
-		color: var(--accent);
+		color: var(--gold);
 		font-size: 0.75rem;
 		font-weight: 800;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		white-space: nowrap;
+	}
+	/* Placa de resultados y cara a cara: los dos nombres, local a la izquierda y visitante a la derecha. */
+	.mcard-names {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0.75rem;
+		padding-top: 0.625rem;
+	}
+	.mcard-nm {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		color: #fff;
+		font-size: 0.8125rem;
+		font-weight: 800;
+		line-height: 1.2;
+		text-transform: uppercase;
+		overflow-wrap: anywhere;
+	}
+	.mcard-nm-away {
+		text-align: right;
 	}
 	.mcard-fav {
 		position: absolute;
@@ -1582,7 +1617,7 @@
 		color: #5c3700;
 		font-size: 0.625rem;
 		font-weight: 800;
-		z-index: 2;
+		z-index: 4;
 	}
 	.mcard-fav-ring {
 		position: absolute;
@@ -1590,7 +1625,7 @@
 		border-radius: inherit;
 		border: 3px solid var(--gold);
 		pointer-events: none;
-		z-index: 2;
+		z-index: 4;
 	}
 	.mcard:focus-visible {
 		outline: 3px solid var(--accent);

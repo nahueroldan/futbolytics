@@ -65,7 +65,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 				lead={t("scopeNote", { season })}
 			>
 				<div className="mt-4 max-w-xl">
-					<VersusZone home={a} away={b} linkTeams className="mcard-zone-solo" />
+					<VersusZone home={a} away={b} linkTeams framed />
 				</div>
 			</PageHeader>
 

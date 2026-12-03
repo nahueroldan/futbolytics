@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getTeamColors } from "@/lib/teams";
 import {
 	gridColumns,
-	halfPaint,
 	NEUTRAL_COLOR,
 	normalizeColors,
 	stripParts,
@@ -21,35 +19,7 @@ describe("normalizeColors", () => {
 	});
 });
 
-describe("halfPaint (mitades solo con escudo)", () => {
-	it("dos colores cromaticos: dos bloques planos con corte diagonal (Boca)", () => {
-		const p = halfPaint(getTeamColors("boca-juniors").colors);
-		expect(p.background).toBe(
-			"linear-gradient(135deg, #07458c 0 50%, #f9b919 50% 100%)",
-		);
-	});
-	it("segundo color blanco (River, Racing): degradado tonal del principal, sin tramo blanco", () => {
-		for (const slug of ["river-plate", "racing-club", "banfield"]) {
-			const p = halfPaint(getTeamColors(slug).colors);
-			expect(p.background, slug).not.toContain("#ffffff");
-			expect(p.background.match(/#[0-9a-f]{6}/g), slug).toHaveLength(3);
-		}
-	});
-	it("blanco y negro (Central Cordoba): gris, no negro puro", () => {
-		const p = halfPaint(getTeamColors("central-cordoba-sde").colors);
-		expect(p.background).not.toContain("#000000");
-		expect(p.edge).toBe("light");
-	});
-	it("contorno: claro sobre fondos oscuros, oscuro sobre fondos claros", () => {
-		expect(halfPaint(["#07458c"]).edge).toBe("light");
-		expect(halfPaint(["#f9e04b"]).edge).toBe("dark");
-	});
-	it("sin colores: neutro", () => {
-		expect(halfPaint(undefined).background).toContain("#");
-	});
-});
-
-describe("stripParts (franja inferior)", () => {
+describe("stripParts (placa inferior)", () => {
 	it("compone dia con mayuscula, hora y fase", () => {
 		expect(
 			stripParts({ day: "dom, 29 nov", time: "21:00", tag: "Octavos" }),
