@@ -2,7 +2,7 @@
 export const MAX_ROTATE = 70;
 /** Escala y opacidad minimas a una carta de distancia o mas. */
 export const MIN_SCALE = 0.84;
-export const MIN_OPACITY = 0.45;
+export const MIN_OPACITY = 0.7;
 /** Perspectiva (px) de cada carta: la deformacion es solo la del giro 3D, sin curvado. */
 export const PERSPECTIVE = 1100;
 

@@ -311,7 +311,12 @@ export function TeamsGrid({
 							team: tile.team.name,
 						})}
 					>
-						<TeamCard tile={tile} season={season} onFlipChange={onFlipChange} />
+						<TeamCard
+							tile={tile}
+							season={season}
+							onFlipChange={onFlipChange}
+							priority={i === 0}
+						/>
 					</li>
 				))}
 			</ul>

@@ -74,6 +74,7 @@ export function BannerCard({
 							width={176}
 							height={176}
 							decoding="async"
+							fetchPriority="high"
 							className="bn-crest"
 						/>
 					) : (

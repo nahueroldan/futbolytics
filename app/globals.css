@@ -1716,17 +1716,30 @@
 		color: #a3a3a3;
 	}
 	/* Boton que cubre la cara entera para darla vuelta; el enlace y la estrella van encima. */
+	/* Boton de girar: icono de 44px en la esquina superior izquierda (no cubre la
+	 * carta, asi no se superpone con "Ver ficha" ni el favorito). Con mouse o tactil
+	 * tambien se gira tocando cualquier parte de la carta (onClick de la cara). */
 	.tc-flip {
 		position: absolute;
-		inset: 0;
-		z-index: 1;
+		z-index: 2;
+		top: 3.5cqw;
+		left: 3.5cqw;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
 		padding: 0;
 		border: 0;
-		border-radius: inherit;
-		background: transparent;
+		border-radius: 999px;
+		color: #fff;
+		background: rgb(26 26 26 / 0.78);
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
+	}
+	.tc-face {
+		cursor: pointer;
 	}
 	.tc-flip:focus-visible,
 	.tc-link:focus-visible {
