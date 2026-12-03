@@ -2,20 +2,30 @@ import { describe, expect, it } from "vitest";
 import {
 	nextFabVisible,
 	nextFocusIndex,
+	nextRadioIndex,
 	SECTION_ORDER,
 	visibleSections,
 } from "@/lib/ui/settings-menu";
 
 describe("secciones del menu", () => {
-	it("orden: Tema, Idioma, Pais, Competencia", () => {
+	it("orden: Tema, Idioma, Inicio, Pais, Competencia", () => {
 		expect(SECTION_ORDER).toEqual([
+			"theme",
+			"language",
+			"home",
+			"country",
+			"competition",
+		]);
+		expect(
+			visibleSections({ countries: 1, competitions: 1, home: true }),
+		).toEqual([...SECTION_ORDER]);
+	});
+	it("Inicio solo aparece en el inicio", () => {
+		expect(visibleSections({ countries: 1, competitions: 1 })).toEqual([
 			"theme",
 			"language",
 			"country",
 			"competition",
-		]);
-		expect(visibleSections({ countries: 1, competitions: 1 })).toEqual([
-			...SECTION_ORDER,
 		]);
 	});
 	it("oculta Pais y Competencia si no hay nada que mostrar", () => {
@@ -54,5 +64,20 @@ describe("nextFocusIndex (trampa de foco)", () => {
 		expect(nextFocusIndex(4, -1, false)).toBe(0);
 		expect(nextFocusIndex(4, -1, true)).toBe(3);
 		expect(nextFocusIndex(0, -1, false)).toBe(-1);
+	});
+});
+
+describe("nextRadioIndex", () => {
+	it("flechas con vuelta, Home y End", () => {
+		expect(nextRadioIndex(3, 0, "ArrowRight")).toBe(1);
+		expect(nextRadioIndex(3, 2, "ArrowDown")).toBe(0);
+		expect(nextRadioIndex(3, 0, "ArrowLeft")).toBe(2);
+		expect(nextRadioIndex(3, 1, "ArrowUp")).toBe(0);
+		expect(nextRadioIndex(3, 1, "Home")).toBe(0);
+		expect(nextRadioIndex(4, 1, "End")).toBe(3);
+	});
+	it("otras teclas o sin opciones: -1", () => {
+		expect(nextRadioIndex(3, 0, "a")).toBe(-1);
+		expect(nextRadioIndex(0, 0, "ArrowRight")).toBe(-1);
 	});
 });

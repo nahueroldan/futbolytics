@@ -23,6 +23,13 @@ import {
 	writeTheme,
 } from "@/lib/theme";
 import {
+	applyHomeLayout,
+	DEFAULT_HOME_LAYOUT,
+	type HomeLayout,
+	readHomeLayout,
+	writeHomeLayout,
+} from "@/lib/ui/home-layout";
+import {
 	nextFabVisible,
 	nextFocusIndex,
 	visibleSections,
@@ -30,17 +37,18 @@ import {
 import { useStored } from "@/lib/use-stored";
 import { useCompetition } from "./competition-provider";
 import { CountryFlag } from "./country-flag";
+import { HomeLayoutPicker } from "./home-layout-picker";
 import { IconButton } from "./icon-button";
 
 const THEME_ICON = { system: Monitor, light: Sun, dark: Moon } as const;
 const LANG_NAME = { es: "Español", en: "English" } as const;
 const LOCALE_ORDER = ["es", "en"] as const;
 const FOCUSABLE =
-	'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])';
+	'a[href],button:not([disabled]):not([tabindex="-1"]),[tabindex]:not([tabindex="-1"])';
 
 /**
  * Boton flotante de ajustes. Abre un popover (desktop) o un panel inferior
- * (movil) con Tema, Idioma, Pais y Competencia. Se oculta al bajar el scroll y
+ * (movil) con Tema, Idioma, Inicio (solo en el inicio), Pais y Competencia. Se oculta al bajar el scroll y
  * reaparece al subir (un listener pasivo con rAF, sin layout).
  */
 export function SettingsMenu() {
@@ -64,11 +72,23 @@ export function SettingsMenu() {
 		writeTheme,
 		"system",
 	);
+	// Distribucion del inicio: el script del <head> ya dejo los data-home-* en
+	// <html> antes de pintar; aqui se escribe en localStorage y se aplica al instante.
+	const [homeLayout, setHomeLayout] = useStored<HomeLayout>(
+		readHomeLayout,
+		writeHomeLayout,
+		DEFAULT_HOME_LAYOUT,
+	);
+	const chooseHomeLayout = (next: HomeLayout) => {
+		setHomeLayout(next);
+		applyHomeLayout(next);
+	};
 	const { selection, setCountry, setCompetition } = useCompetition();
 	const competitions = getCompetitions(selection.country);
 	const sections = visibleSections({
 		countries: COUNTRIES.length,
 		competitions: competitions.length,
+		home: pathname === "/",
 	});
 
 	const close = useCallback(() => {
@@ -238,14 +258,21 @@ export function SettingsMenu() {
 													pressed={locale === l}
 													side="top"
 													glyph={
-														<span className="text-xs font-extrabold uppercase">
-															{l}
-														</span>
+														// El codigo sale de un ::before (no es texto del DOM): axe
+														// (label-content-name-mismatch) no lo compara con el nombre.
+														<span className="lang-glyph" data-code={l} />
 													}
 													onClick={() => chooseLocale(l)}
 												/>
 											))}
 										</div>
+									) : null}
+									{id === "home" ? (
+										<HomeLayoutPicker
+											layout={homeLayout}
+											onChange={chooseHomeLayout}
+											announce={setAnnouncement}
+										/>
 									) : null}
 									{id === "country" ? (
 										<ul className="space-y-2" aria-label={t("countryList")}>

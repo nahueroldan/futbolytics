@@ -15,6 +15,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/lib/i18n";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { HOME_LAYOUT_INIT_SCRIPT } from "@/lib/ui/home-layout";
 
 /**
  * Tipografias del sitio, autohospedadas en build por next/font (con las metricas
@@ -122,6 +123,10 @@ export default async function LocaleLayout({ children, params }: Props) {
 				<script
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: script constante, evita el flash de tema
 					dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+				/>
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: script constante, aplica la distribucion del inicio antes de pintar
+					dangerouslySetInnerHTML={{ __html: HOME_LAYOUT_INIT_SCRIPT }}
 				/>
 			</head>
 			<body className="antialiased">
