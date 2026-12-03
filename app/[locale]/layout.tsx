@@ -24,21 +24,6 @@ const montserrat = Montserrat({
 });
 
 /**
- * Solo para el numero grande de las tarjetas de lideres (cursiva semibold):
- * un unico peso (600) en italica, sin preload para no pesar en las paginas que
- * no la usan. La familia que genera next/font es distinta de la normal, por eso
- * va en su propia variable.
- */
-const montserratItalic = Montserrat({
-	subsets: ["latin"],
-	style: "italic",
-	weight: "600",
-	display: "swap",
-	preload: false,
-	variable: "--font-montserrat-italic",
-});
-
-/**
  * Tipografias de las cartas de /equipos (.font-card-display, .font-card-mono,
  * .font-card-title en globals.css). Autohospedadas en build y sin preload: solo
  * las usa esa seccion, no pesan en el resto de las paginas.
@@ -135,7 +120,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 	return (
 		<html
 			lang={locale}
-			className={`${montserrat.variable} ${montserratItalic.variable} ${anton.variable} ${jetbrainsMono.variable} ${archivo.variable}`}
+			className={`${montserrat.variable} ${anton.variable} ${jetbrainsMono.variable} ${archivo.variable}`}
 			suppressHydrationWarning
 		>
 			<head>

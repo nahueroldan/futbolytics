@@ -12,12 +12,12 @@ export function CrestLink({
 	href,
 	name,
 	children,
-	className = "lcard-crest-link",
+	className,
 }: {
 	href: string;
 	name: string;
 	children: ReactNode;
-	className?: string;
+	className: string;
 }) {
 	return (
 		<Tooltip label={name} side="top">
