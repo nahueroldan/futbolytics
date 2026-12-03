@@ -7,7 +7,7 @@ import type {
 	NormalizedStanding,
 	SourceSnapshot,
 } from "../../scripts/pipeline/sources/types";
-import { applySnapshot } from "../../scripts/pipeline/write";
+import { applyMatchEvents, applySnapshot } from "../../scripts/pipeline/write";
 import { seedMappings } from "../../scripts/seed-mappings";
 import { EQUIPOS, PARTIDOS, ZONA } from "./datos";
 
@@ -43,6 +43,20 @@ function snapshot(): SourceSnapshot {
 		status: p.resultado ? "finished" : "scheduled",
 		homeScore: p.resultado?.[0] ?? null,
 		awayScore: p.resultado?.[1] ?? null,
+		...(p.eventos
+			? {
+					events: p.eventos.map((e, n) => ({
+						externalId: `e2e-fx-${i}:${n}`,
+						seq: n,
+						type: e.tipo,
+						teamExtId: ext(e.equipo === "local" ? p.local : p.visitante),
+						minute: e.minuto,
+						minuteExtra: e.extra ?? null,
+						playerName: e.jugador,
+						jersey: e.dorsal,
+					})),
+				}
+			: {}),
 	}));
 
 	// Posiciones de la fase de zonas, calculadas desde los partidos terminados.
@@ -92,10 +106,12 @@ async function seedE2E(pool: Pool): Promise<void> {
 			readFileSync(path.resolve("db/seeds/lpf-phases.sql"), "utf8"),
 		);
 		await seedMappings(c, { teams: EQUIPOS });
-		const r = await applySnapshot(c, snapshot(), {
+		const snap = snapshot();
+		const r = await applySnapshot(c, snap, {
 			policy: "primary",
 			seasonYear: 2026,
 		});
+		await applyMatchEvents(c, snap, { seasonYear: 2026 });
 		if (r.inserted !== PARTIDOS.length || r.skippedInvalid > 0)
 			throw new Error(`seed E2E incompleto: ${JSON.stringify(r)}`);
 	});
