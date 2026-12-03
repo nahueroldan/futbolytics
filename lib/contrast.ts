@@ -612,6 +612,55 @@ export const PAIRS: Pair[] = [
 		fg: () => parseHex("#06140d"),
 		bg: () => parseHex("#f6b93b"),
 	},
+	// --- Tablas y llaves con el lenguaje de cartas (placa #1a1a1a, marco #0d0d0d) ---
+	{
+		name: "tablas: casillero de clasificado paper / zone-playoff",
+		min: 4.5,
+		fg: c("paper"),
+		bg: c("zone-playoff"),
+	},
+	{
+		name: "tablas: cabecera #d4d4d4 / placa #1a1a1a",
+		min: 4.5,
+		fg: () => parseHex("#d4d4d4"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
+		name: "tablas y llaves: blanco / placa #1a1a1a",
+		min: 4.5,
+		fg: () => parseHex("#ffffff"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
+		name: "llaves: fecha y notas #a3a3a3 / placa #1a1a1a",
+		min: 4.5,
+		fg: () => parseHex("#a3a3a3"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
+		name: "tablas y llaves: dorado / placa #1a1a1a (terminos, ronda, vivo)",
+		min: 4.5,
+		fg: () => parseHex("#f6b93b"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
+		name: "tablas y llaves: verde #4fdc9d / placa #1a1a1a (linea de corte, Avanzo)",
+		min: 4.5,
+		fg: () => parseHex("#4fdc9d"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
+		name: "llaves: verde #4fdc9d / fila que avanzo (placa + 12% verde)",
+		min: 4.5,
+		fg: () => parseHex("#4fdc9d"),
+		bg: () => mix([79, 220, 157], 12, parseHex("#1a1a1a")),
+	},
+	{
+		name: "llaves: blanco / fila que avanzo (placa + 12% verde)",
+		min: 4.5,
+		fg: () => parseHex("#ffffff"),
+		bg: () => mix([79, 220, 157], 12, parseHex("#1a1a1a")),
+	},
 ];
 
 export interface PairResult {

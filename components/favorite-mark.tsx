@@ -2,7 +2,7 @@
 
 import { Star } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useFavorite } from "@/lib/use-favorite";
 
 /** Estrella chica + texto para lectores si `slug` es el equipo favorito. */
@@ -25,10 +25,12 @@ export function FavoriteMark({ slug }: { slug: string }) {
 export function FavoriteRow({
 	slug,
 	className,
+	style,
 	children,
 }: {
 	slug: string | null;
 	className?: string;
+	style?: CSSProperties;
 	children: ReactNode;
 }) {
 	const [favorite] = useFavorite();
@@ -39,6 +41,7 @@ export function FavoriteRow({
 				.filter(Boolean)
 				.join(" ")}
 			data-favorite={isFav ? "true" : undefined}
+			style={style}
 		>
 			{children}
 		</tr>

@@ -59,6 +59,10 @@
 	--card-red: #c62828;
 	--shadow-1: 0 1px 2px rgb(13 25 18 / 0.06), 0 2px 8px rgb(13 25 18 / 0.05);
 	--shadow-2: 0 2px 4px rgb(13 25 18 / 0.08), 0 12px 28px rgb(13 25 18 / 0.14);
+	/* Lenguaje de cartas: marco oscuro fino, placa oscura y un aro sutil para que el marco se vea en oscuro. */
+	--frame: #0d0d0d;
+	--plate: #1a1a1a;
+	--frame-ring: rgb(13 25 18 / 0.12);
 	color-scheme: light;
 }
 
@@ -91,6 +95,7 @@
 		--card-red: #ff6b6b;
 		--shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 8px rgb(0 0 0 / 0.3);
 		--shadow-2: 0 2px 4px rgb(0 0 0 / 0.45), 0 12px 28px rgb(0 0 0 / 0.5);
+		--frame-ring: rgb(255 255 255 / 0.14);
 		color-scheme: dark;
 	}
 }
@@ -121,6 +126,7 @@
 	--card-red: #ff6b6b;
 	--shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 8px rgb(0 0 0 / 0.3);
 	--shadow-2: 0 2px 4px rgb(0 0 0 / 0.45), 0 12px 28px rgb(0 0 0 / 0.5);
+	--frame-ring: rgb(255 255 255 / 0.14);
 	color-scheme: dark;
 }
 
@@ -246,9 +252,11 @@
 	.card {
 		position: relative;
 		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: 14px;
-		box-shadow: var(--shadow-1);
+		border: 4px solid var(--frame);
+		border-radius: 12px;
+		box-shadow:
+			var(--shadow-1),
+			0 0 0 1px var(--frame-ring);
 	}
 	.card-raised {
 		background: var(--raised);
@@ -312,8 +320,8 @@
 		position: relative;
 		overflow: hidden;
 		isolation: isolate;
-		border: 1px solid var(--line);
-		border-radius: 18px;
+		border: 4px solid var(--frame);
+		border-radius: 12px;
 		padding: 1.5rem 1.25rem;
 		background: linear-gradient(
 			135deg,
@@ -321,7 +329,9 @@
 			var(--surface) 55%,
 			color-mix(in srgb, var(--zone-playoff-bg) 70%, var(--surface))
 		);
-		box-shadow: var(--shadow-1);
+		box-shadow:
+			var(--shadow-1),
+			0 0 0 1px var(--frame-ring);
 	}
 	@media (min-width: 640px) {
 		.page-hero {
@@ -339,7 +349,56 @@
 			right center / auto 140% no-repeat;
 		mask-image: linear-gradient(90deg, transparent 30%, #000);
 	}
-	/* ---- Tabla de datos ------------------------------------------------ */
+	/* Barra de balance del cara a cara: marco de carta, tramos con las bandas de cada club (sin texto encima). */
+	.vs-balance {
+		display: flex;
+		height: 3rem;
+		overflow: hidden;
+		border: 4px solid var(--frame);
+		border-radius: 12px;
+		box-shadow: 0 0 0 1px var(--frame-ring);
+	}
+	/* ---- Tabla de datos ------------------------------------------------
+	   Mismo lenguaje que las cartas: marco oscuro fino con radio sutil
+	   (.tbl), cabecera como placa #1a1a1a con etiquetas en mono mayusculas,
+	   barra lateral de 4px con los colores del club (--row-paint) y casillero
+	   de posicion relleno para clasificados / top (marca con forma y etiqueta,
+	   no solo color). La leyenda va en una placa dentro del marco (.tbl-legend). */
+	.tbl {
+		position: relative;
+		overflow: hidden;
+		border: 4px solid var(--frame);
+		border-radius: 12px;
+		background: var(--surface);
+		box-shadow:
+			var(--shadow-1),
+			0 0 0 1px var(--frame-ring);
+	}
+	.tbl-view {
+		position: relative;
+	}
+	/* Sombra en el borde derecho mientras quede tabla por scrollear (la escribe ScrollFrame). */
+	.tbl-view::after {
+		content: "";
+		position: absolute;
+		inset: 0 0 0 auto;
+		z-index: 20;
+		width: 1.75rem;
+		pointer-events: none;
+		opacity: 0;
+		background: linear-gradient(to left, rgb(0 0 0 / 0.34), transparent);
+		transition: opacity 0.15s ease-out;
+	}
+	.tbl-view[data-end="true"]::after {
+		opacity: 1;
+	}
+	.tbl-scroll {
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+	}
+	.tbl-scroll:focus-visible {
+		outline-offset: -4px;
+	}
 	.data-table {
 		border-collapse: separate;
 		border-spacing: 0;
@@ -365,14 +424,22 @@
 	.data-table td.text-right {
 		min-width: 2.25ch;
 	}
+	/* Cabecera: placa oscura con etiquetas mono (blanco / #d4d4d4 sobre #1a1a1a, AA). */
 	.data-table thead th {
-		font-weight: 700;
-		font-size: 0.75rem;
-		color: var(--ink);
-		background: color-mix(in srgb, var(--pitch) 11%, var(--surface));
-		border-bottom: 2px solid var(--pitch);
 		position: sticky;
 		top: 0;
+		padding: 0.625rem 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #d4d4d4;
+		background: var(--plate);
+		border-bottom: 2px solid var(--gold);
+	}
+	.data-table thead .is-sticky-last {
+		box-shadow: 1px 0 0 rgb(255 255 255 / 0.16);
 	}
 	.data-table tbody tr:last-child td,
 	.data-table tbody tr:last-child th {
@@ -394,15 +461,40 @@
 	.data-table .is-sticky-last {
 		box-shadow: 1px 0 0 var(--line);
 	}
-	.data-table tr.tone-playoff > :first-child {
-		box-shadow: inset 4px 0 0 var(--zone-playoff);
+	/* Barra lateral de 4px con el color del club (barPaint): primera celda de cada fila. */
+	.data-table tbody tr > :first-child {
+		position: relative;
+		padding-left: 0.75rem;
+	}
+	.data-table tbody tr > :first-child::before {
+		content: "";
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 4px;
+		background: var(--row-paint, transparent);
+	}
+	/* Casillero de la posicion: liso por defecto, relleno en clasificados (verde) y top (dorado). */
+	.pos-chip {
+		display: inline-grid;
+		place-items: center;
+		min-width: 1.75rem;
+		height: 1.75rem;
+		padding: 0 0.25rem;
+		border-radius: 6px;
+		font-weight: 700;
+	}
+	.data-table tr.tone-playoff .pos-chip,
+	.legend-chip {
+		background: var(--zone-playoff);
+		color: var(--paper);
+	}
+	.data-table tr.tone-top .pos-chip {
+		background: var(--accent);
+		color: var(--paper);
 	}
 	.data-table tr.tone-playoff td,
 	.data-table tr.tone-playoff th {
 		background: color-mix(in srgb, var(--zone-playoff-bg) 55%, var(--surface));
-	}
-	.data-table tr.tone-top > :first-child {
-		box-shadow: inset 4px 0 0 var(--accent);
 	}
 	.data-table tr.tone-top td,
 	.data-table tr.tone-top th {
@@ -417,38 +509,95 @@
 		padding: 0 0.25rem;
 		font: inherit;
 		font-weight: 700;
+		letter-spacing: inherit;
+		text-transform: inherit;
 		color: inherit;
 	}
 	.data-table .sort-btn[data-active="true"] {
-		color: var(--ink);
+		color: #fff;
 		text-decoration: underline;
+		text-decoration-color: var(--gold);
+		text-decoration-thickness: 2px;
 		text-underline-offset: 4px;
 	}
-	.data-table tr.cutline td {
-		padding: 0.25rem 0.75rem;
-		font-size: 0.75rem;
-		font-weight: 700;
-		color: var(--zone-playoff);
-		background: var(--surface);
-		border-bottom: 1px dashed var(--zone-playoff);
+	.data-table thead :focus-visible {
+		outline-color: var(--gold);
 	}
-
+	/* Linea de corte: tira oscura con etiqueta mono (verde claro #4fdc9d sobre #1a1a1a). */
+	.data-table tr.cutline td {
+		padding: 0;
+		background: var(--plate);
+		border-bottom: 0;
+	}
+	.cutline-label {
+		position: sticky;
+		left: 0;
+		display: inline-block;
+		padding: 0.25rem 0.75rem;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #4fdc9d;
+	}
+	/* Equipo favorito: fondo dorado suave, filetes dorados arriba y abajo y estrella. */
 	.data-table tr.is-favorite td,
 	.data-table tr.is-favorite th {
 		background: color-mix(in srgb, var(--fav-bg) 75%, var(--surface));
+		box-shadow:
+			inset 0 2px 0 var(--fav),
+			inset 0 -2px 0 var(--fav);
 	}
-	.data-table tr.is-favorite > :first-child {
-		box-shadow: inset 4px 0 0 var(--fav);
+	/* Nombre del equipo: hasta 2 lineas (no se corta feo en movil). */
+	.team-name {
+		display: -webkit-box;
+		min-width: 0;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		white-space: normal;
+		line-height: 1.15;
 	}
-
-	/* Contenedor de tabla: tarjeta con scroll horizontal y borde redondeado. */
-	.table-card {
-		overflow-x: auto;
-		overscroll-behavior-x: contain;
-		border: 1px solid var(--line);
-		border-radius: 14px;
-		background: var(--surface);
-		box-shadow: var(--shadow-1);
+	/* Leyenda: placa oscura al pie del marco; terminos en mono dorado. */
+	.tbl-legend {
+		display: grid;
+		gap: 0.5rem 2rem;
+		padding: 0.875rem 1rem;
+		background: var(--plate);
+		color: #d4d4d4;
+		font-size: 0.8125rem;
+		line-height: 1.45;
+	}
+	@media (min-width: 640px) {
+		.tbl-legend {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	.tbl-legend > div {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+	.tbl-legend dt {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 0.375rem;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--gold);
+	}
+	.legend-chip {
+		min-width: 1.5rem;
+		height: 1.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		letter-spacing: 0;
 	}
 
 	/* ---- Partido (fila): dos filas en mobile, una en escritorio -------- */
@@ -507,10 +656,12 @@
 		}
 	}
 	.match-list {
-		border: 1px solid var(--line);
-		border-radius: 14px;
+		border: 4px solid var(--frame);
+		border-radius: 12px;
 		background: var(--surface);
-		box-shadow: var(--shadow-1);
+		box-shadow:
+			var(--shadow-1),
+			0 0 0 1px var(--frame-ring);
 		overflow: hidden;
 	}
 	.match-list > .match:last-child {
@@ -686,10 +837,14 @@
 		margin-bottom: 0.5rem;
 	}
 
-	/* ---- Llaves: columnas con scroll en movil, arbol en escritorio ------ */
+	/* ---- Llaves: columnas con scroll en movil, arbol en escritorio ------
+	   Cada cruce (.tie) es una carta compacta con el lenguaje del versus: marco
+	   oscuro fino, placa #1a1a1a (fecha en mono), barra con los colores del club,
+	   escudo 2D y marcador en Anton. El que avanza lleva tilde y "Avanzo"; el
+	   eliminado va atenuado y tachado. Los conectores usan line-strong. */
 	.bracket {
 		--br-gap: 2.5rem;
-		--br-line: color-mix(in srgb, var(--muted) 65%, transparent);
+		--br-line: var(--line-strong);
 	}
 	.bracket-rounds {
 		/* contiene los .sr-only (absolutos) para que no ensanchen la pagina */
@@ -708,80 +863,200 @@
 		max-width: 22rem;
 		scroll-snap-align: start;
 	}
+	.bracket-champ {
+		flex-basis: 70%;
+		max-width: 17rem;
+	}
 	.bracket-slots {
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
 	}
-	.br-card {
-		width: 100%;
-		border: 1px solid var(--line);
-		border-radius: 12px;
-		background: var(--surface);
-		box-shadow: var(--shadow-1);
-		overflow: hidden;
+	/* Etiqueta de la ronda: placa oscura con texto dorado en mono. */
+	.round-tab {
+		display: inline-block;
+		margin-bottom: 0.75rem;
+		padding: 0.375rem 0.875rem;
+		border-radius: 8px;
+		background: var(--plate);
+		color: var(--gold);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		line-height: 1.2;
 	}
-	.br-card-tbc {
-		border-style: dashed;
+	.bracket-champ .bn {
+		width: 100%;
+		height: auto;
+	}
+	.tie {
+		width: 100%;
+		overflow: hidden;
+		border: 4px solid var(--frame);
+		border-radius: 12px;
+		background: var(--plate);
+		color: #fff;
+		box-shadow:
+			var(--shadow-1),
+			0 0 0 1px var(--frame-ring);
+	}
+	.tie[data-favorite="true"] {
+		outline: 2px solid var(--gold);
+		outline-offset: 2px;
+	}
+	/* "A confirmar": sin color de club, borde punteado y fondo del sitio. */
+	.tie-tbc {
+		border: 2px dashed var(--line-strong);
 		background: transparent;
+		color: var(--muted);
 		box-shadow: none;
 	}
-	.br-meta {
+	.tie-meta {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 0.125rem 0.625rem;
+		margin: 0;
 		padding: 0.375rem 0.75rem;
-		font-size: 0.75rem;
-		color: var(--muted);
-		background: color-mix(in srgb, var(--pitch) 8%, var(--surface));
-		border-bottom: 1px solid var(--line);
+		font-size: 0.6875rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #a3a3a3;
+		border-bottom: 1px solid #333;
 	}
-	.br-team {
+	.tie-tbc .tie-meta {
+		color: var(--muted);
+		border-bottom-color: var(--line-strong);
+	}
+	.tie-date,
+	.tie-time {
+		color: #fff;
+	}
+	.tie-live {
+		color: var(--gold);
+		font-weight: 700;
+	}
+	.tie-teams {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tie-team {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 0 0.75rem;
+		min-height: 2.75rem;
+		padding-right: 0.75rem;
+	}
+	.tie-team + .tie-team {
+		border-top: 1px solid #333;
+	}
+	.tie-tbc .tie-team + .tie-team {
+		border-top-color: var(--line-strong);
+	}
+	.tie-bar {
+		align-self: stretch;
+		flex: none;
+		width: 0.5rem;
+		background: var(--tie-paint, transparent);
+	}
+	.tie-link {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+		align-items: center;
+		gap: 0.5rem;
+		padding-block: 0.25rem;
+		color: inherit;
+		text-decoration: none;
+	}
+	a.tie-link:hover .tie-name-text {
+		text-decoration: underline;
+	}
+	a.tie-link:focus-visible {
+		outline-color: #fff;
+	}
+	.tie-name {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
 		font-size: 0.8125rem;
-		font-weight: 500;
+		font-weight: 600;
+		line-height: 1.15;
 	}
-	.br-team + .br-team {
-		border-top: 1px solid var(--line);
+	.tie-name-text {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow-wrap: break-word;
 	}
-	.br-team-win {
+	.tie-score {
+		flex: none;
+		width: 1.75rem;
+		text-align: center;
+		font-size: 1.5rem;
+		line-height: 1;
+	}
+	.tie-ghost {
+		display: inline-block;
+		flex: none;
+		width: 2rem;
+		height: 2rem;
+		border: 1px dashed var(--line-strong);
+		border-radius: 999px;
+	}
+	/* Avanzo: fondo verde sutil, nombre en negrita y la palabra con tilde (verde claro sobre #1a1a1a). */
+	.tie-team.is-win {
+		background: rgb(79 220 157 / 0.12);
+	}
+	.tie-team.is-win .tie-name {
+		font-weight: 800;
+	}
+	.tie-adv {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		margin-top: 0.125rem;
+		font-size: 0.625rem;
 		font-weight: 700;
-		background: color-mix(in srgb, var(--zone-playoff-bg) 60%, var(--surface));
-		box-shadow: inset 4px 0 0 var(--zone-playoff);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #4fdc9d;
 	}
-	.br-team-out {
-		color: var(--muted);
+	/* Eliminado: gris, tachado y la barra sin color. */
+	.tie-team.is-out .tie-name,
+	.tie-team.is-out .tie-score {
+		color: #a3a3a3;
 		font-weight: 400;
 	}
-	.br-team-out a > span:not(.sr-only):not([aria-hidden]) {
+	.tie-team.is-out .tie-name-text {
 		text-decoration: line-through;
 		text-decoration-thickness: 1px;
 	}
-	.br-ghost {
-		display: inline-block;
-		width: 1.5rem;
-		height: 1.5rem;
-		border: 1px dashed var(--line);
-		border-radius: 999px;
+	.tie-team.is-out .tie-bar {
+		filter: grayscale(1);
 	}
-	.br-note {
+	.tie-note {
+		margin: 0;
 		padding: 0.375rem 0.75rem;
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--muted);
-		border-top: 1px solid var(--line);
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		color: #a3a3a3;
+		border-top: 1px solid #333;
 	}
-	.br-note-warn {
-		color: var(--fav);
+	.tie-note-warn {
+		color: var(--gold);
 	}
 	@media (min-width: 1024px) {
 		.bracket-rounds {
 			display: grid;
-			grid-template-columns: repeat(4, minmax(0, 1fr));
+			grid-template-columns: repeat(var(--br-cols, 4), minmax(0, 1fr));
 			column-gap: var(--br-gap);
+			--br-gap: 2rem;
 			overflow: visible;
 			margin-inline: 0;
 			padding: 0;
@@ -790,6 +1065,21 @@
 			display: flex;
 			flex-direction: column;
 			max-width: none;
+		}
+		.round-tab {
+			align-self: flex-start;
+		}
+		.tie-name {
+			font-size: 0.75rem;
+		}
+		.tie-link {
+			gap: 0.375rem;
+		}
+		/* El campeon alinea con la final: el hueco de la etiqueta queda vacio. */
+		.bracket-champ::before {
+			content: "";
+			display: block;
+			height: calc(1.2em + 0.75rem + 0.75rem);
 		}
 		.bracket-slots {
 			flex: 1;
@@ -821,6 +1111,14 @@
 			bottom: 50%;
 			border-bottom-width: 2px;
 		}
+		.bracket-slot.to-champion::after {
+			content: "";
+			position: absolute;
+			right: calc(var(--br-gap) / -2);
+			width: calc(var(--br-gap) / 2);
+			top: 50%;
+			border-top: 2px solid var(--br-line);
+		}
 		.bracket-slot.has-sources::before {
 			content: "";
 			position: absolute;
@@ -831,16 +1129,20 @@
 		}
 	}
 
+	/* Pills de navegacion (torneo, zona, vistas): etiqueta mono sobre placa; la activa es placa oscura con borde dorado. */
 	.pill-link {
 		display: inline-flex;
 		align-items: center;
 		min-height: 2.75rem;
 		padding: 0 1rem;
-		border: 1px solid var(--line-strong);
+		border: 2px solid var(--line-strong);
 		background: var(--raised);
-		font-weight: 600;
-		font-size: 0.8125rem;
-		border-radius: 999px;
+		font-family: var(--font-mono);
+		font-weight: 700;
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		border-radius: 12px;
 		white-space: nowrap;
 		transition: transform 0.15s ease-out;
 	}
@@ -853,9 +1155,9 @@
 		transform: scale(0.96);
 	}
 	.pill-link[aria-current="page"] {
-		background: var(--pitch-soft);
-		color: var(--chalk);
-		border-color: var(--pitch-soft);
+		background: var(--plate);
+		color: #fff;
+		border-color: var(--gold);
 	}
 
 	/* ---- Tarjeta de proximo partido y versus (mismo lenguaje que las cartas) ----
@@ -2007,30 +2309,33 @@
 		color: var(--muted);
 	}
 
-	/* ---- Llaves en la home: progreso de rondas + cruces de la ronda actual ---- */
+	/* ---- Llaves en la home: progreso de rondas + cruces de la ronda actual ----
+	   Los cruces son los mismos .tie que /llaves; los pasos van como etiquetas mono. */
 	.hb-steps {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5rem;
-		font-size: 0.8125rem;
+		font-size: 0.6875rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 	}
 	.hb-step {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
 		padding: 0.25rem 0.75rem;
-		border: 1px solid var(--line-strong);
-		border-radius: 999px;
+		border: 2px solid var(--line-strong);
+		border-radius: 8px;
+		font-weight: 700;
 		color: var(--muted);
 	}
 	.hb-step-done {
 		color: var(--ink);
 	}
 	.hb-step-current {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
-		font-weight: 800;
+		border-color: var(--gold);
+		background: var(--plate);
+		color: #fff;
 	}
 	.hb-track {
 		display: flex;
@@ -2040,79 +2345,12 @@
 		scroll-snap-type: x mandatory;
 		scroll-padding-inline: 1rem;
 		margin-inline: -1rem;
-		padding: 0.25rem 1rem 0.75rem;
+		padding: 0.5rem 1rem 0.75rem;
+		list-style: none;
 	}
-	.hb-card {
+	.hb-slot {
 		flex: 0 0 min(78vw, 17.5rem);
 		scroll-snap-align: start;
-		padding: 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: 14px;
-		background: var(--surface);
-		box-shadow: var(--shadow-1);
-	}
-	.hb-card-tbc {
-		border-style: dashed;
-		border-color: var(--line-strong);
-		box-shadow: none;
-	}
-	.hb-meta {
-		min-height: 1rem;
-		font-size: 0.75rem;
-		line-height: 1.25;
-		color: var(--muted);
-	}
-	.hb-row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-		align-items: center;
-		gap: 0.25rem;
-		padding-top: 0.5rem;
-	}
-	.hb-team {
-		display: flex;
-		min-width: 0;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.375rem;
-		text-align: center;
-		text-decoration: none;
-		color: var(--ink);
-		font-size: 0.75rem;
-		font-weight: 600;
-		line-height: 1.2;
-	}
-	.hb-team-won {
-		font-weight: 800;
-	}
-	.hb-team-out {
-		color: var(--muted);
-	}
-	.hb-ghost {
-		display: block;
-		width: 3rem;
-		height: 3rem;
-		border: 2px dashed var(--line-strong);
-		border-radius: 50%;
-	}
-	.hb-score {
-		font-size: 1.75rem;
-		font-weight: 600;
-		font-style: italic;
-		line-height: 1;
-		white-space: nowrap;
-		color: var(--ink);
-	}
-	.hb-vs {
-		font-size: 0.8125rem;
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.hb-note {
-		padding-top: 0.5rem;
-		text-align: center;
-		font-size: 0.6875rem;
-		color: var(--muted);
 	}
 	@media (min-width: 1024px) {
 		.hb-track {
@@ -2120,9 +2358,9 @@
 			grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
 			overflow: visible;
 			margin-inline: 0;
-			padding: 0.25rem 0;
+			padding: 0.5rem 0;
 		}
-		.hb-card {
+		.hb-slot {
 			flex: none;
 			max-width: 20rem;
 		}
@@ -2310,7 +2548,7 @@
 	.data-table tbody tr:nth-child(n + 8) {
 		animation-delay: 175ms;
 	}
-	.br-card {
+	.tie {
 		animation: fade-in 0.35s ease-out both;
 	}
 	.ibtn-fav[aria-pressed="true"] .ibtn-icon {

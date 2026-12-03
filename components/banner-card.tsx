@@ -38,9 +38,10 @@ export function BannerCard({
 	icon: LucideIcon;
 	iconFilled?: boolean;
 	team: TeamRef;
-	points: number;
-	unit: string;
-	detail: ReactNode;
+	/** Sin puntos (p. ej. campeon del cuadro de llaves) no se dibuja el numero. */
+	points?: number;
+	unit?: string;
+	detail?: ReactNode;
 	champion?: boolean;
 	className?: string;
 }) {
@@ -96,11 +97,13 @@ export function BannerCard({
 			</div>
 			<div className="bn-plate">
 				<p className="bn-name font-card-name">{team.name}</p>
-				<p className="bn-pts">
-					<span className="bn-num font-card-display">{points}</span>
-					<span className="bn-unit font-card-mono">{unit}</span>
-				</p>
-				<p className="bn-detail font-card-mono">{detail}</p>
+				{points !== undefined ? (
+					<p className="bn-pts">
+						<span className="bn-num font-card-display">{points}</span>
+						<span className="bn-unit font-card-mono">{unit}</span>
+					</p>
+				) : null}
+				{detail ? <p className="bn-detail font-card-mono">{detail}</p> : null}
 			</div>
 			{champion ? <PlayWhenVisible /> : null}
 		</section>

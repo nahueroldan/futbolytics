@@ -1,6 +1,9 @@
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import type { StandingRow } from "@/lib/data/types";
 import { Link } from "@/lib/i18n";
+import { getTeamColors } from "@/lib/teams";
+import { barPaint } from "@/lib/ui/pattern-paint";
 import { type Column, DataTable } from "./data-table";
 import { FavoriteMark } from "./favorite-mark";
 import { FormStrip } from "./form-strip";
@@ -16,11 +19,14 @@ export function StandingsTable({
 	rows,
 	qualifiers,
 	variant = "full",
+	footer,
 }: {
 	caption: string;
 	rows: StandingRow[];
 	qualifiers: number | null;
 	variant?: "full" | "compact";
+	/** Placa inferior dentro del marco (leyenda). */
+	footer?: ReactNode;
 }) {
 	const t = useTranslations("Tables");
 	const compact = variant === "compact";
@@ -32,7 +38,8 @@ export function StandingsTable({
 			title: t("position"),
 			align: "right",
 			sticky: "0",
-			className: "w-10 min-w-10",
+			chip: true,
+			className: "w-12 min-w-12",
 			cell: (r) => (
 				<>
 					{r.position}
@@ -48,7 +55,7 @@ export function StandingsTable({
 		{
 			key: "team",
 			header: t("team"),
-			sticky: "2.5rem",
+			sticky: "3rem",
 			stickyLast: true,
 			rowHeader: true,
 			className: "min-w-40 max-w-44 sm:max-w-none",
@@ -63,7 +70,7 @@ export function StandingsTable({
 						shortCode={r.team.shortCode}
 						size="sm"
 					/>
-					<span className="truncate">{r.team.name}</span>
+					<span className="team-name">{r.team.name}</span>
 					<FavoriteMark slug={r.team.slug} />
 				</Link>
 			),
@@ -146,6 +153,8 @@ export function StandingsTable({
 			rows={rows}
 			rowKey={(r) => r.team.id}
 			rowTeam={(r) => r.team.slug}
+			rowPaint={(r) => barPaint(getTeamColors(r.team.slug).colors)}
+			footer={footer}
 			rowTone={(r) =>
 				qualifiers !== null && r.position <= qualifiers ? "playoff" : null
 			}

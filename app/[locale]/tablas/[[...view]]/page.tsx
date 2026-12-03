@@ -143,6 +143,34 @@ export default async function TablesPage({ params }: Props) {
 		? null
 		: (qualifiersPerZone(firstRound.size) ?? ctx.qualifiersPerZone);
 
+	const legend = (
+		<dl className="tbl-legend">
+			{qualifiers !== null ? (
+				<div>
+					<dt>
+						<span aria-hidden="true" className="pos-chip legend-chip">
+							1
+						</span>
+						{t("legendQualifiesTerm")}
+					</dt>
+					<dd>{t("legendQualifies", { n: qualifiers })}</dd>
+				</div>
+			) : null}
+			<div>
+				<dt>=</dt>
+				<dd>{t("legendTie")}</dd>
+			</div>
+			<div className="sm:col-span-2">
+				<dt>{t("tiebreakTerm")}</dt>
+				<dd>{t("tiebreakNote")}</dd>
+			</div>
+			<div>
+				<dt>{t("form")}</dt>
+				<dd>{t("legendForm")}</dd>
+			</div>
+		</dl>
+	);
+
 	return (
 		<>
 			<h1 className="sr-only">{t("title")}</h1>
@@ -163,32 +191,11 @@ export default async function TablesPage({ params }: Props) {
 						}
 						rows={rows}
 						qualifiers={qualifiers}
+						footer={legend}
 					/>
 				) : (
 					<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
 				)}
-				<dl className="grid gap-x-8 gap-y-1 text-sm text-muted sm:grid-cols-2">
-					{qualifiers !== null ? (
-						<div className="flex gap-2">
-							<dt className="font-semibold text-zone-playoff">
-								{t("legendQualifiesTerm")}
-							</dt>
-							<dd>{t("legendQualifies", { n: qualifiers })}</dd>
-						</div>
-					) : null}
-					<div className="flex gap-2">
-						<dt className="font-semibold text-ink">=</dt>
-						<dd>{t("legendTie")}</dd>
-					</div>
-					<div className="flex gap-2 sm:col-span-2">
-						<dt className="font-semibold text-ink">{t("tiebreakTerm")}</dt>
-						<dd>{t("tiebreakNote")}</dd>
-					</div>
-					<div className="flex gap-2">
-						<dt className="font-semibold text-ink">{t("form")}</dt>
-						<dd>{t("legendForm")}</dd>
-					</div>
-				</dl>
 			</div>
 		</>
 	);

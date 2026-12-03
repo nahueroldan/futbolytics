@@ -93,27 +93,25 @@ export default async function StatsPage({ params }: Props) {
 						<StatsTable
 							caption={t("caption", { scope: scopeLabel })}
 							rows={rows}
+							footer={
+								<dl className="tbl-legend">
+									<div>
+										<dt>{t("legendTopTerm")}</dt>
+										<dd>{t("legendTop")}</dd>
+									</div>
+									<div>
+										<dt>{t("legendSortTerm")}</dt>
+										<dd>{t("legendSort")}</dd>
+									</div>
+									<div className="sm:col-span-2">
+										<dt>{t("legendBasisTerm")}</dt>
+										<dd>
+											{t("legendBasis")} {t("legendWinless")}
+										</dd>
+									</div>
+								</dl>
+							}
 						/>
-						<dl className="grid gap-x-8 gap-y-1 text-sm text-muted sm:grid-cols-2">
-							<div className="flex gap-2">
-								<dt className="font-semibold text-ink">{t("legendTopTerm")}</dt>
-								<dd>{t("legendTop")}</dd>
-							</div>
-							<div className="flex gap-2">
-								<dt className="font-semibold text-ink">
-									{t("legendSortTerm")}
-								</dt>
-								<dd>{t("legendSort")}</dd>
-							</div>
-							<div className="flex gap-2 sm:col-span-2">
-								<dt className="font-semibold text-ink">
-									{t("legendBasisTerm")}
-								</dt>
-								<dd>
-									{t("legendBasis")} {t("legendWinless")}
-								</dd>
-							</div>
-						</dl>
 					</>
 				) : (
 					<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />

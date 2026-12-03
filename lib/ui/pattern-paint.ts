@@ -64,3 +64,16 @@ export function patternPaint(
 			return `linear-gradient(${a}, ${a})`;
 	}
 }
+
+/**
+ * Barra vertical en miniatura (filas de tablas y cruces de llaves): el color
+ * principal arriba y el secundario abajo con corte duro. Con un solo color, lisa.
+ */
+export function barPaint(colors: readonly string[] | null | undefined): string {
+	const list = normalizeColors(colors);
+	const a = list[0] ?? NEUTRAL_COLOR;
+	const b = list[1] ?? a;
+	return a === b
+		? `linear-gradient(${a}, ${a})`
+		: `linear-gradient(180deg, ${a} 0 50%, ${b} 50% 100%)`;
+}

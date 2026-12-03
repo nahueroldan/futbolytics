@@ -12,6 +12,8 @@ import {
 	getTeamBySlug,
 } from "@/lib/data";
 import { seoAlternates } from "@/lib/seo";
+import { getTeamColors } from "@/lib/teams";
+import { patternPaint } from "@/lib/ui/pattern-paint";
 
 export const revalidate = 21600;
 
@@ -51,6 +53,10 @@ export default async function HeadToHeadPage({ params }: Props) {
 	const season = ctx?.season.name ?? "";
 	const pending = matches.filter((m) => !h.matches.includes(m));
 	const seg = (n: number) => (h.played ? (n / h.played) * 100 : 0);
+	const paintOf = (slug: string) => {
+		const c = getTeamColors(slug);
+		return patternPaint(c.colors, c.pattern);
+	};
 
 	return (
 		<>
@@ -79,7 +85,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 								{t("balance")}
 							</h2>
 							<div
-								className="flex h-12 overflow-hidden border border-line text-sm font-bold"
+								className="vs-balance"
 								role="img"
 								aria-label={t("balanceAria", {
 									a: a.name,
@@ -90,30 +96,29 @@ export default async function HeadToHeadPage({ params }: Props) {
 								})}
 							>
 								<span
-									className="flex items-center justify-center bg-pitch text-chalk"
-									style={{ width: `${seg(h.winsA)}%` }}
-								>
-									{h.winsA > 0 ? h.winsA : ""}
-								</span>
+									style={{
+										width: `${seg(h.winsA)}%`,
+										background: paintOf(a.slug),
+									}}
+								/>
 								<span
-									className="flex items-center justify-center bg-line text-ink"
+									className="bg-line"
 									style={{ width: `${seg(h.draws)}%` }}
-								>
-									{h.draws > 0 ? h.draws : ""}
-								</span>
+								/>
 								<span
-									className="flex items-center justify-center bg-accent text-paper"
-									style={{ width: `${seg(h.winsB)}%` }}
-								>
-									{h.winsB > 0 ? h.winsB : ""}
-								</span>
+									style={{
+										width: `${seg(h.winsB)}%`,
+										background: paintOf(b.slug),
+									}}
+								/>
 							</div>
 							<dl className="grid grid-cols-3 gap-4 text-sm">
 								<div>
 									<dt className="text-muted">
 										<span
 											aria-hidden="true"
-											className="mr-1.5 inline-block size-2.5 bg-pitch"
+											className="mr-1.5 inline-block size-2.5 rounded-sm"
+											style={{ background: getTeamColors(a.slug).primary }}
 										/>
 										{t("winsOf", { team: a.name })}
 									</dt>
@@ -133,7 +138,8 @@ export default async function HeadToHeadPage({ params }: Props) {
 									<dt className="text-muted">
 										<span
 											aria-hidden="true"
-											className="mr-1.5 inline-block size-2.5 bg-accent"
+											className="mr-1.5 inline-block size-2.5 rounded-sm"
+											style={{ background: getTeamColors(b.slug).primary }}
 										/>
 										{t("winsOf", { team: b.name })}
 									</dt>
@@ -156,7 +162,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 						<h2 id="part" className="display t-h2 mb-2">
 							{t("matches")}
 						</h2>
-						<ul>
+						<ul className="match-list">
 							{[...pending.reverse(), ...h.matches].map((m) => (
 								<MatchRow key={m.id} match={m} perspective={a.id} />
 							))}

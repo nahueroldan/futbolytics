@@ -100,8 +100,7 @@
 		},
 		"bracketProgress": "Progreso de las rondas",
 		"roundDone": "ronda terminada",
-		"fullBracket": "Ver cuadro completo",
-		"bracketScoreAria": "{hs} a {as}"
+		"fullBracket": "Ver cuadro completo"
 	},
 	"Tables": {
 		"title": "Tablas",
@@ -112,7 +111,7 @@
 		"captionAnnual": "Tabla anual {season}",
 		"emptyTitle": "Sin tabla por ahora",
 		"emptyBody": "No hay partidos cargados o la base de datos no responde. Volvé a intentar más tarde.",
-		"legendQualifiesTerm": "Barra verde",
+		"legendQualifiesTerm": "Casillero verde",
 		"legendQualifies": "Clasifica a playoffs (primeros {n} de cada zona).",
 		"legendTie": "Empate en puntos, diferencia y goles: los demás criterios de desempate todavía no están aplicados.",
 		"form": "Forma",
@@ -298,6 +297,7 @@
 		"advanced": "Avanzó",
 		"eliminated": "Eliminado",
 		"champion": "Campeón",
+		"championFinal": "Final {gf} a {gc} contra {rival}",
 		"penalties": "Definido por penales",
 		"unconfirmed": "Avance por confirmar",
 		"scoreAria": "{home} {hs}, {away} {as}",
@@ -350,7 +350,7 @@
 		"legendWinless": "Sin ganar suma los partidos empatados y perdidos de la fase, no una racha.",
 		"apertura": "Apertura",
 		"clausura": "Clausura",
-		"legendTopTerm": "Barra de color",
+		"legendTopTerm": "Casillero dorado",
 		"legendSortTerm": "Orden",
 		"legendBasisTerm": "Datos"
 	},
