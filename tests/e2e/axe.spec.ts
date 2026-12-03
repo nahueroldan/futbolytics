@@ -14,7 +14,7 @@ const CONOCIDAS: Record<string, { regla: string; motivo: string }[]> = {};
 
 for (const { nombre, ruta } of RUTAS) {
 	for (const tema of TEMAS) {
-		for (const ancho of ANCHOS) {
+		for (const ancho of nombre === "home" ? [360, ...ANCHOS] : ANCHOS) {
 			test(`axe: ${nombre} en tema ${tema} a ${ancho}px`, async ({ page }) => {
 				await page.setViewportSize({ width: ancho, height: 900 });
 				// Sin animaciones: las entradas con fade (page-enter, stagger) y el

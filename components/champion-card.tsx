@@ -31,12 +31,17 @@ export function ChampionCard({
 			variant="hero"
 			title={label}
 			titleId={champion ? "champion-title" : "annual-title"}
-			icon={champion ? Trophy : Star}
-			iconFilled={!champion}
+			icon={champion ? <Trophy /> : <Star className="fill-current" />}
 			team={team}
 			points={points}
 			unit={t("championPoints", { n: points })}
 			champion={champion}
+			flip={{
+				short: champion ? t("championShort") : t("annualShort"),
+				open: t("bannerFlip", { team: team.name }),
+				close: t("bannerBack"),
+				seeTeam: t("bannerSeeTeam"),
+			}}
 			detail={
 				<>
 					{t("championIn", { n: played })}

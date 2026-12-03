@@ -149,6 +149,7 @@ export default async function HomePage({ params }: Props) {
 						<li key={l.zone}>
 							<LeaderCard
 								label={t("zoneLeader", { zone: l.zone })}
+								zone={l.zone}
 								titleId={`zone-leader-${l.zone}`}
 								team={l.team}
 								points={l.points}

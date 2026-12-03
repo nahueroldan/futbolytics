@@ -64,7 +64,7 @@ function Champion({ bracket }: { bracket: Bracket<Match> }) {
 						variant="hero"
 						title={t("champion")}
 						titleId="bracket-champion"
-						icon={Trophy}
+						icon={<Trophy />}
 						team={team}
 						champion
 						detail={

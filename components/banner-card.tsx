@@ -1,14 +1,27 @@
-import type { LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import type { TeamRef } from "@/lib/data/types";
+import { Link } from "@/lib/i18n";
 import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
-import { bannerNameSize } from "@/lib/ui/home-banners";
+import { bannerNameSize, bannerNameSizeMobile } from "@/lib/ui/home-banners";
 import { patternPaint } from "@/lib/ui/pattern-paint";
 import { cn } from "@/lib/utils";
+import { BannerFlip } from "./banner-flip";
 import { CrestLink } from "./crest-link";
 import { PlayWhenVisible } from "./play-when-visible";
 
 type BannerVars = CSSProperties & Record<`--${string}`, string>;
+
+/** Textos del giro movil; sin ellos el banner no gira (p. ej. el campeon de las llaves). */
+export interface BannerFlipLabels {
+	/** Etiqueta corta del titulo para el frente movil ("Campeon", "Zona A"). */
+	short: string;
+	/** Boton del frente: "Ver datos de {club}". */
+	open: string;
+	/** Boton del dorso: "Volver". */
+	close: string;
+	/** Enlace del dorso al equipo: "Ver equipo". */
+	seeTeam: string;
+}
 
 /**
  * Banner vertical de un equipo (campeon, lider anual, lider de zona), mismo
@@ -18,31 +31,37 @@ type BannerVars = CSSProperties & Record<`--${string}`, string>;
  * banner principal es la frase grande en Anton, en un lider es la etiqueta en
  * mono. El escudo es el enlace a la ficha. Con `champion` suma el halo y la
  * flotacion del escudo (pausa fuera de pantalla).
+ *
+ * Con `flip`, en movil (<640px) es una carta que gira: el frente deja solo
+ * escudo, insignia, nombre y etiqueta corta; los puntos, el detalle, el titulo
+ * completo y el enlace al equipo van en el dorso (`BannerFlip`). En escritorio
+ * no cambia nada.
  */
 export function BannerCard({
 	variant,
 	title,
 	titleId,
-	icon: Icon,
-	iconFilled,
+	icon,
 	team,
 	points,
 	unit,
 	detail,
 	champion = false,
+	flip,
 	className,
 }: {
 	variant: "hero" | "leader";
 	title: string;
 	titleId: string;
-	icon: LucideIcon;
-	iconFilled?: boolean;
+	/** Insignia ya armada (`<Trophy />`): un componente servidor no puede pasar funciones. */
+	icon: ReactNode;
 	team: TeamRef;
 	/** Sin puntos (p. ej. campeon del cuadro de llaves) no se dibuja el numero. */
 	points?: number;
 	unit?: string;
 	detail?: ReactNode;
 	champion?: boolean;
+	flip?: BannerFlipLabels;
 	className?: string;
 }) {
 	const crest = getCrestSrc(team.slug);
@@ -51,15 +70,25 @@ export function BannerCard({
 	const vars: BannerVars = {
 		"--bn-paint": patternPaint(colors, pattern),
 		"--bn-name": `${bannerNameSize(team.name, hero ? 8.5 : 7.5)}cqw`,
+		"--bn-name-m": `${bannerNameSizeMobile(team.name, hero)}cqw`,
 		"--bn-tab": hero ? "92%" : "86%",
 	};
-	return (
-		<section
-			aria-labelledby={titleId}
-			className={cn("bn", hero && "bn-hero", className)}
-			data-champion={champion ? "true" : undefined}
-			style={vars}
-		>
+	const titleClass = hero
+		? "bn-title font-card-display"
+		: "bn-label font-card-mono";
+	const pts =
+		points !== undefined ? (
+			<p className="bn-pts">
+				<span className="bn-num font-card-display">{points}</span>
+				<span className="bn-unit font-card-mono">{unit}</span>
+			</p>
+		) : null;
+	const detailText = detail ? (
+		<p className="bn-detail font-card-mono">{detail}</p>
+	) : null;
+
+	const body = (
+		<>
 			<div className="bn-stage">
 				<CrestLink
 					href={`/equipos/${team.slug}`}
@@ -82,31 +111,75 @@ export function BannerCard({
 					)}
 				</CrestLink>
 				<span aria-hidden="true" className="bn-badge">
-					<Icon className={cn(iconFilled && "fill-current")} />
+					{icon}
 				</span>
 			</div>
 			<div className="bn-head">
-				{hero ? (
-					<h3 id={titleId} className="bn-title font-card-display">
-						{title}
-					</h3>
-				) : (
-					<h3 id={titleId} className="bn-label font-card-mono">
-						{title}
-					</h3>
-				)}
+				<h3 id={titleId} className={titleClass}>
+					{flip ? (
+						<>
+							<span className="bn-t-full">{title}</span>
+							<span className="bn-t-short">{flip.short}</span>
+						</>
+					) : (
+						title
+					)}
+				</h3>
 			</div>
 			<div className="bn-plate">
 				<p className="bn-name font-card-name">{team.name}</p>
-				{points !== undefined ? (
-					<p className="bn-pts">
-						<span className="bn-num font-card-display">{points}</span>
-						<span className="bn-unit font-card-mono">{unit}</span>
-					</p>
-				) : null}
-				{detail ? <p className="bn-detail font-card-mono">{detail}</p> : null}
+				{flip ? (
+					<>
+						{pts && <div className="bn-data">{pts}</div>}
+						{detailText && <div className="bn-data">{detailText}</div>}
+					</>
+				) : (
+					<>
+						{pts}
+						{detailText}
+					</>
+				)}
 			</div>
-			{champion ? <PlayWhenVisible /> : null}
-		</section>
+		</>
+	);
+
+	if (!flip) {
+		return (
+			<section
+				aria-labelledby={titleId}
+				className={cn("bn", hero && "bn-hero", className)}
+				data-champion={champion ? "true" : undefined}
+				style={vars}
+			>
+				{body}
+				{champion ? <PlayWhenVisible /> : null}
+			</section>
+		);
+	}
+
+	return (
+		<BannerFlip
+			className={cn("bn", hero && "bn-hero", className)}
+			style={vars}
+			label={title}
+			champion={champion}
+			open={flip.open}
+			close={flip.close}
+			front={body}
+			back={
+				<div className="bn-back-plate">
+					<p className="bn-back-title font-card-mono">{title}</p>
+					{pts}
+					{detailText}
+					<Link
+						href={`/equipos/${team.slug}`}
+						className="bn-back-link font-card-mono"
+					>
+						{flip.seeTeam}
+						<span className="sr-only"> {team.name}</span>
+					</Link>
+				</div>
+			}
+		/>
 	);
 }

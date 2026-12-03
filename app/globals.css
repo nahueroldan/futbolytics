@@ -1531,6 +1531,248 @@
 		letter-spacing: 0.02em;
 		color: #a3a3a3;
 	}
+	/* ---- Banners que giran (solo movil, <640px) ----------------------------
+	   Escritorio: las caras se aplanan (display: contents) y es el banner de
+	   siempre; el dorso, el boton de girar y la etiqueta corta no existen
+	   (display: none: tampoco para lectores de pantalla). Movil: grilla de 2
+	   columnas sin scroll; el principal ocupa las 2 y es mas bajo. El frente deja
+	   escudo, insignia, nombre y etiqueta corta; los datos van en el dorso. */
+	.bn-inner,
+	.bn-front {
+		display: contents;
+	}
+	.bn-back,
+	.bn-flip-btn,
+	.bn-t-short {
+		display: none;
+	}
+	.bn-flip-btn {
+		position: absolute;
+		z-index: 4;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 999px;
+		color: #fff;
+		background: rgb(26 26 26 / 0.78);
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+	}
+	.bn-flip-btn:focus-visible,
+	.bn-back-link:focus-visible {
+		outline: 3px solid #fff;
+		outline-offset: -3px;
+		box-shadow: inset 0 0 0 6px #000;
+	}
+	@media (max-width: 639px) {
+		.bnr {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.75rem;
+			padding: 0.25rem 0 0;
+			overflow: visible;
+			scroll-snap-type: none;
+		}
+		.bnr > li,
+		.bnr > li:first-child {
+			width: auto;
+			min-width: 0;
+		}
+		.bnr > li:has(> .bn-hero) {
+			grid-column: 1 / -1;
+		}
+		.bn-flip {
+			--bn-h: 12rem;
+			display: block;
+			aspect-ratio: auto;
+			height: var(--bn-h);
+			overflow: visible;
+			border: 0;
+			border-radius: 0;
+			background: none;
+			box-shadow: none;
+			perspective: 1400px;
+		}
+		.bn-flip.bn-hero {
+			--bn-h: 15rem;
+		}
+		.bn-inner {
+			display: block;
+			position: absolute;
+			inset: 0;
+			transform-style: preserve-3d;
+			transition: transform 0.45s cubic-bezier(0.4, 0.1, 0.2, 1);
+		}
+		.bn-flip[data-flipped="true"] .bn-inner {
+			transform: rotateY(180deg);
+		}
+		.bn-face {
+			position: absolute;
+			inset: 0;
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+			border: 4px solid #0d0d0d;
+			border-radius: 12px;
+			background: var(--bn-paint);
+			color: #fff;
+			cursor: pointer;
+			backface-visibility: hidden;
+			-webkit-backface-visibility: hidden;
+			box-shadow: 0 0.6rem 1.5rem rgb(0 0 0 / 0.28);
+		}
+		.bn-back {
+			transform: rotateY(180deg);
+		}
+		.bn-flip-btn {
+			display: inline-flex;
+		}
+		.bn-front .bn-flip-btn {
+			top: 0.35rem;
+			right: 0.35rem;
+		}
+		.bn-back .bn-flip-btn {
+			right: 0.9rem;
+			bottom: 0.9rem;
+		}
+		/* Frente: sin datos; la etiqueta corta reemplaza al titulo completo. */
+		.bn-front .bn-data,
+		.bn-flip .bn-t-full {
+			display: none;
+		}
+		.bn-flip .bn-t-short {
+			display: inline;
+		}
+		/* El toque sobre el escudo gira la carta (el enlace sigue en el dorso y con teclado). */
+		.bn-flip .bn-crest-link {
+			pointer-events: none;
+			width: 42cqw;
+		}
+		.bn-flip.bn-hero .bn-crest-link {
+			width: min(46cqw, 7rem);
+		}
+		.bn-flip .bn-badge {
+			top: 0.5rem;
+			left: 0.5rem;
+			width: 1.75rem;
+			height: 1.75rem;
+		}
+		.bn-flip .bn-head {
+			width: fit-content;
+			max-width: 90%;
+			padding: 0.4rem 0.9rem 0.15rem;
+			border-radius: 0.75rem 0.75rem 0 0;
+		}
+		.bn-flip .bn-head::after {
+			width: 0.75rem;
+			height: 0.75rem;
+			background: radial-gradient(
+				circle 0.75rem at 100% 0,
+				transparent 0.7rem,
+				var(--bn-ink) 0.75rem
+			);
+		}
+		.bn-flip .bn-label {
+			font-size: 11px;
+		}
+		.bn-flip .bn-title {
+			font-size: 1.5rem;
+			letter-spacing: 0;
+		}
+		.bn-flip .bn-plate {
+			padding: 0.2rem 0.75rem 0.7rem;
+			gap: 0;
+		}
+		.bn-flip .bn-name {
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			font-size: var(--bn-name-m, 9cqw);
+			line-height: 1.08;
+		}
+		/* Dorso: los colores del club de fondo y una placa oscura con los datos. */
+		.bn-back {
+			padding: 0.5rem;
+		}
+		.bn-back-plate {
+			flex: 1;
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+			padding: 0.6rem 0.6rem 0.9rem;
+			border-radius: 8px;
+			background: var(--bn-ink);
+		}
+		.bn-back-title {
+			margin: 0;
+			font-size: 11px;
+			letter-spacing: 0.06em;
+			line-height: 1.3;
+			text-transform: uppercase;
+			color: #a3a3a3;
+		}
+		.bn[data-champion="true"] .bn-back-title {
+			color: var(--gold);
+		}
+		.bn-back .bn-pts {
+			margin-top: 0.3rem;
+			gap: 0.4rem;
+		}
+		.bn-back .bn-num {
+			font-size: 2.75rem;
+		}
+		.bn-hero .bn-back .bn-num {
+			font-size: 3.25rem;
+		}
+		.bn-back .bn-unit {
+			font-size: 11px;
+		}
+		.bn-back .bn-detail {
+			font-size: 11px;
+		}
+		.bn-back-link {
+			display: inline-flex;
+			align-items: center;
+			align-self: flex-start;
+			min-height: 44px;
+			max-width: calc(100% - 2.6rem);
+			margin-top: auto;
+			font-size: 11px;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			text-decoration: underline;
+			text-underline-offset: 3px;
+			color: #fff;
+			border-radius: 6px;
+		}
+	}
+	@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+		/* Sin giro: el cambio de cara es instantaneo (opacity), sin rotar. */
+		.bn-inner,
+		.bn-flip[data-flipped="true"] .bn-inner {
+			transform: none;
+			transition: none;
+		}
+		.bn-back {
+			transform: none;
+			opacity: 0;
+			visibility: hidden;
+		}
+		.bn-flip[data-flipped="true"] .bn-front {
+			opacity: 0;
+			visibility: hidden;
+		}
+		.bn-flip[data-flipped="true"] .bn-back {
+			opacity: 1;
+			visibility: visible;
+		}
+	}
 	.tcar {
 		--tc-w: min(72vw, 19rem);
 		position: relative;

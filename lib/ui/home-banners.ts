@@ -75,3 +75,12 @@ export function bannerNameSize(name: string, max: number, budget = 86): number {
 	const size = budget / (line * NAME_EM_PER_CHAR);
 	return Math.round(Math.min(max, size) * 100) / 100;
 }
+
+/**
+ * Tamano (en cqw) del nombre en el frente de la carta movil: una o dos lineas
+ * como maximo. El banner principal es ancho (todo el ancho de la pantalla) y
+ * el de zona va en media columna, por eso el tope cambia.
+ */
+export function bannerNameSizeMobile(name: string, hero: boolean): number {
+	return bannerNameSize(name, hero ? 6.2 : 9, hero ? 86 : 70);
+}
