@@ -78,4 +78,121 @@ test.describe("equipos: cartas con carrusel", () => {
 			page.locator(".tc-front .tc-stats").first().locator("dt"),
 		).toHaveText(["PJ", "G", "E", "P", "GF", "GC"]);
 	});
+
+	test.describe("solo teclado", () => {
+		test("el carrusel y cada carta tienen nombre accesible con posicion", async ({
+			page,
+		}) => {
+			await page.goto("/es/equipos");
+			const region = page.getByRole("region", { name: "Cartas de equipos" });
+			await expect(region).toHaveAttribute("aria-roledescription", "carrusel");
+			const items = page.locator(".tcar > li");
+			await expect(items.first()).toHaveAttribute(
+				"aria-label",
+				new RegExp(`^1 de ${EQUIPOS.length}: `),
+			);
+			await expect(items.last()).toHaveAttribute(
+				"aria-label",
+				new RegExp(`^${EQUIPOS.length} de ${EQUIPOS.length}: `),
+			);
+			// Los controles de orden son pulsadores con estado.
+			await expect(
+				page.getByRole("button", { name: "Orden alfabético" }),
+			).toHaveAttribute("aria-pressed", "true");
+			await expect(
+				page.getByRole("button", { name: "Por zona" }),
+			).toHaveAttribute("aria-pressed", "false");
+		});
+
+		test("Tab recorre la carta (girar, ver ficha, favorito) sin trampas y sigue a la siguiente", async ({
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.goto("/es/equipos");
+			const primera = page.locator(".tcar > li").first();
+			await primera.locator(".tc-front .tc-flip").focus();
+			await page.keyboard.press("Tab");
+			await expect(
+				primera.getByRole("link", { name: /^Ver ficha de / }),
+			).toBeFocused();
+			await page.keyboard.press("Tab");
+			await expect(primera.locator(".tc-fav button")).toBeFocused();
+			await page.keyboard.press("Tab");
+			// La cara oculta (dorso) no se alcanza: el foco pasa a la carta siguiente.
+			await expect(
+				page.locator(".tcar > li").nth(1).locator(".tc-front .tc-flip"),
+			).toBeFocused();
+			// Shift+Tab vuelve sin quedar atrapado.
+			await page.keyboard.press("Shift+Tab");
+			await expect(primera.locator(".tc-fav button")).toBeFocused();
+		});
+
+		test("flechas, Home y End cambian de carta y mueven el foco", async ({
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.goto("/es/equipos");
+			const items = page.locator(".tcar > li");
+			await items.first().locator(".tc-front .tc-flip").focus();
+			await page.keyboard.press("ArrowRight");
+			await expect(items.nth(1).locator(".tc-front .tc-flip")).toBeFocused();
+			await page.keyboard.press("End");
+			await expect(items.last().locator(".tc-front .tc-flip")).toBeFocused();
+			await page.keyboard.press("ArrowRight");
+			await expect(items.last().locator(".tc-front .tc-flip")).toBeFocused();
+			await page.keyboard.press("Home");
+			await expect(items.first().locator(".tc-front .tc-flip")).toBeFocused();
+			await page.keyboard.press("ArrowLeft");
+			await expect(items.first().locator(".tc-front .tc-flip")).toBeFocused();
+		});
+
+		test("Enter o Espacio dan vuelta la carta enfocada, Escape la devuelve y el foco la sigue", async ({
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.goto("/es/equipos");
+			const carta = page.locator(".tc").first();
+			await carta.locator(".tc-front .tc-flip").focus();
+			await page.keyboard.press("Enter");
+			await expect(carta).toHaveAttribute("data-flipped", "true");
+			await expect(carta.locator(".tc-back .tc-flip")).toBeFocused();
+			await page.keyboard.press("Escape");
+			await expect(carta).toHaveAttribute("data-flipped", "false");
+			await expect(carta.locator(".tc-front .tc-flip")).toBeFocused();
+			await page.keyboard.press("Space");
+			await expect(carta).toHaveAttribute("data-flipped", "true");
+			await expect(carta.locator(".tc-front")).toHaveAttribute("inert", "");
+		});
+
+		test("una region aria-live anuncia la carta actual y su cara", async ({
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.goto("/es/equipos");
+			const vivo = page.locator(".tcar ~ [aria-live=polite]");
+			await expect(vivo).toHaveText("");
+			await page.locator(".tc-front .tc-flip").first().focus();
+			await page.keyboard.press("ArrowRight");
+			await expect(vivo).toHaveText(
+				new RegExp(`^Carta 2 de ${EQUIPOS.length}: .+, de frente$`),
+			);
+			await page.keyboard.press("Enter");
+			await expect(vivo).toHaveText(/, dorso$/);
+		});
+
+		test("el foco visible tiene un anillo claro en el boton de girar", async ({
+			page,
+		}) => {
+			await page.goto("/es/equipos");
+			await page.keyboard.press("Tab");
+			const boton = page.locator(".tcar .tc-front .tc-flip").first();
+			await boton.focus();
+			const outline = await boton.evaluate((el) => {
+				const c = getComputedStyle(el);
+				return { w: c.outlineWidth, s: c.outlineStyle };
+			});
+			expect(outline.s).toBe("solid");
+			expect(Number.parseFloat(outline.w)).toBeGreaterThanOrEqual(3);
+		});
+	});
 });

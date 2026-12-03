@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import type { TeamRef } from "@/lib/data/types";
 import { Link } from "@/lib/i18n";
 import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
@@ -33,10 +33,38 @@ type CardVars = CSSProperties & Record<`--${string}`, string>;
  * carta (rotateY 180); "Ver ficha" es un enlace aparte (la carta no es un <a>).
  * La cara que no se ve queda aria-hidden e inert (fuera del orden de tab).
  */
-export function TeamCard({ tile, season }: { tile: TeamTile; season: string }) {
+export function TeamCard({
+	tile,
+	season,
+	onFlipChange,
+}: {
+	tile: TeamTile;
+	season: string;
+	/** Avisa cada vez que la carta cambia de cara (el carrusel lo anuncia con aria-live). */
+	onFlipChange?: (slug: string, flipped: boolean) => void;
+}) {
 	const t = useTranslations("Teams");
 	const { team, zone, annual } = tile;
 	const [flipped, setFlipped] = useState(false);
+	const root = useRef<HTMLDivElement>(null);
+	const patternId = useId();
+	// El giro lo hace el usuario: el foco pasa al boton de la cara que queda visible
+	// (la otra queda inert y, sin esto, el foco se perderia en el body).
+	const moveFocus = useRef(false);
+	const flip = (next: boolean) => {
+		moveFocus.current = true;
+		setFlipped(next);
+		onFlipChange?.(team.slug, next);
+	};
+	useEffect(() => {
+		if (!moveFocus.current) return;
+		moveFocus.current = false;
+		root.current
+			?.querySelector<HTMLElement>(
+				flipped ? ".tc-back .tc-flip" : ".tc-front .tc-flip",
+			)
+			?.focus({ preventScroll: true });
+	}, [flipped]);
 	const crest = getCrestSrc(team.slug);
 	const { colors, pattern } = getTeamColors(team.slug);
 	const vars: CardVars = {
@@ -59,7 +87,21 @@ export function TeamCard({ tile, season }: { tile: TeamTile; season: string }) {
 	const rank = zone?.position ?? annual?.position;
 
 	return (
-		<div className="tc" data-flipped={flipped} style={vars}>
+		// biome-ignore lint/a11y/noStaticElementInteractions: solo delega Escape de los botones hijos (los controles reales son los <button>)
+		<div
+			ref={root}
+			className="tc"
+			data-flipped={flipped}
+			style={vars}
+			onKeyDown={(e) => {
+				// Escape devuelve la carta al frente.
+				if (e.key === "Escape" && flipped) {
+					e.preventDefault();
+					e.stopPropagation();
+					flip(false);
+				}
+			}}
+		>
 			<div className="tc-inner">
 				<div className="tc-face tc-front" aria-hidden={flipped} inert={flipped}>
 					<div className="tc-art" style={{ background: "var(--tc-paint)" }}>
@@ -123,7 +165,7 @@ export function TeamCard({ tile, season }: { tile: TeamTile; season: string }) {
 						className="tc-flip"
 						aria-pressed={flipped}
 						aria-label={flipLabel}
-						onClick={() => setFlipped(true)}
+						onClick={() => flip(true)}
 					/>
 					<Link
 						href={`/equipos/${team.slug}`}
@@ -142,7 +184,41 @@ export function TeamCard({ tile, season }: { tile: TeamTile; season: string }) {
 					inert={!flipped}
 				>
 					<div className="tc-art tc-art-back">
-						<div className="tc-mosaic" />
+						{crest ? (
+							// Mosaico espaciado: ficha de 28,5 unidades con el escudo de 17 (huecos de 11,5), girado -20 grados.
+							<svg
+								className="tc-mosaic"
+								viewBox="0 0 100 133"
+								preserveAspectRatio="xMidYMid slice"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<defs>
+									<pattern
+										id={patternId}
+										width="28.5"
+										height="28.5"
+										patternUnits="userSpaceOnUse"
+										patternTransform="rotate(-20 50 66.5)"
+									>
+										<image
+											href={crest}
+											x="5.75"
+											y="5.75"
+											width="17"
+											height="17"
+										/>
+									</pattern>
+								</defs>
+								<rect
+									x="-60"
+									y="-60"
+									width="220"
+									height="260"
+									fill={`url(#${patternId})`}
+								/>
+							</svg>
+						) : null}
 					</div>
 					<div className="tc-plate" />
 					<div className="tc-tab" />
@@ -156,7 +232,7 @@ export function TeamCard({ tile, season }: { tile: TeamTile; season: string }) {
 						className="tc-flip"
 						aria-pressed={flipped}
 						aria-label={flipLabel}
-						onClick={() => setFlipped(false)}
+						onClick={() => flip(false)}
 					/>
 				</div>
 			</div>

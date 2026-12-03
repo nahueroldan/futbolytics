@@ -65,7 +65,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 				lead={t("scopeNote", { season })}
 			>
 				<div className="mt-4 max-w-xl">
-					<VersusZone home={a} away={b} linkTeams className="mcard-zone-solo" />
+					<VersusZone home={a} away={b} linkTeams framed />
 				</div>
 			</PageHeader>
 
@@ -140,7 +140,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 									<dd className="display num t-stat">{h.winsB}</dd>
 								</div>
 							</dl>
-							<p className="num text-lg">
+							<p className="text-lg">
 								{t("goals", {
 									a: a.name,
 									ga: h.goalsA,

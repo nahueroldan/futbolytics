@@ -127,7 +127,8 @@ export function ResultCard({
 				away={match.away}
 				linkTeams
 				scoreBadge
-				className="mcard-zone-solo mt-2"
+				framed
+				className="mt-2"
 				center={
 					<>
 						<span className="sr-only">

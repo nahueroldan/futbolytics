@@ -21,8 +21,13 @@
 	--color-win: var(--win);
 	--color-draw: var(--draw);
 	--color-loss: var(--loss);
-	--font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
-	--font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+	/* Archivo (variable, ejes wdth y wght) es la base de texto y UI; los titulos
+	   usan su version expandida (ver .display) y Anton / JetBrains Mono se aplican
+	   con clases (.t-hero, .t-page, .t-stat, .t-kpi, .num, .eyebrow). */
+	--font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+	--font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+	--font-mono:
+		var(--font-mono-stats), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 /* Tokens semanticos: el color nunca es la unica señal (siempre hay etiqueta o icono).
@@ -140,7 +145,6 @@
 	a {
 		text-underline-offset: 3px;
 	}
-	/* Montserrat es ancha: el cuerpo va un poco mas chico que el default. */
 	p,
 	li,
 	dd,
@@ -155,56 +159,76 @@
 }
 
 @layer components {
-	/* ---- Tipografia ---------------------------------------------------- */
+	/* ---- Tipografia ----------------------------------------------------
+	   Archivo (base, 400-700): texto, nav, botones, pills y tablas.
+	   .display: Archivo expandido (wdth 120) ultra pesado (800) para h2/h3/h4 y
+	   nombres destacados.
+	   .t-hero / .t-page / .t-stat / .t-kpi: Anton en mayusculas con tracking
+	   negativo moderado (titulos de pagina y numeros grandes). Anton es angosta y
+	   baja: ningun titulo baja de 1.25rem.
+	   .num / .eyebrow: JetBrains Mono (cifras de tablas, fechas, horas, etiquetas
+	   chicas y estadisticas). */
+	.num {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums lining-nums;
+		font-feature-settings: "tnum", "lnum";
+	}
 	.display {
 		font-family: var(--font-display);
+		font-stretch: 120%;
 		font-weight: 800;
-		letter-spacing: -0.025em;
-		line-height: 1.08;
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+	}
+	.t-hero,
+	.t-page,
+	.t-stat,
+	.t-kpi {
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-stretch: 100%;
+		font-weight: 400;
+		font-synthesis: none;
+		text-transform: uppercase;
 	}
 	.t-hero {
-		font-size: clamp(2.125rem, 1.2rem + 4.6vw, 4.25rem);
-		line-height: 1.04;
+		font-size: clamp(2.25rem, 1.3rem + 4.6vw, 4.5rem);
+		line-height: 1;
 		letter-spacing: -0.03em;
 	}
 	.t-page {
-		font-size: clamp(1.875rem, 1.1rem + 3.4vw, 3.25rem);
-		line-height: 1.06;
+		font-size: clamp(2rem, 1.2rem + 3.4vw, 3.5rem);
+		line-height: 1.02;
 		letter-spacing: -0.03em;
 	}
 	.t-h1 {
-		font-size: clamp(1.625rem, 1rem + 2.4vw, 2.5rem);
+		font-size: clamp(1.5rem, 1rem + 2.2vw, 2.25rem);
 	}
 	.t-h2 {
-		font-size: clamp(1.375rem, 1rem + 1.6vw, 2rem);
+		font-size: clamp(1.25rem, 0.95rem + 1.4vw, 1.75rem);
 	}
 	.t-h3 {
-		font-size: 1.375rem;
+		font-size: 1.25rem;
 	}
 	.t-h4 {
 		font-size: 1.125rem;
-		letter-spacing: -0.015em;
+		letter-spacing: -0.01em;
 	}
 	.t-stat {
-		font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.125rem);
+		font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
 		letter-spacing: -0.02em;
+		line-height: 1.05;
 	}
 	.t-kpi {
-		font-size: clamp(2.5rem, 1.6rem + 3vw, 3.5rem);
-		letter-spacing: -0.035em;
+		font-size: clamp(2.75rem, 1.8rem + 3vw, 3.75rem);
+		letter-spacing: -0.04em;
 		line-height: 1;
 	}
 	.eyebrow {
+		font-family: var(--font-mono);
 		font-size: 0.75rem;
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-	}
-	/* Los numeros de las tablas van en columnas de ancho fijo: Montserrat trae
-	   cifras tabulares (tnum) pero aseguramos el alineado con ch. */
-	.num {
-		font-variant-numeric: tabular-nums lining-nums;
-		font-feature-settings: "tnum", "lnum";
 	}
 	/* Marca de acento en titulos de seccion (decoracion estatica). */
 	.t-h2::before {
@@ -834,73 +858,25 @@
 		border-color: var(--pitch-soft);
 	}
 
-	/* ---- Contorno del escudo sobre el color del club (versus) ------------
-	   El contorno del escudo (--edge) es estatico: un drop-shadow fino. */
-	[data-edge="light"] {
-		--edge: drop-shadow(0 0 1px rgb(255 255 255 / 0.95))
-			drop-shadow(0 0 1.5px rgb(255 255 255 / 0.7));
-	}
-	[data-edge="dark"] {
-		--edge: drop-shadow(0 0 1px rgb(6 20 13 / 0.9))
-			drop-shadow(0 0 1.5px rgb(6 20 13 / 0.6));
-	}
-	/* Confeti minimo: posiciones fijas inline; solo se mueve con movimiento permitido. */
-	.bn-confetti {
-		position: absolute;
-		inset: 0;
-		z-index: 1;
-		pointer-events: none;
-	}
-	.ccp {
-		position: absolute;
-		width: var(--s);
-		height: var(--s);
-		opacity: 0.8;
-		transform: rotate(var(--r));
-	}
-	.ccp-rect {
-		height: calc(var(--s) * 0.45);
-		border-radius: 1px;
-	}
-	.ccp-star {
-		clip-path: polygon(
-			50% 0,
-			61% 35%,
-			98% 35%,
-			68% 57%,
-			79% 91%,
-			50% 70%,
-			21% 91%,
-			32% 57%,
-			2% 35%,
-			39% 35%
-		);
-	}
-	.ccp-c0 {
-		background: #f6b93b;
-	}
-	.ccp-c1 {
-		background: #ffffff;
-	}
-	.ccp-c2 {
-		background: #fde7ae;
-	}
-
-	/* ---- Tarjeta de proximo partido (versus) ----------------------------
-	   Arriba la zona de color con SOLO los escudos; abajo una franja neutra
-	   (superficie del sitio) con dia, hora y fase. */
+	/* ---- Tarjeta de proximo partido y versus (mismo lenguaje que las cartas) ----
+	   Marco oscuro fino con radio sutil; arriba el versus con el patron plano de
+	   bandas de cada club y SOLO escudos en 2D; abajo la placa #1a1a1a con la misma
+	   pestana redondeada y muesca que las cartas de /equipos. Texto claro sobre la
+	   placa (AA); nada de texto sobre el color del club. */
 	.mcard {
+		--mc-ink: #1a1a1a;
+		--mc-r: min(4cqw, 0.875rem);
 		container-type: inline-size;
 		position: relative;
 		isolation: isolate;
 		overflow: hidden;
 		display: block;
-		border-radius: 16px;
-		border: 1px solid var(--line);
-		background: var(--surface);
-		color: var(--ink);
+		border: 4px solid #0d0d0d;
+		border-radius: 12px;
+		background: var(--mc-ink);
+		color: #fff;
 		text-decoration: none;
-		box-shadow: var(--shadow-1);
+		box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.22);
 	}
 	.mcard-zone {
 		container-type: inline-size;
@@ -953,26 +929,20 @@
 	}
 	.mcard-team-home {
 		grid-column: 1;
-		padding-right: 5cqw;
+		padding: 0 5cqw 8% 0;
 	}
 	.mcard-team-away {
 		grid-column: 2;
-		padding-left: 5cqw;
+		padding: 0 0 8% 5cqw;
 	}
 	.mcard-crest {
 		display: block;
-		height: 76%;
+		height: 68%;
 		aspect-ratio: 1;
 		max-width: 80%;
 		object-fit: contain;
-		/* contorno fino + sombra suave: el escudo se despega del color de fondo */
-		filter: var(--edge, drop-shadow(0 0 0 transparent))
-			drop-shadow(0 3px 5px rgb(0 0 0 / 0.38));
+		/* 2D: sin contorno ni sombra, igual que el escudo de las cartas */
 		transition: transform 0.2s ease-out;
-	}
-	span.mcard-crest {
-		/* sin escudo: placeholder del mismo tamano, sin nada que mostrar */
-		filter: none;
 	}
 	@media (hover: hover) {
 		.mcard:hover .mcard-crest,
@@ -987,10 +957,13 @@
 		height: 3.5rem;
 		padding: 0 1rem;
 		gap: 0.375rem;
-		font-size: 2.25rem;
+		/* marcador grande en Anton (sin cursiva: Anton no la tiene) */
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-stretch: 100%;
+		font-size: 2.5rem;
 		grid-auto-flow: column;
-		font-weight: 600;
-		font-style: italic;
+		font-weight: 400;
+		font-synthesis: none;
 		letter-spacing: -0.02em;
 		white-space: nowrap;
 	}
@@ -998,7 +971,7 @@
 		.mcard-vs.mcard-vs-score {
 			min-width: 7rem;
 			height: 4.75rem;
-			font-size: 3rem;
+			font-size: 3.5rem;
 		}
 	}
 	.mcard-vs-score .rcard-lost {
@@ -1006,11 +979,9 @@
 	}
 	.mcard-vs-score .rcard-dash {
 		color: var(--muted);
-		font-weight: 500;
 	}
-	/* Zona suelta (resultados, cara a cara): bordes redondeados propios. */
+	/* Zona de resultados y cara a cara (con marco propio, ver .mcard-framed). */
 	.mcard-zone-solo {
-		border-radius: 12px;
 		height: 9.5rem;
 	}
 	@media (min-width: 640px) {
@@ -1054,6 +1025,7 @@
 	.bnr {
 		--bn-gap: 1rem;
 		display: flex;
+		align-items: stretch;
 		gap: var(--bn-gap);
 		margin: 0;
 		padding: 0.25rem 0 1rem;
@@ -1063,6 +1035,8 @@
 		scroll-snap-type: x mandatory;
 		scrollbar-width: thin;
 	}
+	/* Todos los banners del inicio miden lo mismo de alto: los li se estiran a
+	   la fila y el banner llena su li. El campeon (primero) es un poco mas ancho. */
 	.bnr > li {
 		flex: none;
 		width: min(76vw, 17.5rem);
@@ -1074,8 +1048,8 @@
 	@media (min-width: 1024px) {
 		.bnr {
 			display: grid;
-			grid-template-columns: 1.35fr 1fr 1fr;
-			align-items: end;
+			grid-template-columns: 1.2fr 1fr 1fr;
+			align-items: stretch;
 			gap: 1.5rem;
 			padding: 0;
 			overflow: visible;
@@ -1097,10 +1071,11 @@
 		isolation: isolate;
 		display: flex;
 		flex-direction: column;
-		aspect-ratio: 3 / 4;
+		aspect-ratio: 5 / 8;
+		height: 100%;
 		overflow: hidden;
-		border: 1.7cqw solid #0d0d0d;
-		border-radius: 8cqw;
+		border: 4px solid #0d0d0d;
+		border-radius: 12px;
 		background: var(--bn-paint);
 		color: #fff;
 		box-shadow: 0 0.6rem 1.5rem rgb(0 0 0 / 0.28);
@@ -1178,7 +1153,7 @@
 		align-self: flex-start;
 		width: var(--bn-tab, 84%);
 		padding: 2.6cqw 6cqw 0.4cqw;
-		border-radius: 6cqw 6cqw 0 0;
+		border-radius: 4cqw 4cqw 0 0;
 		background: var(--bn-ink);
 	}
 	.bn-head::after {
@@ -1186,12 +1161,12 @@
 		position: absolute;
 		left: 100%;
 		bottom: 0;
-		width: 5cqw;
-		height: 5cqw;
+		width: 4cqw;
+		height: 4cqw;
 		background: radial-gradient(
-			circle 5cqw at 100% 0,
-			transparent 4.9cqw,
-			var(--bn-ink) 5cqw
+			circle 4cqw at 100% 0,
+			transparent 3.9cqw,
+			var(--bn-ink) 4cqw
 		);
 	}
 	.bn-label {
@@ -1296,8 +1271,8 @@
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
-		border: 1.7cqw solid #0d0d0d;
-		border-radius: 8cqw;
+		border: 4px solid #0d0d0d;
+		border-radius: 12px;
 		background: var(--tc-ink);
 		color: #fff;
 		backface-visibility: hidden;
@@ -1328,19 +1303,17 @@
 		aspect-ratio: 1;
 		object-fit: contain;
 	}
-	/* Dorso: el escudo repetido en mosaico, girado -20 grados sobre los colores del club. */
+	/* Dorso: el escudo en gris repetido en un mosaico espaciado (SVG <pattern>:
+	   ficha de 28,5 y escudo de 17, ~16 escudos visibles con huecos claros), girado
+	   -20 grados sobre los colores planos del club. Monocromo: sin color propio,
+	   claro y con poco contraste para no competir con el nombre de la placa. */
 	.tc-mosaic {
 		position: absolute;
 		inset: 0;
-		overflow: hidden;
-	}
-	.tc-mosaic::before {
-		content: "";
-		position: absolute;
-		inset: -40%;
-		background: var(--tc-crest, none) 0 0 / 56px 56px repeat;
-		opacity: 0.9;
-		transform: rotate(-20deg);
+		width: 100%;
+		height: 100%;
+		filter: grayscale(1) contrast(0.85) brightness(1.15);
+		opacity: 0.5;
 	}
 	/* Placa oscura con pestana redondeada arriba a la izquierda. */
 	.tc-plate {
@@ -1354,7 +1327,7 @@
 		top: calc(var(--tc-plate, 58%) - 7%);
 		width: var(--tc-tab, 68%);
 		height: calc(7% + 1px);
-		border-radius: 6cqw 6cqw 0 0;
+		border-radius: 4cqw 4cqw 0 0;
 		background: var(--tc-ink);
 	}
 	.tc-tab::after {
@@ -1362,12 +1335,12 @@
 		position: absolute;
 		left: 100%;
 		bottom: 0;
-		width: 5cqw;
-		height: 5cqw;
+		width: 4cqw;
+		height: 4cqw;
 		background: radial-gradient(
-			circle 5cqw at 100% 0,
-			transparent 4.9cqw,
-			var(--tc-ink) 5cqw
+			circle 4cqw at 100% 0,
+			transparent 3.9cqw,
+			var(--tc-ink) 4cqw
 		);
 	}
 	.tc-info {
@@ -1515,7 +1488,7 @@
 	.mcard-tip {
 		position: absolute;
 		left: 50%;
-		bottom: 0.4rem;
+		bottom: 1.9rem;
 		z-index: 3;
 		max-width: 92%;
 		padding: 0.3rem 0.55rem;
@@ -1552,25 +1525,52 @@
 		color: var(--ink);
 		border: 1.5px solid var(--line-strong);
 		box-shadow: var(--shadow-1);
+		font-family: var(--font-display);
 		font-size: 0.8125rem;
-		font-weight: 800;
-		font-style: italic;
-		letter-spacing: 0.02em;
+		font-stretch: 125%;
+		font-weight: 900;
+		letter-spacing: 0;
 		line-height: 1;
 	}
-	/* Franja neutra: dia, hora y fase en una linea (dos si no entra). */
-	.mcard-strip {
+	/* Placa oscura: dia y hora; la fase va en la pestana (arriba a la izquierda). */
+	.mcard-plate {
+		position: relative;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: 0.15rem 0.75rem;
 		min-height: 2.75rem;
-		padding: 0.5rem 0.875rem;
-		border-top: 1px solid var(--line);
-		background: var(--surface);
+		padding: 0.5rem 0.875rem 0.5rem;
+		background: var(--mc-ink);
 		font-size: 0.8125rem;
 		line-height: 1.3;
+	}
+	/* Pestana redondeada y muesca, como .tc-tab de las cartas de equipos. */
+	.mcard-tab,
+	.mcard-tabcut {
+		position: absolute;
+		left: 0;
+		bottom: calc(100% - 1px);
+		display: flex;
+		align-items: center;
+		min-width: min(34%, 10rem);
+		height: calc(1.6rem + 1px);
+		padding: 0 0.875rem;
+		border-radius: var(--mc-r) var(--mc-r) 0 0;
+		background: var(--mc-ink);
+	}
+	.mcard-tab::after,
+	.mcard-tabcut::after {
+		content: "";
+		position: absolute;
+		left: 100%;
+		bottom: 0;
+		width: var(--mc-r);
+		height: var(--mc-r);
+		background: radial-gradient(
+			circle var(--mc-r) at 100% 0,
+			transparent calc(var(--mc-r) - 1px),
+			var(--mc-ink) var(--mc-r)
+		);
 	}
 	.mcard-when {
 		display: inline-flex;
@@ -1579,20 +1579,22 @@
 		gap: 0 0.4rem;
 	}
 	.mcard-date {
-		color: var(--muted);
-		font-weight: 600;
+		color: #a3a3a3;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 500;
 	}
 	/* El punto va en CSS: asi no cuenta como texto visible (WCAG 2.5.3). */
 	.mcard-sep {
-		color: var(--muted);
+		color: #a3a3a3;
 	}
 	.mcard-sep::before {
 		content: "·";
 	}
 	.mcard-time {
-		color: var(--ink);
+		color: #fff;
 		font-size: 0.9375rem;
-		font-weight: 800;
+		font-weight: 700;
 		white-space: nowrap;
 	}
 	.mcard-hs {
@@ -1601,12 +1603,37 @@
 		font-weight: 700;
 	}
 	.mcard-tag {
-		color: var(--accent);
+		color: var(--gold);
+		font-family: var(--font-mono);
 		font-size: 0.75rem;
-		font-weight: 800;
+		font-weight: 700;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		white-space: nowrap;
+	}
+	/* Placa de resultados y cara a cara: los dos nombres, local a la izquierda y visitante a la derecha. */
+	.mcard-names {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0.75rem;
+		padding-top: 0.625rem;
+	}
+	.mcard-nm {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		color: #fff;
+		font-family: var(--font-display);
+		font-stretch: 125%;
+		font-size: 0.75rem;
+		font-weight: 900;
+		line-height: 1.2;
+		text-transform: uppercase;
+		overflow-wrap: anywhere;
+	}
+	.mcard-nm-away {
+		text-align: right;
 	}
 	.mcard-fav {
 		position: absolute;
@@ -1622,7 +1649,7 @@
 		color: #5c3700;
 		font-size: 0.625rem;
 		font-weight: 800;
-		z-index: 2;
+		z-index: 4;
 	}
 	.mcard-fav-ring {
 		position: absolute;
@@ -1630,7 +1657,7 @@
 		border-radius: inherit;
 		border: 3px solid var(--gold);
 		pointer-events: none;
-		z-index: 2;
+		z-index: 4;
 	}
 	.mcard:focus-visible {
 		outline: 3px solid var(--accent);
@@ -2201,37 +2228,12 @@
 			opacity: 1;
 		}
 	}
-	@keyframes ccp-drift {
-		from {
-			transform: translateY(0) rotate(var(--r));
-		}
-		to {
-			transform: translateY(-8px) rotate(calc(var(--r) + 40deg));
-		}
-	}
-	@keyframes ccp-twinkle {
-		from {
-			opacity: 0.3;
-			transform: rotate(var(--r)) scale(0.85);
-		}
-		to {
-			opacity: 0.85;
-			transform: rotate(calc(var(--r) + 20deg)) scale(1.1);
-		}
-	}
 	.bn[data-champion="true"] .bn-crest {
 		animation: cc-float 4.6s ease-in-out infinite alternate;
 	}
 	.bn[data-champion="true"] .bn-crest-link::before {
 		animation: cc-halo 4s ease-in-out infinite alternate;
 	}
-	.ccp-rect {
-		animation: ccp-drift var(--t) ease-in-out var(--d) infinite alternate;
-	}
-	.ccp-star {
-		animation: ccp-twinkle var(--t) ease-in-out var(--d) infinite alternate;
-	}
-	.bn[data-paused="true"] .ccp,
 	.bn[data-paused="true"] .bn-crest,
 	.bn[data-paused="true"] .bn-crest-link::before {
 		animation-play-state: paused;

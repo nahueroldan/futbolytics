@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Match } from "@/lib/data/types";
 import { Link } from "@/lib/i18n";
 import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
-import { halfPaint } from "@/lib/ui/match-card";
+import { patternPaint } from "@/lib/ui/pattern-paint";
 
 type Team = Match["home"];
 
@@ -16,7 +16,8 @@ function Half({
 	linkTeams: boolean;
 }) {
 	const crest = getCrestSrc(team.slug);
-	const paint = halfPaint(crest ? getTeamColors(team.slug).colors : null);
+	const { colors, pattern } = getTeamColors(team.slug);
+	const paint = patternPaint(colors, pattern);
 	const inner = (
 		<>
 			{crest ? (
@@ -44,35 +45,34 @@ function Half({
 			<span
 				aria-hidden="true"
 				className={`mcard-half mcard-half-${side}`}
-				style={{ background: paint.background }}
+				style={{ background: paint }}
 			/>
 			{linkTeams ? (
 				<Link
 					href={`/equipos/${team.slug}`}
 					aria-label={team.name}
 					className={`mcard-team mcard-team-${side}`}
-					data-edge={paint.edge}
 				>
 					{inner}
 				</Link>
 			) : (
-				<span
-					className={`mcard-team mcard-team-${side}`}
-					data-edge={paint.edge}
-				>
-					{inner}
-				</span>
+				<span className={`mcard-team mcard-team-${side}`}>{inner}</span>
 			)}
 		</>
 	);
 }
 
 /**
- * Zona de color del versus, compartida por TODAS las tarjetas de enfrentamiento
- * (proximos, resultados, cara a cara): dos mitades con el color (o degradado)
- * de cada escudo, separadas por una diagonal "/", solo escudos HD con sombra y
- * una insignia central (por defecto "VS"; en resultados, el marcador).
- * Con `linkTeams` cada escudo enlaza a su equipo.
+ * Versus de las tarjetas de enfrentamiento (proximos, resultados, cara a cara).
+ * Mismo lenguaje que las cartas de equipos: cada mitad pinta el patron plano de
+ * bandas de su club (`patternPaint`), separadas por una diagonal "/" con una
+ * insignia central (por defecto "VS"; en resultados, el marcador) y escudos HD
+ * en 2D, sin sombra. Con `linkTeams` cada escudo enlaza a su equipo.
+ *
+ * Con `framed` (resultados y cara a cara) la zona lleva su propio marco oscuro,
+ * radio sutil y una placa inferior (#1a1a1a) con pestana y los dos nombres;
+ * sin `framed` solo es la zona y el marco y la placa los pone quien la usa
+ * (`MatchCard`).
  */
 export function VersusZone({
 	home,
@@ -80,6 +80,7 @@ export function VersusZone({
 	center,
 	linkTeams = false,
 	scoreBadge = false,
+	framed = false,
 	className,
 	children,
 }: {
@@ -88,11 +89,12 @@ export function VersusZone({
 	center?: ReactNode;
 	linkTeams?: boolean;
 	scoreBadge?: boolean;
+	framed?: boolean;
 	className?: string;
 	children?: ReactNode;
 }) {
-	return (
-		<span className={`mcard-zone ${className ?? ""}`}>
+	const zone = (
+		<span className={`mcard-zone${framed ? " mcard-zone-solo" : ""}`}>
 			<Half team={home} side="home" linkTeams={linkTeams} />
 			<Half team={away} side="away" linkTeams={linkTeams} />
 			<span aria-hidden="true" className="mcard-cut" />
@@ -103,6 +105,17 @@ export function VersusZone({
 				{center ?? "VS"}
 			</span>
 			{children}
+		</span>
+	);
+	if (!framed) return zone;
+	return (
+		<span className={`mcard mcard-framed ${className ?? ""}`}>
+			{zone}
+			<span aria-hidden="true" className="mcard-plate mcard-names">
+				<span className="mcard-tabcut" />
+				<span className="mcard-nm mcard-nm-home">{home.name}</span>
+				<span className="mcard-nm mcard-nm-away">{away.name}</span>
+			</span>
 		</span>
 	);
 }
