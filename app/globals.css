@@ -1276,10 +1276,10 @@
 			font-size: 3.5rem;
 		}
 	}
-	.mcard-vs-score .rcard-lost {
+	.mcard-vs-score .mcard-lost {
 		color: var(--muted);
 	}
-	.mcard-vs-score .rcard-dash {
+	.mcard-vs-score .mcard-dash {
 		color: var(--muted);
 	}
 	/* Zona de resultados y cara a cara (con marco propio, ver .mcard-framed). */
@@ -2216,6 +2216,145 @@
 		pointer-events: none;
 		z-index: 4;
 	}
+	/* ---- Resultado integrado en la mcard: detalle dentro de la placa ----
+	   La placa se extiende hacia abajo: el panel anima solo el alto (grid 0fr -> 1fr) y
+	   la visibilidad; cerrado es inert (sin foco ni lectura). Todo sobre #1a1a1a (AA). */
+	.results-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+		gap: 0.75rem;
+	}
+	@media (min-width: 640px) {
+		.results-grid {
+			grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+		}
+	}
+	.mcard-plate-result {
+		display: block;
+		padding: 0.625rem 0.875rem 0.625rem;
+	}
+	.mcard-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+	.mcard-bar .mcard-when {
+		flex-wrap: nowrap;
+		align-items: center;
+		gap: 0 0.4rem;
+		min-width: 0;
+	}
+	.mcard-final {
+		padding: 0.0625rem 0.5rem;
+		border: 1px solid #a3a3a3;
+		border-radius: 999px;
+		color: #fff;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.mcard-chev {
+		transition: transform 0.2s ease-out;
+	}
+	.mcard-chev-open {
+		transform: rotate(180deg);
+	}
+	.mcard-detail {
+		display: grid;
+		grid-template-rows: 0fr;
+		visibility: hidden;
+		transition:
+			grid-template-rows 0.22s ease-out,
+			visibility 0s linear 0.22s;
+	}
+	.mcard-result[data-open="true"] .mcard-detail {
+		grid-template-rows: 1fr;
+		visibility: visible;
+		transition-delay: 0s;
+	}
+	.mcard-detail-inner {
+		min-height: 0;
+		overflow: hidden;
+	}
+	.mcard-tl {
+		display: grid;
+		gap: 0.5rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid #333;
+		margin-top: 0.625rem;
+	}
+	.mcard-ev {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1fr);
+		align-items: center;
+		gap: 0.5rem;
+		color: #fff;
+		font-size: 0.8125rem;
+		line-height: 1.25;
+	}
+	.mcard-cell {
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: 0.375rem;
+	}
+	/* row-reverse: el inicio es la derecha, junto al minuto central. */
+	.mcard-cell-home {
+		justify-content: flex-start;
+		text-align: right;
+		flex-direction: row-reverse;
+	}
+	.mcard-cell-away {
+		justify-content: flex-start;
+		text-align: left;
+	}
+	.mcard-min {
+		text-align: center;
+		font-weight: 700;
+		color: var(--gold);
+	}
+	.mcard-who {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.mcard-dim {
+		color: #a3a3a3;
+	}
+	.mcard-evicon {
+		color: #fff;
+	}
+	.mcard-card {
+		display: inline-block;
+		width: 0.75rem;
+		height: 1rem;
+		flex-shrink: 0;
+		border-radius: 2px;
+	}
+	.mcard-card-yellow {
+		background: #f6c000;
+		border: 1.5px solid #f6c000;
+	}
+	.mcard-card-red {
+		background: #ff6b6b;
+		border: 1.5px solid #ff6b6b;
+	}
+	.mcard-empty {
+		padding: 0.75rem 0 0.25rem;
+		text-align: center;
+		font-size: 0.875rem;
+		color: #a3a3a3;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.mcard-detail,
+		.mcard-chev {
+			transition: none;
+		}
+	}
+
 	.mcard:focus-visible {
 		outline: 3px solid var(--accent);
 		outline-offset: 3px;
@@ -2337,233 +2476,6 @@
 		}
 	}
 
-	/* ---- Tarjeta de resultado: local, marcador grande y visitante en UNA fila ---- */
-	.rcard {
-		padding: 0.75rem 0.75rem 0.25rem;
-		border-bottom: 1px solid var(--line);
-	}
-	.match-list > .rcard:last-child {
-		border-bottom: 0;
-	}
-	.rcard-meta {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-		font-size: 0.75rem;
-		line-height: 1.25;
-		color: var(--muted);
-	}
-	.rcard-final {
-		padding: 0.0625rem 0.5rem;
-		border: 1px solid var(--line-strong);
-		border-radius: 999px;
-		font-weight: 700;
-		color: var(--ink);
-	}
-	.rcard-row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-		align-items: center;
-		gap: 0.25rem 0.5rem;
-		padding: 0.5rem 0 0.25rem;
-		/* Ancho util acotado y centrado: escudo, nombre y marcador quedan juntos en pantallas anchas. */
-		max-width: 56rem;
-		margin-inline: auto;
-	}
-	.rcard-team {
-		display: flex;
-		min-width: 0;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.375rem;
-		text-align: center;
-		text-decoration: none;
-		color: var(--ink);
-	}
-	.rcard-team:hover .rcard-name > span:not(.sr-only) {
-		text-decoration: underline;
-	}
-	.rcard-name {
-		display: inline-flex;
-		max-width: 100%;
-		align-items: center;
-		justify-content: center;
-		gap: 0.25rem;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		line-height: 1.2;
-		overflow-wrap: break-word;
-	}
-	.rcard-team-won .rcard-name {
-		font-weight: 800;
-	}
-	.rcard-crest {
-		position: relative;
-		display: inline-flex;
-		flex-shrink: 0;
-	}
-	/* Marca de ganador: tilde sobre el escudo (ademas de la negrita y del texto para lectores). */
-	.rcard-won {
-		position: absolute;
-		top: -0.25rem;
-		right: -0.375rem;
-		display: grid;
-		width: 1.25rem;
-		height: 1.25rem;
-		place-items: center;
-		border-radius: 50%;
-		background: var(--win);
-		color: var(--paper);
-	}
-	.rcard-score {
-		display: flex;
-		align-items: baseline;
-		justify-content: center;
-		gap: 0.375rem;
-		font-size: 2.25rem;
-		font-weight: 600;
-		font-style: italic;
-		line-height: 1;
-		letter-spacing: -0.02em;
-		color: var(--ink);
-		white-space: nowrap;
-	}
-	.rcard-dash {
-		color: var(--muted);
-		font-weight: 500;
-	}
-	.rcard-lost {
-		color: var(--muted);
-	}
-	@media (min-width: 640px) {
-		.rcard {
-			padding: 0.875rem 1rem 0.25rem;
-		}
-		.rcard-row {
-			gap: 0.25rem 1rem;
-		}
-		.rcard-team {
-			flex-direction: row;
-			gap: 0.75rem;
-			text-align: left;
-		}
-		.rcard-team-away {
-			flex-direction: row-reverse;
-			text-align: right;
-		}
-		.rcard-name {
-			justify-content: flex-start;
-			font-size: 1rem;
-		}
-		.rcard-team-away .rcard-name {
-			justify-content: flex-end;
-		}
-		.rcard-score {
-			font-size: 3rem;
-			gap: 0.625rem;
-		}
-	}
-	.rcard-foot {
-		display: flex;
-		flex-direction: column;
-		align-items: stretch;
-	}
-	.rcard-toggle,
-	.rcard-sum {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-	}
-	/* Con JS el boton de icono reemplaza al resumen nativo (misma altura: sin salto). */
-	.rcard-toggle ~ .rcard-details > .rcard-sum {
-		display: none;
-	}
-	.rcard-sum {
-		cursor: pointer;
-		list-style: none;
-		color: var(--muted);
-	}
-	.rcard-sum::-webkit-details-marker {
-		display: none;
-	}
-	.rcard-details[open] > .rcard-sum .rcard-chev {
-		transform: rotate(180deg);
-	}
-	.rcard-chev {
-		transition: transform 0.2s ease-out;
-	}
-	.rcard-chev-open {
-		transform: rotate(180deg);
-	}
-	.rcard-panel {
-		padding: 0.25rem 0 0.75rem;
-	}
-	.rcard-tl {
-		display: grid;
-		gap: 0.375rem;
-		max-width: 56rem;
-		margin-inline: auto;
-	}
-	.rcard-ev {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 3.25rem minmax(0, 1fr);
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.8125rem;
-		line-height: 1.25;
-	}
-	.rcard-cell {
-		display: flex;
-		min-width: 0;
-		align-items: center;
-		gap: 0.375rem;
-	}
-	/* row-reverse: el inicio es la derecha, junto al minuto central. */
-	.rcard-cell-home {
-		justify-content: flex-start;
-		text-align: right;
-		flex-direction: row-reverse;
-	}
-	.rcard-cell-away {
-		justify-content: flex-start;
-		text-align: left;
-	}
-	.rcard-min {
-		text-align: center;
-		font-weight: 700;
-		color: var(--ink);
-	}
-	.rcard-who {
-		min-width: 0;
-		overflow-wrap: anywhere;
-	}
-	.rcard-evicon {
-		color: var(--ink);
-	}
-	.rcard-card {
-		display: inline-block;
-		width: 0.75rem;
-		height: 1rem;
-		flex-shrink: 0;
-		border-radius: 2px;
-	}
-	.rcard-card-yellow {
-		background: var(--card-yellow);
-		border: 1.5px solid var(--card-yellow-edge);
-	}
-	.rcard-card-red {
-		background: var(--card-red);
-		border: 1.5px solid var(--card-red);
-	}
-	.rcard-empty {
-		padding: 0.25rem 0;
-		text-align: center;
-		font-size: 0.875rem;
-		color: var(--muted);
-	}
-
 	/* ---- Llaves en la home: progreso de rondas + cruces de la ronda actual ----
 	   Los cruces son los mismos .tie que /llaves; los pasos van como etiquetas mono. */
 	.hb-steps {
@@ -2624,15 +2536,6 @@
 
 /* ---- Movimiento: solo transform y opacity; nada si el usuario lo pide ---- */
 @media (prefers-reduced-motion: no-preference) {
-	@keyframes rcard-in {
-		from {
-			opacity: 0;
-			transform: translateY(-6px);
-		}
-	}
-	.rcard-details[open] > .rcard-panel {
-		animation: rcard-in 0.2s ease-out both;
-	}
 	@keyframes sheet-in {
 		from {
 			opacity: 0;

@@ -12,6 +12,7 @@ import {
 import { useFavorite } from "@/lib/use-favorite";
 import { MatchRow } from "./match-row";
 import { ResultCard } from "./result-card";
+import { ResultsGrid } from "./results-grid";
 import { StatusFilterBar } from "./status-filter";
 
 export interface FixtureGroup {
@@ -20,6 +21,20 @@ export interface FixtureGroup {
 	/** Texto de apoyo opcional, por ejemplo la fecha del torneo. */
 	subtitle?: string;
 	matches: { match: Match; stage?: string }[];
+}
+
+type Item = FixtureGroup["matches"][number];
+
+/** Tramos consecutivos de finalizados (tarjetas) y del resto (filas), en el orden dado. */
+function runs(items: Item[]) {
+	const out: { key: string; finished: boolean; items: Item[] }[] = [];
+	for (const it of items) {
+		const finished = it.match.status === "finished";
+		const last = out.at(-1);
+		if (last && last.finished === finished) last.items.push(it);
+		else out.push({ key: it.match.id, finished, items: [it] });
+	}
+	return out;
 }
 
 /**
@@ -96,29 +111,35 @@ export function FixtureList({
 								{t("groupCount", { n: g.matches.length })}
 							</span>
 						</summary>
-						<ul className="match-list">
-							{g.matches.map(({ match, stage }) =>
-								match.status === "finished" ? (
-									<ResultCard
-										key={match.id}
-										match={match}
-										events={events?.[match.id]}
-										showStage={stage}
-									/>
-								) : (
-									<MatchRow
-										key={match.id}
-										match={match}
-										showStage={stage}
-										highlight={
-											favorite !== null &&
-											(match.home.slug === favorite ||
-												match.away.slug === favorite)
-										}
-									/>
-								),
-							)}
-						</ul>
+						{runs(g.matches).map((run) =>
+							run.finished ? (
+								<ResultsGrid key={run.key}>
+									{run.items.map(({ match, stage }) => (
+										<ResultCard
+											key={match.id}
+											match={match}
+											events={events?.[match.id]}
+											showStage={stage}
+										/>
+									))}
+								</ResultsGrid>
+							) : (
+								<ul key={run.key} className="match-list">
+									{run.items.map(({ match, stage }) => (
+										<MatchRow
+											key={match.id}
+											match={match}
+											showStage={stage}
+											highlight={
+												favorite !== null &&
+												(match.home.slug === favorite ||
+													match.away.slug === favorite)
+											}
+										/>
+									))}
+								</ul>
+							),
+						)}
 					</details>
 				))
 			)}

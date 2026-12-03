@@ -632,6 +632,30 @@ export const PAIRS: Pair[] = [
 		bg: () => parseHex("#1a1a1a"),
 	},
 	{
+		name: "resultado: icono de detalle chalk / placa + 10% blanco",
+		min: 4.5,
+		fg: c("chalk"),
+		bg: () => mix([255, 255, 255], 10, parseHex("#1a1a1a")),
+	},
+	{
+		name: "resultado: icono de detalle abierto pitch-deep / chalk",
+		min: 4.5,
+		fg: c("pitch-deep"),
+		bg: c("chalk"),
+	},
+	{
+		name: "resultado: tarjeta roja #ff6b6b / placa #1a1a1a (3:1)",
+		min: 3,
+		fg: () => parseHex("#ff6b6b"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
+		name: "resultado: tarjeta amarilla #f6c000 / placa #1a1a1a (3:1)",
+		min: 3,
+		fg: () => parseHex("#f6c000"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
 		name: "llaves: fecha y notas #a3a3a3 / placa #1a1a1a",
 		min: 4.5,
 		fg: () => parseHex("#a3a3a3"),
