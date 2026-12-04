@@ -2,7 +2,6 @@
 
 import {
 	CalendarDays,
-	ChartNoAxesColumn,
 	Ellipsis,
 	House,
 	type LucideIcon,
@@ -36,7 +35,6 @@ const ICONS: Record<NavKey, LucideIcon> = {
 	fixture: CalendarDays,
 	bracket: Network,
 	teams: Shield,
-	stats: ChartNoAxesColumn,
 	averages: Percent,
 };
 
@@ -46,7 +44,7 @@ const FOCUSABLE =
 /**
  * Navegacion movil (<1024px): pildora flotante abajo, como la de una app
  * nativa. Cinco destinos fijos con icono y etiqueta corta, y "Mas", que abre
- * un panel inferior con Estadisticas, Promedios y Ajustes. Se oculta al bajar
+ * un panel inferior con Promedios y Ajustes. Se oculta al bajar
  * el scroll y reaparece al subir (misma logica que el boton flotante). Desde
  * 1024px es `display: none` (no queda en el arbol de accesibilidad).
  */

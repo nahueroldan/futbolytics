@@ -20,9 +20,7 @@
 		"fixtureDayDescription": "Every Liga Profesional match on a given day, grouped by phase, with previous and next day navigation.",
 		"fixtureDayPageTitle": "Fixtures for {day}",
 		"bracketTitle": "{torneo} playoff bracket",
-		"bracketDescription": "Knockout bracket of the {torneo} in Argentina's Liga Profesional: round of 16, quarter-finals, semi-finals and final, showing who advanced in each tie.",
-		"statsTitle": "Team stats: goals, clean sheets, home and away",
-		"statsDescription": "Rankings of the 30 Liga Profesional teams computed from zone-stage results: goals per game, clean sheets, winless games and home and away points."
+		"bracketDescription": "Knockout bracket of the {torneo} in Argentina's Liga Profesional: round of 16, quarter-finals, semi-finals and final, showing who advanced in each tie."
 	},
 	"Nav": {
 		"label": "Main",
@@ -37,7 +35,6 @@
 		"teams": "Teams",
 		"averages": "Averages",
 		"bracket": "Bracket",
-		"stats": "Stats",
 		"homeLink": "{competition}, go to home"
 	},
 	"Footer": {
@@ -251,9 +248,7 @@
 		"performanceNote": "Includes every match of the season, playoffs too. Points at 3/1/0.",
 		"lastMatches": "Latest matches",
 		"nextMatches": "Upcoming matches",
-		"noUpcoming": "No upcoming matches scheduled.",
-		"h2hHeading": "Head-to-head against other teams",
-		"h2hNext": "See head-to-head against {rival}, the next opponent"
+		"noUpcoming": "No upcoming matches scheduled."
 	},
 	"H2H": {
 		"scopeNote": "Only {season} season matches. We do not include earlier years yet.",
@@ -318,50 +313,6 @@
 		"legendTbc": "Ties without defined teams are shown as to be confirmed. We do not link ties when the data cannot tell which one feeds which.",
 		"legendTz": "Dates and times are Argentina time."
 	},
-	"Stats": {
-		"title": "Stats",
-		"tournamentLabel": "Choose tournament",
-		"annual": "Annual",
-		"scopeApertura": "Apertura, zone stage",
-		"scopeClausura": "Clausura, zone stage",
-		"scopeAnnual": "Apertura and Clausura, zone stages",
-		"caption": "Team rankings, {scope}",
-		"emptyTitle": "No stats yet",
-		"emptyBody": "There are no finished matches loaded or the database is not responding. Try again later.",
-		"rank": "Rank in the chosen ranking",
-		"team": "Team",
-		"played": "P",
-		"playedLong": "Matches played",
-		"gfpg": "GF/G",
-		"gfpgLong": "Goals scored per game",
-		"gapg": "GA/G",
-		"gapgLong": "Goals conceded per game",
-		"cs": "CS",
-		"csLong": "Clean sheets: games without conceding",
-		"wl": "WL",
-		"wlLong": "Winless games: draws and defeats",
-		"homePpg": "Home pts",
-		"homePpgLong": "Points per home game",
-		"awayPpg": "Away pts",
-		"awayPpgLong": "Points per away game",
-		"gd": "GD",
-		"gdLong": "Goal difference",
-		"noValue": "No matches",
-		"sortBy": "Sort by {metric}",
-		"sortedBy": "Sorted by {metric}, {order}.",
-		"orderBest": "best to worst",
-		"orderWorst": "worst to best",
-		"top": "top 5 of the chosen ranking",
-		"legendTop": "The 5 best of the chosen ranking; ties share a place.",
-		"legendSort": "Press a column header to sort. The first press sorts best to worst; press again to reverse.",
-		"legendBasis": "Finished zone-stage matches only, no playoffs. Points are counted 3/1/0. Goals conceded and winless games: lower is better.",
-		"legendWinless": "Winless adds up the draws and defeats of the stage; it is not a streak.",
-		"apertura": "Apertura",
-		"clausura": "Clausura",
-		"legendTopTerm": "Gold box",
-		"legendSortTerm": "Sorting",
-		"legendBasisTerm": "Data"
-	},
 	"MatchCard": {
 		"favorite": "Your team plays",
 		"time": "",
@@ -423,7 +374,6 @@
 		"tableLabel": "How to read this table",
 		"tablesSummary": "Green: the top {n} of each zone qualify for the playoffs.",
 		"tablesSummaryPlain": "Form: last 5 matches.",
-		"statsSummary": "Gold badge: the top 5 of the ranking.",
 		"bracketLabel": "How to read the bracket",
 		"performanceLabel": "How this table is calculated",
 		"performanceSummary": "Includes playoffs. 3/1/0 points.",

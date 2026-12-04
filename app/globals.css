@@ -494,7 +494,7 @@
 		width: 4px;
 		background: var(--row-paint, transparent);
 	}
-	/* Casillero de la posicion: liso por defecto, relleno en clasificados (verde) y top (dorado). */
+	/* Casillero de la posicion: liso por defecto, relleno en clasificados (verde). */
 	.pos-chip {
 		display: inline-grid;
 		place-items: center;
@@ -509,37 +509,9 @@
 		background: var(--zone-playoff);
 		color: var(--paper);
 	}
-	.data-table tr.tone-top .pos-chip {
-		background: var(--accent);
-		color: var(--paper);
-	}
 	.data-table tr.tone-playoff td,
 	.data-table tr.tone-playoff th {
 		background: color-mix(in srgb, var(--zone-playoff-bg) 55%, var(--surface));
-	}
-	.data-table tr.tone-top td,
-	.data-table tr.tone-top th {
-		background: color-mix(in srgb, var(--accent) 9%, var(--surface));
-	}
-	.data-table .sort-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2.75rem;
-		min-width: 2.75rem;
-		padding: 0 0.25rem;
-		font: inherit;
-		font-weight: 700;
-		letter-spacing: inherit;
-		text-transform: inherit;
-		color: inherit;
-	}
-	.data-table .sort-btn[data-active="true"] {
-		color: #fff;
-		text-decoration: underline;
-		text-decoration-color: var(--gold);
-		text-decoration-thickness: 2px;
-		text-underline-offset: 4px;
 	}
 	.data-table thead :focus-visible {
 		outline-color: var(--gold);

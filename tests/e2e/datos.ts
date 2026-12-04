@@ -190,7 +190,6 @@ export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 		status: 200,
 	},
 	{ nombre: "llaves", ruta: "/es/llaves", status: 200 },
-	{ nombre: "estadisticas", ruta: "/es/estadisticas", status: 200 },
 	{ nombre: "equipos", ruta: "/es/equipos", status: 200 },
 	{
 		nombre: "equipo",

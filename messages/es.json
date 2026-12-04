@@ -20,9 +20,7 @@
 		"fixtureDayDescription": "Todos los partidos de la Liga Profesional de un día, agrupados por fase, con navegación al día anterior y siguiente.",
 		"fixtureDayPageTitle": "Fixture del {day}",
 		"bracketTitle": "Llaves de playoffs del {torneo}",
-		"bracketDescription": "Cuadro de eliminatorias del {torneo} de la Liga Profesional: octavos, cuartos, semifinal y final, con quién avanzó en cada cruce.",
-		"statsTitle": "Estadísticas de equipos: goles, valla invicta, local y visitante",
-		"statsDescription": "Rankings de los 30 equipos de la Liga Profesional calculados con los resultados de la fase de zonas: goles por partido, valla invicta, partidos sin ganar y puntos de local y de visitante."
+		"bracketDescription": "Cuadro de eliminatorias del {torneo} de la Liga Profesional: octavos, cuartos, semifinal y final, con quién avanzó en cada cruce."
 	},
 	"Nav": {
 		"label": "Principal",
@@ -37,7 +35,6 @@
 		"teams": "Equipos",
 		"averages": "Promedios",
 		"bracket": "Llaves",
-		"stats": "Estadísticas",
 		"homeLink": "{competition}, ir al inicio"
 	},
 	"Footer": {
@@ -251,9 +248,7 @@
 		"performanceNote": "Incluye todos los partidos de la temporada, también los playoffs. Puntos a 3/1/0.",
 		"lastMatches": "Últimos partidos",
 		"nextMatches": "Próximos partidos",
-		"noUpcoming": "No hay próximos partidos programados.",
-		"h2hHeading": "Historial contra otros equipos",
-		"h2hNext": "Ver historial contra {rival}, su próximo rival"
+		"noUpcoming": "No hay próximos partidos programados."
 	},
 	"H2H": {
 		"scopeNote": "Solo partidos de la temporada {season}. Todavía no incluimos años anteriores.",
@@ -318,50 +313,6 @@
 		"legendTbc": "Los cruces sin equipos definidos figuran como a confirmar. No unimos cruces cuando los datos no alcanzan para saber cuál alimenta a cuál.",
 		"legendTz": "Fechas y horarios en hora de Argentina."
 	},
-	"Stats": {
-		"title": "Estadísticas",
-		"tournamentLabel": "Elegir torneo",
-		"annual": "Anual",
-		"scopeApertura": "Apertura, fase de zonas",
-		"scopeClausura": "Clausura, fase de zonas",
-		"scopeAnnual": "Apertura y Clausura, fases de zonas",
-		"caption": "Rankings de equipos, {scope}",
-		"emptyTitle": "Sin estadísticas por ahora",
-		"emptyBody": "No hay partidos terminados cargados o la base de datos no responde. Volvé a intentar más tarde.",
-		"rank": "Puesto en el ranking elegido",
-		"team": "Equipo",
-		"played": "PJ",
-		"playedLong": "Partidos jugados",
-		"gfpg": "GF/PJ",
-		"gfpgLong": "Goles a favor por partido",
-		"gapg": "GC/PJ",
-		"gapgLong": "Goles en contra por partido",
-		"cs": "VI",
-		"csLong": "Valla invicta: partidos sin recibir gol",
-		"wl": "SG",
-		"wlLong": "Partidos sin ganar: empatados y perdidos",
-		"homePpg": "Pts local",
-		"homePpgLong": "Puntos por partido de local",
-		"awayPpg": "Pts visit.",
-		"awayPpgLong": "Puntos por partido de visitante",
-		"gd": "DG",
-		"gdLong": "Diferencia de gol",
-		"noValue": "Sin partidos",
-		"sortBy": "Ordenar por {metric}",
-		"sortedBy": "Ordenado por {metric}, de {order}.",
-		"orderBest": "mejor a peor",
-		"orderWorst": "peor a mejor",
-		"top": "top 5 del ranking elegido",
-		"legendTop": "Los 5 mejores del ranking elegido; los empates comparten puesto.",
-		"legendSort": "Tocá un encabezado para ordenar. La primera vez ordena de mejor a peor; tocalo otra vez para invertir.",
-		"legendBasis": "Solo partidos terminados de la fase de zonas, sin playoffs. Los puntos se cuentan a 3/1/0. Goles en contra y partidos sin ganar: menos es mejor.",
-		"legendWinless": "Sin ganar suma los partidos empatados y perdidos de la fase, no una racha.",
-		"apertura": "Apertura",
-		"clausura": "Clausura",
-		"legendTopTerm": "Casillero dorado",
-		"legendSortTerm": "Orden",
-		"legendBasisTerm": "Datos"
-	},
 	"MatchCard": {
 		"favorite": "Juega tu equipo",
 		"time": "hs",
@@ -423,7 +374,6 @@
 		"tableLabel": "Cómo leer esta tabla",
 		"tablesSummary": "Verde: los primeros {n} de cada zona clasifican a playoffs.",
 		"tablesSummaryPlain": "Forma: últimos 5 partidos.",
-		"statsSummary": "Casillero dorado: los 5 mejores del ranking.",
 		"bracketLabel": "Cómo leer el cuadro",
 		"performanceLabel": "Cómo se calcula esta tabla",
 		"performanceSummary": "Incluye playoffs. Puntos a 3/1/0.",
