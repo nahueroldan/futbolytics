@@ -14,6 +14,21 @@ const STATIC_CACHE = [
 ];
 
 const nextConfig = {
+	// La pagina de estadisticas se quito: se conservan las URLs viejas.
+	async redirects() {
+		return [
+			{
+				source: "/:locale(es|en)/estadisticas",
+				destination: "/:locale/equipos",
+				statusCode: 301,
+			},
+			{
+				source: "/:locale(es|en)/estadisticas/:path*",
+				destination: "/:locale/equipos",
+				statusCode: 301,
+			},
+		];
+	},
 	async headers() {
 		return ["/crests", "/logos", "/competitions"].map((dir) => ({
 			source: `${dir}/:path*`,

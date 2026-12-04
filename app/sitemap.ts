@@ -10,7 +10,6 @@ const STATIC_PATHS = [
 	"/tablas",
 	"/fixture",
 	"/llaves",
-	"/estadisticas",
 	"/equipos",
 	"/promedios",
 ];

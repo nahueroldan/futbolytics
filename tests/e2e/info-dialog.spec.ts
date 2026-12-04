@@ -22,13 +22,6 @@ const CASOS = [
 		texto: /Empate en puntos, diferencia y goles/,
 	},
 	{
-		nombre: "estadisticas",
-		ruta: "/es/estadisticas",
-		boton: "Cómo leer esta tabla",
-		titulo: "Cómo leer esta tabla",
-		texto: /Tocá un encabezado para ordenar/,
-	},
-	{
 		nombre: "llaves",
 		ruta: "/es/llaves",
 		boton: "Cómo leer el cuadro",

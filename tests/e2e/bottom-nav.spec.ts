@@ -78,7 +78,7 @@ test.describe("barra inferior movil (390px)", () => {
 		).toHaveAttribute("aria-current", "page");
 	});
 
-	test("Mas abre con teclado, tiene Estadisticas, Promedios y Ajustes, y cierra con Escape devolviendo el foco", async ({
+	test("Mas abre con teclado, tiene Promedios y Ajustes, y cierra con Escape devolviendo el foco", async ({
 		page,
 	}) => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
@@ -91,9 +91,6 @@ test.describe("barra inferior movil (390px)", () => {
 		await expect(dialogo).toBeVisible();
 		await expect(dialogo).toHaveAttribute("aria-modal", "true");
 		await expect(mas).toHaveAttribute("aria-expanded", "true");
-		await expect(
-			dialogo.getByRole("link", { name: "Estadísticas" }),
-		).toBeVisible();
 		await expect(
 			dialogo.getByRole("link", { name: "Promedios" }),
 		).toBeVisible();
@@ -117,15 +114,13 @@ test.describe("barra inferior movil (390px)", () => {
 		await expect(mas).toHaveAttribute("aria-expanded", "false");
 	});
 
-	test("Mas > Estadisticas navega y marca Mas como activo", async ({
-		page,
-	}) => {
+	test("Mas > Promedios navega y marca Mas como activo", async ({ page }) => {
 		await page.goto("/es");
 		const mas = barra(page).getByRole("button", { name: "Más", exact: true });
 		await hidratado(mas);
 		await mas.click();
-		await page.getByRole("link", { name: "Estadísticas" }).click();
-		await expect(page).toHaveURL(/\/es\/estadisticas/);
+		await page.getByRole("link", { name: "Promedios" }).click();
+		await expect(page).toHaveURL(/\/es\/promedios/);
 		await expect(page.getByRole("dialog")).toHaveCount(0);
 		await expect(mas).toHaveClass(/bnav-item-on/);
 	});
@@ -211,7 +206,7 @@ test.describe("barra inferior: tablet y escritorio", () => {
 		await page.goto("/es");
 		const nav = barra(page);
 		await expect(nav).toHaveCount(1);
-		await expect(nav.getByRole("link")).toHaveCount(7);
+		await expect(nav.getByRole("link")).toHaveCount(6);
 		await expect(
 			nav.getByRole("link", { name: "Inicio", exact: true }),
 		).toHaveAttribute("aria-current", "page");
