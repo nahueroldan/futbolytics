@@ -8,11 +8,17 @@ export function minuteLabel(e: Pick<MatchEvent, "minute" | "minuteExtra">) {
 export function winnerSide(m: {
 	homeScore: number | null;
 	awayScore: number | null;
+	homePenalties?: number | null;
+	awayPenalties?: number | null;
 }): "home" | "away" | null {
 	if (m.homeScore === null || m.awayScore === null) return null;
 	if (m.homeScore > m.awayScore) return "home";
 	if (m.awayScore > m.homeScore) return "away";
-	return null;
+	// Empate en el marcador: define la tanda de penales, si esta guardada.
+	const hp = m.homePenalties;
+	const ap = m.awayPenalties;
+	if (hp == null || ap == null || hp === ap) return null;
+	return hp > ap ? "home" : "away";
 }
 
 export type DetailState = "events" | "noGoals" | "unavailable";

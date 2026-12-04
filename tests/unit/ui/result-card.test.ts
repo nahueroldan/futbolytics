@@ -32,6 +32,19 @@ describe("result-card", () => {
 		expect(winnerSide({ homeScore: null, awayScore: null })).toBeNull();
 	});
 
+	it("winnerSide: el empate lo define la tanda de penales, si esta guardada", () => {
+		const base = { homeScore: 2, awayScore: 2 };
+		expect(winnerSide({ ...base, homePenalties: 4, awayPenalties: 3 })).toBe(
+			"home",
+		);
+		expect(winnerSide({ ...base, homePenalties: 2, awayPenalties: 3 })).toBe(
+			"away",
+		);
+		expect(
+			winnerSide({ ...base, homePenalties: null, awayPenalties: null }),
+		).toBeNull();
+	});
+
 	it("detailState: eventos, sin goles (0-0) y sin detalle (hay goles sin eventos)", () => {
 		expect(detailState({ homeScore: 2, awayScore: 0 }, [ev()])).toBe("events");
 		expect(detailState({ homeScore: 0, awayScore: 0 }, [])).toBe("noGoals");

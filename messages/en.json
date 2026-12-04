@@ -303,6 +303,9 @@
 		"champion": "Champion",
 		"championFinal": "Final {gf}-{gc} vs {rival}",
 		"penalties": "Decided on penalties",
+		"penScore": "pen. {hp}-{ap}",
+		"aggregate": "Aggregate {h}-{a}",
+		"pensAria": "Penalties: {n}",
 		"unconfirmed": "Winner to be confirmed",
 		"scoreAria": "{home} {hs}, {away} {as}",
 		"matchAria": "{home} against {away}",
@@ -347,6 +350,8 @@
 	},
 	"ResultCard": {
 		"won": "won",
+		"scoreAriaPens": "{home} {hs}, {away} {as}, penalties {hp} to {ap}",
+		"penScore": "pen. {hp}-{ap}",
 		"scoreAria": "{home} {hs}, {away} {as}",
 		"showDetail": "Show match details",
 		"hideDetail": "Hide details",

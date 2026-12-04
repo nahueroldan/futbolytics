@@ -58,6 +58,22 @@ export const normalizedFixtureSchema = z
 		homeScore: score,
 		awayScore: score,
 		/**
+		 * Tanda de penales (ambos o ninguno). Opcional: la mayoria de los partidos no
+		 * se define por penales y algunas fuentes no los informan.
+		 */
+		homePenalties: score.optional(),
+		awayPenalties: score.optional(),
+		/** Partido de un cruce de ida y vuelta (1 o 2); `null`/ausente = partido unico. */
+		leg: z
+			.union([z.literal(1), z.literal(2)])
+			.nullable()
+			.optional(),
+		/**
+		 * Clave estable del cruce, igual en la ida y en la vuelta: fase + ids de los
+		 * dos equipos ordenados. Solo en eliminatorias de ida y vuelta.
+		 */
+		tieKey: z.string().min(1).nullable().optional(),
+		/**
 		 * Goles y tarjetas. `undefined`/`null` = la fuente no trajo detalle para este
 		 * partido (no borrar lo guardado); `[]` = detalle presente y sin eventos.
 		 */
@@ -67,7 +83,10 @@ export const normalizedFixtureSchema = z
 		(f) =>
 			f.status !== "finished" || (f.homeScore !== null && f.awayScore !== null),
 		{ message: "un partido finished exige ambos scores" },
-	);
+	)
+	.refine((f) => (f.homePenalties == null) === (f.awayPenalties == null), {
+		message: "los penales se informan para ambos equipos o para ninguno",
+	});
 export type NormalizedFixture = z.infer<typeof normalizedFixtureSchema>;
 
 /** Fila de tabla de posiciones de una fase regular, tal como la reporta la fuente. */
@@ -118,6 +137,19 @@ export interface SnapshotContext {
 	now: Date;
 }
 
+/**
+ * Partido publicado dos veces por la fuente (mismo par local/visitante en la
+ * misma fase, p. ej. un postergado reprogramado con id nuevo) que se descarto
+ * al normalizar. Se registra como incidencia informativa al escribir.
+ */
+export interface DiscardedDuplicate {
+	phaseHint: string;
+	homeTeamExtId: string;
+	awayTeamExtId: string;
+	kept: { externalId: string; status: NormalizedFixture["status"] };
+	discarded: { externalId: string; status: NormalizedFixture["status"] };
+}
+
 export interface SourceSnapshot {
 	source: SourceName;
 	fetchedAt: string;
@@ -125,6 +157,8 @@ export interface SourceSnapshot {
 	standings: NormalizedStanding[];
 	relegation: NormalizedRelegation[];
 	warnings: string[];
+	/** Duplicados de la fuente descartados al normalizar (opcional). */
+	duplicates?: DiscardedDuplicate[];
 	/** Payloads crudos tal como se recibieron (para hash y artefactos). */
 	raw: unknown[];
 }

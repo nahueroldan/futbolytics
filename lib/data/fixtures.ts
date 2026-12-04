@@ -17,6 +17,10 @@ interface Raw {
 	status: Match["status"];
 	home_score: number | null;
 	away_score: number | null;
+	home_penalties: number | null;
+	away_penalties: number | null;
+	leg: number | null;
+	tie_key: string | null;
 	phase_slug: string;
 	phase_kind: PhaseKind;
 	comp_scope: string;
@@ -32,6 +36,7 @@ interface Raw {
 }
 
 const SELECT = `SELECT f.id, f.match_date, f.round, f.status, f.home_score, f.away_score,
+	f.home_penalties, f.away_penalties, f.leg, f.tie_key,
 	p.slug AS phase_slug, p.kind AS phase_kind,
 	lg.scope AS comp_scope, lg.slug AS comp_slug,
 	h.id AS hid, h.name AS hname, h.slug AS hslug, h.short_code AS hcode,
@@ -51,6 +56,10 @@ function map(r: Raw): Match {
 		status: r.status,
 		homeScore: r.home_score,
 		awayScore: r.away_score,
+		homePenalties: r.home_penalties,
+		awayPenalties: r.away_penalties,
+		leg: r.leg,
+		tieKey: r.tie_key,
 		homeId: r.hid,
 		awayId: r.aid,
 		phaseSlug: r.phase_slug,

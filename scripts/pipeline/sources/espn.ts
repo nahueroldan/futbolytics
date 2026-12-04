@@ -11,6 +11,7 @@ import {
 	KNOWN_KEYS,
 } from "./espn.schema";
 import {
+	type DiscardedDuplicate,
 	type MatchEventType,
 	type NormalizedFixture,
 	type NormalizedMatchEvent,
@@ -54,6 +55,68 @@ function mapStatus(
 
 function parseScore(raw: string): number | null {
 	return /^\d+$/.test(raw) ? Number.parseInt(raw, 10) : null;
+}
+
+/** Penales de un competidor (`shootoutScore`, numero o texto), o null si no hay. */
+function parseShootout(raw: number | string | undefined): number | null {
+	if (raw === undefined) return null;
+	return parseScore(String(raw));
+}
+
+/** Prioridad de un estado al elegir entre duplicados: finished > live > scheduled > postponed. */
+const STATUS_RANK: Record<NormalizedFixture["status"], number> = {
+	finished: 4,
+	live: 3,
+	scheduled: 2,
+	postponed: 1,
+	cancelled: 0,
+};
+
+/**
+ * Clave estable de un cruce de ida y vuelta: fase + ids de los dos equipos
+ * ordenados, igual en la ida y en la vuelta (la localia se invierte).
+ */
+export function tieKeyOf(phase: string, a: string, b: string): string {
+	const [x, y] = [a, b].sort();
+	return `${phase}:${x}:${y}`;
+}
+
+/**
+ * ESPN a veces publica un partido reprogramado con un id nuevo y deja el viejo
+ * como postergado: mismo par local/visitante en la misma fase. Se conserva el de
+ * mejor estado (finished > live > scheduled > postponed; a igual estado, el de
+ * kickoff mas tardio y luego el id mayor) para no perder el resultado jugado.
+ * Los descartados se devuelven en `duplicates` (incidencia informativa).
+ */
+export function dedupeFixtures<T extends NormalizedFixture>(
+	fixtures: T[],
+	duplicates: DiscardedDuplicate[],
+): T[] {
+	const better = (a: T, b: T) =>
+		STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
+		a.kickoffUtc.localeCompare(b.kickoffUtc) ||
+		a.externalId.localeCompare(b.externalId);
+	const chosen = new Map<string, T>();
+	for (const f of fixtures) {
+		if (!f.phaseHint) continue;
+		const k = `${f.phaseHint}|${f.homeTeamExtId}|${f.awayTeamExtId}`;
+		const prev = chosen.get(k);
+		if (!prev) {
+			chosen.set(k, f);
+			continue;
+		}
+		const [keep, drop] = better(f, prev) > 0 ? [f, prev] : [prev, f];
+		chosen.set(k, keep);
+		duplicates.push({
+			phaseHint: f.phaseHint,
+			homeTeamExtId: f.homeTeamExtId,
+			awayTeamExtId: f.awayTeamExtId,
+			kept: { externalId: keep.externalId, status: keep.status },
+			discarded: { externalId: drop.externalId, status: drop.status },
+		});
+	}
+	const kept = new Set(chosen.values());
+	return fixtures.filter((f) => !f.phaseHint || kept.has(f));
 }
 
 /** Tipo interno de una jugada clave, o null si no es gol ni tarjeta del partido. */
@@ -154,6 +217,7 @@ export function normalizeScoreboard(
 	data: EspnScoreboard,
 	warnings: string[],
 	profile: CompetitionProfile = AR_LIGA_PROFESIONAL,
+	duplicates: DiscardedDuplicate[] = [],
 ): NormalizedFixture[] {
 	const unknown = new Set<string>();
 	const base: Array<NormalizedFixture & { _stage: number | null }> = [];
@@ -195,6 +259,19 @@ export function normalizeScoreboard(
 			warnings.push(
 				`espn: season slug desconocido "${ev.season.slug}" (evento ${ev.id})`,
 			);
+		const hp = parseShootout(home.shootoutScore);
+		const ap = parseShootout(away.shootoutScore);
+		const hasPens = hp !== null && ap !== null;
+		if ((hp === null) !== (ap === null))
+			warnings.push(
+				`espn: evento ${ev.id} con penales de un solo equipo, omitidos`,
+			);
+		const legValue = comp.leg?.value;
+		const leg = legValue === 1 || legValue === 2 ? legValue : null;
+		if (legValue !== undefined && leg === null)
+			warnings.push(
+				`espn: evento ${ev.id} con leg desconocido (${legValue}), omitido`,
+			);
 		base.push({
 			externalId: ev.id,
 			homeTeamExtId: home.team.id,
@@ -205,6 +282,15 @@ export function normalizeScoreboard(
 			status,
 			homeScore: hasScore ? parseScore(home.score) : null,
 			awayScore: hasScore ? parseScore(away.score) : null,
+			homePenalties: hasScore && hasPens ? hp : null,
+			awayPenalties: hasScore && hasPens ? ap : null,
+			leg,
+			// Solo en eliminatorias de ida y vuelta; en fases de zonas (stage null)
+			// el mismo par se repite sin ser un cruce.
+			tieKey:
+				leg !== null && phase?.stage != null
+					? tieKeyOf(phase.phase, home.team.id, away.team.id)
+					: null,
 			events:
 				status === "finished" || status === "live"
 					? normalizeMatchEvents(ev.id, comp.details, warnings)
@@ -217,8 +303,14 @@ export function normalizeScoreboard(
 			`espn: claves nuevas en el payload: ${[...unknown].sort().join(", ")}`,
 		);
 
-	deriveRegularRounds(base);
-	return base.map(({ _stage, ...f }) => normalizedFixtureSchema.parse(f));
+	// Antes de derivar fechas: un postergado duplicado no debe ocupar una fecha.
+	const unique = dedupeFixtures(base, duplicates);
+	for (const d of duplicates)
+		warnings.push(
+			`espn: partido duplicado (${d.phaseHint} ${d.homeTeamExtId}-${d.awayTeamExtId}): se conserva ${d.kept.externalId} (${d.kept.status}) y se descarta ${d.discarded.externalId} (${d.discarded.status})`,
+		);
+	deriveRegularRounds(unique);
+	return unique.map(({ _stage, ...f }) => normalizedFixtureSchema.parse(f));
 }
 
 /**
@@ -340,8 +432,14 @@ export const espnAdapter: SourceAdapter = {
 				`espn: la temporada devuelta (${parsed.data.leagues[0].season.year}) difiere de la pedida (${ctx.seasonYear})`,
 			);
 		let fixtures: NormalizedFixture[];
+		const duplicates: DiscardedDuplicate[] = [];
 		try {
-			fixtures = normalizeScoreboard(parsed.data, warnings, profile);
+			fixtures = normalizeScoreboard(
+				parsed.data,
+				warnings,
+				profile,
+				duplicates,
+			);
 		} catch (e) {
 			throw new SourceError(
 				"schema_error",
@@ -387,6 +485,7 @@ export const espnAdapter: SourceAdapter = {
 			standings,
 			relegation: [],
 			warnings,
+			duplicates,
 			raw,
 		};
 	},

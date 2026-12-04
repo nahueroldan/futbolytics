@@ -303,6 +303,9 @@
 		"champion": "Campeón",
 		"championFinal": "Final {gf} a {gc} contra {rival}",
 		"penalties": "Definido por penales",
+		"penScore": "pen. {hp}-{ap}",
+		"aggregate": "Global {h}-{a}",
+		"pensAria": "Penales: {n}",
 		"unconfirmed": "Avance por confirmar",
 		"scoreAria": "{home} {hs}, {away} {as}",
 		"matchAria": "{home} contra {away}",
@@ -347,6 +350,8 @@
 	},
 	"ResultCard": {
 		"won": "ganó",
+		"scoreAriaPens": "{home} {hs}, {away} {as}, penales {hp} a {ap}",
+		"penScore": "pen. {hp}-{ap}",
 		"scoreAria": "{home} {hs}, {away} {as}",
 		"showDetail": "Ver detalle del partido",
 		"hideDetail": "Ocultar detalle",
