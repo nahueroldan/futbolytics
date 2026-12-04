@@ -34,4 +34,6 @@ export const AR_LIGA_PROFESIONAL: CompetitionProfile = {
 		regularPhases: ["apertura", "clausura"],
 	},
 	rules: { relegation: true, playoffs: true },
+	// Planteles de ESPN (arg.1): 29-50 jugadores por equipo medidos en el spike.
+	roster: { minPlayers: 15, maxPlayers: 60 },
 };
