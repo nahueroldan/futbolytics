@@ -19,6 +19,7 @@ import {
 	type SourceName,
 	type SourceSnapshot,
 } from "./sources/types";
+import { type LineupSyncResult, syncLineups } from "./sync-lineups";
 import {
 	finishSync,
 	hashPayloads,
@@ -63,6 +64,14 @@ export interface RunOptions {
 	 * Con `mode: "roster"` (`--roster-only`) corre solo el plantel.
 	 */
 	roster?: boolean;
+	/**
+	 * Incluye el sync de alineaciones (ESPN) en `full` (hasta `lineups.maxPerRun` del
+	 * perfil) y en `results` (hasta `lineups.resultsMaxPerRun`, p. ej. 10); el CLI lo
+	 * activa en ambos. Con `mode: "lineups"` (`--lineups-only`) corre solo eso.
+	 */
+	lineups?: boolean;
+	/** Pisa el tope de partidos por corrida del perfil (`--lineups-limit=N`). */
+	lineupsLimit?: number;
 }
 
 export interface RunDeps {
@@ -262,6 +271,39 @@ export async function runSync(
 		return r;
 	};
 
+	/** Alineaciones (ESPN): suma alineaciones y jugadores nuevos a la misma fila de `sync_log`. */
+	const lineupsStep = async (): Promise<LineupSyncResult | null> => {
+		if (!profile.lineups) {
+			warnings.push(`alineaciones: ${profile.key} no lo declara en su perfil`);
+			return null;
+		}
+		const limit =
+			opts.lineupsLimit ??
+			(opts.mode === "results"
+				? (profile.lineups.resultsMaxPerRun ?? 10)
+				: profile.lineups.maxPerRun);
+		const r = await syncLineups(
+			profile,
+			{ leagueId, seasonYear },
+			{
+				pool,
+				http: deps.http,
+				now: deps.now,
+				log,
+				artifactsDir: deps.artifactsDir,
+			},
+			{ limit },
+		);
+		totals.inserted += r.teamsCreated + r.playersCreated.length;
+		totals.updated += r.teamsUpdated;
+		warnings.push(...r.warnings);
+		return r;
+	};
+	/** Alerta (partial / exit 2): corte de la etapa; los invalidos solo en full y lineups. */
+	const lineupsAlert = (r: LineupSyncResult | null): boolean =>
+		r !== null &&
+		(r.aborted || (opts.mode !== "results" && r.matchesInvalid > 0));
+
 	const finish = async (
 		status: SyncStatus,
 		exitCode: number,
@@ -303,6 +345,18 @@ export async function runSync(
 			);
 		}
 
+		if (opts.mode === "lineups") {
+			const r = await lineupsStep();
+			sourceUsed = "espn";
+			const alert = lineupsAlert(r);
+			if (totals.inserted + totals.updated > 0)
+				await revalidate(deps, warnings, totals.inserted + totals.updated);
+			return await finish(
+				alert ? "partial" : "success",
+				alert ? EXIT_ALERT : EXIT_OK,
+			);
+		}
+
 		if (
 			opts.mode === "results" &&
 			!(await hasPendingMatches(pool, leagueId, seasonYear, now))
@@ -310,6 +364,15 @@ export async function runSync(
 			warnings.push(
 				"sin partidos en la ventana ni pasados sin resultado: no se hicieron requests",
 			);
+			// Los partidos que ya terminaron pueden no tener alineacion todavia.
+			if (opts.lineups) {
+				const r = await lineupsStep();
+				if (r) sourceUsed = "espn";
+				const changes = totals.inserted + totals.updated;
+				if (changes > 0) await revalidate(deps, warnings, changes);
+				if (lineupsAlert(r)) return await finish("partial", EXIT_ALERT);
+				if (changes > 0) return await finish("success", EXIT_OK);
+			}
 			return await finish("skipped", 0);
 		}
 
@@ -518,6 +581,16 @@ export async function runSync(
 			}
 		}
 
+		// 3c. Alineaciones (full y results con `lineups`): un partido invalido no frena
+		// la corrida; en full deja alerta (partial / exit 2), en results solo advertencia.
+		if ((opts.mode === "full" || opts.mode === "results") && opts.lineups) {
+			const r = await lineupsStep();
+			if (lineupsAlert(r)) {
+				status = "partial";
+				exitCode = EXIT_ALERT;
+			}
+		}
+
 		// 4. Reconciliacion (full/backfill).
 		let reconcile: RunOutcome["reconcile"];
 		if (opts.mode !== "results") {
@@ -584,6 +657,19 @@ export function parseArgs(argv: string[]): CliOptions {
 	const get = (name: string) =>
 		argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
 	const rosterOnly = argv.includes("--roster-only");
+	const lineupsOnly = argv.includes("--lineups-only");
+	const lineupsLimitArg = get("lineups-limit");
+	const lineupsLimit =
+		lineupsLimitArg === undefined ? undefined : Number(lineupsLimitArg);
+	if (
+		lineupsLimit !== undefined &&
+		!(Number.isInteger(lineupsLimit) && lineupsLimit >= 0)
+	)
+		throw new Error(
+			`--lineups-limit invalido: ${lineupsLimitArg} (entero >= 0)`,
+		);
+	if (rosterOnly && lineupsOnly)
+		throw new Error("--roster-only y --lineups-only son excluyentes");
 	const requested = get("mode") ?? "results";
 	if (
 		requested !== "results" &&
@@ -592,7 +678,12 @@ export function parseArgs(argv: string[]): CliOptions {
 	)
 		throw new Error(`--mode invalido: ${requested} (results|full|backfill)`);
 	// `--roster-only` corre solo el plantel (modo interno "roster"); `full` lo incluye.
-	const mode: SyncMode = rosterOnly ? "roster" : requested;
+	// `--lineups-only` corre solo las alineaciones (modo interno "lineups").
+	const mode: SyncMode = rosterOnly
+		? "roster"
+		: lineupsOnly
+			? "lineups"
+			: requested;
 	const season = get("season");
 	const competition = get("competition");
 	if (competition !== undefined && !getProfile(competition))
@@ -602,6 +693,8 @@ export function parseArgs(argv: string[]): CliOptions {
 		seasonYear: season ? Number.parseInt(season, 10) : undefined,
 		espnBootstrap: argv.includes("--espn-bootstrap"),
 		roster: mode === "full",
+		lineups: mode === "full" || mode === "results" || mode === "lineups",
+		lineupsLimit,
 		competition,
 	};
 }

@@ -58,4 +58,12 @@ export interface CompetitionProfile {
 	 * de ellos el roster se descarta (ver `roster-invariants.ts`).
 	 */
 	roster?: { minPlayers: number; maxPlayers: number };
+	/**
+	 * Sync de alineaciones y stats por partido (ESPN `summary?event=`). Sin esta clave
+	 * el perfil no las sincroniza. `maxPerRun`: tope de partidos por corrida `full` o
+	 * `--lineups-only` (el backfill inicial se completa en varias corridas);
+	 * `resultsMaxPerRun` (por defecto 10): tope en `results`, donde solo hace falta
+	 * absorber los partidos que terminaron durante el dia. `--lineups-limit=N` pisa ambos.
+	 */
+	lineups?: { maxPerRun: number; resultsMaxPerRun?: number };
 }
