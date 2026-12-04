@@ -6,34 +6,25 @@ export const OPEN_SETTINGS_EVENT = "futbolytics:open-settings";
 /** Ancho minimo (px) desde el que existe la seccion Inicio (grillas de varias columnas). */
 export const HOME_SECTION_MIN_WIDTH = 640;
 
-/** Orden fijo de las secciones del menu. */
-export const SECTION_ORDER = [
-	"theme",
-	"language",
-	"home",
-	"country",
-	"competition",
-] as const;
+/**
+ * Orden fijo de las secciones: Pais y competencia primero (es el contexto de
+ * todo lo demas), despues Inicio, Idioma y Tema.
+ */
+export const SECTION_ORDER = ["place", "home", "language", "theme"] as const;
 export type SectionId = (typeof SECTION_ORDER)[number];
 
 /**
- * Secciones visibles: Pais y Competencia solo si hay algo que elegir o mostrar;
- * Inicio solo en el inicio (`home`), donde se ve el efecto de lo que se elige.
+ * Secciones visibles: Pais y competencia siempre (aunque haya una sola opcion,
+ * comunica el contexto); Inicio solo en el inicio (`home`), donde se ve el
+ * efecto de lo que se elige.
  */
-export function visibleSections(counts: {
-	countries: number;
-	competitions: number;
-	home?: boolean;
-}): SectionId[] {
-	return SECTION_ORDER.filter((id) =>
-		id === "country"
-			? counts.countries > 0
-			: id === "competition"
-				? counts.competitions > 0
-				: id === "home"
-					? counts.home === true
-					: true,
-	);
+export function visibleSections(opts: { home?: boolean } = {}): SectionId[] {
+	return SECTION_ORDER.filter((id) => id !== "home" || opts.home === true);
+}
+
+/** Nota "Mas competencias proximamente": solo con un unico pais y una unica competencia. */
+export function hasMoreSoon(countries: number, competitions: number): boolean {
+	return countries <= 1 && competitions <= 1;
 }
 
 const TOP_ZONE = 96;

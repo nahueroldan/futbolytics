@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	hasMoreSoon,
 	nextFabVisible,
 	nextFocusIndex,
 	nextRadioIndex,
@@ -8,31 +9,25 @@ import {
 } from "@/lib/ui/settings-menu";
 
 describe("secciones del menu", () => {
-	it("orden: Tema, Idioma, Inicio, Pais, Competencia", () => {
-		expect(SECTION_ORDER).toEqual([
-			"theme",
-			"language",
-			"home",
-			"country",
-			"competition",
-		]);
-		expect(
-			visibleSections({ countries: 1, competitions: 1, home: true }),
-		).toEqual([...SECTION_ORDER]);
+	it("orden: Pais y competencia, Inicio, Idioma, Tema", () => {
+		expect(SECTION_ORDER).toEqual(["place", "home", "language", "theme"]);
+		expect(visibleSections({ home: true })).toEqual([...SECTION_ORDER]);
 	});
 	it("Inicio solo aparece en el inicio", () => {
-		expect(visibleSections({ countries: 1, competitions: 1 })).toEqual([
-			"theme",
-			"language",
-			"country",
-			"competition",
-		]);
+		expect(visibleSections({})).toEqual(["place", "language", "theme"]);
+		expect(visibleSections()).toEqual(["place", "language", "theme"]);
 	});
-	it("oculta Pais y Competencia si no hay nada que mostrar", () => {
-		expect(visibleSections({ countries: 0, competitions: 0 })).toEqual([
-			"theme",
-			"language",
-		]);
+	it("Pais y competencia siempre es lo primero", () => {
+		expect(visibleSections({ home: false })[0]).toBe("place");
+		expect(visibleSections({ home: true })[0]).toBe("place");
+	});
+});
+
+describe("hasMoreSoon", () => {
+	it("solo con un pais y una competencia", () => {
+		expect(hasMoreSoon(1, 1)).toBe(true);
+		expect(hasMoreSoon(1, 3)).toBe(false);
+		expect(hasMoreSoon(2, 1)).toBe(false);
 	});
 });
 
