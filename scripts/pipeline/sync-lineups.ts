@@ -87,6 +87,20 @@ interface Candidate {
  * alineacion que ESPN todavia no publico (o un partido no terminado en ESPN) no
  * genera incidencia: se reintenta en la proxima corrida.
  */
+/**
+ * Un partido aislado con alineacion invalida (p. ej. ESPN publica al mismo jugador
+ * en los dos equipos) es un defecto del dato de origen que no podemos corregir:
+ * queda registrado como incidencia `lineup_invalid` y como aviso, pero no debe
+ * alertar todos los dias. Es sistemico (alerta) si son al menos 3 partidos y el
+ * 20 % o mas de los que se intentaron escribir.
+ */
+export function lineupInvalidIsSystemic(
+	r: Pick<LineupSyncResult, "matchesInvalid" | "matchesWritten">,
+): boolean {
+	const attempted = r.matchesInvalid + r.matchesWritten;
+	return r.matchesInvalid >= 3 && r.matchesInvalid / attempted >= 0.2;
+}
+
 export async function syncLineups(
 	profile: CompetitionProfile,
 	target: { leagueId: string; seasonYear: number },
