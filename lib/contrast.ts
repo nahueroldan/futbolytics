@@ -692,6 +692,31 @@ export const PAIRS: Pair[] = [
 		fg: () => parseHex("#a3a3a3"),
 		bg: () => parseHex("#1a1a1a"),
 	},
+	// --- Ajustes: bloque Pais/Competencia sobre la placa #1a1a1a ---
+	{
+		name: "ajustes: opcion #f4f4f4 / placa + 8% blanco",
+		min: 4.5,
+		fg: () => parseHex("#f4f4f4"),
+		bg: () => mix([255, 255, 255], 8, parseHex("#1a1a1a")),
+	},
+	{
+		name: "ajustes: borde de opcion #8c8c8c / placa #1a1a1a (3:1)",
+		min: 3,
+		fg: () => parseHex("#8c8c8c"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
+		name: "ajustes: opcion elegida pitch-deep / gold",
+		min: 4.5,
+		fg: c("pitch-deep"),
+		bg: c("gold"),
+	},
+	{
+		name: "ajustes: nota #d4d4d4 / placa #1a1a1a",
+		min: 4.5,
+		fg: () => parseHex("#d4d4d4"),
+		bg: () => parseHex("#1a1a1a"),
+	},
 	{
 		name: "tablas y llaves: dorado / placa #1a1a1a (terminos, ronda, vivo)",
 		min: 4.5,
