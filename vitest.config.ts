@@ -5,6 +5,11 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			"@": path.resolve(__dirname, "./"),
+			// Sin servidor de Next, unstable_cache no funciona: se usa un stub.
+			"next/cache": path.resolve(
+				__dirname,
+				"./tests/helpers/next-cache-stub.ts",
+			),
 		},
 	},
 	test: {

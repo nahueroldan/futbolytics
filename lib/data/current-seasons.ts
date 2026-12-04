@@ -1,4 +1,5 @@
 import { COMPETITIONS, type Competition } from "@/lib/competitions";
+import { readCachedGlobal } from "./cache";
 import { query } from "./query";
 
 /**
@@ -7,8 +8,16 @@ import { query } from "./query";
  * de una liga, la que tiene fixtures y la mas nueva. `catalog` es inyectable
  * para tests; las competencias en `preview` nunca cuentan.
  */
-export async function getCurrentSeasonIds(
+export function getCurrentSeasonIds(
 	catalog: readonly Competition[] = COMPETITIONS,
+): Promise<string[]> {
+	return readCachedGlobal("current-season-ids", catalog, [], () =>
+		loadCurrentSeasonIds(catalog),
+	);
+}
+
+async function loadCurrentSeasonIds(
+	catalog: readonly Competition[],
 ): Promise<string[]> {
 	const live = catalog.filter((c) => c.status === "live");
 	if (live.length === 0) return [];

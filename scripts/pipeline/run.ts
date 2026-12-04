@@ -10,6 +10,7 @@ import {
 	getProfile,
 } from "./profiles";
 import { reconcileStandings } from "./reconcile";
+import { notifyRevalidate } from "./revalidate";
 import { espnAdapter } from "./sources/espn";
 import { promiedosAdapter } from "./sources/promiedos";
 import {
@@ -542,36 +543,17 @@ export async function runSync(
 			}
 		}
 
-		await revalidate(deps, warnings, totals.inserted + totals.updated);
+		await notifyRevalidate(deps, warnings, {
+			competition: profile.key,
+			inserted: totals.inserted,
+			updated: totals.updated,
+		});
 		return await finish(status, exitCode, { reconcile });
 	} catch (e) {
 		// Cualquier error (SQL incluido) aborta la corrida y queda en 'failed'.
 		return await finish("failed", EXIT_FAILED, {
 			errorMessage: describeError(e),
 		});
-	}
-}
-
-async function revalidate(
-	deps: RunDeps,
-	warnings: string[],
-	changes: number,
-): Promise<void> {
-	const secret = deps.env.REVALIDATE_SECRET;
-	const site = deps.env.SITE_URL;
-	if (!secret || !site || changes === 0) return;
-	try {
-		const res = await (deps.fetchImpl ?? fetch)(
-			`${site.replace(/\/$/, "")}/api/revalidate`,
-			{
-				method: "POST",
-				headers: { "x-revalidate-secret": secret },
-				signal: AbortSignal.timeout(15_000),
-			},
-		);
-		if (!res.ok) warnings.push(`revalidate: HTTP ${res.status}`);
-	} catch (e) {
-		warnings.push(`revalidate: ${describeError(e)}`);
 	}
 }
 
