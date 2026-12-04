@@ -3,9 +3,11 @@ import { contrastRatio, parseHex } from "@/lib/contrast";
 import {
 	cardDistance,
 	cardTransform,
+	DESKTOP_PARAMS,
 	MAX_ROTATE,
 	MIN_OPACITY,
 	MIN_SCALE,
+	MOBILE_PARAMS,
 	nameSize,
 	nearestIndex,
 	padPosition,
@@ -49,6 +51,31 @@ describe("cardTransform", () => {
 
 	it("distancia no finita: como centrada", () => {
 		expect(cardTransform(Number.NaN).rotate).toBe(0);
+	});
+});
+
+describe("cardTransform: parametros de escritorio", () => {
+	it("movil por defecto: sin parametros usa el giro de siempre", () => {
+		expect(MOBILE_PARAMS).toEqual({
+			maxRotate: MAX_ROTATE,
+			minScale: MIN_SCALE,
+		});
+		expect(cardTransform(1)).toEqual(cardTransform(1, MOBILE_PARAMS));
+	});
+	it("escritorio: las laterales giran menos y se achican menos", () => {
+		expect(DESKTOP_PARAMS.maxRotate).toBeLessThan(MAX_ROTATE);
+		expect(DESKTOP_PARAMS.minScale).toBeGreaterThan(MIN_SCALE);
+		const c = cardTransform(1, DESKTOP_PARAMS);
+		expect(c.rotate).toBe(-DESKTOP_PARAMS.maxRotate);
+		expect(c.scale).toBe(DESKTOP_PARAMS.minScale);
+		expect(cardTransform(-3, DESKTOP_PARAMS).rotate).toBe(
+			DESKTOP_PARAMS.maxRotate,
+		);
+	});
+	it("centrada sigue de frente con cualquier parametro", () => {
+		const c = cardTransform(0, DESKTOP_PARAMS);
+		expect(c.rotate).toBe(0);
+		expect(c.scale).toBe(1);
 	});
 });
 

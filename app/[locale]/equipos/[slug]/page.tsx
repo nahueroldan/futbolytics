@@ -175,6 +175,7 @@ export default async function TeamPage({ params }: Props) {
 	return (
 		<>
 			<PageHeader
+				compact
 				title={
 					<span className="flex items-center gap-4">
 						<TeamBadge
@@ -186,11 +187,9 @@ export default async function TeamPage({ params }: Props) {
 						<span>{team.name}</span>
 					</span>
 				}
+				actions={<FavoriteButton slug={team.slug} name={team.name} />}
 			>
-				<div className="mt-4">
-					<FavoriteButton slug={team.slug} name={team.name} />
-				</div>
-				<ul className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+				<ul className="phc-stats mt-5 flex flex-wrap gap-x-8 gap-y-3">
 					{zone ? (
 						<li>
 							<p className="text-sm text-muted">
@@ -225,99 +224,105 @@ export default async function TeamPage({ params }: Props) {
 			</PageHeader>
 
 			<div className="space-y-12">
-				<section aria-labelledby="rend" className="space-y-3">
-					<h2 id="rend" className="display t-h2">
-						{t("performance")}
-					</h2>
-					{played.length ? (
-						<div className="space-y-6">
-							{groups
-								.filter((g) => g.items.some(isPlayed))
-								.map((g) => (
-									<div key={g.key} className="space-y-2">
-										{multi ? (
-											<h3 className="display t-h3">{tagOf(g)}</h3>
-										) : null}
-										<DataTable
-											caption={
-												multi
-													? t("performanceCaptionComp", {
-															team: team.name,
-															competition: labelOf(g.key),
-														})
-													: t("performanceCaption", { team: team.name })
-											}
-											columns={columns}
-											rows={recordsOf(g.items)}
-											rowKey={(r) => r.key}
-										/>
-									</div>
-								))}
-						</div>
-					) : (
-						<p className="text-muted">{t("noMatches")}</p>
-					)}
-					<InfoDialog
-						variant="note"
-						title={tInfo("performanceLabel")}
-						label={tInfo("performanceLabel")}
-						closeLabel={tInfo("close")}
-						summary={tInfo("performanceSummary")}
-						className="text-sm text-muted"
-					>
-						<p>{t("performanceNote")}</p>
-					</InfoDialog>
-				</section>
-
-				<div className="grid gap-10 lg:grid-cols-2">
-					<section aria-labelledby="ult">
-						<h2 id="ult" className="display t-h2 mb-2">
-							{t("lastMatches")}
-						</h2>
-						{last.length ? (
-							<div className="space-y-4">{listOf(last)}</div>
-						) : (
-							<p className="text-muted">{t("noMatches")}</p>
-						)}
-					</section>
-					<section aria-labelledby="prox">
-						<h2 id="prox" className="display t-h2 mb-2">
-							{t("nextMatches")}
-						</h2>
-						{upcoming.length ? (
-							<div className="space-y-3">
-								{next?.status === "scheduled" ? (
-									<div className="space-y-2">
-										{multi ? (
-											<p className="eyebrow text-muted">
-												<CompetitionTag
-													competition={
-														groups.find((g) => g.key === next.competitionKey)
-															?.competition ?? null
+				<div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
+					<div className="min-w-0 space-y-12">
+						<section aria-labelledby="rend" className="space-y-3">
+							<h2 id="rend" className="display t-h2">
+								{t("performance")}
+							</h2>
+							{played.length ? (
+								<div className="space-y-6">
+									{groups
+										.filter((g) => g.items.some(isPlayed))
+										.map((g) => (
+											<div key={g.key} className="space-y-2">
+												{multi ? (
+													<h3 className="display t-h3">{tagOf(g)}</h3>
+												) : null}
+												<DataTable
+													caption={
+														multi
+															? t("performanceCaptionComp", {
+																	team: team.name,
+																	competition: labelOf(g.key),
+																})
+															: t("performanceCaption", { team: team.name })
 													}
-													label={labelOf(next.competitionKey)}
+													columns={columns}
+													rows={recordsOf(g.items)}
+													rowKey={(r) => r.key}
 												/>
-											</p>
-										) : null}
-										<MatchCard match={next} />
-									</div>
-								) : null}
-								{restUpcoming.length ? (
-									<div className="space-y-4">{listOf(restUpcoming)}</div>
-								) : null}
-							</div>
-						) : (
-							<p className="text-muted">{t("noUpcoming")}</p>
-						)}
-					</section>
-				</div>
+											</div>
+										))}
+								</div>
+							) : (
+								<p className="text-muted">{t("noMatches")}</p>
+							)}
+							<InfoDialog
+								variant="note"
+								title={tInfo("performanceLabel")}
+								label={tInfo("performanceLabel")}
+								closeLabel={tInfo("close")}
+								summary={tInfo("performanceSummary")}
+								className="text-sm text-muted"
+							>
+								<p>{t("performanceNote")}</p>
+							</InfoDialog>
+						</section>
 
-				<section aria-labelledby="formacion" className="space-y-3">
-					<h2 id="formacion" className="display t-h2">
-						{t("lineup.title")}
-					</h2>
-					<TeamLineupSection team={team} lineup={lineup} locale={locale} />
-				</section>
+						<div className="grid gap-10">
+							<section aria-labelledby="ult">
+								<h2 id="ult" className="display t-h2 mb-2">
+									{t("lastMatches")}
+								</h2>
+								{last.length ? (
+									<div className="space-y-4">{listOf(last)}</div>
+								) : (
+									<p className="text-muted">{t("noMatches")}</p>
+								)}
+							</section>
+							<section aria-labelledby="prox">
+								<h2 id="prox" className="display t-h2 mb-2">
+									{t("nextMatches")}
+								</h2>
+								{upcoming.length ? (
+									<div className="space-y-3">
+										{next?.status === "scheduled" ? (
+											<div className="space-y-2">
+												{multi ? (
+													<p className="eyebrow text-muted">
+														<CompetitionTag
+															competition={
+																groups.find(
+																	(g) => g.key === next.competitionKey,
+																)?.competition ?? null
+															}
+															label={labelOf(next.competitionKey)}
+														/>
+													</p>
+												) : null}
+												<MatchCard match={next} />
+											</div>
+										) : null}
+										{restUpcoming.length ? (
+											<div className="space-y-4">{listOf(restUpcoming)}</div>
+										) : null}
+									</div>
+								) : (
+									<p className="text-muted">{t("noUpcoming")}</p>
+								)}
+							</section>
+						</div>
+					</div>
+					<div className="lineup-aside">
+						<section aria-labelledby="formacion" className="space-y-3">
+							<h2 id="formacion" className="display t-h2">
+								{t("lineup.title")}
+							</h2>
+							<TeamLineupSection team={team} lineup={lineup} locale={locale} />
+						</section>
+					</div>
+				</div>
 
 				<section aria-labelledby="plantel" className="space-y-3">
 					<h2 id="plantel" className="display t-h2">

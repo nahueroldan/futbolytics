@@ -21,6 +21,8 @@ import {
 import {
 	cardDistance,
 	cardTransform,
+	DESKTOP_PARAMS,
+	MOBILE_PARAMS,
 	nearestIndex,
 } from "@/lib/ui/team-carousel";
 import { IconButton } from "./icon-button";
@@ -71,6 +73,22 @@ function useReducedMotion(): boolean {
 	return reduced;
 }
 
+/** true desde 1024px: cartas mas grandes y laterales con menos giro. */
+function useDesktop(): boolean {
+	const [desktop, setDesktop] = useState(false);
+	useEffect(() => {
+		const mq = window.matchMedia("(min-width: 1024px)");
+		setDesktop(mq.matches);
+		const on = (e: MediaQueryListEvent) => setDesktop(e.matches);
+		mq.addEventListener("change", on);
+		return () => mq.removeEventListener("change", on);
+	}, []);
+	return desktop;
+}
+
+/** Cartas con `priority` (escudo eager): las ~5 visibles al cargar. */
+const PRIORITY_CARDS = 5;
+
 /**
  * Cartas de equipos en un carrusel horizontal con scroll-snap: la carta del
  * centro queda de frente y las laterales giran en Y (rotateY + escala +
@@ -96,6 +114,8 @@ export function TeamsGrid({
 	// El anuncio de aria-live solo arranca con la interaccion del usuario (no al cargar).
 	const touched = useRef(false);
 	const reduced = useReducedMotion();
+	const desktop = useDesktop();
+	const params = desktop ? DESKTOP_PARAMS : MOBILE_PARAMS;
 	const scroller = useRef<HTMLUListElement>(null);
 	const frame = useRef(0);
 	// Destino de un desplazamiento por flecha en curso: varias pulsaciones seguidas se acumulan.
@@ -124,7 +144,7 @@ export function TeamsGrid({
 				it.style.transform = "";
 				it.style.opacity = "";
 			} else {
-				const c = cardTransform(distances[i]);
+				const c = cardTransform(distances[i], params);
 				it.style.transform = c.transform;
 				it.style.opacity = String(c.opacity);
 			}
@@ -132,7 +152,7 @@ export function TeamsGrid({
 		const nearest = nearestIndex(distances);
 		if (target.current === nearest) target.current = null;
 		setActive(nearest);
-	}, [reduced]);
+	}, [reduced, params]);
 
 	const schedule = useCallback(() => {
 		if (!frame.current) frame.current = requestAnimationFrame(update);
@@ -254,11 +274,11 @@ export function TeamsGrid({
 
 	return (
 		<section
-			className="space-y-2"
+			className="tcar-section space-y-2"
 			aria-roledescription={t("carouselRole")}
 			aria-label={t("carouselLabel")}
 		>
-			<div className="flex items-center justify-between gap-2">
+			<div className="tcar-controls flex items-center justify-between gap-2 lg:justify-center lg:gap-8">
 				<fieldset className="flex gap-2" aria-label={t("sortLabel")}>
 					{SORTS.map((s) => (
 						<IconButton
@@ -315,7 +335,7 @@ export function TeamsGrid({
 							tile={tile}
 							season={season}
 							onFlipChange={onFlipChange}
-							priority={i === 0}
+							priority={i < PRIORITY_CARDS}
 						/>
 					</li>
 				))}

@@ -124,6 +124,63 @@ test.describe("ficha: ultima formacion", () => {
 	});
 });
 
+test.describe("ficha: distribucion en escritorio", () => {
+	test("1440: formacion en columna lateral de 24rem, a la derecha de Rendimiento y partidos", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(BOCA);
+		const lineup = await page.locator(".lineup").boundingBox();
+		const rend = await page.locator("#rend").boundingBox();
+		const ult = await page.locator("#ult").boundingBox();
+		const plantel = await page.locator("#plantel").boundingBox();
+		expect(Math.round(lineup?.width ?? 0)).toBe(384);
+		expect(lineup?.x ?? 0).toBeGreaterThan((rend?.x ?? 0) + (rend?.width ?? 0));
+		// Rendimiento y partidos apilados a la izquierda; el plantel va debajo, a ancho completo.
+		expect((ult?.y ?? 0) > (rend?.y ?? 0)).toBe(true);
+		expect(plantel?.y ?? 0).toBeGreaterThan(
+			(lineup?.y ?? 0) + (lineup?.height ?? 0),
+		);
+		expect(lineup?.height ?? 9999).toBeLessThanOrEqual(800);
+		const over = await page.evaluate(
+			() =>
+				document.documentElement.scrollWidth >
+				document.documentElement.clientWidth,
+		);
+		expect(over).toBe(false);
+	});
+
+	test("1440: cabecera compacta (franja baja) con titulo y favorito juntos", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(BOCA);
+		const hero = await page.locator(".page-hero").boundingBox();
+		expect(hero?.height ?? 9999).toBeLessThanOrEqual(200);
+		const h1 = await page.locator(".page-hero h1").boundingBox();
+		const fav = await page.locator(".page-hero .phc-actions").boundingBox();
+		// Misma fila: el favorito ya no va en una fila propia.
+		expect(Math.abs((fav?.y ?? 0) - (h1?.y ?? 0))).toBeLessThan(
+			h1?.height ?? 0,
+		);
+	});
+
+	test("390: el orden de siempre (encabezado, rendimiento, partidos, formacion, plantel) apilado", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(BOCA);
+		const ys = await Promise.all(
+			["#rend", "#ult", "#formacion", "#plantel"].map(async (s) =>
+				Math.round((await page.locator(s).boundingBox())?.y ?? -1),
+			),
+		);
+		expect(ys).toEqual([...ys].sort((a, b) => a - b));
+		const lineup = await page.locator(".lineup").boundingBox();
+		expect(lineup?.width ?? 0).toBeLessThanOrEqual(390);
+	});
+});
+
 test.describe("ficha: plantel", () => {
 	test("escritorio: una tabla por posicion con stats y guion si no hay", async ({
 		page,
