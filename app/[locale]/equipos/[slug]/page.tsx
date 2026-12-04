@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CompetitionTag } from "@/components/competition-tag";
 import { type Column, DataTable } from "@/components/data-table";
 import { FavoriteButton } from "@/components/favorite-button";
 import { FormStrip } from "@/components/form-strip";
@@ -24,6 +25,10 @@ import {
 } from "@/lib/data";
 import { routing } from "@/lib/i18n";
 import { seoAlternates } from "@/lib/seo";
+import {
+	competitionLabel,
+	groupByCompetition,
+} from "@/lib/ui/competition-groups";
 
 export const revalidate = 21600;
 
@@ -78,29 +83,57 @@ export default async function TeamPage({ params }: Props) {
 	const restUpcoming =
 		next?.status === "scheduled" ? upcoming.slice(1) : upcoming;
 
-	const records: RecordRow[] = [
+	const recordsOf = (ms: typeof matches): RecordRow[] => [
 		{
 			key: "l5",
 			label: t("last5"),
-			rec: teamRecord(matches, team.id, { last: 5 }),
+			rec: teamRecord(ms, team.id, { last: 5 }),
 		},
 		{
 			key: "l10",
 			label: t("last10"),
-			rec: teamRecord(matches, team.id, { last: 10 }),
+			rec: teamRecord(ms, team.id, { last: 10 }),
 		},
 		{
 			key: "home",
 			label: t("home"),
-			rec: teamRecord(matches, team.id, { venue: "home" }),
+			rec: teamRecord(ms, team.id, { venue: "home" }),
 		},
 		{
 			key: "away",
 			label: t("away"),
-			rec: teamRecord(matches, team.id, { venue: "away" }),
+			rec: teamRecord(ms, team.id, { venue: "away" }),
 		},
-		{ key: "all", label: t("season"), rec: teamRecord(matches, team.id) },
+		{ key: "all", label: t("season"), rec: teamRecord(ms, team.id) },
 	];
+
+	// Rendimiento por competencia: con una sola se ve como siempre; con varias,
+	// una tabla por competencia con partidos jugados.
+	const lang = locale === "en" ? "en" : "es";
+	const groups = groupByCompetition(matches);
+	const multi = groups.length > 1;
+	const labelOf = (key?: string) => competitionLabel(key, lang);
+	const tagOf = (g: (typeof groups)[number]) => (
+		<CompetitionTag competition={g.competition} label={labelOf(g.key)} />
+	);
+	const listOf = (ms: typeof matches) =>
+		groupByCompetition(ms).map((g) => (
+			<div key={g.key} className="space-y-2">
+				{multi ? (
+					<h3 className="eyebrow text-muted">
+						<CompetitionTag
+							competition={g.competition}
+							label={labelOf(g.key)}
+						/>
+					</h3>
+				) : null}
+				<ul className="match-list">
+					{g.items.map((m) => (
+						<MatchRow key={m.id} match={m} perspective={team.id} stacked />
+					))}
+				</ul>
+			</div>
+		));
 
 	const col = (
 		key: string,
@@ -191,12 +224,30 @@ export default async function TeamPage({ params }: Props) {
 						{t("performance")}
 					</h2>
 					{played.length ? (
-						<DataTable
-							caption={t("performanceCaption", { team: team.name })}
-							columns={columns}
-							rows={records}
-							rowKey={(r) => r.key}
-						/>
+						<div className="space-y-6">
+							{groups
+								.filter((g) => g.items.some(isPlayed))
+								.map((g) => (
+									<div key={g.key} className="space-y-2">
+										{multi ? (
+											<h3 className="display t-h3">{tagOf(g)}</h3>
+										) : null}
+										<DataTable
+											caption={
+												multi
+													? t("performanceCaptionComp", {
+															team: team.name,
+															competition: labelOf(g.key),
+														})
+													: t("performanceCaption", { team: team.name })
+											}
+											columns={columns}
+											rows={recordsOf(g.items)}
+											rowKey={(r) => r.key}
+										/>
+									</div>
+								))}
+						</div>
 					) : (
 						<p className="text-muted">{t("noMatches")}</p>
 					)}
@@ -218,16 +269,7 @@ export default async function TeamPage({ params }: Props) {
 							{t("lastMatches")}
 						</h2>
 						{last.length ? (
-							<ul className="match-list">
-								{last.map((m) => (
-									<MatchRow
-										key={m.id}
-										match={m}
-										perspective={team.id}
-										stacked
-									/>
-								))}
-							</ul>
+							<div className="space-y-4">{listOf(last)}</div>
 						) : (
 							<p className="text-muted">{t("noMatches")}</p>
 						)}
@@ -239,19 +281,23 @@ export default async function TeamPage({ params }: Props) {
 						{upcoming.length ? (
 							<div className="space-y-3">
 								{next?.status === "scheduled" ? (
-									<MatchCard match={next} />
+									<div className="space-y-2">
+										{multi ? (
+											<p className="eyebrow text-muted">
+												<CompetitionTag
+													competition={
+														groups.find((g) => g.key === next.competitionKey)
+															?.competition ?? null
+													}
+													label={labelOf(next.competitionKey)}
+												/>
+											</p>
+										) : null}
+										<MatchCard match={next} />
+									</div>
 								) : null}
 								{restUpcoming.length ? (
-									<ul className="match-list">
-										{restUpcoming.map((m) => (
-											<MatchRow
-												key={m.id}
-												match={m}
-												perspective={team.id}
-												stacked
-											/>
-										))}
-									</ul>
+									<div className="space-y-4">{listOf(restUpcoming)}</div>
 								) : null}
 							</div>
 						) : (

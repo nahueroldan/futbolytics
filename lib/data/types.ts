@@ -43,6 +43,8 @@ export interface Match extends MatchLite {
 	round: number;
 	phaseSlug: string;
 	phaseKind: PhaseKind;
+	/** Clave de catalogo ("ar/liga-profesional") de la competencia del partido. */
+	competitionKey?: string;
 	home: TeamRef;
 	away: TeamRef;
 }
