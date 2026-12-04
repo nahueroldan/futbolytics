@@ -2,12 +2,13 @@
 
 import { RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { TeamRef } from "@/lib/data/types";
 import { Link } from "@/lib/i18n";
 import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
 import { accentOnPlate, patternPaint } from "@/lib/ui/pattern-paint";
 import { nameSize, padPosition } from "@/lib/ui/team-carousel";
+import { CrestMosaic } from "./crest-mosaic";
 import { FavoriteButton } from "./favorite-button";
 
 export interface TeamTile {
@@ -51,7 +52,6 @@ export function TeamCard({
 	const { team, zone, annual } = tile;
 	const [flipped, setFlipped] = useState(false);
 	const root = useRef<HTMLDivElement>(null);
-	const patternId = useId();
 	// El giro lo hace el usuario: el foco pasa al boton de la cara que queda visible
 	// (la otra queda inert y, sin esto, el foco se perderia en el body).
 	const moveFocus = useRef(false);
@@ -203,41 +203,7 @@ export function TeamCard({
 					}}
 				>
 					<div className="tc-art tc-art-back">
-						{crest ? (
-							// Mosaico espaciado: ficha de 28,5 unidades con el escudo de 17 (huecos de 11,5), girado -20 grados.
-							<svg
-								className="tc-mosaic"
-								viewBox="0 0 100 133"
-								preserveAspectRatio="xMidYMid slice"
-								aria-hidden="true"
-								focusable="false"
-							>
-								<defs>
-									<pattern
-										id={patternId}
-										width="28.5"
-										height="28.5"
-										patternUnits="userSpaceOnUse"
-										patternTransform="rotate(-20 50 66.5)"
-									>
-										<image
-											href={crest}
-											x="5.75"
-											y="5.75"
-											width="17"
-											height="17"
-										/>
-									</pattern>
-								</defs>
-								<rect
-									x="-60"
-									y="-60"
-									width="220"
-									height="260"
-									fill={`url(#${patternId})`}
-								/>
-							</svg>
-						) : null}
+						{crest ? <CrestMosaic crest={crest} /> : null}
 					</div>
 					<div className="tc-plate" />
 					<div className="tc-tab" />

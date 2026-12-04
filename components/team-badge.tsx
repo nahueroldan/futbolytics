@@ -10,6 +10,14 @@ const SIZES = {
 	xl: "size-12 text-base sm:size-16 sm:text-xl",
 } as const;
 
+/** Sombra del escudo: suave en los chicos (filas de tabla) y mas marcada en los grandes (`globals.css`). */
+const SHADOW = {
+	sm: "crest-shadow-sm",
+	md: "crest-shadow-sm",
+	lg: "crest-shadow",
+	xl: "crest-shadow",
+} as const;
+
 /** Lado en px de cada tamano (size-8/11/26/16): width/height fijos evitan layout shift. */
 const PIXELS = { sm: 32, md: 44, lg: 104, xl: 64 } as const;
 
@@ -51,7 +59,7 @@ export function TeamBadge({
 					height={PIXELS[size]}
 					loading="lazy"
 					decoding="async"
-					className="size-full object-contain"
+					className={cn("size-full object-contain", SHADOW[size])}
 				/>
 			</span>
 		);

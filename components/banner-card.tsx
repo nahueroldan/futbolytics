@@ -7,7 +7,12 @@ import { patternPaint } from "@/lib/ui/pattern-paint";
 import { cn } from "@/lib/utils";
 import { BannerFlip } from "./banner-flip";
 import { CrestLink } from "./crest-link";
+import { CrestMosaic } from "./crest-mosaic";
 import { PlayWhenVisible } from "./play-when-visible";
+
+/** Lienzo y ficha del mosaico del dorso movil, medidos para la franja visible sobre la placa (hero ~350x90 px, lider ~165x55 px). */
+const MOSAIC_HERO = { width: 100, height: 26, tile: 16, size: 9.5 } as const;
+const MOSAIC_LEADER = { width: 100, height: 34, tile: 28.5, size: 17 } as const;
 
 type BannerVars = CSSProperties & Record<`--${string}`, string>;
 
@@ -34,7 +39,9 @@ export interface BannerFlipLabels {
  *
  * Con `flip`, en movil (<640px) es una carta que gira: el frente deja solo
  * escudo, insignia, nombre y etiqueta corta; los puntos, el detalle, el titulo
- * completo y el enlace al equipo van en el dorso (`BannerFlip`). En escritorio
+ * completo y el enlace al equipo van en el dorso (`BannerFlip`), que repite el
+ * lenguaje del dorso de las cartas de equipos: mosaico de escudos en gris sobre
+ * los colores del club y placa oscura abajo con pestana. En escritorio
  * no cambia nada.
  */
 export function BannerCard({
@@ -167,18 +174,34 @@ export function BannerCard({
 			close={flip.close}
 			front={body}
 			back={
-				<div className="bn-back-plate">
-					<p className="bn-back-title font-card-mono">{title}</p>
-					{pts}
-					{detailText}
-					<Link
-						href={`/equipos/${team.slug}`}
-						className="bn-back-link font-card-mono"
-					>
-						{flip.seeTeam}
-						<span className="sr-only"> {team.name}</span>
-					</Link>
-				</div>
+				<>
+					<div className="bn-stage bn-back-stage">
+						{crest ? (
+							<CrestMosaic
+								crest={crest}
+								{...(hero ? MOSAIC_HERO : MOSAIC_LEADER)}
+							/>
+						) : null}
+					</div>
+					<div className="bn-head">
+						<p className="bn-back-title font-card-mono">
+							{hero ? title : flip.short}
+						</p>
+					</div>
+					<div className="bn-plate bn-back-plate">
+						<div className="bn-back-data">
+							{pts}
+							{detailText}
+						</div>
+						<Link
+							href={`/equipos/${team.slug}`}
+							className="bn-back-link font-card-mono"
+						>
+							{flip.seeTeam}
+							<span className="sr-only"> {team.name}</span>
+						</Link>
+					</div>
+				</>
 			}
 		/>
 	);

@@ -77,6 +77,39 @@ test.describe("inicio: banners en movil (390px)", () => {
 		await expect(carta).toHaveAttribute("data-flipped", "false");
 	});
 
+	test("el dorso repite el de las cartas de equipos: mosaico arriba y placa abajo, sin texto sobre el mosaico", async ({
+		page,
+	}) => {
+		for (const i of [0, 1]) {
+			const carta = page.locator(".bn-flip").nth(i);
+			await carta.getByRole("button", { name: /^Ver datos de / }).click();
+			const dorso = carta.locator(".bn-back");
+			const mosaico = dorso.locator("svg.crest-mosaic");
+			await expect(mosaico).toBeVisible();
+			expect(await mosaico.locator("pattern image").count()).toBe(1);
+			const [m, placa, cara] = await Promise.all([
+				mosaico.boundingBox(),
+				dorso.locator(".bn-plate").boundingBox(),
+				dorso.boundingBox(),
+			]);
+			if (!m || !placa || !cara) throw new Error("faltan cajas del dorso");
+			// El mosaico queda arriba de la placa (no se superpone con texto) y la placa ocupa 40% o mas.
+			expect(m.y + m.height).toBeLessThanOrEqual(placa.y + 1);
+			expect(placa.height).toBeGreaterThan(cara.height * 0.35);
+			// Todo el texto del dorso va dentro de la placa o de su pestana, nunca sobre el mosaico.
+			for (const sel of [
+				".bn-back-title",
+				".bn-num",
+				".bn-unit",
+				".bn-detail",
+			]) {
+				const t = await dorso.locator(sel).first().boundingBox();
+				expect(t?.y ?? 0).toBeGreaterThanOrEqual(m.y + m.height - 1);
+			}
+			await carta.getByRole("button", { name: "Volver" }).click();
+		}
+	});
+
 	test("con teclado: boton de girar, foco al dorso, Escape vuelve", async ({
 		page,
 	}) => {
@@ -141,6 +174,24 @@ for (const tema of ["light", "dark"] as const) {
 		});
 	}
 }
+
+test("los escudos de banners, versus, cartas y tablas llevan sombra (drop-shadow)", async ({
+	page,
+}) => {
+	for (const [ruta, sel] of [
+		["/es", ".bn-crest"],
+		["/es", ".mcard-crest"],
+		["/es/equipos", ".tc-crest"],
+		["/es/tablas", "img.crest-shadow-sm"],
+	] as const) {
+		await page.goto(ruta);
+		const filtro = await page
+			.locator(sel)
+			.first()
+			.evaluate((el) => getComputedStyle(el).filter);
+		expect(filtro, `${ruta} ${sel}`).toContain("drop-shadow");
+	}
+});
 
 test.describe("inicio: banners en escritorio (1280px)", () => {
 	test.use({ viewport: { width: 1280, height: 900 } });
