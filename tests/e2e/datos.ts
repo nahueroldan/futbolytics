@@ -196,6 +196,22 @@ export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 		ruta: `/es/equipos/${EQUIPOS[0].slug}`,
 		status: 200,
 	},
+	// Ficha con plantel y formacion 3-5-2 (EQUIPOS[3]), sin nada cargado (EQUIPOS[1]) y en ingles.
+	{
+		nombre: "equipo-3-5-2",
+		ruta: `/es/equipos/${EQUIPOS[3].slug}`,
+		status: 200,
+	},
+	{
+		nombre: "equipo-sin-plantel",
+		ruta: `/es/equipos/${EQUIPOS[1].slug}`,
+		status: 200,
+	},
+	{
+		nombre: "equipo-en",
+		ruta: `/en/equipos/${EQUIPOS[0].slug}`,
+		status: 200,
+	},
 	{
 		nombre: "cara-a-cara",
 		ruta: `/es/equipos/${EQUIPOS[0].slug}/vs/${EQUIPOS[3].slug}`,

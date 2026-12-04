@@ -323,7 +323,7 @@ export const PAIRS: Pair[] = [
 		bg: c("pitch-soft"),
 	},
 	{
-		name: "barra de marca: borde del boton blanco 55% / pitch-deep (3:1)",
+		name: "barra de marca: borde del boton blanco 70% / pitch-deep (3:1)",
 		min: 3,
 		fg: mixed("chalk", 55, "pitch-deep"),
 		bg: c("pitch-deep"),
@@ -728,6 +728,25 @@ export const PAIRS: Pair[] = [
 		min: 4.5,
 		fg: () => parseHex("#ffffff"),
 		bg: () => mix([79, 220, 157], 12, parseHex("#1a1a1a")),
+	},
+	// --- Ficha de equipo: plantel y ultima formacion (texto siempre sobre placa #1a1a1a) ---
+	{
+		name: "plantel: dorsal dorado / placa #1a1a1a (carta de jugador)",
+		min: 4.5,
+		fg: () => parseHex("#f6b93b"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
+		name: "formacion: placa #1a1a1a / cesped #26804a (borde de la carta, 3:1)",
+		min: 3,
+		fg: () => parseHex("#1a1a1a"),
+		bg: () => parseHex("#26804a"),
+	},
+	{
+		name: "formacion: lineas de la cancha (blanco 70%) / cesped #26804a (3:1)",
+		min: 3,
+		fg: () => mix([255, 255, 255], 70, parseHex("#26804a")),
+		bg: () => parseHex("#26804a"),
 	},
 ];
 

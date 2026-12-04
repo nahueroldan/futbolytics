@@ -249,7 +249,87 @@
 		"performanceNote": "Incluye todos los partidos de la temporada, también los playoffs. Puntos a 3/1/0.",
 		"lastMatches": "Últimos partidos",
 		"nextMatches": "Próximos partidos",
-		"noUpcoming": "No hay próximos partidos programados."
+		"noUpcoming": "No hay próximos partidos programados.",
+		"squad": {
+			"title": "Plantel",
+			"count": "{n, plural, one {# jugador} other {# jugadores}}",
+			"caption": "{group} de {team}: dorsal, edad, altura, peso y estadísticas de la temporada",
+			"empty": "Todavía no cargamos el plantel de este equipo.",
+			"note": "Las estadísticas se calculan sumando las alineaciones de los partidos terminados de la temporada actual que ya cargamos: si falta un partido, falta en el total. Los minutos se derivan de titularidades y cambios. Un guion (—) indica que ese jugador todavía no tiene partidos con alineación cargada.",
+			"noStat": "Sin datos",
+			"years": "{n} años",
+			"shirt": "Dorsal {n}",
+			"noShirt": "Sin dorsal",
+			"groups": {
+				"GK": "Arqueros",
+				"DEF": "Defensores",
+				"MID": "Mediocampistas",
+				"FWD": "Delanteros",
+				"UNK": "Sin posición"
+			},
+			"cols": {
+				"player": "Jugador",
+				"number": "N.º",
+				"age": "Edad",
+				"height": "Alt.",
+				"heightLong": "Altura",
+				"weight": "Peso",
+				"pj": "PJ",
+				"pjLong": "Partidos jugados",
+				"starts": "TIT",
+				"startsLong": "Partidos como titular",
+				"min": "MIN",
+				"minLong": "Minutos jugados",
+				"g": "G",
+				"gLong": "Goles",
+				"a": "A",
+				"aLong": "Asistencias",
+				"yc": "TA",
+				"ycLong": "Tarjetas amarillas",
+				"rc": "TR",
+				"rcLong": "Tarjetas rojas",
+				"shots": "REM",
+				"shotsLong": "Remates",
+				"sot": "ARC",
+				"sotLong": "Remates al arco",
+				"saves": "ATA",
+				"savesLong": "Atajadas",
+				"fouls": "FAL",
+				"foulsLong": "Faltas cometidas"
+			}
+		},
+		"lineup": {
+			"title": "Última formación",
+			"emptyTitle": "Todavía no hay alineaciones",
+			"emptyBody": "Cuando carguemos la alineación de un partido terminado de {team}, la formación aparece acá.",
+			"vs": "vs. {rival}",
+			"home": "Local",
+			"away": "Visitante",
+			"win": "Ganó",
+			"draw": "Empató",
+			"loss": "Perdió",
+			"result": "{result} {gf} a {ga}",
+			"formation": "Formación",
+			"noFormation": "Formación sin datos",
+			"pitchLabel": "Once titular de {team} contra {rival}, formación {formation}",
+			"player": "{name}, {position}, dorsal {shirt}",
+			"playerNoShirt": "{name}, {position}, sin dorsal",
+			"goals": "{n, plural, one {# gol} other {# goles}}",
+			"assists": "{n, plural, one {# asistencia} other {# asistencias}}",
+			"yellow": "{n, plural, one {# amarilla} other {# amarillas}}",
+			"red": "{n, plural, one {# roja} other {# rojas}}",
+			"subsTitle": "Ingresaron desde el banco",
+			"subsNone": "No hubo cambios registrados.",
+			"subMinute": "min {n}",
+			"note": "Alineación del último partido terminado con datos cargados.",
+			"positions": {
+				"GK": "Arquero",
+				"DEF": "Defensor",
+				"MID": "Mediocampista",
+				"FWD": "Delantero",
+				"UNK": "Sin posición"
+			}
+		}
 	},
 	"H2H": {
 		"scopeNote": "Solo partidos de la temporada {season}. Todavía no incluimos años anteriores.",
@@ -386,6 +466,8 @@
 		"scopeLabel": "Qué partidos incluye",
 		"scopeSummary": "Solo temporada {season}.",
 		"perspectiveLabel": "Cómo leer el resultado",
-		"perspectiveSummary": "Resultado desde {team}."
+		"perspectiveSummary": "Resultado desde {team}.",
+		"squadLabel": "Cómo se calculan las estadísticas",
+		"squadSummary": "Salen de las alineaciones cargadas."
 	}
 }
