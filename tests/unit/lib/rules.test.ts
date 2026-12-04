@@ -37,6 +37,16 @@ describe("seasonRulesSchema", () => {
 		expect(r.success).toBe(false);
 	});
 
+	it("segun el perfil, descenso y playoffs pueden ser opcionales", () => {
+		const { relegation: _r, playoffs: _p, ...rest } = TEST_FIXTURE_RULES;
+		expect(
+			parseSeasonRules(rest, { relegation: false, playoffs: false }),
+		).toEqual(rest);
+		expect(() =>
+			parseSeasonRules(rest, { relegation: true, playoffs: false }),
+		).toThrow();
+	});
+
 	it("rechaza campos faltantes", () => {
 		const { playoffs: _omit, ...rest } = TEST_FIXTURE_RULES;
 		expect(seasonRulesSchema.safeParse(rest).success).toBe(false);

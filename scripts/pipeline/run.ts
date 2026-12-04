@@ -3,6 +3,12 @@ import type { Pool } from "pg";
 import { checkSnapshotInvariants, mappableRatio } from "./invariants";
 import { getPool, withTransaction } from "./lib/db";
 import { HttpClient } from "./lib/http";
+import {
+	AR_LIGA_PROFESIONAL,
+	type CompetitionProfile,
+	enabledProfiles,
+	getProfile,
+} from "./profiles";
 import { reconcileStandings } from "./reconcile";
 import { espnAdapter } from "./sources/espn";
 import { promiedosAdapter } from "./sources/promiedos";
@@ -28,8 +34,19 @@ import {
 	type WriteResult,
 } from "./write";
 
+/** Codigos de salida: 0 ok, 1 fallo, 2 alerta (diferencias), 3 paridad/configuracion. */
+export const EXIT_OK = 0;
+export const EXIT_FAILED = 1;
+export const EXIT_ALERT = 2;
+export const EXIT_CONFIG = 3;
+
 export interface RunOptions {
 	mode: SyncMode;
+	/**
+	 * Competencia a sincronizar. Sin ella se usa la Liga Profesional (compatibilidad
+	 * de los tests); `main` siempre la pasa explicita.
+	 */
+	profile?: CompetitionProfile;
 	seasonYear?: number;
 	/**
 	 * Solo backfill: si Promiedos no entrega, permite que ESPN CREE partidos aunque
@@ -53,9 +70,13 @@ export interface RunDeps {
 }
 
 export interface RunOutcome {
-	status: SyncStatus;
+	/** `config_error`: la paridad con la base fallo y no se toco nada (sin fila en `sync_log`). */
+	status: SyncStatus | "config_error";
 	exitCode: number;
-	syncId: string;
+	/** `null` si la corrida no llego a abrir su fila de `sync_log` (paridad fallida). */
+	syncId: string | null;
+	/** Clave de la competencia sincronizada. */
+	competition?: string;
 	sourceUsed: string | null;
 	inserted: number;
 	updated: number;
@@ -63,52 +84,86 @@ export interface RunOutcome {
 	reconcile?: { compared: number; mismatches: number };
 }
 
-async function resolveSeasonYear(
+export type ParityResult =
+	| { ok: true; leagueId: string; seasonYear: number }
+	| { ok: false; error: string };
+
+/**
+ * Paridad con la base, antes de tocar nada: el perfil exige una fila
+ * `leagues(scope, slug)` y la temporada (la pedida, o la actual si no se pide).
+ */
+export async function checkParity(
 	pool: Pool,
-	requested?: number,
-): Promise<number> {
-	if (requested) return requested;
+	profile: CompetitionProfile,
+	requestedYear?: number,
+): Promise<ParityResult> {
+	const league = await pool.query(
+		`SELECT id FROM leagues WHERE scope = $1 AND slug = $2`,
+		[profile.scope, profile.leagueSlug],
+	);
+	if (league.rows.length === 0)
+		return {
+			ok: false,
+			error: `${profile.key}: no existe leagues(scope='${profile.scope}', slug='${profile.leagueSlug}') (correr db:seed)`,
+		};
+	const leagueId = league.rows[0].id as string;
+	if (requestedYear) {
+		const { rows } = await pool.query(
+			`SELECT 1 FROM seasons WHERE league_id = $1 AND year_start = $2`,
+			[leagueId, requestedYear],
+		);
+		if (rows.length === 0)
+			return {
+				ok: false,
+				error: `${profile.key}: no existe la temporada ${requestedYear} (correr db:seed)`,
+			};
+		return { ok: true, leagueId, seasonYear: requestedYear };
+	}
 	const { rows } = await pool.query(
-		`SELECT s.year_start FROM seasons s JOIN leagues l ON l.id = s.league_id
-		  WHERE l.slug = 'liga-profesional' AND s.is_current ORDER BY s.year_start DESC LIMIT 1`,
+		`SELECT year_start FROM seasons WHERE league_id = $1 AND is_current
+		  ORDER BY year_start DESC LIMIT 1`,
+		[leagueId],
 	);
 	if (rows.length === 0)
-		throw new Error("no hay temporada actual (correr db:seed)");
-	return rows[0].year_start as number;
+		return {
+			ok: false,
+			error: `${profile.key}: no hay temporada actual (correr db:seed)`,
+		};
+	return { ok: true, leagueId, seasonYear: rows[0].year_start as number };
 }
 
 /** results: hay algo que consultar si hay partidos entre now-4h y now, o pasados sin resultado. */
 export async function hasPendingMatches(
 	pool: Pool,
+	leagueId: string,
 	seasonYear: number,
 	now: Date,
 ): Promise<boolean> {
 	const { rows } = await pool.query(
 		`SELECT EXISTS (
-		   SELECT 1 FROM fixtures f JOIN seasons s ON s.id = f.season_id JOIN leagues l ON l.id = s.league_id
-		    WHERE l.slug = 'liga-profesional' AND s.year_start = $1
-		      AND f.match_date <= $2
-		      AND (f.match_date >= $2::timestamptz - interval '4 hours' OR f.status IN ('scheduled', 'live'))
+		   SELECT 1 FROM fixtures f JOIN seasons s ON s.id = f.season_id
+		    WHERE s.league_id = $1 AND s.year_start = $2
+		      AND f.match_date <= $3
+		      AND (f.match_date >= $3::timestamptz - interval '4 hours' OR f.status IN ('scheduled', 'live'))
 		 ) AS pending`,
-		[seasonYear, now.toISOString()],
+		[leagueId, seasonYear, now.toISOString()],
 	);
 	return rows[0].pending as boolean;
 }
 
-/** Torneo (apertura/clausura) de la fase con el partido mas cercano a `now`, solo de la liga dada. */
+/** Torneo (apertura/clausura) de la fase con el partido mas cercano a `now`, solo de la liga dada (`leagues.id`). */
 export async function detectTournament(
 	pool: Pool,
 	seasonYear: number,
 	now: Date,
-	leagueSlug = "liga-profesional",
+	leagueId: string,
 ): Promise<"apertura" | "clausura"> {
 	const { rows } = await pool.query(
 		`SELECT p.slug FROM fixtures f JOIN season_phases p ON p.id = f.phase_id
 		   JOIN seasons s ON s.id = f.season_id
-		   JOIN leagues l ON l.id = s.league_id
-		  WHERE s.year_start = $1 AND l.slug = $3
+		  WHERE s.year_start = $1 AND s.league_id = $3
 		  ORDER BY abs(extract(epoch FROM (f.match_date - $2::timestamptz))) LIMIT 1`,
-		[seasonYear, now.toISOString(), leagueSlug],
+		[seasonYear, now.toISOString(), leagueId],
 	);
 	return rows[0]?.slug?.startsWith("clausura") ? "clausura" : "apertura";
 }
@@ -128,18 +183,20 @@ export function isPromiedosDisabled(
 
 /**
  * Falla persistente de Promiedos: las ultimas N corridas que consultaron fuentes
- * (excluye skipped/running) terminaron usando ESPN, es decir Promiedos no entrego.
+ * (excluye skipped/running) de la MISMA liga terminaron usando ESPN, es decir
+ * Promiedos no entrego.
  */
 export async function isPromiedosPersistentlyDown(
 	pool: Pool,
 	currentSyncId: string,
+	leagueId: string,
 	runs = PERSISTENT_FAILURE_RUNS,
 ): Promise<boolean> {
 	const { rows } = await pool.query(
 		`SELECT source_used FROM sync_log
-		  WHERE id <> $1 AND status NOT IN ('skipped', 'running')
+		  WHERE id <> $1 AND league_id = $3 AND status NOT IN ('skipped', 'running')
 		  ORDER BY started_at DESC LIMIT $2`,
-		[currentSyncId, runs],
+		[currentSyncId, runs, leagueId],
 	);
 	return rows.length === runs && rows.every((r) => r.source_used === "espn");
 }
@@ -153,7 +210,27 @@ export async function runSync(
 	deps: RunDeps,
 ): Promise<RunOutcome> {
 	const { pool, log } = deps;
-	const syncId = await startSync(pool, opts.mode);
+	const profile = opts.profile ?? AR_LIGA_PROFESIONAL;
+	// Paridad con la base: si falla no se abre `sync_log` ni se toca nada.
+	const parity = await checkParity(pool, profile, opts.seasonYear);
+	if (!parity.ok) {
+		log(`paridad: ${parity.error}`);
+		return {
+			status: "config_error",
+			exitCode: EXIT_CONFIG,
+			syncId: null,
+			competition: profile.key,
+			sourceUsed: null,
+			inserted: 0,
+			updated: 0,
+			warnings: [parity.error],
+		};
+	}
+	const { leagueId, seasonYear } = parity;
+	const syncId = await startSync(pool, opts.mode, {
+		id: leagueId,
+		syncSource: profile.syncSource,
+	});
 	const warnings: string[] = [];
 	let sourceUsed: string | null = null;
 	let hash: string | null = null;
@@ -174,12 +251,13 @@ export async function runSync(
 			sourceUsed,
 		});
 		log(
-			`sync ${syncId}: ${status} (${sourceUsed ?? "sin fuente"}) +${totals.inserted} ~${totals.updated}`,
+			`sync ${profile.key} ${syncId}: ${status} (${sourceUsed ?? "sin fuente"}) +${totals.inserted} ~${totals.updated}`,
 		);
 		return {
 			status,
 			exitCode,
 			syncId,
+			competition: profile.key,
 			sourceUsed,
 			...totals,
 			warnings,
@@ -188,12 +266,11 @@ export async function runSync(
 	};
 
 	try {
-		const seasonYear = await resolveSeasonYear(pool, opts.seasonYear);
 		const now = deps.now();
 
 		if (
 			opts.mode === "results" &&
-			!(await hasPendingMatches(pool, seasonYear, now))
+			!(await hasPendingMatches(pool, leagueId, seasonYear, now))
 		) {
 			warnings.push(
 				"sin partidos en la ventana ni pasados sin resultado: no se hicieron requests",
@@ -205,15 +282,18 @@ export async function runSync(
 			http: deps.http,
 			seasonYear,
 			withStandings: opts.mode !== "results",
-			tournament: await detectTournament(pool, seasonYear, now),
+			tournament: await detectTournament(pool, seasonYear, now, leagueId),
+			profile,
 			now,
 		};
 
 		const fetchValidated = async (
 			name: SourceName,
 		): Promise<SourceSnapshot> => {
+			if (!profile.sources.includes(name))
+				throw new Error(`fuente no habilitada para ${profile.key}`);
 			const snap = await deps.adapters[name].fetchSnapshot(ctx);
-			const inv = checkSnapshotInvariants(snap);
+			const inv = checkSnapshotInvariants(snap, profile);
 			if (inv.errors.length)
 				throw new SourceError(
 					"invariant_error",
@@ -256,9 +336,16 @@ export async function runSync(
 			policy: WritePolicy,
 		): Promise<WriteResult> =>
 			withTransaction(pool, async (client) => {
-				const res = await applySnapshot(client, snap, { policy, seasonYear });
+				const res = await applySnapshot(client, snap, {
+					policy,
+					seasonYear,
+					leagueId,
+				});
 				// Goles y tarjetas (solo ESPN los informa) en la misma transaccion.
-				const ev = await applyMatchEvents(client, snap, { seasonYear });
+				const ev = await applyMatchEvents(client, snap, {
+					seasonYear,
+					leagueId,
+				});
 				if (ev.fixtures > 0)
 					res.warnings.push(
 						`detalle: ${ev.events} evento(s) en ${ev.fixtures} partido(s)${ev.skipped ? `, ${ev.skipped} omitidos por equipo sin mapping` : ""}`,
@@ -269,15 +356,25 @@ export async function runSync(
 		const snapshots: SourceSnapshot[] = [];
 		let schemaFailure = false;
 		let primaryError: unknown;
-		let exitCode = 0;
+		let exitCode = EXIT_OK;
 		let status: SyncStatus = "success";
 
-		// 1. Fuente primaria: Promiedos (salvo que este desactivada).
-		const promiedosOff = isPromiedosDisabled(deps.env);
+		// 1. Fuente primaria: Promiedos (salvo que este desactivada o el perfil no la use).
+		const promiedosOff =
+			isPromiedosDisabled(deps.env) || !profile.sources.includes("promiedos");
 		let primary: SourceSnapshot | null = null;
 		if (promiedosOff) {
-			primaryError = new Error("desactivada (SOURCE_PROMIEDOS_ENABLED=false)");
-			warnings.push("promiedos: desactivado por SOURCE_PROMIEDOS_ENABLED");
+			const byEnv = isPromiedosDisabled(deps.env);
+			primaryError = new Error(
+				byEnv
+					? "desactivada (SOURCE_PROMIEDOS_ENABLED=false)"
+					: `no habilitada para ${profile.key}`,
+			);
+			warnings.push(
+				byEnv
+					? "promiedos: desactivado por SOURCE_PROMIEDOS_ENABLED"
+					: `promiedos: no habilitado para ${profile.key}`,
+			);
 		} else {
 			try {
 				primary = await fetchValidated("promiedos");
@@ -335,12 +432,13 @@ export async function runSync(
 				const failStatus: SyncStatus = schemaFailure
 					? "schema_error"
 					: "failed";
-				return await finish(failStatus, 1, {
+				return await finish(failStatus, EXIT_FAILED, {
 					errorMessage: `ninguna fuente disponible (promiedos: ${describeError(primaryError)}; espn: ${describeError(e)})`,
 				});
 			}
 			const persistent =
-				!promiedosOff && (await isPromiedosPersistentlyDown(pool, syncId));
+				!promiedosOff &&
+				(await isPromiedosPersistentlyDown(pool, syncId, leagueId));
 			const full =
 				promiedosOff ||
 				persistent ||
@@ -370,7 +468,7 @@ export async function runSync(
 				// En full un partido nuevo sin crear es una alerta (exit 2).
 				if (opts.mode === "full") {
 					status = "partial";
-					exitCode = 2;
+					exitCode = EXIT_ALERT;
 				}
 			}
 		}
@@ -379,7 +477,7 @@ export async function runSync(
 		let reconcile: RunOutcome["reconcile"];
 		if (opts.mode !== "results") {
 			const rec = await withTransaction(pool, (client) =>
-				reconcileStandings(client, seasonYear, snapshots),
+				reconcileStandings(client, seasonYear, snapshots, leagueId),
 			);
 			reconcile = { compared: rec.compared, mismatches: rec.mismatches.length };
 			if (rec.compared === 0)
@@ -388,7 +486,7 @@ export async function runSync(
 				);
 			if (rec.mismatches.length > 0) {
 				status = "partial";
-				exitCode = 2;
+				exitCode = EXIT_ALERT;
 				warnings.push(
 					`standings_mismatch: ${rec.mismatches.length} equipo(s) con puntos o PJ distintos a la fuente`,
 				);
@@ -403,7 +501,9 @@ export async function runSync(
 		return await finish(status, exitCode, { reconcile });
 	} catch (e) {
 		// Cualquier error (SQL incluido) aborta la corrida y queda en 'failed'.
-		return await finish("failed", 1, { errorMessage: describeError(e) });
+		return await finish("failed", EXIT_FAILED, {
+			errorMessage: describeError(e),
+		});
 	}
 }
 
@@ -430,39 +530,99 @@ async function revalidate(
 	}
 }
 
-export function parseArgs(argv: string[]): RunOptions {
+export interface CliOptions extends Omit<RunOptions, "profile"> {
+	/** Clave de catalogo (`--competition=ar/liga-profesional`); sin ella, los perfiles habilitados. */
+	competition?: string;
+}
+
+export function parseArgs(argv: string[]): CliOptions {
 	const get = (name: string) =>
 		argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
 	const mode = get("mode") ?? "results";
 	if (mode !== "results" && mode !== "full" && mode !== "backfill")
 		throw new Error(`--mode invalido: ${mode} (results|full|backfill)`);
 	const season = get("season");
+	const competition = get("competition");
+	if (competition !== undefined && !getProfile(competition))
+		throw new Error(`--competition invalida: ${competition}`);
 	return {
 		mode,
 		seasonYear: season ? Number.parseInt(season, 10) : undefined,
 		espnBootstrap: argv.includes("--espn-bootstrap"),
+		competition,
+	};
+}
+
+/** Perfiles a recorrer: el pedido (aunque este deshabilitado) o todos los habilitados. */
+export function selectProfiles(competition?: string): CompetitionProfile[] {
+	if (competition === undefined) return enabledProfiles();
+	const p = getProfile(competition);
+	if (!p) throw new Error(`--competition invalida: ${competition}`);
+	return [p];
+}
+
+/**
+ * Recorre los perfiles EN SECUENCIA en el mismo proceso. Cada liga tiene su
+ * propia fila de `sync_log`; una que falla (o lanza) no frena a las otras. El
+ * codigo de salida global es el maximo de los de cada liga.
+ */
+export async function runProfiles(
+	opts: Omit<RunOptions, "profile">,
+	deps: RunDeps,
+	profiles: CompetitionProfile[],
+): Promise<{ outcomes: RunOutcome[]; exitCode: number }> {
+	const outcomes: RunOutcome[] = [];
+	for (const profile of profiles) {
+		try {
+			outcomes.push(await runSync({ ...opts, profile }, deps));
+		} catch (e) {
+			deps.log(`${profile.key}: error inesperado: ${describeError(e)}`);
+			outcomes.push({
+				status: "failed",
+				exitCode: EXIT_FAILED,
+				syncId: null,
+				competition: profile.key,
+				sourceUsed: null,
+				inserted: 0,
+				updated: 0,
+				warnings: [describeError(e)],
+			});
+		}
+	}
+	return {
+		outcomes,
+		exitCode: Math.max(EXIT_OK, ...outcomes.map((o) => o.exitCode)),
 	};
 }
 
 async function main() {
 	dotenv.config({ path: ".env.local", quiet: true });
-	const opts = parseArgs(process.argv.slice(2));
+	const { competition, ...opts } = parseArgs(process.argv.slice(2));
+	const profiles = selectProfiles(competition);
+	if (profiles.length === 0) throw new Error("no hay perfiles habilitados");
 	const pool = getPool();
 	try {
-		const outcome = await runSync(opts, {
-			pool,
-			http: new HttpClient(),
-			adapters: { promiedos: promiedosAdapter, espn: espnAdapter },
-			env: process.env,
-			now: () => new Date(),
-			log: (m) => console.log(m),
-		});
-		for (const w of outcome.warnings) console.log(`  warning: ${w}`);
-		if (outcome.reconcile)
-			console.log(
-				`  reconcile: ${outcome.reconcile.compared} comparados, ${outcome.reconcile.mismatches} diferencias`,
-			);
-		process.exitCode = outcome.exitCode;
+		const { outcomes, exitCode } = await runProfiles(
+			opts,
+			{
+				pool,
+				http: new HttpClient(),
+				adapters: { promiedos: promiedosAdapter, espn: espnAdapter },
+				env: process.env,
+				now: () => new Date(),
+				log: (m) => console.log(m),
+			},
+			profiles,
+		);
+		for (const outcome of outcomes) {
+			for (const w of outcome.warnings)
+				console.log(`  [${outcome.competition}] warning: ${w}`);
+			if (outcome.reconcile)
+				console.log(
+					`  [${outcome.competition}] reconcile: ${outcome.reconcile.compared} comparados, ${outcome.reconcile.mismatches} diferencias`,
+				);
+		}
+		process.exitCode = exitCode;
 	} finally {
 		await pool.end();
 	}
@@ -471,6 +631,6 @@ async function main() {
 if (process.argv[1]?.endsWith("run.ts")) {
 	main().catch((e) => {
 		console.error(describeError(e));
-		process.exit(1);
+		process.exit(EXIT_FAILED);
 	});
 }

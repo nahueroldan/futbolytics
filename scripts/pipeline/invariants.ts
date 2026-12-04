@@ -1,3 +1,5 @@
+import { AR_LIGA_PROFESIONAL } from "./profiles/ar-liga-profesional";
+import type { CompetitionProfile } from "./profiles/types";
 import type { SourceSnapshot } from "./sources/types";
 
 export interface InvariantResult {
@@ -5,26 +7,28 @@ export interface InvariantResult {
 	warnings: string[];
 }
 
-const REGULAR_PHASES = new Set(["apertura", "clausura"]);
-
-/** Fechas de una fase de zonas completa (cada equipo juega 16 partidos). */
-const ZONE_ROUNDS = 16;
-
 /**
  * Invariantes post-normalizacion. Un error invalida el snapshot (no se escribe).
- * - 30 equipos distintos en cada fase de zonas presente.
- * - 2 zonas de 15 en las tablas de posiciones (si la fuente las trae).
+ * Los parametros vienen del perfil de la competencia (`profile.invariants`; por
+ * defecto la Liga Profesional: 30 equipos, 16 fechas, 2 zonas de 15).
+ * - N equipos distintos en cada fase de zonas presente.
+ * - Z zonas de N/Z en las tablas de posiciones (si la fuente las trae).
  * - Ningun equipo dos veces en la misma fecha de una fase de zonas.
- * - Cada fecha de zonas tiene como maximo equipos/2 partidos (15) y la fase no
- *   tiene mas de 16 fechas; si la fase esta completa (15 x 16 partidos), cada
- *   fecha tiene exactamente 15. Detecta fechas mal derivadas.
+ * - Cada fecha de zonas tiene como maximo equipos/2 partidos y la fase no tiene
+ *   mas fechas que `zoneRounds`; si la fase esta completa (equipos/2 x fechas
+ *   partidos), cada fecha tiene exactamente equipos/2. Detecta fechas mal derivadas.
  * - Todo partido finished con score (lo garantiza el schema, se re-chequea).
  */
 export function checkSnapshotInvariants(
 	snapshot: SourceSnapshot,
-	opts: { expectedTeams?: number } = {},
+	profile: CompetitionProfile = AR_LIGA_PROFESIONAL,
 ): InvariantResult {
-	const expectedTeams = opts.expectedTeams ?? 30;
+	const {
+		teams: expectedTeams,
+		zoneRounds,
+		zones: expectedZones,
+	} = profile.invariants;
+	const regularPhases = new Set(profile.invariants.regularPhases);
 	const errors: string[] = [];
 	const warnings: string[] = [];
 
@@ -38,7 +42,7 @@ export function checkSnapshotInvariants(
 			(f.homeScore === null || f.awayScore === null)
 		)
 			errors.push(`partido finished sin score: ${f.externalId}`);
-		if (!f.phaseHint || !REGULAR_PHASES.has(f.phaseHint)) continue;
+		if (!f.phaseHint || !regularPhases.has(f.phaseHint)) continue;
 		const teams = teamsByPhase.get(f.phaseHint) ?? new Set();
 		teams.add(f.homeTeamExtId).add(f.awayTeamExtId);
 		teamsByPhase.set(f.phaseHint, teams);
@@ -65,11 +69,11 @@ export function checkSnapshotInvariants(
 
 	const perRound = expectedTeams / 2;
 	for (const [phase, rounds] of matchesByRound) {
-		if (rounds.size > ZONE_ROUNDS)
+		if (rounds.size > zoneRounds)
 			errors.push(
-				`fase ${phase}: ${rounds.size} fechas (maximo ${ZONE_ROUNDS}); fechas mal derivadas`,
+				`fase ${phase}: ${rounds.size} fechas (maximo ${zoneRounds}); fechas mal derivadas`,
 			);
-		const complete = (totalByPhase.get(phase) ?? 0) >= perRound * ZONE_ROUNDS;
+		const complete = (totalByPhase.get(phase) ?? 0) >= perRound * zoneRounds;
 		for (const [round, n] of [...rounds].sort((a, b) => a[0] - b[0])) {
 			if (n > perRound)
 				errors.push(
@@ -93,9 +97,10 @@ export function checkSnapshotInvariants(
 	}
 	for (const [phase, byGroup] of groups) {
 		const sizes = [...byGroup.values()].map((s) => s.size);
-		if (byGroup.size !== 2 || sizes.some((n) => n !== expectedTeams / 2))
+		const zoneSize = expectedTeams / expectedZones;
+		if (byGroup.size !== expectedZones || sizes.some((n) => n !== zoneSize))
 			errors.push(
-				`standings ${phase}: se esperaban 2 zonas de ${expectedTeams / 2}, hay ${[...byGroup.entries()].map(([g, s]) => `${g}=${s.size}`).join(", ")}`,
+				`standings ${phase}: se esperaban ${expectedZones} zonas de ${zoneSize}, hay ${[...byGroup.entries()].map(([g, s]) => `${g}=${s.size}`).join(", ")}`,
 			);
 	}
 	return { errors, warnings };
