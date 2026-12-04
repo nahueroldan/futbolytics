@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { DIA_SIGUIENTE, DIA_TERMINADO } from "./datos";
+import { DIA_SIGUIENTE, DIA_TERMINADO, rutaComp } from "./datos";
 
 test.describe("teclado", () => {
 	test("el selector de dia no navega al cambiar y si al apretar Ir", async ({
 		page,
 	}) => {
-		const inicio = `/es/fixture/dia/${DIA_TERMINADO}`;
+		const inicio = rutaComp("es", "fixture", "dia", DIA_TERMINADO);
 		await page.goto(inicio);
 		const selector = page.getByLabel("Elegir un día con partidos");
 		await expect(selector).toBeVisible();
@@ -18,7 +18,7 @@ test.describe("teclado", () => {
 		// "Ir" confirma y navega.
 		await page.getByRole("button", { name: "Ir", exact: true }).click();
 		await expect(page).toHaveURL(
-			new RegExp(`/es/fixture/dia/${DIA_SIGUIENTE}$`),
+			new RegExp(`/es/ar/liga-profesional/fixture/dia/${DIA_SIGUIENTE}$`),
 		);
 	});
 

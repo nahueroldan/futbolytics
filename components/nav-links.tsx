@@ -1,9 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { competitionKey } from "@/lib/competitions";
 import { Link, usePathname } from "@/lib/i18n";
-import { isActivePath, NAV_ITEMS } from "@/lib/ui/nav-items";
+import {
+	isActivePath,
+	NAV_ITEMS,
+	navHref,
+	visibleNavItems,
+} from "@/lib/ui/nav-items";
 import { cn } from "@/lib/utils";
+import { useCompetition } from "./competition-provider";
 
 /**
  * Menu superior, solo desde 1024px (`hidden lg:flex`: con display:none los
@@ -13,16 +20,20 @@ import { cn } from "@/lib/utils";
 export function NavLinks() {
 	const t = useTranslations("Nav");
 	const pathname = usePathname();
+	// En rutas de competencia es la de la URL; fuera de ellas, la elegida/guardada.
+	const { competition } = useCompetition();
+	if (!competition) return null;
+	const compKey = competitionKey(competition);
 
 	return (
 		<nav aria-label={t("label")} className="hidden lg:flex">
 			<ul className="flex gap-1">
-				{NAV_ITEMS.map((item) => {
+				{visibleNavItems(NAV_ITEMS, competition).map((item) => {
 					const active = isActivePath(pathname, item.href);
 					return (
 						<li key={item.href}>
 							<Link
-								href={item.href}
+								href={navHref(item, compKey)}
 								aria-current={active ? "page" : undefined}
 								className={cn(
 									"on-dark flex min-h-11 items-center rounded-md border-b-2 border-transparent px-3 text-sm no-underline",

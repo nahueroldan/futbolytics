@@ -6,7 +6,7 @@
 			"startServerReadyTimeout": 240000,
 			"url": [
 				"http://localhost:3000/es",
-				"http://localhost:3000/es/tablas",
+				"http://localhost:3000/es/ar/liga-profesional/tablas",
 				"http://localhost:3000/es/equipos"
 			],
 			"numberOfRuns": 2,

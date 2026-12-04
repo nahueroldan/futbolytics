@@ -6,14 +6,21 @@ import { EmptyState } from "@/components/empty-state";
 import { InfoDialog } from "@/components/info-dialog";
 import { PillNav } from "@/components/pill-nav";
 import { buildBracket } from "@/lib/analytics/bracket";
+import { competitionKey, compHref, routeCompetition } from "@/lib/competitions";
 import { getCurrentTournament, getPlayoffMatches } from "@/lib/data";
-import { routing } from "@/lib/i18n";
-import { joinPath, seoAlternates } from "@/lib/seo";
+import { seoAlternates } from "@/lib/seo";
 import { parseTournament, TOURNAMENTS } from "@/lib/tournaments";
 
 export const revalidate = 21600;
 
-type Props = { params: Promise<{ locale: string; torneo?: string[] }> };
+type Props = {
+	params: Promise<{
+		locale: string;
+		scope: string;
+		comp: string;
+		torneo?: string[];
+	}>;
+};
 
 /** `/llaves` muestra el torneo en curso; `/llaves/apertura` y `/llaves/clausura`, el elegido. */
 function parseParam(torneo: string[] | undefined) {
@@ -24,42 +31,49 @@ function parseParam(torneo: string[] | undefined) {
 
 export function generateStaticParams() {
 	const views: string[][] = [[], ...TOURNAMENTS.map((t) => [t])];
-	return routing.locales.flatMap((locale) =>
-		views.map((torneo) => ({ locale, torneo })),
-	);
+	return views.map((torneo) => ({ torneo }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale, torneo } = await params;
+	const { locale, scope, comp, torneo } = await params;
+	const found = routeCompetition(scope, comp, "llaves");
+	if (!found) return {};
+	const compKey = competitionKey(found);
 	const parsed = parseParam(torneo);
 	if (!parsed.ok) return {};
-	const id = parsed.id ?? (await getCurrentTournament());
+	const id = parsed.id ?? (await getCurrentTournament(compKey));
 	const t = await getTranslations({ locale, namespace: "Meta" });
 	const tB = await getTranslations({ locale, namespace: "Bracket" });
 	const values = { torneo: tB(id) };
 	return {
 		title: t("bracketTitle", values),
 		description: t("bracketDescription", values),
-		alternates: seoAlternates(locale, `/llaves${joinPath(torneo)}`),
+		alternates: seoAlternates(
+			locale,
+			compHref(compKey, "llaves", ...(torneo ?? [])),
+		),
 	};
 }
 
 export default async function BracketPage({ params }: Props) {
-	const { locale, torneo } = await params;
+	const { locale, scope, comp, torneo } = await params;
 	setRequestLocale(locale);
+	const found = routeCompetition(scope, comp, "llaves");
+	if (!found) notFound();
+	const compKey = competitionKey(found);
 	const parsed = parseParam(torneo);
 	if (!parsed.ok) notFound();
 
 	const t = await getTranslations("Bracket");
 	const tInfo = await getTranslations("Info");
-	const current = await getCurrentTournament();
+	const current = await getCurrentTournament(compKey);
 	const id = parsed.id ?? current;
-	const matches = await getPlayoffMatches(id);
+	const matches = await getPlayoffMatches(id, compKey);
 	const bracket = buildBracket(matches);
 	const name = t(id);
 
 	const items = TOURNAMENTS.map((x) => ({
-		href: `/llaves/${x}`,
+		href: compHref(compKey, "llaves", x),
 		label: t(x),
 		current: x === id,
 	}));

@@ -1,4 +1,5 @@
 import createNextIntlPlugin from "next-intl/plugin";
+import { competitionRootRedirect, legacyRedirects } from "./lib/competitions";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
@@ -27,6 +28,10 @@ const nextConfig = {
 				destination: "/:locale/equipos",
 				statusCode: 301,
 			},
+			// Rutas por competencia: las URLs viejas (/es/tablas...) van a la LPF
+			// y la raiz de una competencia va a sus tablas (ver lib/competitions.ts).
+			...legacyRedirects(),
+			competitionRootRedirect(),
 		];
 	},
 	async headers() {

@@ -1,18 +1,17 @@
 import type { MetadataRoute } from "next";
+import {
+	competitionKey,
+	compHref,
+	getLiveCompetitions,
+} from "@/lib/competitions";
 import { getTeams } from "@/lib/data";
-import { locales } from "@/lib/i18n";
+import { defaultLocale, locales } from "@/lib/i18n";
 
 // Lee los equipos de la base en cada request: el build no necesita DB.
 export const dynamic = "force-dynamic";
 
-const STATIC_PATHS = [
-	"",
-	"/tablas",
-	"/fixture",
-	"/llaves",
-	"/equipos",
-	"/promedios",
-];
+/** Rutas globales (sin competencia). */
+const GLOBAL_PATHS = ["", "/equipos"];
 
 // Sin SITE_URL no se emite nada (en produccion vale https://futbolytics.nahuroldan.dev).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -26,9 +25,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		// Sin base disponible: se publican solo las rutas estaticas.
 	}
 
-	return locales.flatMap((locale) =>
-		[...STATIC_PATHS, ...teamPaths].map((path) => ({
+	const globals = locales.flatMap((locale) =>
+		[...GLOBAL_PATHS, ...teamPaths].map((path) => ({
 			url: `${site}/${locale}${path}`,
 		})),
 	);
+
+	// Secciones de cada competencia publica, con sus alternates por idioma. Solo
+	// las rutas nuevas: ninguna URL vieja (`/es/tablas`...) entra al sitemap.
+	const sections = getLiveCompetitions().flatMap((comp) =>
+		comp.sections.flatMap((section) => {
+			const path = compHref(competitionKey(comp), section);
+			const languages = {
+				...Object.fromEntries(locales.map((l) => [l, `${site}/${l}${path}`])),
+				"x-default": `${site}/${defaultLocale}${path}`,
+			};
+			return locales.map((locale) => ({
+				url: `${site}/${locale}${path}`,
+				alternates: { languages },
+			}));
+		}),
+	);
+
+	return [...globals, ...sections];
 }

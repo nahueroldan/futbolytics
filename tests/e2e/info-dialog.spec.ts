@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, test } from "@playwright/test";
+import { rutaComp } from "./datos";
 
 /** Espera la hidratacion de React: antes de ella el boton no responde. */
 async function hidratado(el: Locator) {
@@ -16,14 +17,14 @@ async function hidratado(el: Locator) {
 const CASOS = [
 	{
 		nombre: "tablas",
-		ruta: "/es/tablas",
+		ruta: rutaComp("es", "tablas"),
 		boton: "Cómo leer esta tabla",
 		titulo: "Cómo leer esta tabla",
 		texto: /Empate en puntos, diferencia y goles/,
 	},
 	{
 		nombre: "llaves",
-		ruta: "/es/llaves",
+		ruta: rutaComp("es", "llaves"),
 		boton: "Cómo leer el cuadro",
 		titulo: "Cómo leer el cuadro",
 		texto: /No guardamos los penales/,
@@ -85,7 +86,7 @@ test.describe("InfoDialog en movil (390px)", () => {
 	test("tablas: el boton Cerrar y el scrim tambien cierran", async ({
 		page,
 	}) => {
-		await page.goto("/es/tablas");
+		await page.goto(rutaComp("es", "tablas"));
 		const boton = page.getByRole("button", { name: "Cómo leer esta tabla" });
 		await hidratado(boton);
 		await boton.click();
@@ -111,7 +112,7 @@ test.describe("InfoDialog en movil (390px)", () => {
 					localStorage.setItem("futbolytics:theme", t);
 				} catch {}
 			}, tema);
-			await page.goto("/es/tablas");
+			await page.goto(rutaComp("es", "tablas"));
 			const boton = page.getByRole("button", { name: "Cómo leer esta tabla" });
 			await hidratado(boton);
 			await boton.click();
@@ -128,7 +129,7 @@ test.describe("InfoDialog en movil (390px)", () => {
 	test("tablas: queda visible la linea esencial de la leyenda", async ({
 		page,
 	}) => {
-		await page.goto("/es/tablas");
+		await page.goto(rutaComp("es", "tablas"));
 		await expect(
 			page.getByText(/Verde: los primeros 2 de cada zona/),
 		).toBeVisible();

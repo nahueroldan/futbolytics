@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { rutaComp } from "./datos";
 
 /**
  * Banners del inicio (campeon o lider anual y lideres de zona) en movil: grilla
@@ -182,7 +183,7 @@ test("los escudos de banners, versus, cartas y tablas llevan sombra (drop-shadow
 		["/es", ".bn-crest"],
 		["/es", ".mcard-crest"],
 		["/es/equipos", ".tc-crest"],
-		["/es/tablas", "img.crest-shadow-sm"],
+		[rutaComp("es", "tablas"), "img.crest-shadow-sm"],
 	] as const) {
 		await page.goto(ruta);
 		const filtro = await page

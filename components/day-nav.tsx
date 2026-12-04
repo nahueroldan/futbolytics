@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { compHref } from "@/lib/competitions";
 import { argentinaDayKey, resolveToday } from "@/lib/fixture/days";
 import {
 	formatDayKeyLong,
@@ -22,11 +23,13 @@ import { IconButton } from "./icon-button";
  * de dia y "Hoy". "Hoy" se resuelve en el cliente porque la pagina es estatica.
  */
 export function DayNav({
+	compKey,
 	days,
 	current,
 	prev,
 	next,
 }: {
+	compKey: string;
 	days: string[];
 	current: string;
 	prev: string | null;
@@ -49,7 +52,7 @@ export function DayNav({
 
 	const goToday = () => {
 		const target = resolveToday(days, argentinaDayKey());
-		if (target) router.push(`/fixture/dia/${target}`);
+		if (target) router.push(compHref(compKey, "fixture", "dia", target));
 	};
 
 	return (
@@ -60,7 +63,7 @@ export function DayNav({
 			<div className="flex flex-wrap items-center gap-2">
 				{prev ? (
 					<IconButton
-						href={`/fixture/dia/${prev}`}
+						href={compHref(compKey, "fixture", "dia", prev)}
 						rel="prev"
 						icon={ChevronLeft}
 						label={`${t("prevDay")}: ${formatDayKeyShort(prev, locale)}`}
@@ -71,7 +74,7 @@ export function DayNav({
 				<IconButton icon={CalendarCheck} label={t("today")} onClick={goToday} />
 				{next ? (
 					<IconButton
-						href={`/fixture/dia/${next}`}
+						href={compHref(compKey, "fixture", "dia", next)}
 						rel="next"
 						icon={ChevronRight}
 						label={`${t("nextDay")}: ${formatDayKeyShort(next, locale)}`}
@@ -83,7 +86,8 @@ export function DayNav({
 					className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-auto"
 					onSubmit={(e) => {
 						e.preventDefault();
-						if (picked !== current) router.push(`/fixture/dia/${picked}`);
+						if (picked !== current)
+							router.push(compHref(compKey, "fixture", "dia", picked));
 					}}
 				>
 					<label className="flex min-w-0 flex-1 items-center">

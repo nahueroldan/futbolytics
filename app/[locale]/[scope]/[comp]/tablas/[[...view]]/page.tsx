@@ -6,6 +6,7 @@ import { InfoDialog } from "@/components/info-dialog";
 import { PillNav } from "@/components/pill-nav";
 import { StandingsTable } from "@/components/standings-table";
 import { qualifiersPerZone } from "@/lib/analytics/matches";
+import { competitionKey, compHref, routeCompetition } from "@/lib/competitions";
 import {
 	getAnnualStandings,
 	getCurrentTournament,
@@ -14,9 +15,8 @@ import {
 	getZoneStandings,
 	zoneNames,
 } from "@/lib/data";
-import { routing } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
-import { joinPath, seoAlternates } from "@/lib/seo";
+import { seoAlternates } from "@/lib/seo";
 import {
 	parseTournament,
 	TOURNAMENTS,
@@ -25,7 +25,14 @@ import {
 
 export const revalidate = 21600;
 
-type Props = { params: Promise<{ locale: string; view?: string[] }> };
+type Props = {
+	params: Promise<{
+		locale: string;
+		scope: string;
+		comp: string;
+		view?: string[];
+	}>;
+};
 
 const zoneSlug = (z: string) => `zona-${z.toLowerCase()}`;
 
@@ -49,48 +56,59 @@ function parseView(view: string[] | undefined): {
 	return null;
 }
 
-export async function generateStaticParams() {
-	const current = zoneNames(await getZoneStandings());
+export async function generateStaticParams({
+	params,
+}: {
+	params: { scope: string; comp: string };
+}) {
+	const compKey = `${params.scope}/${params.comp}`;
+	const current = zoneNames(await getZoneStandings(undefined, compKey));
 	const views: string[][] = [
 		[],
 		...current.map((z) => [zoneSlug(z)]),
 		["anual"],
 	];
 	for (const torneo of TOURNAMENTS) {
-		const zs = zoneNames(await getZoneStandings(torneo));
+		const zs = zoneNames(await getZoneStandings(torneo, compKey));
 		views.push([torneo], ...zs.map((z) => [torneo, zoneSlug(z)]));
 	}
-	return routing.locales.flatMap((locale) =>
-		views.map((view) => ({ locale, view })),
-	);
+	return views.map((view) => ({ view }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale, view } = await params;
+	const { locale, scope, comp, view } = await params;
+	const found = routeCompetition(scope, comp, "tablas");
+	if (!found) return {};
 	const t = await getTranslations({ locale, namespace: "Meta" });
 	return {
 		title: t("tablesTitle"),
 		description: t("tablesDescription"),
-		alternates: seoAlternates(locale, `/tablas${joinPath(view)}`),
+		alternates: seoAlternates(
+			locale,
+			compHref(competitionKey(found), "tablas", ...(view ?? [])),
+		),
 	};
 }
 
 export default async function TablesPage({ params }: Props) {
-	const { locale, view } = await params;
+	const { locale, scope, comp, view } = await params;
 	setRequestLocale(locale);
+	const found = routeCompetition(scope, comp, "tablas");
+	if (!found) notFound();
+	const compKey = competitionKey(found);
 	const parsed = parseView(view);
 	if (!parsed) notFound();
 	const t = await getTranslations("Tables");
 	const tPhase = await getTranslations("Phase");
 	const tInfo = await getTranslations("Info");
 
-	const current = await getCurrentTournament();
+	const current = await getCurrentTournament(compKey);
 	const torneo = parsed.torneo ?? current;
 	const [ctx, zoneRows, annualRows, playoffs] = await Promise.all([
-		getSeasonContext(),
-		getZoneStandings(torneo),
-		getAnnualStandings(),
-		getPlayoffMatches(torneo),
+		getSeasonContext(compKey),
+		getZoneStandings(torneo, compKey),
+		getAnnualStandings(compKey),
+		getPlayoffMatches(torneo, compKey),
 	]);
 
 	const zones = zoneNames(zoneRows);
@@ -121,18 +139,18 @@ export default async function TablesPage({ params }: Props) {
 		: selected;
 	const tournamentItems = [
 		...TOURNAMENTS.map((id) => ({
-			href: zoneForLinks ? `/tablas/${id}/${zoneForLinks}` : `/tablas/${id}`,
+			href: compHref(compKey, "tablas", id, zoneForLinks),
 			label: t(`tournament.${id}`),
 			current: !isAnnual && torneo === id,
 		})),
 		{
-			href: "/tablas/anual",
+			href: compHref(compKey, "tablas", "anual"),
 			label: t("annual"),
 			current: isAnnual,
 		},
 	];
 	const zoneItems = zones.map((z) => ({
-		href: `/tablas/${torneo}/${zoneSlug(z)}`,
+		href: compHref(compKey, "tablas", torneo, zoneSlug(z)),
 		label: t("zone", { zone: z }),
 		current: selected === zoneSlug(z),
 	}));
