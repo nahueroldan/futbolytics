@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { HttpClient } from "../../scripts/pipeline/lib/http";
-import { type RunDeps, runSync } from "../../scripts/pipeline/run";
+import {
+	detectTournament,
+	type RunDeps,
+	runSync,
+} from "../../scripts/pipeline/run";
 import {
 	type SourceAdapter,
 	SourceError,
@@ -410,3 +414,76 @@ describe.skipIf(!DB_URL)("run (Postgres real, schema temporal)", () => {
 		});
 	});
 });
+
+describe.skipIf(!DB_URL)(
+	"detectTournament (Postgres real, schema temporal)",
+	() => {
+		let db: TestDb;
+		beforeAll(async () => {
+			db = await createTestDb();
+		});
+		afterAll(async () => {
+			await db?.drop();
+		});
+
+		it("filtra por liga: un partido mas cercano de otra liga no cambia el torneo", async () => {
+			const { rows: teams } = await db.pool.query(
+				`SELECT id FROM teams ORDER BY id LIMIT 4`,
+			);
+			const insertFixture = async (
+				leagueSlug: string,
+				phaseSlug: string,
+				date: string,
+				home: string,
+				away: string,
+			) => {
+				await db.pool.query(
+					`INSERT INTO fixtures (season_id, phase_id, home_team_id, away_team_id, match_date, round)
+				 SELECT s.id, p.id, $3, $4, $5::timestamptz, 1
+				   FROM seasons s JOIN leagues l ON l.id = s.league_id
+				   JOIN season_phases p ON p.season_id = s.id
+				  WHERE l.slug = $1 AND p.slug = $2 AND s.year_start = 2026`,
+					[leagueSlug, phaseSlug, home, away, date],
+				);
+			};
+			// Liga falsa con las mismas fases (apertura/clausura) y un partido de clausura
+			// a 1 hora de `now`, mas cerca que el de la LPF (apertura, 10 dias antes).
+			await db.pool.query(
+				`INSERT INTO leagues (slug, country_code, tier, type) VALUES ('liga-falsa', 'AR', 1, 'league')`,
+			);
+			await db.pool.query(
+				`INSERT INTO seasons (league_id, name, year_start, year_end, is_current)
+			 SELECT id, '2026', 2026, 2026, true FROM leagues WHERE slug = 'liga-falsa'`,
+			);
+			await db.pool.query(
+				`INSERT INTO season_phases (season_id, slug, name, kind)
+			 SELECT s.id, v.slug, v.slug, 'regular'
+			   FROM seasons s JOIN leagues l ON l.id = s.league_id
+			  CROSS JOIN (VALUES ('apertura'), ('clausura')) AS v(slug)
+			  WHERE l.slug = 'liga-falsa'`,
+			);
+			await db.pool.query(
+				`UPDATE seasons SET is_current = (name = '2026') WHERE name = '2026'`,
+			);
+			await insertFixture(
+				"liga-profesional",
+				"apertura",
+				"2026-11-15T12:00:00Z",
+				teams[0].id,
+				teams[1].id,
+			);
+			await insertFixture(
+				"liga-falsa",
+				"clausura",
+				"2026-11-25T11:00:00Z",
+				teams[2].id,
+				teams[3].id,
+			);
+			const now = new Date("2026-11-25T12:00:00Z");
+			expect(await detectTournament(db.pool, 2026, now)).toBe("apertura");
+			expect(await detectTournament(db.pool, 2026, now, "liga-falsa")).toBe(
+				"clausura",
+			);
+		});
+	},
+);

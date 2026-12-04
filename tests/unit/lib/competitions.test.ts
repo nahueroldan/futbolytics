@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
 	COMPETITION_COOKIE,
+	COMPETITIONS,
+	competitionKey,
+	DEFAULT_COMPETITION_KEY,
 	getCompetition,
+	getCompetitionByKey,
 	getCompetitions,
 	getDefaultCountry,
 	parseSelection,
@@ -108,5 +112,42 @@ describe("cookie fb_comp", () => {
 		expect(readCompetitionCookie("a=1")).toBeNull();
 		expect(readCompetitionCookie("fb_comp=zzz")).toBeNull();
 		expect(readCompetitionCookie("")).toBeNull();
+	});
+});
+
+describe("catalogo de competencias", () => {
+	it("(scope, slug) son unicos y el scope es valido", () => {
+		const keys = COMPETITIONS.map(competitionKey);
+		expect(new Set(keys).size).toBe(keys.length);
+		for (const c of COMPETITIONS) expect(c.scope).toMatch(/^[a-z]{2,12}$/);
+	});
+
+	it("la zona horaria es valida para Intl.DateTimeFormat", () => {
+		for (const c of COMPETITIONS)
+			expect(
+				() => new Intl.DateTimeFormat("es", { timeZone: c.timeZone }),
+			).not.toThrow();
+	});
+
+	it("cada competencia tiene secciones habilitadas, etiqueta de zona y estado", () => {
+		for (const c of COMPETITIONS) {
+			expect(c.sections.length).toBeGreaterThan(0);
+			expect(c.timeZoneLabel.es).not.toBe("");
+			expect(c.timeZoneLabel.en).not.toBe("");
+			expect(["live", "preview"]).toContain(c.status);
+			expect(c.leagueSlug).not.toBe("");
+		}
+	});
+
+	it("la clave por defecto es la LPF y resuelve; una clave desconocida da null", () => {
+		expect(DEFAULT_COMPETITION_KEY).toBe("ar/liga-profesional");
+		const lpf = getCompetitionByKey(DEFAULT_COMPETITION_KEY);
+		expect(lpf?.leagueSlug).toBe("liga-profesional");
+		expect(lpf?.status).toBe("live");
+		expect(lpf && competitionKey(lpf)).toBe(DEFAULT_COMPETITION_KEY);
+		expect(getCompetitionByKey("ar/no-existe")).toBeNull();
+		expect(getCompetitionByKey("xx/liga-profesional")).toBeNull();
+		expect(getCompetitionByKey("")).toBeNull();
+		expect(getCompetitionByKey(null)).toBeNull();
 	});
 });

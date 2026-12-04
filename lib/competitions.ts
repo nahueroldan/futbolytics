@@ -12,9 +12,23 @@ export type Country = {
 	name: { es: string; en: string };
 };
 
+/** Secciones de la app que una competencia puede habilitar. */
+export type CompetitionSection = "tablas" | "fixture" | "llaves" | "promedios";
+
+export type CompetitionStatus = "live" | "preview";
+
 export type Competition = {
 	slug: string;
 	country: CountryCode;
+	/** Ambito: pais o confederacion en minusculas ("ar"); primer segmento de la clave. */
+	scope: string;
+	/** Slug de la liga en la tabla `leagues`. */
+	leagueSlug: string;
+	/** Zona horaria IANA con la que se muestran y agrupan los partidos. */
+	timeZone: string;
+	timeZoneLabel: { es: string; en: string };
+	status: CompetitionStatus;
+	sections: readonly CompetitionSection[];
 	name: { es: string; en: string };
 	/** Logo en /public; `logoWidth`/`logoHeight` evitan layout shift. */
 	logo: string;
@@ -32,6 +46,12 @@ export const COMPETITIONS: readonly Competition[] = [
 	{
 		slug: "liga-profesional",
 		country: "AR",
+		scope: "ar",
+		leagueSlug: "liga-profesional",
+		timeZone: "America/Argentina/Buenos_Aires",
+		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
+		status: "live",
+		sections: ["tablas", "fixture", "llaves", "promedios"],
 		name: { es: "Liga Profesional", en: "Liga Profesional" },
 		logo: "/competitions/ar-liga-profesional.webp",
 		logoWidth: 94,
@@ -45,6 +65,29 @@ export const DEFAULT_SELECTION: Selection = {
 	country: DEFAULT_COUNTRY,
 	competition: DEFAULT_COMPETITION,
 };
+
+export const DEFAULT_COMPETITION_KEY = "ar/liga-profesional";
+
+/** Clave estable "{scope}/{slug}" (p. ej. "ar/liga-profesional"). */
+export function competitionKey(c: Pick<Competition, "scope" | "slug">): string {
+	return `${c.scope}/${c.slug}`;
+}
+
+/** Competencia por clave "{scope}/{slug}", o null si no existe. */
+export function getCompetitionByKey(
+	key: string | null | undefined,
+): Competition | null {
+	if (!key) return null;
+	return COMPETITIONS.find((c) => competitionKey(c) === key) ?? null;
+}
+
+/** Competencia por defecto (la LPF); nunca null. */
+export function getDefaultCompetitionEntry(): Competition {
+	const found = getCompetitionByKey(DEFAULT_COMPETITION_KEY);
+	if (!found)
+		throw new Error("Falta la competencia por defecto en el catalogo");
+	return found;
+}
 
 export function getCountry(code: string | null | undefined): Country | null {
 	const up = code?.toUpperCase();

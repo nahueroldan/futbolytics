@@ -1,4 +1,8 @@
 import { cache } from "react";
+import {
+	DEFAULT_COMPETITION_KEY,
+	getCompetitionByKey,
+} from "@/lib/competitions";
 import { query } from "./query";
 import { getSeasonContext } from "./season";
 import type { Match, PhaseKind } from "./types";
@@ -56,42 +60,47 @@ export interface FixtureIndexPhase {
 }
 
 /** Fases con sus fechas (rounds derivados), para navegacion y `generateStaticParams`. */
-export const getFixtureIndex = cache(async (): Promise<FixtureIndexPhase[]> => {
-	const ctx = await getSeasonContext();
-	if (!ctx) return [];
-	const { data } = await query<{
-		slug: string;
-		round: number;
-		pending: number;
-	}>(
-		`SELECT p.slug, f.round,
+export const getFixtureIndex = cache(
+	async (
+		compKey: string = DEFAULT_COMPETITION_KEY,
+	): Promise<FixtureIndexPhase[]> => {
+		const ctx = await getSeasonContext(compKey);
+		if (!ctx) return [];
+		const { data } = await query<{
+			slug: string;
+			round: number;
+			pending: number;
+		}>(
+			`SELECT p.slug, f.round,
 			        count(*) FILTER (WHERE f.status <> 'finished')::int AS pending
 			   FROM fixtures f
 			   JOIN season_phases p ON p.id = f.phase_id
 			  WHERE f.season_id = $1
 			  GROUP BY p.slug, f.round
 			  ORDER BY p.slug, f.round`,
-		[ctx.season.id],
-	);
-	const bySlug = new Map<string, { round: number; pending: number }[]>();
-	for (const r of data ?? []) {
-		bySlug.set(r.slug, [...(bySlug.get(r.slug) ?? []), r]);
-	}
-	return ctx.phases.map((p) => {
-		const rows = bySlug.get(p.slug) ?? [];
-		const rounds = rows.map((r) => r.round);
-		const defaultRound =
-			rows.find((r) => r.pending > 0)?.round ?? rounds.at(-1) ?? 1;
-		return { slug: p.slug, rounds, defaultRound };
-	});
-});
+			[ctx.season.id],
+		);
+		const bySlug = new Map<string, { round: number; pending: number }[]>();
+		for (const r of data ?? []) {
+			bySlug.set(r.slug, [...(bySlug.get(r.slug) ?? []), r]);
+		}
+		return ctx.phases.map((p) => {
+			const rows = bySlug.get(p.slug) ?? [];
+			const rounds = rows.map((r) => r.round);
+			const defaultRound =
+				rows.find((r) => r.pending > 0)?.round ?? rounds.at(-1) ?? 1;
+			return { slug: p.slug, rounds, defaultRound };
+		});
+	},
+);
 
 /** Partidos de una fase y fecha. */
 export async function getRoundMatches(
 	phaseSlug: string,
 	round: number,
+	compKey: string = DEFAULT_COMPETITION_KEY,
 ): Promise<Match[]> {
-	const ctx = await getSeasonContext();
+	const ctx = await getSeasonContext(compKey);
 	if (!ctx) return [];
 	const { data } = await query<Raw>(
 		`${SELECT}
@@ -102,52 +111,62 @@ export async function getRoundMatches(
 	return (data ?? []).map(map);
 }
 
-const TZ_SQL = "America/Argentina/Buenos_Aires";
-
-/** Dias (YYYY-MM-DD, hora de Argentina) con al menos un partido, ascendente. */
-export const getFixtureDays = cache(async (): Promise<string[]> => {
-	const ctx = await getSeasonContext();
-	if (!ctx) return [];
-	const { data } = await query<{ day: string }>(
-		`SELECT DISTINCT to_char(f.match_date AT TIME ZONE '${TZ_SQL}', 'YYYY-MM-DD') AS day
+/** Dias (YYYY-MM-DD, zona horaria de la competencia) con al menos un partido, ascendente. */
+export const getFixtureDays = cache(
+	async (compKey: string = DEFAULT_COMPETITION_KEY): Promise<string[]> => {
+		const comp = getCompetitionByKey(compKey);
+		const ctx = await getSeasonContext(compKey);
+		if (!comp || !ctx) return [];
+		const { data } = await query<{ day: string }>(
+			`SELECT DISTINCT to_char(f.match_date AT TIME ZONE $2, 'YYYY-MM-DD') AS day
 		   FROM fixtures f
 		  WHERE f.season_id = $1
 		  ORDER BY day`,
-		[ctx.season.id],
-	);
-	return (data ?? []).map((r) => r.day);
-});
+			[ctx.season.id, comp.timeZone],
+		);
+		return (data ?? []).map((r) => r.day);
+	},
+);
 
-/** Partidos de un dia (hora de Argentina), de todas las fases. */
-export async function getDayMatches(day: string): Promise<Match[]> {
-	const ctx = await getSeasonContext();
-	if (!ctx) return [];
+/** Partidos de un dia (zona horaria de la competencia), de todas las fases. */
+export async function getDayMatches(
+	day: string,
+	compKey: string = DEFAULT_COMPETITION_KEY,
+): Promise<Match[]> {
+	const comp = getCompetitionByKey(compKey);
+	const ctx = await getSeasonContext(compKey);
+	if (!comp || !ctx) return [];
 	const { data } = await query<Raw>(
 		`${SELECT}
 		  WHERE f.season_id = $1
-		    AND (f.match_date AT TIME ZONE '${TZ_SQL}')::date = $2::date
+		    AND (f.match_date AT TIME ZONE $3)::date = $2::date
 		  ORDER BY f.match_date, h.name`,
-		[ctx.season.id, day],
+		[ctx.season.id, day, comp.timeZone],
 	);
 	return (data ?? []).map(map);
 }
 
 /** Todos los partidos de la temporada vigente (para resumenes de equipos). */
-export const getSeasonMatches = cache(async (): Promise<Match[]> => {
-	const ctx = await getSeasonContext();
-	if (!ctx) return [];
-	const { data } = await query<Raw>(
-		`${SELECT}
+export const getSeasonMatches = cache(
+	async (compKey: string = DEFAULT_COMPETITION_KEY): Promise<Match[]> => {
+		const ctx = await getSeasonContext(compKey);
+		if (!ctx) return [];
+		const { data } = await query<Raw>(
+			`${SELECT}
 		  WHERE f.season_id = $1
 		  ORDER BY f.match_date`,
-		[ctx.season.id],
-	);
-	return (data ?? []).map(map);
-});
+			[ctx.season.id],
+		);
+		return (data ?? []).map(map);
+	},
+);
 
 /** Ultimos resultados de la temporada, del mas reciente al mas viejo. */
-export async function getRecentResults(limit: number): Promise<Match[]> {
-	const ctx = await getSeasonContext();
+export async function getRecentResults(
+	limit: number,
+	compKey: string = DEFAULT_COMPETITION_KEY,
+): Promise<Match[]> {
+	const ctx = await getSeasonContext(compKey);
 	if (!ctx) return [];
 	const { data } = await query<Raw>(
 		`${SELECT}
@@ -160,8 +179,11 @@ export async function getRecentResults(limit: number): Promise<Match[]> {
 }
 
 /** Proximos partidos sin jugar, en orden cronologico. */
-export async function getUpcomingMatches(limit: number): Promise<Match[]> {
-	const ctx = await getSeasonContext();
+export async function getUpcomingMatches(
+	limit: number,
+	compKey: string = DEFAULT_COMPETITION_KEY,
+): Promise<Match[]> {
+	const ctx = await getSeasonContext(compKey);
 	if (!ctx) return [];
 	const { data } = await query<Raw>(
 		`${SELECT}

@@ -3,7 +3,9 @@
  * Argentina (ver `dayKey` en lib/format.ts). Funciones puras, sin I/O.
  */
 
-const TZ = "America/Argentina/Buenos_Aires";
+import { getDefaultCompetitionEntry } from "@/lib/competitions";
+
+const TZ = getDefaultCompetitionEntry().timeZone;
 const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** True si `s` es una fecha calendario valida con forma YYYY-MM-DD. */
