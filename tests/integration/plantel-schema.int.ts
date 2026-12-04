@@ -84,7 +84,7 @@ describe.skipIf(!DB_URL)("plantel y alineaciones (Postgres real)", () => {
 	it("el seed de posiciones es idempotente", async () => {
 		await q(readFileSync("db/seeds/positions.sql", "utf8"));
 		const n = await q(`SELECT count(*)::int AS n FROM position_codes`);
-		expect(n.rows[0].n).toBe(19);
+		expect(n.rows[0].n).toBe(24);
 	});
 
 	it("acepta 11 titulares con formation_place 1..11 y un suplente", async () => {
