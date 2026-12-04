@@ -1,0 +1,156 @@
+name: Sync watchdog
+
+# Avisa cuando el sync NO CORRE (GitHub descarta eventos programados) o queda
+# viejo. Solo LEE de Neon; abre/cierra issues `data-alert`. Sustituye por ahora
+# a un healthcheck externo (ver AGENTS.md, "Vigia del sync").
+on:
+  schedule:
+    - cron: "50 * * * *" # cada hora, en un minuto distinto al del sync (20 y 40)
+  workflow_dispatch:
+    inputs:
+      stale_hours:
+        description: "Umbral (h) de 'sync sin correr'. 0 abre el issue de prueba"
+        type: string
+        default: "6"
+      full_stale_hours:
+        description: "Umbral (h) de 'sync full atrasado'"
+        type: string
+        default: "36"
+
+concurrency:
+  group: sync-watchdog
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  watchdog:
+    name: Watchdog
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SYNC_STALE_HOURS: ${{ github.event.inputs.stale_hours || '6' }}
+      FULL_STALE_HOURS: ${{ github.event.inputs.full_stale_hours || '36' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Falla (exit 1) si no puede leer la base; el resto de los pasos corre igual.
+      - name: Check freshness
+        id: check
+        continue-on-error: true
+        run: npx tsx scripts/ops/sync-watchdog.ts
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_MAIN_UNPOOLED }}
+
+      - name: Open or close data-alert issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DB_ERROR: ${{ steps.check.outputs.db_error }}
+          SYNC_STATE: ${{ steps.check.outputs.sync_state }}
+          SYNC_AGE: ${{ steps.check.outputs.sync_age_h }}
+          SYNC_LAST: ${{ steps.check.outputs.sync_last }}
+          SYNC_THRESHOLD: ${{ steps.check.outputs.sync_threshold_h }}
+          FULL_STATE: ${{ steps.check.outputs.full_state }}
+          FULL_AGE: ${{ steps.check.outputs.full_age_h }}
+          FULL_LAST: ${{ steps.check.outputs.full_last }}
+          FULL_THRESHOLD: ${{ steps.check.outputs.full_threshold_h }}
+        run: |
+          set -u
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          ACTIONS_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/workflows/sync.yml"
+
+          gh label create data-alert --repo "$GITHUB_REPOSITORY" --force \
+            --color B60205 --description "Alerta del pipeline de datos (sync fallido o con diferencias)"
+
+          # Numero del issue abierto cuyo titulo empieza con el prefijo (vacio si no hay).
+          find_open() {
+            gh issue list --repo "$GITHUB_REPOSITORY" --label data-alert --state open \
+              --limit 100 --json number,title \
+              --jq "map(select(.title | startswith(\"$1\"))) | .[0].number // empty"
+          }
+          # alert PREFIJO TITULO CUERPO: abre, o comenta si ya hay uno abierto (sin duplicar).
+          alert() {
+            n=$(find_open "$1")
+            if [ -n "$n" ]; then
+              gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$3"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$2" --label data-alert --body "$3"
+            fi
+          }
+          # resolve PREFIJO CUERPO: comenta y cierra el issue abierto, si hay.
+          resolve() {
+            n=$(find_open "$1")
+            if [ -n "$n" ]; then
+              gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "$2"
+            fi
+          }
+
+          # Error de conexion: otro mensaje y NO se toca el issue de "sin correr"
+          # (no sabemos si el sync esta fresco o no).
+          if [ "$DB_ERROR" != "false" ]; then
+            alert "Vigia del sync sin acceso" "Vigia del sync sin acceso a la base" \
+              "El watchdog no pudo leer \`sync_log\` (conexion, credenciales o configuracion). No se sabe si el sync esta al dia.
+
+          - Run: ${RUN_URL}"
+            exit 0
+          fi
+          resolve "Vigia del sync sin acceso" "El watchdog volvio a leer la base. Run: ${RUN_URL}"
+
+          # Sync general (results/full).
+          if [ "$SYNC_STATE" = "fresh" ]; then
+            resolve "Sync sin correr" "El sync volvio a estar al dia (ultimo: ${SYNC_LAST}, hace ${SYNC_AGE} h). Run: ${RUN_URL}"
+          else
+            if [ "$SYNC_STATE" = "no_data" ]; then
+              title="Sync sin correr: sin registros en sync_log"
+              detail="No hay ninguna corrida exitosa de liga-profesional en \`sync_log\`."
+            else
+              title="Sync sin correr hace ${SYNC_AGE} h"
+              detail="Ultimo sync exitoso: ${SYNC_LAST} (UTC), hace ${SYNC_AGE} h (umbral: ${SYNC_THRESHOLD} h)."
+            fi
+            alert "Sync sin correr" "$title" "${detail}
+
+          El cron de GitHub puede haberse descartado o el sync fallo sin dejar registro.
+
+          - Actions del sync: ${ACTIONS_URL}
+          - Run del watchdog: ${RUN_URL}
+          - Para recuperar: lanzar \`Sync\` con workflow_dispatch."
+          fi
+
+          # Full (plantel y alineaciones).
+          if [ "$FULL_STATE" = "fresh" ]; then
+            resolve "Sync full atrasado" "El sync full volvio a estar al dia (ultimo: ${FULL_LAST}, hace ${FULL_AGE} h). Run: ${RUN_URL}"
+          else
+            if [ "$FULL_STATE" = "no_data" ]; then
+              title="Sync full atrasado: sin registros"
+              detail="No hay ninguna corrida full exitosa de liga-profesional en \`sync_log\`."
+            else
+              title="Sync full atrasado hace ${FULL_AGE} h"
+              detail="Ultimo full exitoso: ${FULL_LAST} (UTC), hace ${FULL_AGE} h (umbral: ${FULL_THRESHOLD} h). El full trae plantel y alineaciones."
+            fi
+            alert "Sync full atrasado" "$title" "${detail}
+
+          - Actions del sync: ${ACTIONS_URL}
+          - Run del watchdog: ${RUN_URL}
+          - Para recuperar: lanzar \`Sync\` con workflow_dispatch y modo \`full\`."
+          fi
+
+      # Que el job quede en rojo si no pudo leer la base: nunca falsa tranquilidad.
+      - name: Fail if the database could not be read
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "::error::El watchdog no pudo leer sync_log (ver el paso Check freshness)"
+          exit 1
