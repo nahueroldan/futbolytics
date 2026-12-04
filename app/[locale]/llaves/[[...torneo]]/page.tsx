@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BracketView } from "@/components/bracket";
 import { EmptyState } from "@/components/empty-state";
+import { InfoDialog } from "@/components/info-dialog";
 import { PillNav } from "@/components/pill-nav";
 import { buildBracket } from "@/lib/analytics/bracket";
 import { getCurrentTournament, getPlayoffMatches } from "@/lib/data";
@@ -50,6 +51,7 @@ export default async function BracketPage({ params }: Props) {
 	if (!parsed.ok) notFound();
 
 	const t = await getTranslations("Bracket");
+	const tInfo = await getTranslations("Info");
 	const current = await getCurrentTournament();
 	const id = parsed.id ?? current;
 	const matches = await getPlayoffMatches(id);
@@ -78,20 +80,22 @@ export default async function BracketPage({ params }: Props) {
 							bracket={bracket}
 							label={t("bracketLabel", { torneo: name })}
 						/>
-						<section
-							aria-labelledby="leyenda"
+						<InfoDialog
+							variant="note"
+							wideTitle
+							title={t("legendHeading")}
+							label={tInfo("bracketLabel")}
+							closeLabel={tInfo("close")}
+							summary={t("legendHeading")}
 							className="space-y-1 text-sm text-muted"
 						>
-							<h2 id="leyenda" className="font-semibold text-ink">
-								{t("legendHeading")}
-							</h2>
 							<ul className="max-w-[70ch] list-disc space-y-1 pl-5">
 								<li>{t("legendWinner")}</li>
 								<li>{t("legendPenalties")}</li>
 								<li>{t("legendTbc")}</li>
 								<li>{t("legendTz")}</li>
 							</ul>
-						</section>
+						</InfoDialog>
 					</>
 				)}
 			</div>

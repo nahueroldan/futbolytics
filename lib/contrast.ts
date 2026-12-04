@@ -651,6 +651,12 @@ export const PAIRS: Pair[] = [
 		bg: () => parseHex("#1a1a1a"),
 	},
 	{
+		name: "info-dialog: resumen #e5e5e5 / placa #1a1a1a",
+		min: 4.5,
+		fg: () => parseHex("#e5e5e5"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
 		name: "tablas y llaves: blanco / placa #1a1a1a",
 		min: 4.5,
 		fg: () => parseHex("#ffffff"),

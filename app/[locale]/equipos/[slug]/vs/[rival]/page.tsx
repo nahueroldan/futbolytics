@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
+import { InfoDialog } from "@/components/info-dialog";
 import { MatchRow } from "@/components/match-row";
 import { PageHeader } from "@/components/page-header";
 import { VersusZone } from "@/components/versus-zone";
@@ -45,6 +46,7 @@ export default async function HeadToHeadPage({ params }: Props) {
 	if (!a || !b || a.id === b.id) notFound();
 
 	const t = await getTranslations("H2H");
+	const tInfo = await getTranslations("Info");
 	const [ctx, matches] = await Promise.all([
 		getSeasonContext(),
 		getHeadToHeadMatches(a.id, b.id),
@@ -68,7 +70,17 @@ export default async function HeadToHeadPage({ params }: Props) {
 						<span className="block">{b.name}</span>
 					</span>
 				}
-				lead={t("scopeNote", { season })}
+				lead={
+					<InfoDialog
+						variant="note"
+						title={tInfo("scopeLabel")}
+						label={tInfo("scopeLabel")}
+						closeLabel={tInfo("close")}
+						summary={tInfo("scopeSummary", { season })}
+					>
+						{t("scopeNote", { season })}
+					</InfoDialog>
+				}
 			>
 				<div className="mt-4 max-w-xl">
 					<VersusZone home={a} away={b} linkTeams framed />
@@ -167,9 +179,16 @@ export default async function HeadToHeadPage({ params }: Props) {
 								<MatchRow key={m.id} match={m} perspective={a.id} />
 							))}
 						</ul>
-						<p className="mt-3 text-sm text-muted">
-							{t("perspectiveNote", { team: a.name })}
-						</p>
+						<InfoDialog
+							variant="note"
+							title={tInfo("perspectiveLabel")}
+							label={tInfo("perspectiveLabel")}
+							closeLabel={tInfo("close")}
+							summary={tInfo("perspectiveSummary", { team: a.name })}
+							className="mt-3 text-sm text-muted"
+						>
+							<p>{t("perspectiveNote", { team: a.name })}</p>
+						</InfoDialog>
 					</section>
 				</div>
 			)}

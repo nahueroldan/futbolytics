@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
+import { InfoDialog } from "@/components/info-dialog";
 import { PillNav } from "@/components/pill-nav";
 import { StatsTable } from "@/components/stats-table";
 import { isPlayed } from "@/lib/analytics/matches";
@@ -53,6 +54,7 @@ export default async function StatsPage({ params }: Props) {
 	if (!parsed.ok) notFound();
 
 	const t = await getTranslations("Stats");
+	const tInfo = await getTranslations("Info");
 	const current = await getCurrentTournament();
 	const id = parsed.id ?? current;
 	const scope = id === "anual" ? null : id;
@@ -94,22 +96,29 @@ export default async function StatsPage({ params }: Props) {
 							caption={t("caption", { scope: scopeLabel })}
 							rows={rows}
 							footer={
-								<dl className="tbl-legend">
-									<div>
-										<dt>{t("legendTopTerm")}</dt>
-										<dd>{t("legendTop")}</dd>
-									</div>
-									<div>
-										<dt>{t("legendSortTerm")}</dt>
-										<dd>{t("legendSort")}</dd>
-									</div>
-									<div className="sm:col-span-2">
-										<dt>{t("legendBasisTerm")}</dt>
-										<dd>
-											{t("legendBasis")} {t("legendWinless")}
-										</dd>
-									</div>
-								</dl>
+								<InfoDialog
+									title={tInfo("tableLabel")}
+									label={tInfo("tableLabel")}
+									closeLabel={tInfo("close")}
+									summary={tInfo("statsSummary")}
+								>
+									<dl className="tbl-legend">
+										<div>
+											<dt>{t("legendTopTerm")}</dt>
+											<dd>{t("legendTop")}</dd>
+										</div>
+										<div>
+											<dt>{t("legendSortTerm")}</dt>
+											<dd>{t("legendSort")}</dd>
+										</div>
+										<div className="sm:col-span-2">
+											<dt>{t("legendBasisTerm")}</dt>
+											<dd>
+												{t("legendBasis")} {t("legendWinless")}
+											</dd>
+										</div>
+									</dl>
+								</InfoDialog>
 							}
 						/>
 					</>
