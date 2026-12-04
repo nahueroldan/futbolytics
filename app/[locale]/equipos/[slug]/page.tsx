@@ -22,7 +22,7 @@ import {
 	getTeams,
 	getZoneStandings,
 } from "@/lib/data";
-import { Link, routing } from "@/lib/i18n";
+import { routing } from "@/lib/i18n";
 import { seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
@@ -63,11 +63,10 @@ export default async function TeamPage({ params }: Props) {
 	const t = await getTranslations("Team");
 	const tT = await getTranslations("Tables");
 	const tInfo = await getTranslations("Info");
-	const [matches, zones, annual, teams] = await Promise.all([
+	const [matches, zones, annual] = await Promise.all([
 		getTeamMatches(team.id),
 		getZoneStandings(),
 		getAnnualStandings(),
-		getTeams(),
 	]);
 
 	const zone = zones.find((r) => r.team.id === team.id);
@@ -78,11 +77,6 @@ export default async function TeamPage({ params }: Props) {
 	const next = upcoming[0];
 	const restUpcoming =
 		next?.status === "scheduled" ? upcoming.slice(1) : upcoming;
-	const nextRival = next
-		? next.homeId === team.id
-			? next.away
-			: next.home
-		: null;
 
 	const records: RecordRow[] = [
 		{
@@ -265,36 +259,6 @@ export default async function TeamPage({ params }: Props) {
 						)}
 					</section>
 				</div>
-
-				<section aria-labelledby="h2h" className="space-y-3">
-					<h2 id="h2h" className="display t-h2">
-						{t("h2hHeading")}
-					</h2>
-					{nextRival ? (
-						<p>
-							<Link
-								href={`/equipos/${team.slug}/vs/${nextRival.slug}`}
-								className="font-semibold underline"
-							>
-								{t("h2hNext", { rival: nextRival.name })}
-							</Link>
-						</p>
-					) : null}
-					<ul className="flex flex-wrap gap-2">
-						{teams
-							.filter((o) => o.id !== team.id)
-							.map((o) => (
-								<li key={o.id}>
-									<Link
-										href={`/equipos/${team.slug}/vs/${o.slug}`}
-										className="pill-link no-underline"
-									>
-										{o.name}
-									</Link>
-								</li>
-							))}
-					</ul>
-				</section>
 			</div>
 		</>
 	);
