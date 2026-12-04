@@ -253,6 +253,7 @@
 		"squad": {
 			"title": "Squad",
 			"count": "{n, plural, one {# player} other {# players}}",
+			"goalsTotal": "{n, plural, one {# goal} other {# goals}}",
 			"caption": "{group} of {team}: shirt number, age, height, weight and season stats",
 			"empty": "We haven't loaded this team's squad yet.",
 			"note": "Stats are summed from the line-ups of finished matches of the current season that we have loaded: a missing match is missing from the totals. Minutes are derived from starts and substitutions. A dash (—) means that player has no loaded line-up appearances yet.",

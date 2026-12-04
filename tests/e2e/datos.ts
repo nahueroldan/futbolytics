@@ -207,6 +207,18 @@ export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 		ruta: `/es/equipos/${EQUIPOS[1].slug}`,
 		status: 200,
 	},
+	// Plantel de 47 jugadores sin alineaciones (EQUIPOS[2]): alto de la ficha en movil.
+	{
+		nombre: "equipo-plantel-grande",
+		ruta: `/es/equipos/${EQUIPOS[2].slug}`,
+		status: 200,
+	},
+	// Plantel de 11 jugadores (EQUIPOS[4]): en movil los grupos arrancan abiertos.
+	{
+		nombre: "equipo-plantel-chico",
+		ruta: `/es/equipos/${EQUIPOS[4].slug}`,
+		status: 200,
+	},
 	{
 		nombre: "equipo-en",
 		ruta: `/en/equipos/${EQUIPOS[0].slug}`,

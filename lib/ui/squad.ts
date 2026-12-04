@@ -134,3 +134,11 @@ export function displayName(
 	if (full.length <= 12) return full;
 	return full.split(/\s+/).at(-1) ?? full;
 }
+
+/** Hasta esta cantidad de jugadores en total, los grupos del plantel movil arrancan abiertos. */
+export const OPEN_ALL_MAX_PLAYERS = 12;
+
+/** En movil, con un plantel chico se ve todo abierto; con uno grande, todo plegado. */
+export function squadOpenByDefault(total: number): boolean {
+	return total <= OPEN_ALL_MAX_PLAYERS;
+}

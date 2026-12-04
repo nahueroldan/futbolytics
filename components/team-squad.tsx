@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties, ReactNode } from "react";
 import type { SquadPlayer, TeamRef } from "@/lib/data";
@@ -10,6 +11,7 @@ import {
 	heightLabel,
 	type SeasonStats,
 	type SquadGroup,
+	squadOpenByDefault,
 	statValue,
 	weightLabel,
 } from "@/lib/ui/squad";
@@ -21,25 +23,30 @@ import { PlayerAvatar } from "./player-avatar";
  * Plantel: jugadores agrupados por posicion con dorsal, edad, altura, peso y las
  * stats de temporada (derivadas de las alineaciones). Desde 1024px es una tabla
  * por grupo (estilo de las tablas: placa oscura, mono, barra del club); por debajo,
- * cartas apiladas compactas, sin scroll horizontal. Sin stats: `—`.
+ * cada grupo es un bloque plegable (`<details>` nativo: sin JS, el contenido
+ * plegado no esta en el arbol de accesibilidad ni en el orden de tab) con una
+ * fila compacta por jugador que tambien se despliega. Sin scroll horizontal.
+ * Sin stats: `—`.
  */
+
+/** Stats visibles en la fila movil y, en el detalle, el resto (por rol). */
+const ROW_KEYS_FIELD = ["pj", "min", "g", "a"];
+const ROW_KEYS_KEEPER = ["pj", "min", "saves"];
 
 interface StatDef {
 	/** Clave de mensaje en `Team.squad.cols`. */
 	msg: string;
 	key: keyof SeasonStats;
-	/** Entra en la carta movil (las demas solo en la tabla). */
-	mobile: boolean;
 }
 
 const COMMON: StatDef[] = [
-	{ msg: "pj", key: "played", mobile: true },
-	{ msg: "starts", key: "starts", mobile: true },
-	{ msg: "min", key: "minutes", mobile: true },
-	{ msg: "g", key: "goals", mobile: true },
-	{ msg: "a", key: "assists", mobile: true },
-	{ msg: "yc", key: "yellowCards", mobile: true },
-	{ msg: "rc", key: "redCards", mobile: true },
+	{ msg: "pj", key: "played" },
+	{ msg: "starts", key: "starts" },
+	{ msg: "min", key: "minutes" },
+	{ msg: "g", key: "goals" },
+	{ msg: "a", key: "assists" },
+	{ msg: "yc", key: "yellowCards" },
+	{ msg: "rc", key: "redCards" },
 ];
 
 /** Los arqueros llevan atajadas; el resto remates y remates al arco. */
@@ -47,14 +54,14 @@ function statDefs(isKeeper: boolean): StatDef[] {
 	return isKeeper
 		? [
 				...COMMON,
-				{ msg: "saves", key: "saves", mobile: true },
-				{ msg: "fouls", key: "fouls", mobile: false },
+				{ msg: "saves", key: "saves" },
+				{ msg: "fouls", key: "fouls" },
 			]
 		: [
 				...COMMON,
-				{ msg: "shots", key: "shots", mobile: true },
-				{ msg: "sot", key: "shotsOnTarget", mobile: false },
-				{ msg: "fouls", key: "fouls", mobile: false },
+				{ msg: "shots", key: "shots" },
+				{ msg: "sot", key: "shotsOnTarget" },
+				{ msg: "fouls", key: "fouls" },
 			];
 }
 
@@ -104,6 +111,7 @@ export async function TeamSquadSection({
 		return <p className="text-muted">{t("squad.empty")}</p>;
 
 	const bar = barPaint(colors.colors);
+	const openByDefault = squadOpenByDefault(players.length);
 	const headStyle = {
 		"--squad-paint": patternPaint(colors.colors, colors.pattern),
 	} as CSSProperties;
@@ -113,7 +121,7 @@ export async function TeamSquadSection({
 	);
 
 	return (
-		<div className="space-y-6">
+		<div className="space-y-3 lg:space-y-6">
 			{groups.map((g) => (
 				<GroupBlock
 					key={g.key}
@@ -126,6 +134,7 @@ export async function TeamSquadSection({
 					headStyle={headStyle}
 					colors={colors}
 					noStat={t("squad.noStat")}
+					openByDefault={openByDefault}
 				/>
 			))}
 			<InfoDialog
@@ -160,6 +169,7 @@ function GroupBlock({
 	headStyle,
 	colors,
 	noStat,
+	openByDefault,
 }: {
 	group: SquadGroup<SquadPlayer>;
 	team: TeamRef;
@@ -170,6 +180,7 @@ function GroupBlock({
 	headStyle: CSSProperties;
 	colors: ReturnType<typeof getTeamColors>;
 	noStat: string;
+	openByDefault: boolean;
 }) {
 	const isKeeper = group.key === "GK";
 	const defs = statDefs(isKeeper);
@@ -227,15 +238,30 @@ function GroupBlock({
 		),
 	];
 
+	const withStats = group.players.filter((p) => p.stats);
+	const goals = withStats.reduce((sum, p) => sum + (p.stats?.goals ?? 0), 0);
+	const summary = [
+		t("squad.count", { n: group.players.length }),
+		withStats.length ? t("squad.goalsTotal", { n: goals }) : null,
+	]
+		.filter((x): x is string => x !== null)
+		.join(" · ");
+	const rowKeys = isKeeper ? ROW_KEYS_KEEPER : ROW_KEYS_FIELD;
+	const rowDefs = rowKeys.map((k) => defs.find((d) => d.msg === k) as StatDef);
+	const detailDefs = defs.filter((d) => !rowKeys.includes(d.msg));
+
 	return (
-		<section aria-labelledby={headingId} className="space-y-2">
-			<h3 id={headingId} className="squad-head" style={headStyle}>
-				<span className="display t-h4">{groupName}</span>
-				<span className="squad-head-count num">
-					{t("squad.count", { n: group.players.length })}
-				</span>
-			</h3>
-			<div className="hidden lg:block">
+		<div>
+			<section
+				aria-labelledby={headingId}
+				className="hidden space-y-2 lg:block"
+			>
+				<h3 id={headingId} className="squad-head" style={headStyle}>
+					<span className="display t-h4">{groupName}</span>
+					<span className="squad-head-count num">
+						{t("squad.count", { n: group.players.length })}
+					</span>
+				</h3>
 				<DataTable
 					caption={t("squad.caption", { group: groupName, team: team.name })}
 					columns={columns}
@@ -243,28 +269,42 @@ function GroupBlock({
 					rowKey={(p) => p.id}
 					rowPaint={() => bar}
 				/>
-			</div>
-			<ul className="squad-cards lg:hidden">
-				{group.players.map((p) => (
-					<PlayerCard
-						key={p.id}
-						player={p}
-						t={t}
-						lang={lang}
-						now={now}
-						bar={bar}
-						colors={colors}
-						abbr={abbr}
-						defs={defs.filter((d) => d.mobile)}
-						noStat={noStat}
-					/>
-				))}
-			</ul>
-		</section>
+			</section>
+			<details
+				className="sq-group lg:hidden"
+				style={headStyle}
+				open={openByDefault || undefined}
+			>
+				<summary className="sq-summary">
+					<h3 className="display t-h4 sq-title">{groupName}</h3>
+					<span className="sq-meta num">{summary}</span>
+					<span aria-hidden="true" className="sq-chev">
+						<ChevronDown className="size-5" />
+					</span>
+				</summary>
+				<ul className="sq-rows">
+					{group.players.map((p) => (
+						<PlayerRow
+							key={p.id}
+							player={p}
+							t={t}
+							lang={lang}
+							now={now}
+							bar={bar}
+							colors={colors}
+							abbr={abbr}
+							rowDefs={rowDefs}
+							detailDefs={detailDefs}
+							noStat={noStat}
+						/>
+					))}
+				</ul>
+			</details>
+		</div>
 	);
 }
 
-function PlayerCard({
+function PlayerRow({
 	player: p,
 	t,
 	lang,
@@ -272,7 +312,8 @@ function PlayerCard({
 	bar,
 	colors,
 	abbr,
-	defs,
+	rowDefs,
+	detailDefs,
 	noStat,
 }: {
 	player: SquadPlayer;
@@ -282,43 +323,75 @@ function PlayerCard({
 	bar: string;
 	colors: ReturnType<typeof getTeamColors>;
 	abbr: string;
-	defs: StatDef[];
+	rowDefs: StatDef[];
+	detailDefs: StatDef[];
 	noStat: string;
 }): ReactNode {
 	const meta = metaOf(p, t, lang, now);
 	const style = { "--row-paint": bar } as CSSProperties;
 	return (
-		<li className="pcard" style={style}>
-			<div className="pcard-head">
-				<PlayerAvatar colors={colors} label={abbr} size="md" />
-				<div className="min-w-0 flex-1">
-					<p className="pcard-name">{p.name}</p>
+		<li className="prow-li" style={style}>
+			<details className="prow">
+				<summary className="prow-sum">
+					<span className="prow-shirt num">
+						<span aria-hidden="true">{p.shirt ?? "—"}</span>
+						<span className="sr-only">
+							{p.shirt === null
+								? t("squad.noShirt")
+								: t("squad.shirt", { n: p.shirt })}
+						</span>
+					</span>
+					<PlayerAvatar colors={colors} label={abbr} size="sm" />
+					<span className="prow-main">
+						<span className="prow-name">{p.name}</span>
+						{p.stats ? (
+							<span className="prow-stats">
+								{rowDefs.map((d) => (
+									<span key={d.msg} className="prow-stat">
+										<span aria-hidden="true" className="prow-lbl">
+											{t(`squad.cols.${d.msg}`)}
+										</span>
+										<span className="sr-only">
+											{t(`squad.cols.${d.msg}Long`)}
+										</span>{" "}
+										<span className="num prow-val">
+											{statValue(p.stats, d.key)}
+										</span>
+									</span>
+								))}
+							</span>
+						) : (
+							<span className="prow-stats prow-nostat">{noStat}</span>
+						)}
+					</span>
+					<span aria-hidden="true" className="sq-chev">
+						<ChevronDown className="size-5" />
+					</span>
+				</summary>
+				<div className="prow-detail">
 					{meta.length ? (
 						<p className="pcard-meta">{meta.join(" · ")}</p>
 					) : null}
+					{p.stats ? (
+						<dl className="prow-grid">
+							{detailDefs.map((d) => (
+								<div key={d.msg}>
+									<dt>
+										<span aria-hidden="true">{t(`squad.cols.${d.msg}`)}</span>
+										<span className="sr-only">
+											{t(`squad.cols.${d.msg}Long`)}
+										</span>
+									</dt>
+									<dd className="num">{statValue(p.stats, d.key)}</dd>
+								</div>
+							))}
+						</dl>
+					) : null}
+					{!meta.length && !p.stats ? (
+						<p className="pcard-meta">{noStat}</p>
+					) : null}
 				</div>
-				<p className="pcard-shirt num">
-					<span aria-hidden="true">{p.shirt ?? "—"}</span>
-					<span className="sr-only">
-						{p.shirt === null
-							? t("squad.noShirt")
-							: t("squad.shirt", { n: p.shirt })}
-					</span>
-				</p>
-			</div>
-			<dl className="pcard-stats">
-				{defs.map((d) => (
-					<div key={d.msg}>
-						<dt>
-							<span aria-hidden="true">{t(`squad.cols.${d.msg}`)}</span>
-							<span className="sr-only">{t(`squad.cols.${d.msg}Long`)}</span>
-						</dt>
-						<dd className="num">
-							<Value text={statValue(p.stats, d.key)} noStat={noStat} />
-						</dd>
-					</div>
-				))}
-			</dl>
+			</details>
 		</li>
 	);
 }
