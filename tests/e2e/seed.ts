@@ -107,11 +107,16 @@ async function seedE2E(pool: Pool): Promise<void> {
 		);
 		await seedMappings(c, { teams: EQUIPOS });
 		const snap = snapshot();
+		const { rows } = await c.query(
+			`SELECT id FROM leagues WHERE scope = 'ar' AND slug = 'liga-profesional'`,
+		);
+		const leagueId = rows[0].id as string;
 		const r = await applySnapshot(c, snap, {
 			policy: "primary",
 			seasonYear: 2026,
+			leagueId,
 		});
-		await applyMatchEvents(c, snap, { seasonYear: 2026 });
+		await applyMatchEvents(c, snap, { seasonYear: 2026, leagueId });
 		if (r.inserted !== PARTIDOS.length || r.skippedInvalid > 0)
 			throw new Error(`seed E2E incompleto: ${JSON.stringify(r)}`);
 	});

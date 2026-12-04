@@ -7,20 +7,23 @@ import {
 	addPromiedosMappings,
 	createTestDb,
 	DB_URL,
+	leagueIdOf,
 	type TestDb,
 } from "./db-helper";
 
 describe.skipIf(!DB_URL)("write (Postgres real, schema temporal)", () => {
 	let db: TestDb;
+	let leagueId: string;
 	const apply = (snap: SourceSnapshot, policy: WritePolicy = "primary") =>
 		withTransaction(db.pool, (c) =>
-			applySnapshot(c, snap, { policy, seasonYear: 2026 }),
+			applySnapshot(c, snap, { policy, seasonYear: 2026, leagueId }),
 		);
 	const count = async (sql: string) =>
 		Number((await db.pool.query(sql)).rows[0].count);
 
 	beforeAll(async () => {
 		db = await createTestDb();
+		leagueId = await leagueIdOf(db.pool);
 		await addPromiedosMappings(db.pool);
 	});
 	afterAll(async () => {

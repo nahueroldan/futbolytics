@@ -1,0 +1,37 @@
+import type { CompetitionProfile } from "./types";
+
+/** Liga Profesional Argentina: Apertura y Clausura (2 zonas de 15) con playoffs. */
+export const AR_LIGA_PROFESIONAL: CompetitionProfile = {
+	key: "ar/liga-profesional",
+	scope: "ar",
+	leagueSlug: "liga-profesional",
+	syncSource: "lpf",
+	enabled: true,
+	sources: ["promiedos", "espn"],
+	espn: {
+		leagueSlug: "arg.1",
+		seasonSlugs: {
+			"torneo-apertura": { phase: "apertura", stage: null },
+			"torneo-clausura": { phase: "clausura", stage: null },
+			"apertura---round-of-16": { phase: "apertura-playoffs", stage: 1 },
+			"apertura---quarterfinals": { phase: "apertura-playoffs", stage: 2 },
+			"apertura---semifinals": { phase: "apertura-playoffs", stage: 3 },
+			"apertura---final": { phase: "apertura-playoffs", stage: 4 },
+			"clausura---round-of-16": { phase: "clausura-playoffs", stage: 1 },
+			"clausura---quarterfinals": { phase: "clausura-playoffs", stage: 2 },
+			"clausura---semifinals": { phase: "clausura-playoffs", stage: 3 },
+			"clausura---final": { phase: "clausura-playoffs", stage: 4 },
+		},
+		standingsTypes: [
+			{ seasonType: 1, phase: "apertura" },
+			{ seasonType: 6, phase: "clausura" },
+		],
+	},
+	invariants: {
+		teams: 30,
+		zoneRounds: 16,
+		zones: 2,
+		regularPhases: ["apertura", "clausura"],
+	},
+	rules: { relegation: true, playoffs: true },
+};
