@@ -52,4 +52,10 @@ export interface CompetitionProfile {
 	};
 	invariants: InvariantParams;
 	rules: RulesRequirements;
+	/**
+	 * Sync de plantel (ESPN `/teams/{id}/roster`, con `espn.leagueSlug`). Sin esta
+	 * clave el perfil no sincroniza plantel. Limites de jugadores por equipo: fuera
+	 * de ellos el roster se descarta (ver `roster-invariants.ts`).
+	 */
+	roster?: { minPlayers: number; maxPlayers: number };
 }

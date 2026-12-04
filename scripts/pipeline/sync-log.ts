@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Pool } from "pg";
 
-export type SyncMode = "results" | "full" | "backfill";
+export type SyncMode = "results" | "full" | "backfill" | "roster";
 export type SyncStatus =
 	| "success"
 	| "partial"
