@@ -7,7 +7,8 @@
 			"url": [
 				"http://localhost:3000/es",
 				"http://localhost:3000/es/tablas",
-				"http://localhost:3000/es/equipos"
+				"http://localhost:3000/es/equipos",
+				"http://localhost:3000/es/equipos/boca-juniors"
 			],
 			"numberOfRuns": 2,
 			"settings": {
