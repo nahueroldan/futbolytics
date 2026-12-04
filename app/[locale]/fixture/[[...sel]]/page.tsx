@@ -118,7 +118,7 @@ export default async function FixturePage({ params }: Props) {
 				/>
 				<h2 className="display t-h2">
 					{phaseLabel(tPhase, phaseSlug, phase?.name ?? phaseSlug)}
-					<span className="ml-3 text-2xl text-muted">{stageName(round)}</span>
+					<span className="h2-sub">{stageName(round)}</span>
 				</h2>
 				{matches.length === 0 ? (
 					<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />

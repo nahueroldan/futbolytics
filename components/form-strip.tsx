@@ -9,7 +9,7 @@ const TONE: Record<Outcome, string> = {
 };
 
 const SIZE = {
-	sm: "size-5 text-[0.6875rem]",
+	sm: "size-5 text-xs",
 	md: "size-7 text-xs",
 } as const;
 
