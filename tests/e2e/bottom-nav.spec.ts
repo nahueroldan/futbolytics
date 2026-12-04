@@ -206,7 +206,7 @@ test.describe("barra inferior: tablet y escritorio", () => {
 		await page.goto("/es");
 		const nav = barra(page);
 		await expect(nav).toHaveCount(1);
-		await expect(nav.getByRole("link")).toHaveCount(7);
+		await expect(nav.getByRole("link")).toHaveCount(6);
 		await expect(
 			nav.getByRole("link", { name: "Inicio", exact: true }),
 		).toHaveAttribute("aria-current", "page");
