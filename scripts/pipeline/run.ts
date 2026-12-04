@@ -350,8 +350,11 @@ export async function runSync(
 			const r = await lineupsStep();
 			sourceUsed = "espn";
 			const alert = lineupsAlert(r);
-			if (totals.inserted + totals.updated > 0)
-				await revalidate(deps, warnings, totals.inserted + totals.updated);
+			await notifyRevalidate(deps, warnings, {
+				competition: profile.key,
+				inserted: totals.inserted,
+				updated: totals.updated,
+			});
 			return await finish(
 				alert ? "partial" : "success",
 				alert ? EXIT_ALERT : EXIT_OK,
@@ -370,7 +373,11 @@ export async function runSync(
 				const r = await lineupsStep();
 				if (r) sourceUsed = "espn";
 				const changes = totals.inserted + totals.updated;
-				if (changes > 0) await revalidate(deps, warnings, changes);
+				await notifyRevalidate(deps, warnings, {
+					competition: profile.key,
+					inserted: totals.inserted,
+					updated: totals.updated,
+				});
 				if (lineupsAlert(r)) return await finish("partial", EXIT_ALERT);
 				if (changes > 0) return await finish("success", EXIT_OK);
 			}
