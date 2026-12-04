@@ -46,6 +46,7 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 - Comandos: `npm run db:migrate`, `npm run db:status`, `npm run db:new <nombre>`.
 - `db/legacy-supabase-migrations/` es historial de referencia; no se ejecuta.
 - Scripts TypeScript se ejecutan con `tsx` (devDependency local).
+- Multicompetencia, fase EXPAND (`20261203120000_multicompetencia_expand.sql`, solo agrega): `leagues.scope` (pais en minuscula o ambito, CHECK `^[a-z]{2,12}$`, backfill `lower(country_code)`, UNIQUE `(scope, slug)`); `sync_log.league_id` y `data_quality_issues.league_id` (FK a `leagues`, backfill a `liga-profesional`); tabla `season_teams (season_id, team_id)` (backfill desde fixtures); `season_phases.tournament` y `legs` (1 o 2); `fixtures.home_penalties`, `away_penalties`, `leg` (1 o 2) y `tie_key` (indice parcial `idx_fixtures_tie`). Todas las columnas nuevas siguen nullable y `UNIQUE(slug)` de `leagues` sigue vigente: el CONTRACT (NOT NULL y quitar `UNIQUE(slug)`) va en un PR posterior (D10), cuando el codigo ya no dependa del schema viejo.
 
 ## Pipeline de datos (`scripts/pipeline/`)
 
