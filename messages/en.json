@@ -249,7 +249,87 @@
 		"performanceNote": "Includes every match of the season, playoffs too. Points at 3/1/0.",
 		"lastMatches": "Latest matches",
 		"nextMatches": "Upcoming matches",
-		"noUpcoming": "No upcoming matches scheduled."
+		"noUpcoming": "No upcoming matches scheduled.",
+		"squad": {
+			"title": "Squad",
+			"count": "{n, plural, one {# player} other {# players}}",
+			"caption": "{group} of {team}: shirt number, age, height, weight and season stats",
+			"empty": "We haven't loaded this team's squad yet.",
+			"note": "Stats are summed from the line-ups of finished matches of the current season that we have loaded: a missing match is missing from the totals. Minutes are derived from starts and substitutions. A dash (—) means that player has no loaded line-up appearances yet.",
+			"noStat": "No data",
+			"years": "{n} years old",
+			"shirt": "Shirt {n}",
+			"noShirt": "No shirt number",
+			"groups": {
+				"GK": "Goalkeepers",
+				"DEF": "Defenders",
+				"MID": "Midfielders",
+				"FWD": "Forwards",
+				"UNK": "No position"
+			},
+			"cols": {
+				"player": "Player",
+				"number": "No.",
+				"age": "Age",
+				"height": "Ht.",
+				"heightLong": "Height",
+				"weight": "Weight",
+				"pj": "MP",
+				"pjLong": "Matches played",
+				"starts": "ST",
+				"startsLong": "Matches started",
+				"min": "MIN",
+				"minLong": "Minutes played",
+				"g": "G",
+				"gLong": "Goals",
+				"a": "A",
+				"aLong": "Assists",
+				"yc": "YC",
+				"ycLong": "Yellow cards",
+				"rc": "RC",
+				"rcLong": "Red cards",
+				"shots": "SH",
+				"shotsLong": "Shots",
+				"sot": "SOT",
+				"sotLong": "Shots on target",
+				"saves": "SV",
+				"savesLong": "Saves",
+				"fouls": "FC",
+				"foulsLong": "Fouls committed"
+			}
+		},
+		"lineup": {
+			"title": "Last line-up",
+			"emptyTitle": "No line-ups yet",
+			"emptyBody": "Once we load the line-up of a finished {team} match, the formation shows up here.",
+			"vs": "vs. {rival}",
+			"home": "Home",
+			"away": "Away",
+			"win": "Won",
+			"draw": "Drew",
+			"loss": "Lost",
+			"result": "{result} {gf} to {ga}",
+			"formation": "Formation",
+			"noFormation": "Formation unknown",
+			"pitchLabel": "Starting XI of {team} against {rival}, formation {formation}",
+			"player": "{name}, {position}, shirt {shirt}",
+			"playerNoShirt": "{name}, {position}, no shirt number",
+			"goals": "{n, plural, one {# goal} other {# goals}}",
+			"assists": "{n, plural, one {# assist} other {# assists}}",
+			"yellow": "{n, plural, one {# yellow card} other {# yellow cards}}",
+			"red": "{n, plural, one {# red card} other {# red cards}}",
+			"subsTitle": "Came on from the bench",
+			"subsNone": "No substitutions recorded.",
+			"subMinute": "min {n}",
+			"note": "Line-up from the latest finished match with loaded data.",
+			"positions": {
+				"GK": "Goalkeeper",
+				"DEF": "Defender",
+				"MID": "Midfielder",
+				"FWD": "Forward",
+				"UNK": "No position"
+			}
+		}
 	},
 	"H2H": {
 		"scopeNote": "Only {season} season matches. We do not include earlier years yet.",
@@ -386,6 +466,8 @@
 		"scopeLabel": "Which matches are included",
 		"scopeSummary": "{season} season only.",
 		"perspectiveLabel": "How to read the result",
-		"perspectiveSummary": "Result from {team}'s side."
+		"perspectiveSummary": "Result from {team}'s side.",
+		"squadLabel": "How the stats are calculated",
+		"squadSummary": "Derived from the loaded line-ups."
 	}
 }

@@ -10,6 +10,8 @@ import { MatchCard } from "@/components/match-card";
 import { MatchRow } from "@/components/match-row";
 import { PageHeader } from "@/components/page-header";
 import { TeamBadge } from "@/components/team-badge";
+import { TeamLineupSection } from "@/components/team-lineup";
+import { TeamSquadSection } from "@/components/team-squad";
 import {
 	isPlayed,
 	type Record5,
@@ -19,7 +21,9 @@ import {
 import {
 	getAnnualStandings,
 	getTeamBySlug,
+	getTeamLastLineup,
 	getTeamMatches,
+	getTeamSquad,
 	getTeams,
 	getZoneStandings,
 } from "@/lib/data";
@@ -68,10 +72,12 @@ export default async function TeamPage({ params }: Props) {
 	const t = await getTranslations("Team");
 	const tT = await getTranslations("Tables");
 	const tInfo = await getTranslations("Info");
-	const [matches, zones, annual] = await Promise.all([
+	const [matches, zones, annual, squad, lineup] = await Promise.all([
 		getTeamMatches(team.id),
 		getZoneStandings(),
 		getAnnualStandings(),
+		getTeamSquad(team.id),
+		getTeamLastLineup(team.id),
 	]);
 
 	const zone = zones.find((r) => r.team.id === team.id);
@@ -305,6 +311,20 @@ export default async function TeamPage({ params }: Props) {
 						)}
 					</section>
 				</div>
+
+				<section aria-labelledby="formacion" className="space-y-3">
+					<h2 id="formacion" className="display t-h2">
+						{t("lineup.title")}
+					</h2>
+					<TeamLineupSection team={team} lineup={lineup} locale={locale} />
+				</section>
+
+				<section aria-labelledby="plantel" className="space-y-3">
+					<h2 id="plantel" className="display t-h2">
+						{t("squad.title")}
+					</h2>
+					<TeamSquadSection team={team} players={squad} locale={locale} />
+				</section>
 			</div>
 		</>
 	);

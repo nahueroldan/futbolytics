@@ -2,6 +2,7 @@ export * from "./current-seasons";
 export * from "./events";
 export * from "./fixtures";
 export * from "./season";
+export * from "./squad";
 export * from "./standings";
 export * from "./sync";
 export * from "./teams";

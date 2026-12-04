@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { withTransaction } from "../../scripts/pipeline/lib/db";
 import type {
 	NormalizedFixture,
@@ -10,6 +10,7 @@ import type {
 import { applyMatchEvents, applySnapshot } from "../../scripts/pipeline/write";
 import { seedMappings } from "../../scripts/seed-mappings";
 import { EQUIPOS, PARTIDOS, ZONA } from "./datos";
+import { ALINEACIONES, PLANTELES } from "./plantel-datos";
 
 /**
  * Carga la base de prueba E2E. Reutiliza lo que ya usan los tests de integracion:
@@ -100,6 +101,132 @@ function snapshot(): SourceSnapshot {
 	};
 }
 
+/**
+ * Plantel (players + player_team_seasons vigentes) y alineaciones con stats
+ * (match_lineups + match_lineup_players) de los equipos de PLANTELES. Escribe
+ * las mismas tablas que el pipeline real; no usa nacionalidad ni fotos.
+ */
+async function seedPlantel(c: PoolClient, leagueId: string): Promise<void> {
+	const season = await c.query(
+		`SELECT id FROM seasons WHERE league_id = $1 AND is_current ORDER BY year_start DESC LIMIT 1`,
+		[leagueId],
+	);
+	const seasonId = season.rows[0].id as string;
+	const teamId = async (i: number) =>
+		(
+			await c.query(
+				`SELECT internal_id FROM source_mappings WHERE source = 'espn' AND entity_type = 'team' AND external_id = $1`,
+				[EQUIPOS[i].espnId],
+			)
+		).rows[0].internal_id as string;
+
+	const playerIds = new Map<string, string>();
+	for (const [key, plantel] of Object.entries(PLANTELES)) {
+		const team = await teamId(Number(key));
+		for (const [n, j] of plantel.entries()) {
+			const { rows } = await c.query(
+				`INSERT INTO players (slug, team_id, name, short_name, shirt_number, date_of_birth, height_cm, weight_kg, position)
+				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+				[
+					`e2e-${key}-${n}`,
+					team,
+					j.nombre,
+					j.corto,
+					j.dorsal,
+					j.nacimiento,
+					j.altura,
+					j.peso,
+					j.grupo,
+				],
+			);
+			playerIds.set(`${key}:${n}`, rows[0].id as string);
+			await c.query(
+				`INSERT INTO player_team_seasons (player_id, team_id, season_id, shirt_number, position_code, is_current)
+				 VALUES ($1, $2, $3, $4, $5, true)`,
+				[rows[0].id, team, seasonId, j.dorsal, j.grupo],
+			);
+		}
+	}
+
+	for (const a of ALINEACIONES) {
+		const team = await teamId(a.equipo);
+		const fx = await c.query(
+			`SELECT internal_id FROM source_mappings WHERE source = 'espn' AND entity_type = 'fixture' AND external_id = $1`,
+			[`e2e-fx-${a.partido}`],
+		);
+		const fixtureId = fx.rows[0].internal_id as string;
+		await c.query(
+			`INSERT INTO match_lineups (fixture_id, team_id, formation) VALUES ($1, $2, $3)`,
+			[fixtureId, team, a.formacion],
+		);
+		const insert = (
+			jugador: number,
+			p: {
+				starter: boolean;
+				place: number | null;
+				code: string;
+				minutes: number;
+				inMin: number | null;
+				outMin: number | null;
+				goles?: number;
+				asistencias?: number;
+				amarillas?: number;
+				rojas?: number;
+				remates?: number;
+				atajadas?: number;
+			},
+		) => {
+			const j = PLANTELES[a.equipo][jugador];
+			return c.query(
+				`INSERT INTO match_lineup_players
+				   (fixture_id, team_id, player_id, is_starter, formation_place, position_code, position_group,
+				    shirt_number, minutes, subbed_in_minute, subbed_out_minute, goals, assists, yellow_cards,
+				    red_cards, shots, saves)
+				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
+				[
+					fixtureId,
+					team,
+					playerIds.get(`${a.equipo}:${jugador}`),
+					p.starter,
+					p.place,
+					p.code,
+					j.grupo,
+					j.dorsal,
+					p.minutes,
+					p.inMin,
+					p.outMin,
+					p.goles ?? 0,
+					p.asistencias ?? 0,
+					p.amarillas ?? 0,
+					p.rojas ?? 0,
+					p.remates ?? 0,
+					p.atajadas ?? 0,
+				],
+			);
+		};
+		for (const t of a.titulares)
+			await insert(t.jugador, {
+				...t,
+				starter: true,
+				place: t.lugar,
+				code: t.codigo,
+				minutes: t.salioMin ?? 90,
+				inMin: null,
+				outMin: t.salioMin ?? null,
+			});
+		for (const s of a.suplentes)
+			await insert(s.jugador, {
+				...s,
+				starter: false,
+				place: null,
+				code: s.codigo,
+				minutes: 90 - s.entroMin,
+				inMin: s.entroMin,
+				outMin: null,
+			});
+	}
+}
+
 async function seedE2E(pool: Pool): Promise<void> {
 	await withTransaction(pool, async (c) => {
 		await c.query(
@@ -117,6 +244,7 @@ async function seedE2E(pool: Pool): Promise<void> {
 			leagueId,
 		});
 		await applyMatchEvents(c, snap, { seasonYear: 2026, leagueId });
+		await seedPlantel(c, leagueId);
 		if (r.inserted !== PARTIDOS.length || r.skippedInvalid > 0)
 			throw new Error(`seed E2E incompleto: ${JSON.stringify(r)}`);
 	});
