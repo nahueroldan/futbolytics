@@ -1,0 +1,4145 @@
+{
+	"header": {
+		"id": "401872179",
+		"competitions": [
+			{
+				"id": "401872179",
+				"date": "2026-05-13T21:45Z",
+				"status": {
+					"type": {
+						"id": "45",
+						"name": "STATUS_FINAL_AET",
+						"state": "post",
+						"completed": true
+					}
+				},
+				"competitors": [
+					{
+						"id": "17",
+						"homeAway": "home",
+						"score": "2",
+						"team": {
+							"id": "17"
+						}
+					},
+					{
+						"id": "15",
+						"homeAway": "away",
+						"score": "1",
+						"team": {
+							"id": "15"
+						}
+					}
+				]
+			}
+		]
+	},
+	"rosters": [
+		{
+			"homeAway": "home",
+			"winner": true,
+			"team": {
+				"id": "17",
+				"abbreviation": "ROS",
+				"displayName": "Rosario Central"
+			},
+			"formation": "4-2-2-2",
+			"roster": [
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "23",
+					"athlete": {
+						"id": "195621",
+						"fullName": "Jeremias Ledesma",
+						"displayName": "Jeremias Ledesma",
+						"shortName": "J. Ledesma"
+					},
+					"position": {
+						"displayName": "Goalkeeper",
+						"abbreviation": "G"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "1",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "saves",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "13",
+					"athlete": {
+						"id": "285885",
+						"fullName": "Gastón Ávila",
+						"displayName": "Gastón Ávila",
+						"shortName": "G. Ávila"
+					},
+					"position": {
+						"displayName": "Center Left Defender",
+						"abbreviation": "CD-L"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "6",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 1
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 2
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 1
+						},
+						{
+							"name": "totalGoals",
+							"value": 1
+						},
+						{
+							"name": "totalShots",
+							"value": 1
+						}
+					],
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "65'"
+							},
+							"scoringPlay": true,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false,
+							"didScore": true
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "46",
+					"athlete": {
+						"id": "400123",
+						"fullName": "Ignacio Ovando",
+						"displayName": "Ignacio Ovando",
+						"shortName": "I. Ovando"
+					},
+					"position": {
+						"displayName": "Center Right Defender",
+						"abbreviation": "CD-R"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "5",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 1
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 1
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "3",
+					"athlete": {
+						"id": "307599",
+						"fullName": "Agustín Sández",
+						"displayName": "Agustín Sández",
+						"shortName": "A. Sández"
+					},
+					"position": {
+						"displayName": "Left Back",
+						"abbreviation": "LB"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "3",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 1
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 2
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "202499"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "90'+1'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "32",
+					"athlete": {
+						"id": "262567",
+						"fullName": "Emanuel Coronel",
+						"displayName": "Emanuel Coronel",
+						"shortName": "E. Coronel"
+					},
+					"position": {
+						"displayName": "Right Back",
+						"abbreviation": "RB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "2",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 1
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 3
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 3
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "20",
+					"athlete": {
+						"id": "289076",
+						"fullName": "Vicente Pizarro",
+						"displayName": "Vicente Pizarro",
+						"shortName": "V. Pizarro"
+					},
+					"position": {
+						"displayName": "Center Left Midfielder",
+						"abbreviation": "CM-L"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "8",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 3
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 1
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 1
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "279977"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "112'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "5",
+					"athlete": {
+						"id": "300115",
+						"fullName": "Franco Ibarra",
+						"displayName": "Franco Ibarra",
+						"shortName": "F. Ibarra"
+					},
+					"position": {
+						"displayName": "Center Right Midfielder",
+						"abbreviation": "CM-R"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "4",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 2
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 4
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "9",
+					"athlete": {
+						"id": "318291",
+						"fullName": "Alejo Veliz",
+						"displayName": "Alejo Veliz",
+						"shortName": "A. Veliz"
+					},
+					"position": {
+						"displayName": "Center Left Forward",
+						"abbreviation": "CF-L"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "9",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 1
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 2
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 2
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 3
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "105823"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "105'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "22",
+					"athlete": {
+						"id": "241544",
+						"fullName": "Enzo Copetti",
+						"displayName": "Enzo Copetti",
+						"shortName": "E. Copetti"
+					},
+					"position": {
+						"displayName": "Center Right Forward",
+						"abbreviation": "CF-R"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "10",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 2
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 3
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 3
+						},
+						{
+							"name": "totalGoals",
+							"value": 1
+						},
+						{
+							"name": "totalShots",
+							"value": 4
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "342003"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "106'"
+							},
+							"scoringPlay": true,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false,
+							"didScore": true
+						},
+						{
+							"clock": {
+								"displayValue": "115'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "11",
+					"athlete": {
+						"id": "108223",
+						"fullName": "Ángel Di María",
+						"displayName": "Ángel Di María",
+						"shortName": "Á. Di María"
+					},
+					"position": {
+						"displayName": "Attacking Midfielder Left",
+						"abbreviation": "AM-L"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "11",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 1
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 1
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 1
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "114906"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "65'"
+							},
+							"scoringPlay": true,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false,
+							"didAssist": true
+						},
+						{
+							"clock": {
+								"displayValue": "105'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "16",
+					"athlete": {
+						"id": "252571",
+						"fullName": "Enzo Giménez",
+						"displayName": "Enzo Giménez",
+						"shortName": "E. Giménez"
+					},
+					"position": {
+						"displayName": "Attacking Midfielder Right",
+						"abbreviation": "AM-R"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "7",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 2
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 3
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 1
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 1
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 1
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "172427"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "78'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "28",
+					"athlete": {
+						"id": "172427",
+						"fullName": "Guillermo Fernández",
+						"displayName": "Guillermo Fernández",
+						"shortName": "G. Fernández"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 1
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"subbedInFor": {
+						"athlete": {
+							"id": "252571"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "78'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "15",
+					"athlete": {
+						"id": "255382",
+						"fullName": "Facundo Mallo",
+						"displayName": "Facundo Mallo",
+						"shortName": "F. Mallo"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "10",
+					"athlete": {
+						"id": "383017",
+						"fullName": "Santiago Segovia",
+						"displayName": "Santiago Segovia",
+						"shortName": "S. Segovia"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "29",
+					"athlete": {
+						"id": "114906",
+						"fullName": "Marco Ruben",
+						"displayName": "Marco Ruben",
+						"shortName": "M. Ruben"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 1
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 1
+						}
+					],
+					"subbedInFor": {
+						"athlete": {
+							"id": "108223"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "105'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "42",
+					"athlete": {
+						"id": "414503",
+						"fullName": "Elías Verón",
+						"displayName": "Elías Verón",
+						"shortName": "E. Verón"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "2",
+					"athlete": {
+						"id": "105823",
+						"fullName": "Carlos Quintana",
+						"displayName": "Carlos Quintana",
+						"shortName": "C. Quintana"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"subbedInFor": {
+						"athlete": {
+							"id": "318291"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "105'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "47",
+					"athlete": {
+						"id": "372662",
+						"fullName": "Luca Raffin",
+						"displayName": "Luca Raffin",
+						"shortName": "L. Raffin"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "1",
+					"athlete": {
+						"id": "68093",
+						"fullName": "Jorge Broun",
+						"displayName": "Jorge Broun",
+						"shortName": "J. Broun"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "saves",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "39",
+					"athlete": {
+						"id": "342003",
+						"fullName": "Fabricio Oviedo",
+						"displayName": "Fabricio Oviedo",
+						"shortName": "F. Oviedo"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 1
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 1
+						}
+					],
+					"subbedInFor": {
+						"athlete": {
+							"id": "241544"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "115'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "31",
+					"athlete": {
+						"id": "279977",
+						"fullName": "Federico Navarro",
+						"displayName": "Federico Navarro",
+						"shortName": "F. Navarro"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 1
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"subbedInFor": {
+						"athlete": {
+							"id": "289076"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "112'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "33",
+					"athlete": {
+						"id": "202499",
+						"fullName": "Alexis Soto",
+						"displayName": "Alexis Soto",
+						"shortName": "A. Soto"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 1
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 1
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"subbedInFor": {
+						"athlete": {
+							"id": "307599"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "90'+1'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						},
+						{
+							"clock": {
+								"displayValue": "100'"
+							},
+							"scoringPlay": false,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": true,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "26",
+					"athlete": {
+						"id": "383012",
+						"fullName": "Giovanni Cantizano",
+						"displayName": "Giovanni Cantizano",
+						"shortName": "G. Cantizano"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				}
+			]
+		},
+		{
+			"homeAway": "away",
+			"winner": false,
+			"team": {
+				"id": "15",
+				"abbreviation": "RAC",
+				"displayName": "Racing Club"
+			},
+			"formation": "3-5-2",
+			"roster": [
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "25",
+					"athlete": {
+						"id": "233910",
+						"fullName": "Facundo Cambeses",
+						"displayName": "Facundo Cambeses",
+						"shortName": "F. Cambeses"
+					},
+					"position": {
+						"displayName": "Goalkeeper",
+						"abbreviation": "G"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "1",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 1
+						},
+						{
+							"name": "goalsConceded",
+							"value": 2
+						},
+						{
+							"name": "saves",
+							"value": 7
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "56'"
+							},
+							"scoringPlay": false,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": true,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "13",
+					"athlete": {
+						"id": "271473",
+						"fullName": "Santiago Sosa",
+						"displayName": "Santiago Sosa",
+						"shortName": "S. Sosa"
+					},
+					"position": {
+						"displayName": "Center Defender",
+						"abbreviation": "CD"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "5",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 2
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "6",
+					"athlete": {
+						"id": "129426",
+						"fullName": "Marcos Rojo",
+						"displayName": "Marcos Rojo",
+						"shortName": "M. Rojo"
+					},
+					"position": {
+						"displayName": "Center Left Defender",
+						"abbreviation": "CD-L"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "4",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 2
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 2
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "255945"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "90'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "3",
+					"athlete": {
+						"id": "301950",
+						"fullName": "Marco Di Cesare",
+						"displayName": "Marco Di Cesare",
+						"shortName": "M. Di Cesare"
+					},
+					"position": {
+						"displayName": "Center Right Defender",
+						"abbreviation": "CD-R"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "6",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 2
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 1
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "63'"
+							},
+							"scoringPlay": false,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": true,
+							"penaltyKick": false,
+							"ownGoal": false
+						},
+						{
+							"clock": {
+								"displayValue": "96'"
+							},
+							"scoringPlay": false,
+							"substitution": false,
+							"redCard": true,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "20",
+					"athlete": {
+						"id": "339804",
+						"fullName": "Baltasar Rodríguez",
+						"displayName": "Baltasar Rodríguez",
+						"shortName": "B. Rodríguez"
+					},
+					"position": {
+						"displayName": "Center Left Midfielder",
+						"abbreviation": "CM-L"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "8",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 3
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 2
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "315949"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "58'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "11",
+					"athlete": {
+						"id": "241988",
+						"fullName": "Matías Zaracho",
+						"displayName": "Matías Zaracho",
+						"shortName": "M. Zaracho"
+					},
+					"position": {
+						"displayName": "Center Right Midfielder",
+						"abbreviation": "CM-R"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "7",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 1
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 2
+						},
+						{
+							"name": "totalGoals",
+							"value": 1
+						},
+						{
+							"name": "totalShots",
+							"value": 3
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "276283"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "41'"
+							},
+							"scoringPlay": true,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false,
+							"didScore": true
+						},
+						{
+							"clock": {
+								"displayValue": "82'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "36",
+					"athlete": {
+						"id": "144267",
+						"fullName": "Bruno Zuculini",
+						"displayName": "Bruno Zuculini",
+						"shortName": "B. Zuculini"
+					},
+					"position": {
+						"displayName": "Attacking Midfielder",
+						"abbreviation": "AM"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "11",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 4
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 1
+						},
+						{
+							"name": "goalsConceded",
+							"value": 2
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 1
+						}
+					],
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "111'"
+							},
+							"scoringPlay": false,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": true,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "27",
+					"athlete": {
+						"id": "238734",
+						"fullName": "Gabriel Rojas",
+						"displayName": "Gabriel Rojas",
+						"shortName": "G. Rojas"
+					},
+					"position": {
+						"displayName": "Left Midfielder",
+						"abbreviation": "LM"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "3",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 1
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 2
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "15",
+					"athlete": {
+						"id": "302209",
+						"fullName": "Gastón Martirena",
+						"displayName": "Gastón Martirena",
+						"shortName": "G. Martirena"
+					},
+					"position": {
+						"displayName": "Right Midfielder",
+						"abbreviation": "RM"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "2",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 2
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 2
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "17",
+					"athlete": {
+						"id": "228388",
+						"fullName": "Tomás Conechny",
+						"displayName": "Tomás Conechny",
+						"shortName": "T. Conechny"
+					},
+					"position": {
+						"displayName": "Center Left Forward",
+						"abbreviation": "CF-L"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "9",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 2
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 1
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "315926"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "82'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "9",
+					"athlete": {
+						"id": "3038",
+						"fullName": "Adrián Martínez",
+						"displayName": "Adrián Martínez",
+						"shortName": "A. Martínez"
+					},
+					"position": {
+						"displayName": "Center Right Forward",
+						"abbreviation": "CF-R"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "10",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 5
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 2
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 1
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 1
+						},
+						{
+							"name": "offsides",
+							"value": 1
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "41'"
+							},
+							"scoringPlay": true,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false,
+							"didAssist": true
+						},
+						{
+							"clock": {
+								"displayValue": "75'"
+							},
+							"scoringPlay": false,
+							"substitution": false,
+							"redCard": true,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "18",
+					"athlete": {
+						"id": "255945",
+						"fullName": "Franco Pardo",
+						"displayName": "Franco Pardo",
+						"shortName": "F. Pardo"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"subbedInFor": {
+						"athlete": {
+							"id": "129426"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "90'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "10",
+					"athlete": {
+						"id": "276283",
+						"fullName": "Matko Miljevic",
+						"displayName": "Matko Miljevic",
+						"shortName": "M. Miljevic"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": true,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 1
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "268534"
+						}
+					},
+					"subbedInFor": {
+						"athlete": {
+							"id": "241988"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "82'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						},
+						{
+							"clock": {
+								"displayValue": "99'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "44",
+					"athlete": {
+						"id": "166678",
+						"fullName": "Gonzalo Sosa",
+						"displayName": "Gonzalo Sosa",
+						"shortName": "G. Sosa"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "24",
+					"athlete": {
+						"id": "315949",
+						"fullName": "Adrián Fernández",
+						"displayName": "Adrián Fernández",
+						"shortName": "A. Fernández"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 2
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 1
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 1
+						},
+						{
+							"name": "goalsConceded",
+							"value": 2
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 1
+						}
+					],
+					"subbedInFor": {
+						"athlete": {
+							"id": "339804"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "58'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						},
+						{
+							"clock": {
+								"displayValue": "80'"
+							},
+							"scoringPlay": false,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": true,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "30",
+					"athlete": {
+						"id": "258304",
+						"fullName": "Matías Tagliamonte",
+						"displayName": "Matías Tagliamonte",
+						"shortName": "M. Tagliamonte"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "saves",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "34",
+					"athlete": {
+						"id": "339805",
+						"fullName": "Tobías Rubio",
+						"displayName": "Tobías Rubio",
+						"shortName": "T. Rubio"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "23",
+					"athlete": {
+						"id": "268534",
+						"fullName": "Nazareno Colombo",
+						"displayName": "Nazareno Colombo",
+						"shortName": "N. Colombo"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 1
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 1
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"subbedInFor": {
+						"athlete": {
+							"id": "276283"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "99'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						},
+						{
+							"clock": {
+								"displayValue": "116'"
+							},
+							"scoringPlay": false,
+							"substitution": false,
+							"redCard": false,
+							"yellowCard": true,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "58",
+					"athlete": {
+						"id": "361299",
+						"fullName": "Tomás Pérez",
+						"displayName": "Tomás Pérez",
+						"shortName": "T. Pérez"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "19",
+					"athlete": {
+						"id": "317430",
+						"fullName": "Ignacio Agustin Rodríguez",
+						"displayName": "Ignacio Agustin Rodríguez",
+						"shortName": "I. Rodríguez"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "28",
+					"athlete": {
+						"id": "315926",
+						"fullName": "Santiago Solari",
+						"displayName": "Santiago Solari",
+						"shortName": "S. Solari"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": true,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 1
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 1
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"subbedOutFor": {
+						"athlete": {
+							"id": "226105"
+						}
+					},
+					"subbedInFor": {
+						"athlete": {
+							"id": "228388"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "82'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						},
+						{
+							"clock": {
+								"displayValue": "111'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "7",
+					"athlete": {
+						"id": "226105",
+						"fullName": "Duván Vergara",
+						"displayName": "Duván Vergara",
+						"shortName": "D. Vergara"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 1
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 1
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					],
+					"subbedInFor": {
+						"athlete": {
+							"id": "315926"
+						}
+					},
+					"plays": [
+						{
+							"clock": {
+								"displayValue": "111'"
+							},
+							"scoringPlay": false,
+							"substitution": true,
+							"redCard": false,
+							"yellowCard": false,
+							"penaltyKick": false,
+							"ownGoal": false
+						}
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "46",
+					"athlete": {
+						"id": "70303",
+						"fullName": "Alejandro Tello",
+						"displayName": "Alejandro Tello",
+						"shortName": "A. Tello"
+					},
+					"position": {
+						"displayName": "Substitute",
+						"abbreviation": "SUB"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{
+							"name": "appearances",
+							"value": 0
+						},
+						{
+							"name": "foulsCommitted",
+							"value": 0
+						},
+						{
+							"name": "foulsSuffered",
+							"value": 0
+						},
+						{
+							"name": "ownGoals",
+							"value": 0
+						},
+						{
+							"name": "redCards",
+							"value": 0
+						},
+						{
+							"name": "subIns",
+							"value": 0
+						},
+						{
+							"name": "yellowCards",
+							"value": 0
+						},
+						{
+							"name": "goalsConceded",
+							"value": 0
+						},
+						{
+							"name": "shotsFaced",
+							"value": 0
+						},
+						{
+							"name": "goalAssists",
+							"value": 0
+						},
+						{
+							"name": "offsides",
+							"value": 0
+						},
+						{
+							"name": "shotsOnTarget",
+							"value": 0
+						},
+						{
+							"name": "totalGoals",
+							"value": 0
+						},
+						{
+							"name": "totalShots",
+							"value": 0
+						}
+					]
+				}
+			]
+		}
+	]
+}

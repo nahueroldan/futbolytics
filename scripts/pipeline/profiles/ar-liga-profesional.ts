@@ -36,4 +36,6 @@ export const AR_LIGA_PROFESIONAL: CompetitionProfile = {
 	rules: { relegation: true, playoffs: true },
 	// Planteles de ESPN (arg.1): 29-50 jugadores por equipo medidos en el spike.
 	roster: { minPlayers: 15, maxPlayers: 60 },
+	// Alineaciones: ~500 partidos de backfill inicial a 60 por corrida; 10 en `results`.
+	lineups: { maxPerRun: 60, resultsMaxPerRun: 10 },
 };

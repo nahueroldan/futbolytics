@@ -100,6 +100,39 @@ describe("--competition", () => {
 	});
 });
 
+describe("alineaciones en el CLI", () => {
+	it("full y results las incluyen; backfill no", () => {
+		expect(parseArgs(["--mode=full"]).lineups).toBe(true);
+		expect(parseArgs(["--mode=results"]).lineups).toBe(true);
+		expect(parseArgs(["--mode=backfill"]).lineups).toBe(false);
+		expect(parseArgs([]).lineups).toBe(true);
+	});
+	it("--lineups-only corre solo las alineaciones (modo lineups)", () => {
+		expect(parseArgs(["--lineups-only"])).toMatchObject({
+			mode: "lineups",
+			lineups: true,
+			roster: false,
+		});
+		expect(parseArgs(["--mode=full", "--lineups-only"]).mode).toBe("lineups");
+		expect(() => parseArgs(["--lineups-only", "--roster-only"])).toThrow(
+			/excluyentes/,
+		);
+	});
+	it("--lineups-limit=N pisa el tope del perfil y se valida", () => {
+		expect(parseArgs(["--lineups-limit=5"]).lineupsLimit).toBe(5);
+		expect(parseArgs(["--lineups-limit=0"]).lineupsLimit).toBe(0);
+		expect(parseArgs([]).lineupsLimit).toBeUndefined();
+		expect(() => parseArgs(["--lineups-limit=-1"])).toThrow(/--lineups-limit/);
+		expect(() => parseArgs(["--lineups-limit=x"])).toThrow(/--lineups-limit/);
+	});
+	it("el perfil de la LPF declara el tope por corrida", () => {
+		expect(AR_LIGA_PROFESIONAL.lineups).toEqual({
+			maxPerRun: 60,
+			resultsMaxPerRun: 10,
+		});
+	});
+});
+
 describe("plantel en el CLI", () => {
 	it("--mode=full incluye el plantel; results y backfill no", () => {
 		expect(parseArgs(["--mode=full"])).toMatchObject({

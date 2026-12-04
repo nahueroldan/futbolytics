@@ -41,5 +41,10 @@ INSERT INTO position_codes (code, position_group, description, sort_order) VALUE
     ('CF-L', 'FWD', 'Delantero centro izquierdo', 16),
     ('CF-R', 'FWD', 'Delantero centro derecho', 17),
     ('RCF',  'FWD', 'Delantero centro (RCF)', 18),
-    ('SUB',  NULL,  'Suplente',                19)
+    ('SUB',  NULL,  'Suplente',                19),
+    ('CD',   'DEF', 'Central',                 20),
+    ('CM',   'MID', 'Volante central',         21),
+    ('M',    'MID', 'Mediocampista',           22),
+    ('LF',   'FWD', 'Delantero izquierdo',     23),
+    ('RF',   'FWD', 'Delantero derecho',       24)
 ON CONFLICT (code) DO NOTHING;
