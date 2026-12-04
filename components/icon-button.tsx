@@ -32,6 +32,8 @@ type AsButton = Common & {
 	/** Para el tabindex itinerante de un radiogroup. */
 	tabIndex?: number;
 	expanded?: boolean;
+	/** Anuncia que el boton abre un dialogo (`aria-haspopup`). */
+	haspopup?: "dialog";
 	controls?: string;
 	disabled?: boolean;
 };
@@ -113,6 +115,7 @@ export function IconButton(props: IconButtonProps) {
 				aria-pressed={props.pressed}
 				tabIndex={props.tabIndex}
 				aria-expanded={props.expanded}
+				aria-haspopup={props.haspopup}
 				aria-controls={props.controls}
 				aria-disabled={props.disabled ? true : undefined}
 				onClick={props.disabled ? undefined : props.onClick}

@@ -14,9 +14,9 @@ export function PageHeader({
 		<header className="page-hero mb-8">
 			<h1 className="display t-page">{title}</h1>
 			{lead ? (
-				<p className="mt-3 max-w-[60ch] text-base text-muted sm:text-lg">
+				<div className="mt-3 max-w-[60ch] text-base text-muted sm:text-lg">
 					{lead}
-				</p>
+				</div>
 			) : null}
 			{children}
 		</header>

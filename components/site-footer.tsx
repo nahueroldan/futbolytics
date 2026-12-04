@@ -17,12 +17,14 @@ export async function SiteFooter() {
 		<footer className="mt-16 border-t-4 border-gold bg-pitch-deep text-chalk">
 			<div className="mx-auto flex max-w-6xl flex-col gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(env(safe-area-inset-bottom)+7rem)] lg:pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] pt-8 text-sm text-chalk/80">
 				{syncedAt ? (
-					<p>
+					<p className="text-pretty leading-relaxed">
 						{t("dataAsOf")}{" "}
-						<time dateTime={syncedAt} className="num font-medium text-chalk">
-							{formatStamp(syncedAt, locale)}
-						</time>{" "}
-						{t("tzNote")}
+						<span className="whitespace-nowrap">
+							<time dateTime={syncedAt} className="num font-medium text-chalk">
+								{formatStamp(syncedAt, locale)}
+							</time>{" "}
+							{t("tzNote")}
+						</span>
 					</p>
 				) : null}
 				<p>

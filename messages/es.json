@@ -417,5 +417,19 @@
 		"body": "El enlace puede estar mal escrito o la sección ya no existe. Volvé al inicio o mirá las tablas.",
 		"home": "Ir al inicio",
 		"tables": "Ver tablas"
+	},
+	"Info": {
+		"close": "Cerrar",
+		"tableLabel": "Cómo leer esta tabla",
+		"tablesSummary": "Verde: los primeros {n} de cada zona clasifican a playoffs.",
+		"tablesSummaryPlain": "Forma: últimos 5 partidos.",
+		"statsSummary": "Casillero dorado: los 5 mejores del ranking.",
+		"bracketLabel": "Cómo leer el cuadro",
+		"performanceLabel": "Cómo se calcula esta tabla",
+		"performanceSummary": "Incluye playoffs. Puntos a 3/1/0.",
+		"scopeLabel": "Qué partidos incluye",
+		"scopeSummary": "Solo temporada {season}.",
+		"perspectiveLabel": "Cómo leer el resultado",
+		"perspectiveSummary": "Resultado desde {team}."
 	}
 }

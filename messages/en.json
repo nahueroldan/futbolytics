@@ -417,5 +417,19 @@
 		"body": "The link may be mistyped or the section no longer exists. Go back home or check the tables.",
 		"home": "Go to home",
 		"tables": "See tables"
+	},
+	"Info": {
+		"close": "Close",
+		"tableLabel": "How to read this table",
+		"tablesSummary": "Green: the top {n} of each zone qualify for the playoffs.",
+		"tablesSummaryPlain": "Form: last 5 matches.",
+		"statsSummary": "Gold badge: the top 5 of the ranking.",
+		"bracketLabel": "How to read the bracket",
+		"performanceLabel": "How this table is calculated",
+		"performanceSummary": "Includes playoffs. 3/1/0 points.",
+		"scopeLabel": "Which matches are included",
+		"scopeSummary": "{season} season only.",
+		"perspectiveLabel": "How to read the result",
+		"perspectiveSummary": "Result from {team}'s side."
 	}
 }

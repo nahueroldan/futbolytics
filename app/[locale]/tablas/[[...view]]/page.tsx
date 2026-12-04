@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
+import { InfoDialog } from "@/components/info-dialog";
 import { PillNav } from "@/components/pill-nav";
 import { StandingsTable } from "@/components/standings-table";
 import { qualifiersPerZone } from "@/lib/analytics/matches";
@@ -81,6 +82,7 @@ export default async function TablesPage({ params }: Props) {
 	if (!parsed) notFound();
 	const t = await getTranslations("Tables");
 	const tPhase = await getTranslations("Phase");
+	const tInfo = await getTranslations("Info");
 
 	const current = await getCurrentTournament();
 	const torneo = parsed.torneo ?? current;
@@ -143,7 +145,7 @@ export default async function TablesPage({ params }: Props) {
 		? null
 		: (qualifiersPerZone(firstRound.size) ?? ctx.qualifiersPerZone);
 
-	const legend = (
+	const legendList = (
 		<dl className="tbl-legend">
 			{qualifiers !== null ? (
 				<div>
@@ -169,6 +171,20 @@ export default async function TablesPage({ params }: Props) {
 				<dd>{t("legendForm")}</dd>
 			</div>
 		</dl>
+	);
+	const legend = (
+		<InfoDialog
+			title={tInfo("tableLabel")}
+			label={tInfo("tableLabel")}
+			closeLabel={tInfo("close")}
+			summary={
+				qualifiers !== null
+					? tInfo("tablesSummary", { n: qualifiers })
+					: tInfo("tablesSummaryPlain")
+			}
+		>
+			{legendList}
+		</InfoDialog>
 	);
 
 	return (

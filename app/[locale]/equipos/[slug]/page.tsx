@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { type Column, DataTable } from "@/components/data-table";
 import { FavoriteButton } from "@/components/favorite-button";
 import { FormStrip } from "@/components/form-strip";
+import { InfoDialog } from "@/components/info-dialog";
 import { MatchCard } from "@/components/match-card";
 import { MatchRow } from "@/components/match-row";
 import { PageHeader } from "@/components/page-header";
@@ -61,6 +62,7 @@ export default async function TeamPage({ params }: Props) {
 
 	const t = await getTranslations("Team");
 	const tT = await getTranslations("Tables");
+	const tInfo = await getTranslations("Info");
 	const [matches, zones, annual, teams] = await Promise.all([
 		getTeamMatches(team.id),
 		getZoneStandings(),
@@ -204,7 +206,16 @@ export default async function TeamPage({ params }: Props) {
 					) : (
 						<p className="text-muted">{t("noMatches")}</p>
 					)}
-					<p className="text-sm text-muted">{t("performanceNote")}</p>
+					<InfoDialog
+						variant="note"
+						title={tInfo("performanceLabel")}
+						label={tInfo("performanceLabel")}
+						closeLabel={tInfo("close")}
+						summary={tInfo("performanceSummary")}
+						className="text-sm text-muted"
+					>
+						<p>{t("performanceNote")}</p>
+					</InfoDialog>
 				</section>
 
 				<div className="grid gap-10 lg:grid-cols-2">
