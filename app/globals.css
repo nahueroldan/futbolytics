@@ -63,6 +63,15 @@
 	--frame: #0d0d0d;
 	--plate: #1a1a1a;
 	--frame-ring: rgb(13 25 18 / 0.12);
+	/* Sombra de escudos (drop-shadow: el escudo es un webp con transparencia). Un
+	   filete claro de 0,5px separa los escudos oscuros del fondo negro y la sombra
+	   separa los blancos del fondo claro. Mismo valor en claro y oscuro. */
+	--crest-shadow: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.4))
+		drop-shadow(0 2px 3px rgb(0 0 0 / 0.35))
+		drop-shadow(0 6px 10px rgb(0 0 0 / 0.25));
+	--crest-shadow-sm: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.35))
+		drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.4))
+		drop-shadow(0 2px 3px rgb(0 0 0 / 0.2));
 	color-scheme: light;
 }
 
@@ -165,6 +174,18 @@
 }
 
 @layer components {
+	/* Una sola regla para todos los escudos (banners, cartas, versus, llaves, tablas,
+	   fichas). Estatica: no se anima el filter ni hay will-change; la flotacion del
+	   campeon y el zoom del hover mueven solo el transform. */
+	.crest-shadow,
+	.bn-crest,
+	.tc-crest,
+	.mcard-crest {
+		filter: var(--crest-shadow);
+	}
+	.crest-shadow-sm {
+		filter: var(--crest-shadow-sm);
+	}
 	/* ---- Tipografia ----------------------------------------------------
 	   Archivo (base, 400-700): texto, nav, botones, pills y tablas.
 	   .display: Archivo expandido (wdth 120) ultra pesado (800) para h2/h3/h4 y
@@ -1250,7 +1271,7 @@
 		aspect-ratio: 1;
 		max-width: 80%;
 		object-fit: contain;
-		/* 2D: sin contorno ni sombra, igual que el escudo de las cartas */
+		/* sombra del escudo: ver .crest-shadow */
 		transition: transform 0.2s ease-out;
 	}
 	@media (hover: hover) {
@@ -1643,8 +1664,8 @@
 			right: 0.35rem;
 		}
 		.bn-back .bn-flip-btn {
-			right: 0.9rem;
-			bottom: 0.9rem;
+			right: 0.5rem;
+			bottom: 0.5rem;
 		}
 		/* Frente: sin datos; la etiqueta corta reemplaza al titulo completo. */
 		.bn-front .bn-data,
@@ -1703,18 +1724,11 @@
 			font-size: var(--bn-name-m, 9cqw);
 			line-height: 1.08;
 		}
-		/* Dorso: los colores del club de fondo y una placa oscura con los datos. */
-		.bn-back {
-			padding: 0.5rem;
-		}
-		.bn-back-plate {
-			flex: 1;
-			min-height: 0;
-			display: flex;
-			flex-direction: column;
-			padding: 0.6rem 0.6rem 0.9rem;
-			border-radius: 8px;
-			background: var(--bn-ink);
+		/* Dorso: como el de las cartas de equipos. Arriba el mosaico de escudos en gris
+		   sobre los colores del club (sin texto) y abajo la placa oscura con pestana
+		   (.bn-head), puntos, detalle y enlace. */
+		.bn-back-stage {
+			cursor: pointer;
 		}
 		.bn-back-title {
 			margin: 0;
@@ -1727,29 +1741,45 @@
 		.bn[data-champion="true"] .bn-back-title {
 			color: var(--gold);
 		}
+		.bn-flip .bn-back-plate {
+			padding: 0.3rem 0.75rem 0.5rem;
+			gap: 0;
+		}
+		/* Puntos grandes a la izquierda; unidad y detalle apilados a la derecha. */
+		.bn-back-data {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			column-gap: 0.5rem;
+			align-items: center;
+		}
 		.bn-back .bn-pts {
-			margin-top: 0.3rem;
-			gap: 0.4rem;
+			display: contents;
 		}
 		.bn-back .bn-num {
+			grid-row: 1 / 3;
 			font-size: 2.75rem;
 		}
 		.bn-hero .bn-back .bn-num {
 			font-size: 3.25rem;
 		}
 		.bn-back .bn-unit {
+			grid-column: 2;
+			align-self: end;
 			font-size: 11px;
 		}
 		.bn-back .bn-detail {
+			grid-column: 2;
+			grid-row: 2;
+			align-self: start;
 			font-size: 11px;
+			line-height: 1.3;
 		}
 		.bn-back-link {
 			display: inline-flex;
 			align-items: center;
-			align-self: flex-start;
+			justify-self: start;
 			min-height: 44px;
-			max-width: calc(100% - 2.6rem);
-			margin-top: auto;
+			max-width: calc(100% - 3.5rem);
 			font-size: 11px;
 			letter-spacing: 0.04em;
 			text-transform: uppercase;
@@ -1858,7 +1888,7 @@
 	   ficha de 28,5 y escudo de 17, ~16 escudos visibles con huecos claros), girado
 	   -20 grados sobre los colores planos del club. Monocromo: sin color propio,
 	   claro y con poco contraste para no competir con el nombre de la placa. */
-	.tc-mosaic {
+	.crest-mosaic {
 		position: absolute;
 		inset: 0;
 		width: 100%;
