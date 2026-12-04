@@ -248,9 +248,7 @@
 		"performanceNote": "Incluye todos los partidos de la temporada, también los playoffs. Puntos a 3/1/0.",
 		"lastMatches": "Últimos partidos",
 		"nextMatches": "Próximos partidos",
-		"noUpcoming": "No hay próximos partidos programados.",
-		"h2hHeading": "Historial contra otros equipos",
-		"h2hNext": "Ver historial contra {rival}, su próximo rival"
+		"noUpcoming": "No hay próximos partidos programados."
 	},
 	"H2H": {
 		"scopeNote": "Solo partidos de la temporada {season}. Todavía no incluimos años anteriores.",

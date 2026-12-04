@@ -248,9 +248,7 @@
 		"performanceNote": "Includes every match of the season, playoffs too. Points at 3/1/0.",
 		"lastMatches": "Latest matches",
 		"nextMatches": "Upcoming matches",
-		"noUpcoming": "No upcoming matches scheduled.",
-		"h2hHeading": "Head-to-head against other teams",
-		"h2hNext": "See head-to-head against {rival}, the next opponent"
+		"noUpcoming": "No upcoming matches scheduled."
 	},
 	"H2H": {
 		"scopeNote": "Only {season} season matches. We do not include earlier years yet.",
