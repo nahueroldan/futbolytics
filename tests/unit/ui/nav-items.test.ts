@@ -15,7 +15,7 @@ describe("destinos de la navegacion", () => {
 			"bracket",
 			"teams",
 		]);
-		expect(MORE_ITEMS.map((i) => i.key)).toEqual(["stats", "averages"]);
+		expect(MORE_ITEMS.map((i) => i.key)).toEqual(["averages"]);
 		expect([...BAR_ITEMS, ...MORE_ITEMS]).toHaveLength(NAV_ITEMS.length);
 	});
 });

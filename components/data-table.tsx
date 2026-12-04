@@ -24,7 +24,7 @@ export interface Column<T> {
 	cell: (row: T, index: number) => ReactNode;
 }
 
-export type RowTone = "playoff" | "top" | null;
+export type RowTone = "playoff" | null;
 
 const ALIGN = {
 	left: "text-left",

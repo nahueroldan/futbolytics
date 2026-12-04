@@ -377,18 +377,6 @@ export const PAIRS: Pair[] = [
 		bg: c("accent"),
 	},
 	{
-		name: "acento: ink / fila destacada (tone-top)",
-		min: 4.5,
-		fg: c("ink"),
-		bg: mixed("accent", 9, "surface"),
-	},
-	{
-		name: "acento: muted / fila destacada (tone-top)",
-		min: 4.5,
-		fg: c("muted"),
-		bg: mixed("accent", 9, "surface"),
-	},
-	{
 		name: "control: borde line-strong / paper (3:1)",
 		min: 3,
 		fg: c("line-strong"),

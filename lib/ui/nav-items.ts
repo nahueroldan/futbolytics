@@ -5,7 +5,6 @@ export type NavKey =
 	| "tables"
 	| "fixture"
 	| "bracket"
-	| "stats"
 	| "teams"
 	| "averages";
 
@@ -20,7 +19,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
 	{ href: "/tablas", key: "tables" },
 	{ href: "/fixture", key: "fixture" },
 	{ href: "/llaves", key: "bracket" },
-	{ href: "/estadisticas", key: "stats" },
 	{ href: "/equipos", key: "teams" },
 	{ href: "/promedios", key: "averages" },
 ];
