@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { COMPETITIONS, type Competition } from "@/lib/competitions";
+import { readCachedGlobal } from "./cache";
 import { getCurrentSeasonIds } from "./current-seasons";
 import { query } from "./query";
 import type { TeamRef } from "./types";
@@ -29,7 +30,9 @@ async function loadTeams(catalog: readonly Competition[]): Promise<TeamRef[]> {
 	}));
 }
 
-const cachedTeams = cache(() => loadTeams(COMPETITIONS));
+const cachedTeams = cache(() =>
+	readCachedGlobal("teams", COMPETITIONS, [], () => loadTeams(COMPETITIONS)),
+);
 
 /**
  * Equipos que participan en la temporada vigente de alguna competencia
