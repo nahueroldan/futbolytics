@@ -4,7 +4,7 @@ import { PARTIDOS, type PartidoSeed } from "./datos";
  * Plantel y alineaciones de la base de prueba E2E (ficha de equipo). Boca
  * (EQUIPOS[0]) tiene plantel y dos alineaciones (4-4-2 y la ultima, 4-2-3-1);
  * Lanus (EQUIPOS[3]) tiene plantel y una alineacion 3-5-2; el resto no tiene
- * nada cargado (estado vacio). Los jugadores 0-10 de cada plantel son los
+ * nada cargado (estado vacio), salvo EQUIPOS[2] (47 jugadores) y EQUIPOS[4] (11), sin alineaciones. Los jugadores 0-10 de cada plantel son los
  * titulares; el resto, suplentes o sin partidos (sin stats).
  */
 
@@ -69,6 +69,28 @@ export const PLANTELES: Record<number, JugadorSeed[]> = {
 		"FWD",
 		"DEF",
 		"MID",
+		"FWD",
+	]),
+	// Plantel grande (47, como un club de Primera con juveniles): sirve para medir el
+	// alto de la ficha en movil. Sin alineaciones: todos sin stats.
+	2: plantel("Indep", [
+		...Array<GrupoPosicion>(4).fill("GK"),
+		...Array<GrupoPosicion>(15).fill("DEF"),
+		...Array<GrupoPosicion>(16).fill("MID"),
+		...Array<GrupoPosicion>(12).fill("FWD"),
+	]),
+	// Plantel chico (11): en movil los grupos arrancan abiertos (<= 12 en total).
+	4: plantel("Newells", [
+		"GK",
+		"DEF",
+		"DEF",
+		"DEF",
+		"DEF",
+		"MID",
+		"MID",
+		"MID",
+		"FWD",
+		"FWD",
 		"FWD",
 	]),
 };

@@ -3012,19 +3012,10 @@
 		color: var(--ink);
 	}
 
-	/* Plantel en movil / tablet: cartas apiladas. */
-	.squad-cards {
-		display: grid;
-		gap: 0.625rem;
-		grid-template-columns: minmax(0, 1fr);
-	}
-	@media (min-width: 640px) {
-		.squad-cards {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	.pcard {
-		position: relative;
+	/* Plantel en movil / tablet (<1024px): un bloque plegable por grupo
+	   (<details> nativo) con una fila compacta por jugador que tambien se
+	   despliega. Plegado, el contenido no esta en el arbol de accesibilidad. */
+	.sq-group {
 		overflow: hidden;
 		border: 4px solid var(--frame);
 		border-radius: 12px;
@@ -3033,53 +3024,160 @@
 		box-shadow:
 			var(--shadow-1),
 			0 0 0 1px var(--frame-ring);
+		interpolate-size: allow-keywords;
 	}
-	.pcard::before {
+	.sq-group + .sq-group {
+		margin-top: 0.75rem;
+	}
+	.sq-summary,
+	.prow-sum {
+		cursor: pointer;
+		list-style: none;
+	}
+	.sq-summary::-webkit-details-marker,
+	.prow-sum::-webkit-details-marker {
+		display: none;
+	}
+	.sq-summary:focus-visible,
+	.prow-sum:focus-visible {
+		outline: 3px solid var(--gold);
+		outline-offset: -3px;
+	}
+	.sq-summary {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 2.75rem;
+		column-gap: 0.5rem;
+		align-items: center;
+		min-height: 4rem;
+		padding: 0.375rem 0.25rem 0.375rem 1.25rem;
+	}
+	.sq-summary::before {
 		content: "";
 		position: absolute;
 		inset: 0 auto 0 0;
+		width: 6px;
+		background: var(--squad-paint);
+	}
+	.sq-title {
+		grid-column: 1;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.sq-meta {
+		grid-column: 1;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #d4d4d4;
+	}
+	.sq-chev {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		color: var(--gold);
+	}
+	.sq-summary > .sq-chev {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+	}
+	.sq-rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid rgb(255 255 255 / 0.16);
+	}
+	.prow-li {
+		position: relative;
+		border-top: 1px solid rgb(255 255 255 / 0.12);
+	}
+	.prow-li:first-child {
+		border-top: 0;
+	}
+	.prow-li::before {
+		content: "";
+		position: absolute;
+		inset: 0 auto 0 0;
+		z-index: 1;
 		width: 4px;
 		background: var(--row-paint, transparent);
 	}
-	.pcard-head {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 0.625rem 0.75rem 0.5rem 1rem;
+	.prow {
+		interpolate-size: allow-keywords;
 	}
-	.pcard-name {
+	.prow-sum {
+		display: grid;
+		grid-template-columns: 1.5rem 2.125rem minmax(0, 1fr) 2.75rem;
+		column-gap: 0.5rem;
+		align-items: center;
+		min-height: 3.75rem;
+		padding: 0.25rem 0.25rem 0.25rem 0.875rem;
+	}
+	.prow-shirt {
+		text-align: right;
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-size: 1.125rem;
+		line-height: 1;
+		color: var(--gold);
+	}
+	.prow-main {
+		display: grid;
+		gap: 0.0625rem;
+		min-width: 0;
+	}
+	.prow-name {
 		font-family: var(--font-sans);
-		font-size: 1rem;
+		font-size: 0.9375rem;
 		font-weight: 700;
 		line-height: 1.2;
 		overflow-wrap: anywhere;
 	}
+	.prow-stats {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		line-height: 1.25;
+		color: #d4d4d4;
+	}
+	.prow-stat {
+		white-space: nowrap;
+	}
+	.prow-lbl {
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+	.prow-val {
+		font-weight: 700;
+		color: #fff;
+	}
+	.prow-detail {
+		display: grid;
+		gap: 0.5rem;
+		padding: 0.125rem 0.75rem 0.75rem 1rem;
+	}
 	.pcard-meta {
-		margin-top: 0.125rem;
 		font-size: 0.8125rem;
 		color: #d4d4d4;
 	}
-	.pcard-shirt {
-		flex: none;
-		min-width: 2rem;
-		text-align: right;
-		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
-		font-size: 1.75rem;
-		line-height: 1;
-		color: var(--gold);
-	}
-	.pcard-stats {
+	.prow-grid {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		border-top: 1px solid rgb(255 255 255 / 0.16);
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.375rem;
 	}
-	.pcard-stats > div {
+	.prow-grid > div {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding: 0.375rem 0.25rem;
+		padding: 0.25rem;
+		border-radius: 8px;
+		background: rgb(255 255 255 / 0.07);
 	}
-	.pcard-stats dt {
+	.prow-grid dt {
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
 		font-weight: 700;
@@ -3087,10 +3185,37 @@
 		text-transform: uppercase;
 		color: #d4d4d4;
 	}
-	.pcard-stats dd {
+	.prow-grid dd {
 		font-size: 0.9375rem;
 		font-weight: 700;
 		color: #fff;
+	}
+	/* Animacion solo de alto (::details-content) y giro del chevron; los
+	   navegadores sin soporte abren y cierran de golpe. */
+	@media (prefers-reduced-motion: no-preference) {
+		@supports selector(::details-content) {
+			.sq-group::details-content,
+			.prow::details-content {
+				block-size: 0;
+				overflow: clip;
+				transition:
+					block-size 0.24s ease-out,
+					content-visibility 0.24s allow-discrete;
+			}
+			.sq-group[open]::details-content,
+			.prow[open]::details-content {
+				block-size: auto;
+			}
+		}
+	}
+	.sq-group[open] > .sq-summary > .sq-chev,
+	.prow[open] > .prow-sum > .sq-chev {
+		transform: rotate(180deg);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.sq-group .sq-chev {
+			transition: transform 0.2s ease-out;
+		}
 	}
 
 	/* Goles, asistencias y tarjetas del partido (iconos chicos sobre placa). */
@@ -3228,14 +3353,16 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		width: 4rem;
+		width: 3.75rem;
 		transform: translate(-50%, -50%);
+	}
+	/* 360px: filas de 5 (3-5-2) sin que se toquen las etiquetas. */
+	.pp {
+		--pp-name: 3.75rem;
 	}
 	@media (min-width: 400px) {
 		.pp {
 			width: 4.75rem;
-		}
-		.pp {
 			--pp-name: 4.75rem;
 		}
 	}
@@ -3263,7 +3390,7 @@
 	.pp-name {
 		max-width: var(--pp-name, 4.5rem);
 		margin-top: 0.1875rem;
-		padding: 0.0625rem 0.3125rem;
+		padding: 0.0625rem 0.1875rem;
 		overflow: hidden;
 		border-radius: 4px;
 		background: var(--plate);

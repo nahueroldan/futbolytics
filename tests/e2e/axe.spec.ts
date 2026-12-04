@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { RUTAS } from "./datos";
 
 const TEMAS = ["light", "dark"] as const;
@@ -12,40 +12,78 @@ const ANCHOS = [360, 390, 1280] as const;
  */
 const CONOCIDAS: Record<string, { regla: string; motivo: string }[]> = {};
 
+async function auditar(
+	page: Page,
+	nombre: string,
+	ruta: string,
+	tema: (typeof TEMAS)[number],
+	ancho: number,
+	/** Abre un grupo del plantel y un jugador (en movil; en escritorio no hay grupos plegables). */
+	abrir = false,
+) {
+	await page.setViewportSize({ width: ancho, height: 900 });
+	// Sin animaciones: las entradas con fade (page-enter, stagger) y el
+	// crossfade de tema dejan colores intermedios y axe reporta falsos
+	// positivos de contraste.
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	// El tema se fija antes de que cargue la pagina (como hace el usuario).
+	await page.addInitScript((t) => {
+		try {
+			localStorage.setItem("futbolytics:theme", t);
+		} catch {}
+	}, tema);
+	await page.goto(ruta);
+	await expect(page.locator("html")).toHaveAttribute("data-theme", tema);
+	await expect(page.locator("h1").first()).toBeAttached();
+
+	if (abrir) {
+		const resumen = page.locator(".sq-group > summary:visible").nth(1);
+		if (await resumen.count()) {
+			const grupo = page.locator(".sq-group").nth(1);
+			if ((await grupo.getAttribute("open")) === null) await resumen.click();
+			const fila = grupo.locator(".prow-sum").first();
+			await fila.click();
+			await expect(grupo.locator(".prow-detail").first()).toBeVisible();
+		}
+	}
+
+	const reglas = (CONOCIDAS[nombre] ?? []).map((c) => c.regla);
+	const { violations } = await new AxeBuilder({ page })
+		.disableRules(reglas)
+		.analyze();
+	const graves = violations.filter(
+		(v) => v.impact === "serious" || v.impact === "critical",
+	);
+	// Se listan todas (con sus nodos) para que el error sea accionable.
+	expect(
+		graves.map((v) => ({
+			regla: v.id,
+			impacto: v.impact,
+			nodos: v.nodes.map((n) => n.target.join(" ")),
+		})),
+	).toEqual([]);
+}
+
 for (const { nombre, ruta } of RUTAS) {
 	for (const tema of TEMAS) {
 		for (const ancho of ANCHOS) {
 			test(`axe: ${nombre} en tema ${tema} a ${ancho}px`, async ({ page }) => {
-				await page.setViewportSize({ width: ancho, height: 900 });
-				// Sin animaciones: las entradas con fade (page-enter, stagger) y el
-				// crossfade de tema dejan colores intermedios y axe reporta falsos
-				// positivos de contraste.
-				await page.emulateMedia({ reducedMotion: "reduce" });
-				// El tema se fija antes de que cargue la pagina (como hace el usuario).
-				await page.addInitScript((t) => {
-					try {
-						localStorage.setItem("futbolytics:theme", t);
-					} catch {}
-				}, tema);
-				await page.goto(ruta);
-				await expect(page.locator("html")).toHaveAttribute("data-theme", tema);
-				await expect(page.locator("h1").first()).toBeAttached();
+				await auditar(page, nombre, ruta, tema, ancho);
+			});
+		}
+	}
+}
 
-				const reglas = (CONOCIDAS[nombre] ?? []).map((c) => c.regla);
-				const { violations } = await new AxeBuilder({ page })
-					.disableRules(reglas)
-					.analyze();
-				const graves = violations.filter(
-					(v) => v.impact === "serious" || v.impact === "critical",
-				);
-				// Se listan todas (con sus nodos) para que el error sea accionable.
-				expect(
-					graves.map((v) => ({
-						regla: v.id,
-						impacto: v.impact,
-						nodos: v.nodes.map((n) => n.target.join(" ")),
-					})),
-				).toEqual([]);
+// Fichas de equipo con un grupo del plantel y un jugador desplegados.
+for (const { nombre, ruta } of RUTAS.filter((r) =>
+	r.nombre.startsWith("equipo"),
+)) {
+	for (const tema of TEMAS) {
+		for (const ancho of ANCHOS) {
+			test(`axe: ${nombre} con grupo y jugador abiertos en tema ${tema} a ${ancho}px`, async ({
+				page,
+			}) => {
+				await auditar(page, nombre, ruta, tema, ancho, true);
 			});
 		}
 	}

@@ -7,6 +7,7 @@ import {
 	groupSquad,
 	heightLabel,
 	type SquadPlayerLike,
+	squadOpenByDefault,
 	statValue,
 	toPositionGroup,
 	weightLabel,
@@ -130,5 +131,15 @@ describe("etiquetas y stats", () => {
 		expect(heightLabel(null, "es")).toBeNull();
 		expect(weightLabel(75)).toBe("75 kg");
 		expect(weightLabel(null)).toBeNull();
+	});
+});
+
+describe("squadOpenByDefault", () => {
+	it("abre todo con 12 jugadores o menos y pliega con mas", () => {
+		expect(squadOpenByDefault(0)).toBe(true);
+		expect(squadOpenByDefault(11)).toBe(true);
+		expect(squadOpenByDefault(12)).toBe(true);
+		expect(squadOpenByDefault(13)).toBe(false);
+		expect(squadOpenByDefault(47)).toBe(false);
 	});
 });

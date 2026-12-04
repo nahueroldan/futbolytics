@@ -253,6 +253,7 @@
 		"squad": {
 			"title": "Plantel",
 			"count": "{n, plural, one {# jugador} other {# jugadores}}",
+			"goalsTotal": "{n, plural, one {# gol} other {# goles}}",
 			"caption": "{group} de {team}: dorsal, edad, altura, peso y estadísticas de la temporada",
 			"empty": "Todavía no cargamos el plantel de este equipo.",
 			"note": "Las estadísticas se calculan sumando las alineaciones de los partidos terminados de la temporada actual que ya cargamos: si falta un partido, falta en el total. Los minutos se derivan de titularidades y cambios. Un guion (—) indica que ese jugador todavía no tiene partidos con alineación cargada.",

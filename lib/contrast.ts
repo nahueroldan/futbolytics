@@ -737,6 +737,24 @@ export const PAIRS: Pair[] = [
 		bg: () => parseHex("#1a1a1a"),
 	},
 	{
+		name: "plantel movil: resumen y stats #d4d4d4 / placa #1a1a1a (grupo y fila)",
+		min: 4.5,
+		fg: () => parseHex("#d4d4d4"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
+		name: "plantel movil: detalle #d4d4d4 / placa con 7% blanco (celdas de stats)",
+		min: 4.5,
+		fg: () => parseHex("#d4d4d4"),
+		bg: () => mix([255, 255, 255], 7, parseHex("#1a1a1a")),
+	},
+	{
+		name: "plantel movil: foco y chevron dorado / placa #1a1a1a (3:1)",
+		min: 3,
+		fg: () => parseHex("#f6b93b"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
 		name: "formacion: placa #1a1a1a / cesped #26804a (borde de la carta, 3:1)",
 		min: 3,
 		fg: () => parseHex("#1a1a1a"),

@@ -55,6 +55,44 @@ test.describe("ficha: ultima formacion", () => {
 		expect(filas).toBe(4); // arquero + 3 filas
 	});
 
+	for (const ancho of [360, 390]) {
+		test(`3-5-2 a ${ancho}px: las etiquetas de la fila de 5 no se tocan`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: ancho, height: 800 });
+			await page.goto(LANUS);
+			const cajas = await page
+				.locator(".pitch-players > li .pp-name")
+				.evaluateAll((els) =>
+					els.map((e) => {
+						const r = e.getBoundingClientRect();
+						return {
+							top: Math.round(r.top),
+							left: r.left,
+							right: r.right,
+						};
+					}),
+				);
+			const filas = new Map<number, { left: number; right: number }[]>();
+			for (const c of cajas) {
+				const f = filas.get(c.top) ?? [];
+				f.push(c);
+				filas.set(c.top, f);
+			}
+			const cinco = [...filas.values()].find((f) => f.length === 5);
+			expect(cinco).toBeDefined();
+			const orden = [...(cinco ?? [])].sort((a, b) => a.left - b.left);
+			for (let i = 1; i < orden.length; i++)
+				expect(orden[i].left).toBeGreaterThanOrEqual(orden[i - 1].right + 2);
+			// Y la cancha no se desborda ni tapa el borde.
+			const pitch = await page.locator(".pitch").boundingBox();
+			expect(orden[0].left).toBeGreaterThanOrEqual(pitch?.x ?? 0);
+			expect(orden[4].right).toBeLessThanOrEqual(
+				(pitch?.x ?? 0) + (pitch?.width ?? 0),
+			);
+		});
+	}
+
 	test("sin alineacion: estado vacio claro (es y en)", async ({ page }) => {
 		await page.goto(VACIO);
 		await expect(page.getByText("Todavía no hay alineaciones")).toBeVisible();
@@ -108,26 +146,181 @@ test.describe("ficha: plantel", () => {
 		// No se muestra nacionalidad.
 		await expect(squad).not.toContainText(/nacionalidad|nationality/i);
 		// La version movil no esta visible.
-		await expect(squad.locator(".squad-cards").first()).toBeHidden();
+		// La version movil (grupos plegables) no esta visible.
+		await expect(squad.locator(".sq-group").first()).toBeHidden();
 	});
 
-	test("movil: cartas apiladas sin tabla ni scroll horizontal", async ({
+	test("movil: grupos plegados por defecto, sin tabla ni scroll horizontal", async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width: 390, height: 800 });
 		await page.goto(BOCA);
 		const squad = page.locator("#plantel").locator("..");
 		await expect(squad.getByRole("table")).toHaveCount(0);
-		const cartas = squad.locator(".pcard");
-		await expect(cartas.first()).toBeVisible();
-		await expect(cartas).toHaveCount(16);
-		await expect(cartas.first()).toContainText("Boca Jugador1");
+		const grupos = squad.locator(".sq-group");
+		await expect(grupos).toHaveCount(4);
+		// 16 jugadores (> 12): todos los grupos plegados, filas fuera de la vista.
+		await expect(squad.locator(".sq-group[open]")).toHaveCount(0);
+		await expect(squad.locator(".prow-sum:visible")).toHaveCount(0);
+		await expect(grupos.nth(1).locator(":scope > summary")).toContainText(
+			"Defensores",
+		);
+		await expect(grupos.nth(1).locator(":scope > summary")).toContainText(
+			/5 jugadores · \d+ goles?/,
+		);
+		const box = await grupos.nth(1).locator(":scope > summary").boundingBox();
+		expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 		const over = await page.evaluate(
 			() =>
 				document.documentElement.scrollWidth >
 				document.documentElement.clientWidth,
 		);
 		expect(over).toBe(false);
+	});
+
+	test("movil: abrir un grupo muestra filas compactas y cada fila abre su detalle", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await page.goto(BOCA);
+		const squad = page.locator("#plantel").locator("..");
+		const defensores = squad.locator(".sq-group").nth(1);
+		await defensores.locator(":scope > summary").click();
+		await expect(defensores).toHaveAttribute("open", "");
+		const filas = defensores.locator(".prow-sum");
+		await expect(filas).toHaveCount(5);
+		await expect(filas.first()).toBeVisible();
+		// Fila compacta: 56 a 64 px (hasta 76 si el nombre da dos lineas), objetivo >= 44.
+		const alto = (await filas.first().boundingBox())?.height ?? 0;
+		expect(alto).toBeGreaterThanOrEqual(56);
+		expect(alto).toBeLessThanOrEqual(76);
+		// Stats clave visibles en la fila: PJ, MIN, G, A.
+		await expect(filas.first()).toContainText("Boca Jugador2");
+		await expect(filas.first().locator(".prow-lbl")).toHaveText([
+			"PJ",
+			"MIN",
+			"G",
+			"A",
+		]);
+		await expect(filas.first().locator(".prow-val").nth(1)).toHaveText("180");
+		// El detalle (TIT, TA, TR, REM, ARC, FAL, edad, altura, peso) esta cerrado.
+		const detalle = defensores.locator(".prow-detail").first();
+		await expect(detalle).toBeHidden();
+		await filas.first().click();
+		await expect(detalle).toBeVisible();
+		await expect(detalle).toContainText("años");
+		await expect(detalle).toContainText("1,71 m");
+		await expect(detalle).toContainText("68 kg");
+		await expect(detalle.locator("dt").filter({ visible: true })).toHaveText([
+			/^TIT/,
+			/^TA/,
+			/^TR/,
+			/^REM/,
+			/^ARC/,
+			/^FAL/,
+		]);
+		const over = await page.evaluate(
+			() =>
+				document.documentElement.scrollWidth >
+				document.documentElement.clientWidth,
+		);
+		expect(over).toBe(false);
+	});
+
+	test("movil: arqueros muestran PJ, MIN y ATA en la fila", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await page.goto(BOCA);
+		const squad = page.locator("#plantel").locator("..");
+		const arqueros = squad.locator(".sq-group").first();
+		await arqueros.locator(":scope > summary").click();
+		await expect(
+			arqueros.locator(".prow-sum").first().locator(".prow-lbl"),
+		).toHaveText(["PJ", "MIN", "ATA"]);
+	});
+
+	test("movil: teclado abre y cierra, el foco no se pierde y lo plegado no se enfoca", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await page.goto(BOCA);
+		const squad = page.locator("#plantel").locator("..");
+		const grupo = squad.locator(".sq-group").nth(1);
+		const resumen = grupo.locator(":scope > summary");
+		await resumen.focus();
+		// Plegado: Tab no entra a las filas (sale al siguiente grupo).
+		await page.keyboard.press("Tab");
+		expect(
+			await page.evaluate(() => !!document.activeElement?.closest(".sq-rows")),
+		).toBe(false);
+		await resumen.focus();
+		await page.keyboard.press("Enter");
+		await expect(grupo).toHaveAttribute("open", "");
+		await expect(resumen).toBeFocused();
+		await expect.poll(() => squad.ariaSnapshot()).toContain("Boca Jugador2");
+		// Abierto: Tab llega a la primera fila; Espacio abre su detalle.
+		await page.keyboard.press("Tab");
+		const fila = grupo.locator(".prow-sum").first();
+		await expect(fila).toBeFocused();
+		await page.keyboard.press("Space");
+		await expect(grupo.locator(".prow").first()).toHaveAttribute("open", "");
+		await expect(fila).toBeFocused();
+		await page.keyboard.press("Space");
+		await expect(grupo.locator(".prow").first()).not.toHaveAttribute(
+			"open",
+			"",
+		);
+		// Cerrar el grupo con Espacio desde su encabezado.
+		await resumen.focus();
+		await page.keyboard.press("Space");
+		await expect(grupo).not.toHaveAttribute("open", "");
+		await expect(resumen).toBeFocused();
+		// Plegado: las filas no estan en el arbol de accesibilidad.
+		await expect
+			.poll(() => squad.ariaSnapshot())
+			.not.toContain("Boca Jugador2");
+	});
+
+	test("movil: con 12 jugadores o menos los grupos arrancan abiertos", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await page.goto(`/es/equipos/${EQUIPOS[4].slug}`);
+		const squad = page.locator("#plantel").locator("..");
+		await expect(squad.locator(".sq-group")).toHaveCount(4);
+		await expect(squad.locator(".sq-group[open]")).toHaveCount(4);
+		await expect(squad.locator(".prow-sum").first()).toBeVisible();
+	});
+
+	for (const ancho of [360, 390]) {
+		test(`movil ${ancho}px: ficha de 47 jugadores plegada mide menos de 4000px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: ancho, height: 800 });
+			await page.goto(`/es/equipos/${EQUIPOS[2].slug}`);
+			const squad = page.locator("#plantel").locator("..");
+			await expect(squad.locator(".prow-li")).toHaveCount(47);
+			await expect(squad.locator(".sq-group[open]")).toHaveCount(0);
+			const alto = await page.evaluate(
+				() => document.documentElement.scrollHeight,
+			);
+			expect(alto).toBeLessThan(4000);
+			const over = await page.evaluate(
+				() =>
+					document.documentElement.scrollWidth >
+					document.documentElement.clientWidth,
+			);
+			expect(over).toBe(false);
+		});
+	}
+
+	test("escritorio: el plantel de 47 sigue en tablas", async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto(`/es/equipos/${EQUIPOS[2].slug}`);
+		await expect(
+			page.locator("#plantel").locator("..").getByRole("table"),
+		).toHaveCount(4);
 	});
 
 	test("movil: el boton de informacion abre la leyenda de las stats", async ({
