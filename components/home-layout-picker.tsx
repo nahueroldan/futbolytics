@@ -117,7 +117,6 @@ export function HomeLayoutPicker({ layout, onChange, announce }: Props) {
 				options: UPCOMING_COLUMNS,
 				value: layout.upcoming,
 			})}
-			<p className="text-sm text-muted">{t("homeHint")}</p>
 			<IconButton
 				icon={RotateCcw}
 				label={t("homeReset")}

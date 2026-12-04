@@ -2464,6 +2464,12 @@
 			transform 0.2s ease-out,
 			opacity 0.2s ease-out;
 	}
+	/* Por debajo de 1024px Ajustes se abre desde la barra inferior (Mas > Ajustes). */
+	@media (max-width: 1023.98px) {
+		.fab {
+			display: none;
+		}
+	}
 	.fab[data-visible="false"] {
 		opacity: 0;
 		transform: translateY(calc(100% + 1.5rem));
@@ -2533,12 +2539,22 @@
 		cursor: pointer;
 		touch-action: manipulation;
 	}
-	.settings-opt[aria-pressed="true"] {
+	.settings-opt[aria-pressed="true"],
+	.settings-opt[aria-current="page"] {
 		background: var(--ink);
 		color: var(--paper);
 		border-color: var(--ink);
 	}
-	@media (min-width: 640px) {
+	/* Tablet (640-1023px): la hoja inferior no se estira a todo el ancho. */
+	@media (min-width: 640px) and (max-width: 1023.98px) {
+		.settings-panel {
+			left: 50%;
+			right: auto;
+			width: min(32rem, 100%);
+			transform: translateX(-50%);
+		}
+	}
+	@media (min-width: 1024px) {
 		.settings-scrim {
 			background: transparent;
 		}
@@ -2554,6 +2570,95 @@
 		}
 		.settings-panel::before {
 			display: none;
+		}
+	}
+
+	/* ---- Barra inferior movil (<1024px): pildora flotante tipo app nativa ---- */
+	.bnav {
+		position: fixed;
+		z-index: 40;
+		left: 50%;
+		bottom: max(0.75rem, env(safe-area-inset-bottom));
+		width: min(calc(100% - 1.5rem), 30rem);
+		padding: 0.25rem;
+		border: 2px solid var(--gold);
+		border-radius: 999px;
+		background: var(--pitch-deep);
+		color: var(--chalk);
+		box-shadow: var(--shadow-2);
+		transform: translateX(-50%);
+		transition:
+			transform 0.2s ease-out,
+			opacity 0.2s ease-out;
+	}
+	.bnav[data-visible="false"] {
+		opacity: 0;
+		transform: translateX(-50%) translateY(calc(100% + 1.5rem));
+		pointer-events: none;
+	}
+	.bnav-list {
+		display: flex;
+		gap: 0.125rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.bnav-list > li {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.bnav-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.125rem;
+		width: 100%;
+		min-height: 3.5rem;
+		padding: 0.25rem 0.125rem;
+		border-radius: 999px;
+		background: transparent;
+		color: color-mix(in srgb, var(--chalk) 80%, var(--pitch-deep));
+		font-size: 0.6875rem;
+		font-weight: 700;
+		line-height: 1.1;
+		text-decoration: none;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+	}
+	.bnav-item > span {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	/* Activo: placa dorada rellena (no solo color). */
+	.bnav-item[aria-current="page"] {
+		background: var(--gold);
+		color: var(--pitch-deep);
+	}
+	/* "Mas" con una seccion suya activa: filete dorado (es un boton, no un enlace). */
+	.bnav-item-on {
+		box-shadow: inset 0 0 0 2px var(--gold);
+		color: var(--chalk);
+	}
+	.bnav-item:focus-visible {
+		outline: 3px solid var(--gold);
+		outline-offset: 1px;
+	}
+	.bnav-item[aria-current="page"]:focus-visible {
+		outline-color: var(--chalk);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.bnav {
+			transition: none;
+		}
+	}
+	/* Que el foco por teclado no quede tapado por la barra. */
+	@media (max-width: 1023.98px) {
+		html {
+			scroll-padding-bottom: 6rem;
 		}
 	}
 
@@ -2640,7 +2745,7 @@
 	.settings-scrim {
 		animation: scrim-in 0.2s ease-out both;
 	}
-	@media (min-width: 640px) {
+	@media (min-width: 1024px) {
 		.settings-panel {
 			transform-origin: bottom right;
 			animation: pop-in 0.16s ease-out both;

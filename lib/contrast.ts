@@ -254,6 +254,31 @@ export const PAIRS: Pair[] = [
 		fg: c("pitch-deep"),
 		bg: c("gold"),
 	},
+	// --- Barra inferior movil (pildora pitch-deep con borde y placa activa dorados) ---
+	{
+		name: "barra inferior: item activo pitch-deep / gold",
+		min: 4.5,
+		fg: c("pitch-deep"),
+		bg: c("gold"),
+	},
+	{
+		name: "barra inferior: item inactivo chalk 80% / pitch-deep",
+		min: 4.5,
+		fg: mixed("chalk", 80, "pitch-deep"),
+		bg: c("pitch-deep"),
+	},
+	{
+		name: "barra inferior: borde y foco gold / pitch-deep (3:1)",
+		min: 3,
+		fg: c("gold"),
+		bg: c("pitch-deep"),
+	},
+	{
+		name: "barra inferior: foco chalk del item activo / pitch-deep (3:1)",
+		min: 3,
+		fg: c("chalk"),
+		bg: c("pitch-deep"),
+	},
 	{
 		name: "ajustes: opcion elegida paper / ink",
 		min: 4.5,

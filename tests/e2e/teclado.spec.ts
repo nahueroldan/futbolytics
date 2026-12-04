@@ -25,6 +25,7 @@ test.describe("teclado", () => {
 	test("el boton de Ajustes se alcanza con menos de 15 Tab y el dialogo cierra con Escape", async ({
 		page,
 	}) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
 		await page.goto("/es");
 		const fab = page.getByRole("button", { name: "Abrir ajustes" });
 		await expect(fab).toBeVisible();

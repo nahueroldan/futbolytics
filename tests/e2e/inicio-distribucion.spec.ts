@@ -21,10 +21,19 @@ function columnas(grilla: Locator) {
 	);
 }
 
+/** Abre Ajustes: el FAB desde 1024px; en menos, "Mas" > "Ajustes" de la barra inferior. */
 async function abrirAjustes(page: Page) {
-	const fab = page.getByRole("button", { name: "Abrir ajustes" });
-	await hidratado(fab);
-	await fab.click();
+	const ancho = page.viewportSize()?.width ?? 1280;
+	if (ancho < 1024) {
+		const mas = page.getByRole("button", { name: "Más", exact: true });
+		await hidratado(mas);
+		await mas.click();
+		await page.getByRole("button", { name: "Ajustes", exact: true }).click();
+	} else {
+		const fab = page.getByRole("button", { name: "Abrir ajustes" });
+		await hidratado(fab);
+		await fab.click();
+	}
 	const dialogo = page.getByRole("dialog", { name: "Ajustes" });
 	await expect(dialogo).toBeVisible();
 	return dialogo;
@@ -178,9 +187,12 @@ test.describe("distribucion del inicio (Ajustes > Inicio)", () => {
 					document.documentElement.clientWidth,
 			),
 		).toBe(true);
-		// El menu avisa que solo aplica en pantallas anchas.
+		// En el celular Ajustes no tiene la seccion Inicio (ni el aviso de 640 px).
 		const dialogo = await abrirAjustes(page);
-		await expect(dialogo.getByText(/Solo desde 640 px/)).toBeVisible();
+		await expect(dialogo.getByRole("heading", { name: "Inicio" })).toHaveCount(
+			0,
+		);
+		await expect(dialogo.getByText(/Solo desde 640 px/)).toHaveCount(0);
 	});
 
 	test("valor corrupto en localStorage: defaults, sin romper", async ({
@@ -214,7 +226,7 @@ test.describe("distribucion del inicio (Ajustes > Inicio)", () => {
 });
 
 for (const tema of ["light", "dark"] as const) {
-	for (const ancho of [390, 1280] as const) {
+	for (const ancho of [360, 390, 1280] as const) {
 		test(`axe: Ajustes > Inicio abierto en tema ${tema} a ${ancho}px`, async ({
 			page,
 		}) => {
@@ -232,9 +244,10 @@ for (const tema of ["light", "dark"] as const) {
 			await page.goto("/es");
 			await expect(page.locator("html")).toHaveAttribute("data-theme", tema);
 			const dialogo = await abrirAjustes(page);
+			// Sin seccion Inicio en el celular (<640px).
 			await expect(
 				dialogo.getByRole("heading", { name: "Inicio" }),
-			).toBeVisible();
+			).toHaveCount(ancho >= 640 ? 1 : 0);
 			const { violations } = await new AxeBuilder({ page }).analyze();
 			expect(
 				violations

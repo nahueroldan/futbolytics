@@ -10,6 +10,7 @@ import {
 	useId,
 	useRef,
 	useState,
+	useSyncExternalStore,
 } from "react";
 import { COUNTRIES, getCompetitions } from "@/lib/competitions";
 import { usePathname, useRouter } from "@/lib/i18n";
@@ -30,8 +31,10 @@ import {
 	writeHomeLayout,
 } from "@/lib/ui/home-layout";
 import {
+	HOME_SECTION_MIN_WIDTH,
 	nextFabVisible,
 	nextFocusIndex,
+	OPEN_SETTINGS_EVENT,
 	visibleSections,
 } from "@/lib/ui/settings-menu";
 import { useStored } from "@/lib/use-stored";
@@ -46,10 +49,28 @@ const LOCALE_ORDER = ["es", "en"] as const;
 const FOCUSABLE =
 	'a[href],button:not([disabled]):not([tabindex="-1"]),[tabindex]:not([tabindex="-1"])';
 
+const WIDE_QUERY = `(min-width: ${HOME_SECTION_MIN_WIDTH}px)`;
+
+/** true desde 640px de ancho (en el servidor y en la hidratacion, false). */
+function useWide(): boolean {
+	return useSyncExternalStore(
+		(cb) => {
+			const mq = window.matchMedia(WIDE_QUERY);
+			mq.addEventListener("change", cb);
+			return () => mq.removeEventListener("change", cb);
+		},
+		() => window.matchMedia(WIDE_QUERY).matches,
+		() => false,
+	);
+}
+
 /**
- * Boton flotante de ajustes. Abre un popover (desktop) o un panel inferior
- * (movil) con Tema, Idioma, Inicio (solo en el inicio), Pais y Competencia. Se oculta al bajar el scroll y
- * reaparece al subir (un listener pasivo con rAF, sin layout).
+ * Ajustes. Desde 1024px: boton flotante (FAB) que abre un popover. Por debajo
+ * de 1024px el FAB no se muestra (`display: none`): el panel, siempre como
+ * bottom sheet, lo abre la barra inferior (item "Mas" > Ajustes) con el evento
+ * `OPEN_SETTINGS_EVENT`. Tema, Idioma, Inicio (solo en el inicio y desde 640px:
+ * en el celular la grilla es siempre 1 columna), Pais y Competencia. El FAB se
+ * oculta al bajar el scroll y reaparece al subir (listener pasivo con rAF).
  */
 export function SettingsMenu() {
 	const t = useTranslations("Settings");
@@ -60,6 +81,9 @@ export function SettingsMenu() {
 	const panelId = useId();
 	const titleId = useId();
 	const fabRef = useRef<HTMLButtonElement>(null);
+	// Quien abrio el panel (el FAB o "Mas" de la barra): ahi vuelve el foco al cerrar.
+	const returnRef = useRef<HTMLElement | null>(null);
+	const wide = useWide();
 	const panelRef = useRef<HTMLDivElement>(null);
 	const [open, setOpen] = useState(false);
 	const [visible, setVisible] = useState(true);
@@ -88,13 +112,24 @@ export function SettingsMenu() {
 	const sections = visibleSections({
 		countries: COUNTRIES.length,
 		competitions: competitions.length,
-		home: pathname === "/",
+		home: pathname === "/" && wide,
 	});
 
 	const close = useCallback(() => {
 		setOpen(false);
 		setAnnouncement(t("closed"));
-		fabRef.current?.focus();
+		(returnRef.current ?? fabRef.current)?.focus();
+	}, [t]);
+
+	// La barra inferior movil abre Ajustes por evento (el FAB no existe ahi).
+	useEffect(() => {
+		const onOpen = () => {
+			returnRef.current = document.activeElement as HTMLElement | null;
+			setOpen(true);
+			setAnnouncement(t("opened"));
+		};
+		window.addEventListener(OPEN_SETTINGS_EVENT, onOpen);
+		return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
 	}, [t]);
 
 	// En el 404 el servidor entrega un shell (`__next_error__`) sin el script de
@@ -175,7 +210,7 @@ export function SettingsMenu() {
 		);
 		setOpen(false);
 		router.replace(pathname, { locale: next });
-		fabRef.current?.focus();
+		(returnRef.current ?? fabRef.current)?.focus();
 	};
 
 	return (
@@ -192,6 +227,7 @@ export function SettingsMenu() {
 				onClick={() => {
 					if (open) close();
 					else {
+						returnRef.current = fabRef.current;
 						setOpen(true);
 						setAnnouncement(t("opened"));
 					}
