@@ -244,6 +244,7 @@
 		"form5": "Forma, últimos 5",
 		"performance": "Rendimiento",
 		"performanceCaption": "Rendimiento de {team} por período y condición",
+		"performanceCaptionComp": "Rendimiento de {team} en {competition} por período y condición",
 		"noMatches": "Todavía no jugó partidos.",
 		"performanceNote": "Incluye todos los partidos de la temporada, también los playoffs. Puntos a 3/1/0.",
 		"lastMatches": "Últimos partidos",

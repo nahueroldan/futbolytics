@@ -1,8 +1,11 @@
 import { cache } from "react";
 import {
+	COMPETITIONS,
+	type Competition,
 	DEFAULT_COMPETITION_KEY,
 	getCompetitionByKey,
 } from "@/lib/competitions";
+import { getCurrentSeasonIds } from "./current-seasons";
 import { query } from "./query";
 import { getSeasonContext } from "./season";
 import type { Match, PhaseKind } from "./types";
@@ -20,6 +23,8 @@ interface Raw {
 	tie_key: string | null;
 	phase_slug: string;
 	phase_kind: PhaseKind;
+	comp_scope: string;
+	comp_slug: string;
 	hid: string;
 	hname: string;
 	hslug: string;
@@ -33,10 +38,13 @@ interface Raw {
 const SELECT = `SELECT f.id, f.match_date, f.round, f.status, f.home_score, f.away_score,
 	f.home_penalties, f.away_penalties, f.leg, f.tie_key,
 	p.slug AS phase_slug, p.kind AS phase_kind,
+	lg.scope AS comp_scope, lg.slug AS comp_slug,
 	h.id AS hid, h.name AS hname, h.slug AS hslug, h.short_code AS hcode,
 	a.id AS aid, a.name AS aname, a.slug AS aslug, a.short_code AS acode
 	FROM fixtures f
 	JOIN season_phases p ON p.id = f.phase_id
+	JOIN seasons sn ON sn.id = f.season_id
+	JOIN leagues lg ON lg.id = sn.league_id
 	JOIN teams h ON h.id = f.home_team_id
 	JOIN teams a ON a.id = f.away_team_id`;
 
@@ -56,6 +64,7 @@ function map(r: Raw): Match {
 		awayId: r.aid,
 		phaseSlug: r.phase_slug,
 		phaseKind: r.phase_kind,
+		competitionKey: `${r.comp_scope}/${r.comp_slug}`,
 		home: { id: r.hid, name: r.hname, slug: r.hslug, shortCode: r.hcode },
 		away: { id: r.aid, name: r.aname, slug: r.aslug, shortCode: r.acode },
 	};
@@ -204,33 +213,46 @@ export async function getUpcomingMatches(
 	return (data ?? []).map(map);
 }
 
-/** Todos los partidos de un equipo en la temporada vigente, cronologicos. */
-export async function getTeamMatches(teamId: string): Promise<Match[]> {
-	const ctx = await getSeasonContext();
-	if (!ctx) return [];
+/**
+ * Todos los partidos de un equipo en las temporadas vigentes de TODAS las
+ * competencias publicadas (`live`), cronologicos. Cada partido trae su
+ * `competitionKey`. `catalog` es inyectable para tests.
+ */
+export async function getTeamMatches(
+	teamId: string,
+	catalog: readonly Competition[] = COMPETITIONS,
+): Promise<Match[]> {
+	const seasonIds = await getCurrentSeasonIds(catalog);
+	if (seasonIds.length === 0) return [];
 	const { data } = await query<Raw>(
 		`${SELECT}
-		  WHERE f.season_id = $1 AND (f.home_team_id = $2 OR f.away_team_id = $2)
+		  WHERE f.season_id = ANY($1::uuid[])
+		    AND (f.home_team_id = $2 OR f.away_team_id = $2)
 		  ORDER BY f.match_date`,
-		[ctx.season.id, teamId],
+		[seasonIds, teamId],
 	);
 	return (data ?? []).map(map);
 }
 
-/** Partidos entre dos equipos en la temporada vigente (solo datos 2026 por ahora). */
+/**
+ * Partidos entre dos equipos en las temporadas vigentes de todas las
+ * competencias publicadas (solo la temporada actual por ahora), del mas
+ * reciente al mas viejo. Cada partido trae su `competitionKey`.
+ */
 export async function getHeadToHeadMatches(
 	teamA: string,
 	teamB: string,
+	catalog: readonly Competition[] = COMPETITIONS,
 ): Promise<Match[]> {
-	const ctx = await getSeasonContext();
-	if (!ctx) return [];
+	const seasonIds = await getCurrentSeasonIds(catalog);
+	if (seasonIds.length === 0) return [];
 	const { data } = await query<Raw>(
 		`${SELECT}
-		  WHERE f.season_id = $1
+		  WHERE f.season_id = ANY($1::uuid[])
 		    AND ((f.home_team_id = $2 AND f.away_team_id = $3)
 		      OR (f.home_team_id = $3 AND f.away_team_id = $2))
 		  ORDER BY f.match_date DESC`,
-		[ctx.season.id, teamA, teamB],
+		[seasonIds, teamA, teamB],
 	);
 	return (data ?? []).map(map);
 }

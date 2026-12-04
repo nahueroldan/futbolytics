@@ -45,6 +45,9 @@ export async function createTestDb(): Promise<TestDb> {
 		await pool.query(
 			readFileSync(path.resolve("db/seeds/lpf-phases.sql"), "utf8"),
 		);
+		await pool.query(
+			readFileSync(path.resolve("db/seeds/positions.sql"), "utf8"),
+		);
 		await withTransaction(pool, (c) => seedMappings(c, loadTeamMappings()));
 	} catch (e) {
 		await admin.query(`DROP SCHEMA ${schema} CASCADE`);

@@ -47,6 +47,22 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 - `db/legacy-supabase-migrations/` es historial de referencia; no se ejecuta.
 - Scripts TypeScript se ejecutan con `tsx` (devDependency local).
 - Multicompetencia, fase EXPAND (`20261203120000_multicompetencia_expand.sql`, solo agrega): `leagues.scope` (pais en minuscula o ambito, CHECK `^[a-z]{2,12}$`, backfill `lower(country_code)`, UNIQUE `(scope, slug)`); `sync_log.league_id` y `data_quality_issues.league_id` (FK a `leagues`, backfill a `liga-profesional`); tabla `season_teams (season_id, team_id)` (backfill desde fixtures); `season_phases.tournament` y `legs` (1 o 2); `fixtures.home_penalties`, `away_penalties`, `leg` (1 o 2) y `tie_key` (indice parcial `idx_fixtures_tie`). Todas las columnas nuevas siguen nullable y `UNIQUE(slug)` de `leagues` sigue vigente: el CONTRACT (NOT NULL y quitar `UNIQUE(slug)`) va en un PR posterior (D10), cuando el codigo ya no dependa del schema viejo.
+- Plantel y alineaciones (`20261204120000_plantel_alineaciones.sql`, EXPAND, solo agrega y afloja CHECK): reutiliza `players` (`team_id` sigue NOT NULL y es el equipo ACTUAL; los cambios de equipo van en el historial), `player_team_seasons` (plantel por temporada, con `position_code` FK a `positions` y `shirt_number`; se eligio sobre una tabla nueva porque ya encaja) y `source_mappings` (`source='espn'`, `entity_type='player'`; nunca por nombre). Agrega `players.short_name`, el indice `idx_pts_team_season`, y afloja los CHECK de `height_cm` (140..220) y `weight_kg` (40..140). Tablas nuevas: `position_codes` (codigo fino de ESPN -> grupo; `SUB` sin grupo), `match_lineups` (PK `(fixture_id, team_id)`, `formation` tipo `4-2-3-1`) y `match_lineup_players` (PK `(fixture_id, team_id, player_id)`, `is_starter`, `formation_place` 1..11 solo titulares, `position_code` fino SIN FK, `position_group` FK a `positions`, `minutes` DERIVADOS, minutos de cambio y stats; FK compuesta a `match_lineups` con CASCADE). Indices unicos: `(fixture_id, player_id)` y `(fixture_id, team_id, formation_place)` parcial `WHERE is_starter AND formation_place IS NOT NULL` (maximo un titular por lugar; un CHECK no puede limitar a 11 titulares por equipo). El seed `db/seeds/positions.sql` (idempotente; `npm run db:seed` carga todos los `db/seeds/*.sql` en orden alfabetico) siembra `positions` (GK/DEF/MID/FWD), `position_translations` es/en (Arquero/Defensor/Mediocampista/Delantero) y `position_codes`. Down: borra las tablas y la columna, y restaura los CHECK viejos como NOT VALID.
+- Stats de temporada por jugador (ESPN no las trae): consulta de referencia sobre `match_lineup_players` (no es tabla ni vista):
+
+  ```sql
+  SELECT mlp.player_id, s.id AS season_id, s.league_id,
+         count(*) FILTER (WHERE mlp.is_starter OR coalesce(mlp.minutes, 0) > 0) AS apariciones,
+         count(*) FILTER (WHERE mlp.is_starter) AS titularidades,
+         coalesce(sum(mlp.minutes), 0) AS minutos,
+         sum(mlp.goals) AS goles, sum(mlp.assists) AS asistencias,
+         sum(mlp.yellow_cards) AS amarillas, sum(mlp.red_cards) AS rojas,
+         sum(mlp.shots) AS remates, sum(mlp.shots_on_target) AS remates_al_arco
+    FROM match_lineup_players mlp
+    JOIN fixtures f ON f.id = mlp.fixture_id AND f.status = 'finished'
+    JOIN seasons s ON s.id = f.season_id
+   GROUP BY mlp.player_id, s.id, s.league_id;
+  ```
 
 ## Pipeline de datos (`scripts/pipeline/`)
 
@@ -83,6 +99,14 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
   - Redirects 307 durante 72 h y luego 301 desde las URLs actuales.
   - La URL manda sobre la cookie `fb_comp` (el formato de cookie y localStorage no cambia).
   - Pipeline por liga, en un solo job secuencial (D2 hecho: perfiles, `--competition`, filtros por `league_id`; ver "Pipeline de datos").
+  - Equipos y H2H globales (D5 hecho; `lib/data/current-seasons.ts`, `teams.ts`, `fixtures.ts`, `sync.ts`):
+    - `getCurrentSeasonIds(catalog)`: temporada vigente de cada competencia `live` del catalogo (las `preview` nunca cuentan). `catalog` es un parametro inyectable (default `COMPETITIONS`) solo para tests.
+    - `getTeams()` devuelve solo equipos de `season_teams` de esas temporadas: un equipo exclusivo de una competencia en `preview` no aparece en `/equipos`, el sitemap ni la generacion estatica de fichas (ni `getTeamBySlug`, asi su ficha da 404 hasta publicar).
+    - `getTeamMatches` y `getHeadToHeadMatches` traen los partidos de TODAS las competencias `live` (cada `Match` lleva `competitionKey`); los de una `preview` no se filtran a la ficha.
+    - Ficha: "Rendimiento" es una tabla POR competencia (con una sola, identica a hoy); la forma (ultimos 5) y las listas de ultimos/proximos usan todos los partidos, agrupados por competencia con etiqueta (`components/competition-tag.tsx`, logo + nombre) solo si hay mas de una. Agrupado puro en `lib/ui/competition-groups.ts`. Tabla de zona y anual del encabezado siguen siendo de la LPF.
+    - H2H: todos los cruces de cualquier competencia; cada partido lleva la etiqueta de su competencia (`showStage`) cuando los cruces abarcan mas de una. Siguen sin enlace desde la ficha (decision del dueño).
+    - `getLastSuccessfulSync(compKey)` filtra por `sync_log.league_id` (default LPF): el pie muestra el ultimo sync de la competencia mostrada.
+    - Tests: `tests/integration/equipos-globales.int.ts` (competencia falsa `zz/copa-falsa` en preview y en live) y `tests/unit/ui/competition-groups.test.ts`.
 
 ### Menu de ajustes
 
