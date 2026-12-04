@@ -27,6 +27,7 @@ import {
 	saveArtifact,
 	startSync,
 } from "./sync-log";
+import { type RosterSyncResult, syncRoster } from "./sync-roster";
 import {
 	applyMatchEvents,
 	applySnapshot,
@@ -56,6 +57,12 @@ export interface RunOptions {
 	 * primaria completa y no hace falta.
 	 */
 	espnBootstrap?: boolean;
+	/**
+	 * Incluye el sync de plantel (ESPN) al final de la corrida, en la misma fila de
+	 * `sync_log`. Solo tiene efecto en `full`; el CLI lo activa en `--mode=full`.
+	 * Con `mode: "roster"` (`--roster-only`) corre solo el plantel.
+	 */
+	roster?: boolean;
 }
 
 export interface RunDeps {
@@ -236,6 +243,25 @@ export async function runSync(
 	let hash: string | null = null;
 	const totals = { inserted: 0, updated: 0 };
 
+	/** Plantel (ESPN): suma sus jugadores nuevos/actualizados a la misma fila de `sync_log`. */
+	const rosterStep = async (): Promise<RosterSyncResult> => {
+		const r = await syncRoster(
+			profile,
+			{ leagueId, seasonYear },
+			{
+				pool,
+				http: deps.http,
+				now: deps.now,
+				log,
+				artifactsDir: deps.artifactsDir,
+			},
+		);
+		totals.inserted += r.inserted;
+		totals.updated += r.updated;
+		warnings.push(...r.warnings);
+		return r;
+	};
+
 	const finish = async (
 		status: SyncStatus,
 		exitCode: number,
@@ -267,6 +293,15 @@ export async function runSync(
 
 	try {
 		const now = deps.now();
+
+		if (opts.mode === "roster") {
+			const r = await rosterStep();
+			sourceUsed = "espn";
+			return await finish(
+				r.aborted || r.teamsOmitted > 0 ? "partial" : "success",
+				r.aborted || r.teamsOmitted > 0 ? EXIT_ALERT : EXIT_OK,
+			);
+		}
 
 		if (
 			opts.mode === "results" &&
@@ -473,6 +508,16 @@ export async function runSync(
 			}
 		}
 
+		// 3b. Plantel (solo full con `roster`): un equipo invalido no frena la corrida,
+		// pero deja la corrida en alerta (partial / exit 2).
+		if (opts.mode === "full" && opts.roster) {
+			const r = await rosterStep();
+			if (r.aborted || r.teamsOmitted > 0) {
+				status = "partial";
+				exitCode = EXIT_ALERT;
+			}
+		}
+
 		// 4. Reconciliacion (full/backfill).
 		let reconcile: RunOutcome["reconcile"];
 		if (opts.mode !== "results") {
@@ -538,9 +583,16 @@ export interface CliOptions extends Omit<RunOptions, "profile"> {
 export function parseArgs(argv: string[]): CliOptions {
 	const get = (name: string) =>
 		argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
-	const mode = get("mode") ?? "results";
-	if (mode !== "results" && mode !== "full" && mode !== "backfill")
-		throw new Error(`--mode invalido: ${mode} (results|full|backfill)`);
+	const rosterOnly = argv.includes("--roster-only");
+	const requested = get("mode") ?? "results";
+	if (
+		requested !== "results" &&
+		requested !== "full" &&
+		requested !== "backfill"
+	)
+		throw new Error(`--mode invalido: ${requested} (results|full|backfill)`);
+	// `--roster-only` corre solo el plantel (modo interno "roster"); `full` lo incluye.
+	const mode: SyncMode = rosterOnly ? "roster" : requested;
 	const season = get("season");
 	const competition = get("competition");
 	if (competition !== undefined && !getProfile(competition))
@@ -549,6 +601,7 @@ export function parseArgs(argv: string[]): CliOptions {
 		mode,
 		seasonYear: season ? Number.parseInt(season, 10) : undefined,
 		espnBootstrap: argv.includes("--espn-bootstrap"),
+		roster: mode === "full",
 		competition,
 	};
 }

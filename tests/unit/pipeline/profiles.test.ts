@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPETITIONS, getCompetitionByKey } from "@/lib/competitions";
 import {
+	AR_LIGA_PROFESIONAL,
 	enabledProfiles,
 	getProfile,
 	PROFILES,
@@ -96,5 +97,37 @@ describe("--competition", () => {
 		expect(() => parseArgs(["--competition=xx/nada"])).toThrow(
 			/--competition invalida/,
 		);
+	});
+});
+
+describe("plantel en el CLI", () => {
+	it("--mode=full incluye el plantel; results y backfill no", () => {
+		expect(parseArgs(["--mode=full"])).toMatchObject({
+			mode: "full",
+			roster: true,
+		});
+		expect(parseArgs(["--mode=results"]).roster).toBe(false);
+		expect(parseArgs(["--mode=backfill"]).roster).toBe(false);
+		expect(parseArgs([]).roster).toBe(false);
+	});
+
+	it("--roster-only corre solo el plantel (modo roster), sea cual sea --mode", () => {
+		expect(parseArgs(["--roster-only"])).toMatchObject({
+			mode: "roster",
+			roster: false,
+		});
+		expect(parseArgs(["--mode=full", "--roster-only"]).mode).toBe("roster");
+	});
+
+	it("--mode=roster no es un valor valido (se usa el flag)", () => {
+		expect(() => parseArgs(["--mode=roster"])).toThrow(/--mode invalido/);
+	});
+
+	it("el perfil de la LPF declara el plantel y su slug de ESPN", () => {
+		expect(AR_LIGA_PROFESIONAL.roster).toEqual({
+			minPlayers: 15,
+			maxPlayers: 60,
+		});
+		expect(AR_LIGA_PROFESIONAL.espn.leagueSlug).toBe("arg.1");
 	});
 });

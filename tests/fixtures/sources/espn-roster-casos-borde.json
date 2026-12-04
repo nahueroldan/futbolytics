@@ -1,0 +1,112 @@
+{
+	"team": {
+		"id": "999",
+		"displayName": "Casos borde"
+	},
+	"athletes": [
+		{
+			"id": "418039",
+			"fullName": "Kevin Báez",
+			"shortName": "K. Báez",
+			"jersey": "41",
+			"dateOfBirth": "2009-03-20T07:00Z",
+			"citizenship": "Paraguay",
+			"citizenshipCountry": {
+				"alternateId": "25",
+				"abbreviation": "PAR"
+			},
+			"position": {
+				"name": "Goalkeeper",
+				"abbreviation": "G"
+			}
+		},
+		{
+			"id": "3140850",
+			"fullName": "Matías Ezequiel Aballar Garcia",
+			"shortName": "M. Aballar Garcia",
+			"jersey": "35",
+			"position": {
+				"name": "Goalkeeper",
+				"abbreviation": "G"
+			}
+		},
+		{
+			"id": "273948",
+			"fullName": "Rodrigo González",
+			"shortName": "R. González",
+			"jersey": "4",
+			"dateOfBirth": "2000-04-14T07:00Z",
+			"height": 69,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "130029",
+			"fullName": "Federico Mancuello",
+			"shortName": "F. Mancuello",
+			"dateOfBirth": "1989-03-26T08:00Z",
+			"height": 70,
+			"weight": 163,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "202476",
+			"fullName": "Ezequiel Ham",
+			"shortName": "E. Ham",
+			"jersey": "8",
+			"dateOfBirth": "1994-03-10T08:00Z",
+			"height": 68,
+			"weight": 152,
+			"citizenship": "Syria",
+			"citizenshipCountry": {
+				"alternateId": "395",
+				"abbreviation": "SYR"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "410593",
+			"fullName": "Ragnheidur Jónsdóttir",
+			"shortName": "Ragnheidur Jónsdóttir",
+			"dateOfBirth": "2006-01-14T08:00Z",
+			"height": 72,
+			"citizenship": "Kosovo",
+			"citizenshipCountry": {
+				"alternateId": "441",
+				"abbreviation": "XKX"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "3145651",
+			"fullName": "Maximo Atrio",
+			"shortName": "M. Atrio",
+			"jersey": "34",
+			"position": {
+				"name": "Unknown",
+				"abbreviation": "-"
+			}
+		}
+	]
+}

@@ -76,9 +76,16 @@ export class HttpClient {
 		this.maxRetryAfterMs = opts.maxRetryAfterMs ?? 60_000;
 	}
 
-	/** GET JSON de `url` para la fuente `source`. Serializa todos los requests. */
-	getJson(source: SourceName, url: string): Promise<unknown> {
-		const run = () => this.getJsonInner(source, url);
+	/**
+	 * GET JSON de `url` para la fuente `source`. Serializa todos los requests.
+	 * `retryOn429: false` corta ante un 429 sin reintentar (los 403 nunca se reintentan).
+	 */
+	getJson(
+		source: SourceName,
+		url: string,
+		opts: { retryOn429?: boolean } = {},
+	): Promise<unknown> {
+		const run = () => this.getJsonInner(source, url, opts.retryOn429 ?? true);
 		const result = this.queue.then(run, run);
 		this.queue = result.catch(() => undefined);
 		return result;
@@ -87,6 +94,7 @@ export class HttpClient {
 	private async getJsonInner(
 		source: SourceName,
 		url: string,
+		retryOn429: boolean,
 	): Promise<unknown> {
 		if (!isSourceEnabled(source, this.env))
 			throw new SourceDisabledError(source);
@@ -116,14 +124,15 @@ export class HttpClient {
 					`HTTP ${res.status}: ${url}`,
 					url,
 				);
-				const retryable = res.status === 429 || res.status >= 500;
+				const retryable =
+					(res.status === 429 && retryOn429) || res.status >= 500;
 				if (!retryable) throw error; // 4xx: nunca se reintenta
 				retryAfterMs = parseRetryAfter(res.headers.get("retry-after"));
 				lastError = error;
 			} catch (e) {
 				if (
 					e instanceof HttpError &&
-					!(e.status === 429 || (e.status ?? 0) >= 500)
+					!((e.status === 429 && retryOn429) || (e.status ?? 0) >= 500)
 				) {
 					throw e;
 				}

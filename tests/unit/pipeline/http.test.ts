@@ -73,6 +73,23 @@ describe("http", () => {
 		expect(calls).toHaveLength(3);
 	});
 
+	it("retryOn429: false corta ante 429 sin reintentar ni dormir", async () => {
+		const { client, calls, sleeps } = setup([status(429), ok()]);
+		await expect(
+			client.getJson("espn", URL_A, { retryOn429: false }),
+		).rejects.toMatchObject({ status: 429 });
+		expect(calls).toHaveLength(1);
+		expect(sleeps).toEqual([]);
+	});
+
+	it("retryOn429: false sigue reintentando los 5xx", async () => {
+		const { client, calls } = setup([status(503), ok()]);
+		await expect(
+			client.getJson("espn", URL_A, { retryOn429: false }),
+		).resolves.toEqual({ ok: true });
+		expect(calls).toHaveLength(2);
+	});
+
 	it("429 respeta Retry-After (hasta 60s)", async () => {
 		const { client, sleeps } = setup([
 			status(429, { "retry-after": "30" }),
