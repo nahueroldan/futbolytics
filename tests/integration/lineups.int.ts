@@ -847,7 +847,7 @@ describe.skipIf(!DB_URL)("sync de alineaciones (Postgres real)", () => {
 			expect(calls).toHaveLength(0);
 		});
 
-		it("una alineacion invalida deja partial/exit 2 en lineups, pero solo aviso en results", async () => {
+		it("una alineacion invalida AISLADA es solo aviso (incidencia), no alerta, en ningun modo", async () => {
 			await addFixture({
 				event: "9910",
 				home: BOCA,
@@ -868,7 +868,8 @@ describe.skipIf(!DB_URL)("sync de alineaciones (Postgres real)", () => {
 			expect(results).toMatchObject({ status: "skipped", exitCode: 0 });
 			expect(results.warnings.join("\n")).toMatch(/omitido/);
 			const only = await runSync({ mode: "lineups", lineups: true }, runDeps());
-			expect(only).toMatchObject({ status: "partial", exitCode: 2 });
+			expect(only).toMatchObject({ status: "success", exitCode: 0 });
+			expect(only.warnings.join("\n")).toMatch(/omitido/);
 		});
 
 		it("un 429 en las alineaciones deja partial/exit 2 tambien en results", async () => {

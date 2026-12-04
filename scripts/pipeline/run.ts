@@ -20,7 +20,11 @@ import {
 	type SourceName,
 	type SourceSnapshot,
 } from "./sources/types";
-import { type LineupSyncResult, syncLineups } from "./sync-lineups";
+import {
+	type LineupSyncResult,
+	lineupInvalidIsSystemic,
+	syncLineups,
+} from "./sync-lineups";
 import {
 	finishSync,
 	hashPayloads,
@@ -300,10 +304,13 @@ export async function runSync(
 		warnings.push(...r.warnings);
 		return r;
 	};
-	/** Alerta (partial / exit 2): corte de la etapa; los invalidos solo en full y lineups. */
+	/**
+	 * Alerta (partial / exit 2): corte de la etapa, o invalidos SISTEMICOS en full y
+	 * lineups (ver lineupInvalidIsSystemic). Un invalido aislado es solo aviso.
+	 */
 	const lineupsAlert = (r: LineupSyncResult | null): boolean =>
 		r !== null &&
-		(r.aborted || (opts.mode !== "results" && r.matchesInvalid > 0));
+		(r.aborted || (opts.mode !== "results" && lineupInvalidIsSystemic(r)));
 
 	const finish = async (
 		status: SyncStatus,
