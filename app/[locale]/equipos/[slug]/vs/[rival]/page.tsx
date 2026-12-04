@@ -14,6 +14,7 @@ import {
 } from "@/lib/data";
 import { seoAlternates } from "@/lib/seo";
 import { getTeamColors } from "@/lib/teams";
+import { competitionLabel } from "@/lib/ui/competition-groups";
 import { patternPaint } from "@/lib/ui/pattern-paint";
 
 export const revalidate = 21600;
@@ -51,6 +52,9 @@ export default async function HeadToHeadPage({ params }: Props) {
 		getSeasonContext(),
 		getHeadToHeadMatches(a.id, b.id),
 	]);
+	// Con cruces de mas de una competencia, cada partido lleva su etiqueta.
+	const lang = locale === "en" ? "en" : "es";
+	const multiComp = new Set(matches.map((m) => m.competitionKey)).size > 1;
 	const h = headToHead(matches, a.id, b.id);
 	const season = ctx?.season.name ?? "";
 	const pending = matches.filter((m) => !h.matches.includes(m));
@@ -176,7 +180,16 @@ export default async function HeadToHeadPage({ params }: Props) {
 						</h2>
 						<ul className="match-list">
 							{[...pending.reverse(), ...h.matches].map((m) => (
-								<MatchRow key={m.id} match={m} perspective={a.id} />
+								<MatchRow
+									key={m.id}
+									match={m}
+									perspective={a.id}
+									showStage={
+										multiComp
+											? competitionLabel(m.competitionKey, lang)
+											: undefined
+									}
+								/>
 							))}
 						</ul>
 						<InfoDialog

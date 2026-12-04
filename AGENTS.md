@@ -97,6 +97,14 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
   - Redirects 307 durante 72 h y luego 301 desde las URLs actuales.
   - La URL manda sobre la cookie `fb_comp` (el formato de cookie y localStorage no cambia).
   - Pipeline por liga, en un solo job secuencial (D2 hecho: perfiles, `--competition`, filtros por `league_id`; ver "Pipeline de datos").
+  - Equipos y H2H globales (D5 hecho; `lib/data/current-seasons.ts`, `teams.ts`, `fixtures.ts`, `sync.ts`):
+    - `getCurrentSeasonIds(catalog)`: temporada vigente de cada competencia `live` del catalogo (las `preview` nunca cuentan). `catalog` es un parametro inyectable (default `COMPETITIONS`) solo para tests.
+    - `getTeams()` devuelve solo equipos de `season_teams` de esas temporadas: un equipo exclusivo de una competencia en `preview` no aparece en `/equipos`, el sitemap ni la generacion estatica de fichas (ni `getTeamBySlug`, asi su ficha da 404 hasta publicar).
+    - `getTeamMatches` y `getHeadToHeadMatches` traen los partidos de TODAS las competencias `live` (cada `Match` lleva `competitionKey`); los de una `preview` no se filtran a la ficha.
+    - Ficha: "Rendimiento" es una tabla POR competencia (con una sola, identica a hoy); la forma (ultimos 5) y las listas de ultimos/proximos usan todos los partidos, agrupados por competencia con etiqueta (`components/competition-tag.tsx`, logo + nombre) solo si hay mas de una. Agrupado puro en `lib/ui/competition-groups.ts`. Tabla de zona y anual del encabezado siguen siendo de la LPF.
+    - H2H: todos los cruces de cualquier competencia; cada partido lleva la etiqueta de su competencia (`showStage`) cuando los cruces abarcan mas de una. Siguen sin enlace desde la ficha (decision del dueño).
+    - `getLastSuccessfulSync(compKey)` filtra por `sync_log.league_id` (default LPF): el pie muestra el ultimo sync de la competencia mostrada.
+    - Tests: `tests/integration/equipos-globales.int.ts` (competencia falsa `zz/copa-falsa` en preview y en live) y `tests/unit/ui/competition-groups.test.ts`.
 
 ### Menu de ajustes
 

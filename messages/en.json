@@ -244,6 +244,7 @@
 		"form5": "Form, last 5",
 		"performance": "Performance",
 		"performanceCaption": "{team} record by period and venue",
+		"performanceCaptionComp": "{team} record in {competition} by period and venue",
 		"noMatches": "No matches played yet.",
 		"performanceNote": "Includes every match of the season, playoffs too. Points at 3/1/0.",
 		"lastMatches": "Latest matches",
