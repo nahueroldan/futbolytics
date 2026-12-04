@@ -2,9 +2,15 @@
  * Cuadro de eliminatorias (octavos a final) armado solo con los partidos
  * cargados. Funciones puras: no tocan la base ni inventan participantes.
  *
- * La base no guarda penales. Un cruce terminado en empate se resolvio por
- * penales, pero no sabemos la tanda: quien avanza se deduce por aparicion en la
- * ronda siguiente.
+ * Quien avanza se decide, en orden, por: goles (partido unico) o global (ida y
+ * vuelta, sin gol de visitante); penales cuando la base los guarda; y, para
+ * cruces empatados sin tanda guardada (los partidos historicos de la Liga
+ * Profesional), por aparicion en la ronda siguiente.
+ *
+ * Un cruce de ida y vuelta se reconoce por `tieKey` (mas `leg`): sus partidos se
+ * agrupan en un solo nodo cuyo `match` es la ultima pierna y cuyo `tie` trae
+ * las piernas y el global. Sin `tieKey` (Liga Profesional, partido unico) nada
+ * cambia.
  */
 import { isPlayed, type MatchLite, type PlayoffStage } from "./matches";
 
@@ -17,26 +23,90 @@ const STAGES: PlayoffStage[] = ["octavos", "cuartos", "semifinal", "final"];
 
 /**
  * Como se definio quien avanza:
- * - score: mas goles.
+ * - score: mas goles (partido unico).
+ * - aggregate: mas goles en el global de ida y vuelta.
+ * - penalties: empate (en el partido o en el global) resuelto por penales.
  * - appearance: empate; avanzo el equipo que aparece en la ronda siguiente.
  * - unconfirmed: cruce terminado en empate sin forma de saber quien avanzo.
  * - none: el cruce todavia no termino.
  */
-export type AdvanceBasis = "score" | "appearance" | "unconfirmed" | "none";
+export type AdvanceBasis =
+	| "score"
+	| "aggregate"
+	| "penalties"
+	| "appearance"
+	| "unconfirmed"
+	| "none";
 
 export interface Advance {
 	teamId: string | null;
 	basis: AdvanceBasis;
 }
 
+/** Equipo que gano la tanda de penales del partido, o null si no hay tanda (o empata). */
+export function penaltyWinner(m: BracketMatch): string | null {
+	const hp = m.homePenalties;
+	const ap = m.awayPenalties;
+	if (hp == null || ap == null || hp === ap) return null;
+	return hp > ap ? m.homeId : m.awayId;
+}
+
+/** Piernas de un cruce de ida y vuelta, de la primera a la ultima. */
+function sortLegs<M extends BracketMatch>(legs: readonly M[]): M[] {
+	return [...legs].sort(
+		(a, b) =>
+			(a.leg ?? 0) - (b.leg ?? 0) ||
+			(a.date < b.date ? -1 : a.date > b.date ? 1 : 0),
+	);
+}
+
+/**
+ * Global de un cruce de ida y vuelta (goles por equipo, sin gol de visitante),
+ * o null si alguna pierna todavia no se jugo.
+ */
+export function tieAggregate(
+	legs: readonly BracketMatch[],
+): Record<string, number> | null {
+	if (legs.length < 2 || !legs.every(isPlayed)) return null;
+	const total: Record<string, number> = {};
+	for (const m of legs) {
+		total[m.homeId] = (total[m.homeId] ?? 0) + (m.homeScore as number);
+		total[m.awayId] = (total[m.awayId] ?? 0) + (m.awayScore as number);
+	}
+	return total;
+}
+
 /**
  * Quien avanza de un cruce. `nextRoundTeamIds` son los equipos presentes en los
  * partidos cargados de la ronda siguiente (vacio si no hay o es la final).
+ * `legs` son todas las piernas cargadas de un cruce de ida y vuelta (`match` es
+ * la ultima); sin `legs` el cruce es un partido unico.
  */
 export function decideAdvance(
 	match: BracketMatch,
 	nextRoundTeamIds: ReadonlySet<string>,
+	legs?: readonly BracketMatch[],
 ): Advance {
+	if (legs && match.leg != null) {
+		const total = tieAggregate(legs);
+		if (total) {
+			const h = total[match.homeId] ?? 0;
+			const a = total[match.awayId] ?? 0;
+			if (h !== a)
+				return {
+					teamId: h > a ? match.homeId : match.awayId,
+					basis: "aggregate",
+				};
+			const pens = penaltyWinner(match);
+			if (pens) return { teamId: pens, basis: "penalties" };
+			return byAppearance(match, nextRoundTeamIds);
+		}
+		// Falta cargar alguna pierna. Si la que hay es la vuelta y esta jugada, el
+		// resto se deduce por aparicion; si no, el cruce no termino.
+		if (!(match.leg === 2 && isPlayed(match)))
+			return { teamId: null, basis: "none" };
+		return byAppearance(match, nextRoundTeamIds);
+	}
 	if (!isPlayed(match)) return { teamId: null, basis: "none" };
 	const hs = match.homeScore as number;
 	const as = match.awayScore as number;
@@ -46,6 +116,15 @@ export function decideAdvance(
 			basis: "score",
 		};
 	}
+	const pens = penaltyWinner(match);
+	if (pens) return { teamId: pens, basis: "penalties" };
+	return byAppearance(match, nextRoundTeamIds);
+}
+
+function byAppearance(
+	match: BracketMatch,
+	nextRoundTeamIds: ReadonlySet<string>,
+): Advance {
 	const homeNext = nextRoundTeamIds.has(match.homeId);
 	const awayNext = nextRoundTeamIds.has(match.awayId);
 	if (homeNext !== awayNext) {
@@ -72,6 +151,11 @@ export interface BracketNode<M extends BracketMatch = BracketMatch> {
 	feeds: "top" | "bottom" | null;
 	/** El cruce recibe un par de cruces de la ronda anterior conectado con certeza. */
 	hasSources: boolean;
+	/**
+	 * Solo en cruces de ida y vuelta: las piernas cargadas (la ultima es `match`)
+	 * y el global por equipo (null hasta que se jueguen todas).
+	 */
+	tie?: { legs: M[]; aggregate: Record<string, number> | null };
 }
 
 export interface BracketRound<M extends BracketMatch = BracketMatch> {
@@ -89,8 +173,34 @@ function byDate(a: BracketMatch, b: BracketMatch): number {
 	return a.homeId < b.homeId ? -1 : a.homeId > b.homeId ? 1 : 0;
 }
 
+/** Un cruce de la ronda: un partido, o varias piernas agrupadas por `tieKey`. */
+interface Entry<M extends BracketMatch> {
+	/** Partido que representa al cruce (la ultima pierna). */
+	match: M;
+	legs: M[] | null;
+	/** Fecha para ordenar: la de la primera pierna. */
+	date: string;
+}
+
+function toEntries<M extends BracketMatch>(matches: M[]): Entry<M>[] {
+	const ties = new Map<string, M[]>();
+	const entries: Entry<M>[] = [];
+	for (const m of matches) {
+		if (m.tieKey) ties.set(m.tieKey, [...(ties.get(m.tieKey) ?? []), m]);
+		else entries.push({ match: m, legs: null, date: m.date });
+	}
+	for (const group of ties.values()) {
+		const legs = sortLegs(group);
+		entries.push({ match: legs[legs.length - 1], legs, date: legs[0].date });
+	}
+	return entries.sort((a, b) =>
+		byDate({ ...a.match, date: a.date }, { ...b.match, date: b.date }),
+	);
+}
+
 interface Work<M extends BracketMatch> {
 	match: M | null;
+	legs: M[] | null;
 	/** Posicion cronologica dentro de la ronda (placeholders al final). */
 	chrono: number;
 	sources: Work<M>[];
@@ -101,7 +211,7 @@ interface Work<M extends BracketMatch> {
 /** Arma el cuadro. Sin partidos de playoff devuelve `rounds: []`. */
 export function buildBracket<M extends BracketMatch>(matches: M[]): Bracket<M> {
 	const byRound = ROUND_SIZES.map((_, i) =>
-		matches.filter((m) => m.round === i + 1).sort(byDate),
+		toEntries(matches.filter((m) => m.round === i + 1)),
 	);
 	if (byRound.every((r) => r.length === 0)) return { rounds: [] };
 
@@ -109,7 +219,8 @@ export function buildBracket<M extends BracketMatch>(matches: M[]): Bracket<M> {
 	const work: Work<M>[][] = byRound.map((ms, k) => {
 		const size = Math.max(ROUND_SIZES[k], ms.length);
 		return Array.from({ length: size }, (_, i) => ({
-			match: ms[i] ?? null,
+			match: ms[i]?.match ?? null,
+			legs: ms[i]?.legs ?? null,
 			chrono: i,
 			sources: [],
 			parent: null,
@@ -208,7 +319,7 @@ export function buildBracket<M extends BracketMatch>(matches: M[]): Bracket<M> {
 	const rounds: BracketRound<M>[] = ordered.map((nodes, k) => {
 		const next = byRound[k + 1];
 		const nextTeams = new Set<string>(
-			(next ?? []).flatMap((m) => [m.homeId, m.awayId]),
+			(next ?? []).flatMap((e) => [e.match.homeId, e.match.awayId]),
 		);
 		return {
 			round: k + 1,
@@ -221,7 +332,7 @@ export function buildBracket<M extends BracketMatch>(matches: M[]): Bracket<M> {
 					index: n.index,
 					match: n.match,
 					advance: n.match
-						? decideAdvance(n.match, nextTeams)
+						? decideAdvance(n.match, nextTeams, n.legs ?? undefined)
 						: { teamId: null, basis: "none" as const },
 					feeds: connectedParent
 						? n.index % 2 === 0
@@ -229,6 +340,9 @@ export function buildBracket<M extends BracketMatch>(matches: M[]): Bracket<M> {
 							: "bottom"
 						: null,
 					hasSources: n.sources.length === 2,
+					...(n.legs
+						? { tie: { legs: n.legs, aggregate: tieAggregate(n.legs) } }
+						: {}),
 				};
 			}),
 		};

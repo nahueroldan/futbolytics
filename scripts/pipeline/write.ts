@@ -40,6 +40,10 @@ interface ExistingFixture {
 	status: string;
 	home_score: number | null;
 	away_score: number | null;
+	home_penalties: number | null;
+	away_penalties: number | null;
+	leg: number | null;
+	tie_key: string | null;
 	has_map: boolean;
 }
 
@@ -53,11 +57,23 @@ interface FixtureUpdate {
 	status: string;
 	home: number | null;
 	away: number | null;
+	home_penalties: number | null;
+	away_penalties: number | null;
+	leg: number | null;
+	tie_key: string | null;
 }
 
 const key = (phase: string, home: string, away: string) =>
 	`${phase}|${home}|${away}`;
 const MAX_LISTED = 10;
+
+/** Penales a insertar de un partido nuevo (solo jugado o en juego y de ambos equipos). */
+function insertPens(f: NormalizedFixture): [number, number] | null {
+	const played = f.status === "finished" || f.status === "live";
+	return played && f.homePenalties != null && f.awayPenalties != null
+		? [f.homePenalties, f.awayPenalties]
+		: null;
+}
 
 /** Registra (o refresca) una incidencia abierta de calidad de datos. */
 export async function recordIssue(
@@ -133,13 +149,16 @@ export async function applySnapshot(
 		);
 	const seasonId = season.rows[0].id as string;
 
-	const phases = new Map<string, string>(
-		(
-			await client.query(
-				`SELECT slug, id FROM season_phases WHERE season_id = $1`,
-				[seasonId],
-			)
-		).rows.map((r) => [r.slug as string, r.id as string]),
+	const phaseRows = (
+		await client.query(
+			`SELECT slug, id, legs FROM season_phases WHERE season_id = $1`,
+			[seasonId],
+		)
+	).rows as Array<{ slug: string; id: string; legs: number | null }>;
+	const phases = new Map<string, string>(phaseRows.map((r) => [r.slug, r.id]));
+	// Fases de ida y vuelta: el mismo par se repite con localia invertida.
+	const twoLegPhases = new Set(
+		phaseRows.filter((r) => r.legs === 2).map((r) => r.id),
 	);
 	const teams = new Map<string, string>(
 		(
@@ -164,6 +183,7 @@ export async function applySnapshot(
 		await client.query(
 			`SELECT f.id, f.phase_id, f.home_team_id, f.away_team_id, f.match_date, f.round, f.status,
 			        f.home_score, f.away_score,
+			        f.home_penalties, f.away_penalties, f.leg, f.tie_key,
 			        EXISTS (SELECT 1 FROM source_mappings sm
 			                 WHERE sm.source = $2 AND sm.entity_type = 'fixture' AND sm.internal_id = f.id) AS has_map
 			   FROM fixtures f WHERE f.season_id = $1`,
@@ -236,9 +256,15 @@ export async function applySnapshot(
 
 		const mappedId = fixtureByExt.get(f.externalId);
 		const mapped = mappedId ? existingById.get(mappedId) : undefined;
-		// El mapping solo vale si apunta a un partido de la misma fase.
-		const cur =
-			mapped && mapped.phase_id === phaseId ? mapped : existing.get(k);
+		// El mapping solo vale si apunta a un partido de la misma fase. En fases de
+		// ida y vuelta tampoco se acepta una localia invertida: el partido "invertido"
+		// del mismo par es la otra pierna, no una correccion de localia.
+		const mappingUsable =
+			mapped !== undefined &&
+			mapped.phase_id === phaseId &&
+			(!twoLegPhases.has(phaseId) ||
+				(mapped.home_team_id === home && mapped.away_team_id === away));
+		const cur = mappingUsable ? mapped : existing.get(k);
 		const kickoffMs = Date.parse(f.kickoffUtc);
 		if (!cur) {
 			if (opts.policy === "primary") {
@@ -344,6 +370,10 @@ export async function applySnapshot(
 		}
 		const hasScore = f.status === "finished" || f.status === "live";
 		// primary y update-only corrigen horario y fecha (reprogramaciones); update-only no crea.
+		// Penales, ida/vuelta y clave del cruce: lo que la fuente no informa no
+		// borra lo guardado (Promiedos no trae penales ni `leg`).
+		const incomingPens =
+			hasScore && f.homePenalties != null && f.awayPenalties != null;
 		const next = {
 			home_team_id: home,
 			away_team_id: away,
@@ -352,9 +382,21 @@ export async function applySnapshot(
 			status: f.status,
 			home: hasScore ? f.homeScore : null,
 			away: hasScore ? f.awayScore : null,
+			home_penalties: incomingPens
+				? (f.homePenalties as number)
+				: cur.home_penalties,
+			away_penalties: incomingPens
+				? (f.awayPenalties as number)
+				: cur.away_penalties,
+			leg: f.leg ?? cur.leg,
+			tie_key: f.tieKey ?? cur.tie_key,
 		};
 		const changed =
 			inverted ||
+			next.home_penalties !== cur.home_penalties ||
+			next.away_penalties !== cur.away_penalties ||
+			next.leg !== cur.leg ||
+			next.tie_key !== cur.tie_key ||
 			Date.parse(next.date) !== cur.match_date.getTime() ||
 			next.round !== cur.round ||
 			next.status !== cur.status ||
@@ -382,6 +424,37 @@ export async function applySnapshot(
 				},
 			});
 	}
+	// Duplicados que la fuente publico (p. ej. postergado reprogramado con id
+	// nuevo) y que se descartaron al normalizar: incidencia informativa, no
+	// bloquea ni cuenta como conflicto. Se cierra sola cuando la fuente deja de
+	// publicar el duplicado.
+	const duplicateIds: string[] = [];
+	for (const d of snapshot.duplicates ?? []) {
+		const entityId = `${source}:${d.discarded.externalId}`;
+		duplicateIds.push(entityId);
+		await recordIssue(client, {
+			leagueId: opts.leagueId,
+			kind: "duplicate_fixture_discarded",
+			entityType: "fixture",
+			entityId,
+			source,
+			details: {
+				phase: d.phaseHint,
+				home: d.homeTeamExtId,
+				away: d.awayTeamExtId,
+				kept: d.kept,
+				discarded: d.discarded,
+			},
+		});
+	}
+	if (snapshot.duplicates !== undefined)
+		await client.query(
+			`UPDATE data_quality_issues SET resolved_at = now()
+			  WHERE kind = 'duplicate_fixture_discarded' AND source = $1
+			    AND league_id = $2 AND resolved_at IS NULL
+			    AND NOT (entity_id = ANY($3::text[]))`,
+			[source, opts.leagueId, duplicateIds],
+		);
 	if (kickoffMismatches.length)
 		result.warnings.push(
 			`kickoff distinto al guardado en ${kickoffMismatches.length} partido(s): ${kickoffMismatches.slice(0, MAX_LISTED).join("; ")}`,
@@ -390,8 +463,10 @@ export async function applySnapshot(
 
 	if (toInsert.length) {
 		const { rows } = await client.query(
-			`INSERT INTO fixtures (season_id, phase_id, home_team_id, away_team_id, match_date, round, status, home_score, away_score)
-			 SELECT $1::uuid, * FROM unnest($2::uuid[], $3::uuid[], $4::uuid[], $5::timestamptz[], $6::int[], $7::text[], $8::int[], $9::int[])
+			`INSERT INTO fixtures (season_id, phase_id, home_team_id, away_team_id, match_date, round, status, home_score, away_score,
+			                       home_penalties, away_penalties, leg, tie_key)
+			 SELECT $1::uuid, * FROM unnest($2::uuid[], $3::uuid[], $4::uuid[], $5::timestamptz[], $6::int[], $7::text[], $8::int[], $9::int[],
+			                                $10::smallint[], $11::smallint[], $12::smallint[], $13::text[])
 			 RETURNING id, phase_id, home_team_id, away_team_id`,
 			[
 				seasonId,
@@ -411,6 +486,10 @@ export async function applySnapshot(
 						? t.f.awayScore
 						: null,
 				),
+				toInsert.map((t) => insertPens(t.f)?.[0] ?? null),
+				toInsert.map((t) => insertPens(t.f)?.[1] ?? null),
+				toInsert.map((t) => t.f.leg ?? null),
+				toInsert.map((t) => t.f.tieKey ?? null),
 			],
 		);
 		result.inserted = rows.length;
@@ -426,9 +505,11 @@ export async function applySnapshot(
 		await client.query(
 			`UPDATE fixtures f
 			    SET home_team_id = u.ht, away_team_id = u.at, match_date = u.d, round = u.r,
-			        status = u.s, home_score = u.h, away_score = u.a
-			   FROM unnest($1::uuid[], $2::uuid[], $3::uuid[], $4::timestamptz[], $5::int[], $6::text[], $7::int[], $8::int[])
-			        AS u(id, ht, at, d, r, s, h, a)
+			        status = u.s, home_score = u.h, away_score = u.a,
+			        home_penalties = u.hp, away_penalties = u.ap, leg = u.l, tie_key = u.tk
+			   FROM unnest($1::uuid[], $2::uuid[], $3::uuid[], $4::timestamptz[], $5::int[], $6::text[], $7::int[], $8::int[],
+			               $9::smallint[], $10::smallint[], $11::smallint[], $12::text[])
+			        AS u(id, ht, at, d, r, s, h, a, hp, ap, l, tk)
 			  WHERE f.id = u.id`,
 			[
 				toUpdate.map((u) => u.id),
@@ -439,6 +520,10 @@ export async function applySnapshot(
 				toUpdate.map((u) => u.status),
 				toUpdate.map((u) => u.home),
 				toUpdate.map((u) => u.away),
+				toUpdate.map((u) => u.home_penalties),
+				toUpdate.map((u) => u.away_penalties),
+				toUpdate.map((u) => u.leg),
+				toUpdate.map((u) => u.tie_key),
 			],
 		);
 		result.updated = toUpdate.length;
@@ -547,7 +632,7 @@ export async function applyMatchEvents(
 	);
 	const rows = (
 		await client.query(
-			`SELECT f.id, f.phase_id, p.slug AS phase_slug, f.home_team_id, f.away_team_id, f.status
+			`SELECT f.id, f.phase_id, p.slug AS phase_slug, p.legs, f.home_team_id, f.away_team_id, f.status
 			   FROM fixtures f
 			   JOIN season_phases p ON p.id = f.phase_id
 			   JOIN seasons s ON s.id = f.season_id
@@ -557,6 +642,7 @@ export async function applyMatchEvents(
 	).rows as Array<{
 		id: string;
 		phase_slug: string;
+		legs: number | null;
 		home_team_id: string;
 		away_team_id: string;
 		status: string;
@@ -565,6 +651,10 @@ export async function applyMatchEvents(
 	const byIdentity = new Map(
 		rows.map((r) => [`${r.phase_slug}|${r.home_team_id}|${r.away_team_id}`, r]),
 	);
+	const byReversed = (phase: string, home: string, away: string) => {
+		const r = byIdentity.get(`${phase}|${home}|${away}`);
+		return r && r.legs !== 2 ? r : undefined;
+	};
 
 	const ids: string[] = [];
 	const cols = {
@@ -586,7 +676,8 @@ export async function applyMatchEvents(
 		const cur =
 			(mappedId ? byId.get(mappedId) : undefined) ??
 			byIdentity.get(`${f.phaseHint}|${home}|${away}`) ??
-			byIdentity.get(`${f.phaseHint}|${away}|${home}`);
+			// Sin localia invertida en ida y vuelta: seria la otra pierna del cruce.
+			byReversed(f.phaseHint, away, home);
 		// Solo partidos ya jugados o en juego en la base.
 		if (!cur || (cur.status !== "finished" && cur.status !== "live")) continue;
 		ids.push(cur.id);

@@ -9,6 +9,8 @@ const competitorSchema = z
 	.object({
 		homeAway: z.enum(["home", "away"]),
 		score: z.string(),
+		/** Tanda de penales (solo en partidos definidos por penales). */
+		shootoutScore: z.union([z.number(), z.string()]).optional(),
 		team: z.object({ id: z.string(), displayName: z.string() }).passthrough(),
 	})
 	.passthrough();
@@ -29,6 +31,11 @@ const competitionSchema = z
 			.passthrough(),
 		group: z.object({ name: z.string() }).passthrough().nullish(),
 		competitors: z.array(competitorSchema).length(2),
+		/** Partido de ida (1) o vuelta (2) en cruces de ida y vuelta. */
+		leg: z
+			.object({ value: z.number().int().optional() })
+			.passthrough()
+			.nullish(),
 		/**
 		 * Jugadas clave (goles y tarjetas). Se valida cada una por separado en
 		 * `normalizeMatchEvents`: una jugada rara no debe invalidar el scoreboard.

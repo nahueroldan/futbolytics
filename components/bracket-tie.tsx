@@ -19,11 +19,14 @@ type TeamState = "winner" | "loser" | "open";
 function TieTeam({
 	team,
 	score,
+	pens,
 	state,
 	isFinal,
 }: {
 	team: TeamRef;
 	score: number | null;
+	/** Penales del equipo, solo si el partido se definio por penales. */
+	pens?: number | null;
 	state: TeamState;
 	isFinal: boolean;
 }) {
@@ -69,7 +72,17 @@ function TieTeam({
 					) : null}
 				</span>
 			</Link>
-			<span className="tie-score font-card-display">{score ?? "–"}</span>
+			<span className="tie-score font-card-display">
+				{score ?? "–"}
+				{pens != null ? (
+					<>
+						<span aria-hidden="true" className="tie-pens font-card-mono">
+							({pens})
+						</span>
+						<span className="sr-only">{t("pensAria", { n: pens })}</span>
+					</>
+				) : null}
+			</span>
 		</li>
 	);
 }
@@ -152,17 +165,36 @@ export function BracketTie({
 				<TieTeam
 					team={m.home}
 					score={played ? m.homeScore : null}
+					pens={played ? m.homePenalties : null}
 					state={stateOf(m.homeId)}
 					isFinal={isFinal}
 				/>
 				<TieTeam
 					team={m.away}
 					score={played ? m.awayScore : null}
+					pens={played ? m.awayPenalties : null}
 					state={stateOf(m.awayId)}
 					isFinal={isFinal}
 				/>
 			</ul>
-			{adv.basis === "appearance" ? (
+			{node.tie?.aggregate ? (
+				<p className="tie-note font-card-mono">
+					{t("aggregate", {
+						h: node.tie.aggregate[m.homeId] ?? 0,
+						a: node.tie.aggregate[m.awayId] ?? 0,
+					})}
+					{adv.basis === "penalties"
+						? ` · ${t("penScore", { hp: m.homePenalties ?? 0, ap: m.awayPenalties ?? 0 })}`
+						: ""}
+				</p>
+			) : adv.basis === "penalties" ? (
+				<p className="tie-note font-card-mono">
+					{t("penScore", {
+						hp: m.homePenalties ?? 0,
+						ap: m.awayPenalties ?? 0,
+					})}
+				</p>
+			) : adv.basis === "appearance" ? (
 				<p className="tie-note font-card-mono">{t("penalties")}</p>
 			) : adv.basis === "unconfirmed" ? (
 				<p className="tie-note tie-note-warn font-card-mono">

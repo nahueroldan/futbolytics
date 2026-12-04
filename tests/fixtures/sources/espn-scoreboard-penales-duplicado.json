@@ -1,0 +1,364 @@
+{
+	"leagues": [
+		{
+			"id": "745",
+			"name": "Argentine Liga Profesional de Fútbol",
+			"season": {
+				"year": 2026,
+				"startDate": "2026-01-01T05:00Z",
+				"endDate": "2026-12-31T05:00Z",
+				"displayName": "2026 Argentine Liga Profesional de Fútbol",
+				"type": {
+					"id": "8",
+					"type": 13898,
+					"name": "Clausura - Quarterfinals",
+					"abbreviation": "Clausura - Quarterfinals"
+				}
+			}
+		}
+	],
+	"events": [
+		{
+			"id": "401871430",
+			"uid": "s:600~l:745~e:401871430",
+			"date": "2026-05-10T22:00Z",
+			"name": "San Lorenzo at River Plate",
+			"shortName": "SLO @ RIV",
+			"season": {
+				"year": 2026,
+				"type": 13904,
+				"slug": "apertura---round-of-16"
+			},
+			"competitions": [
+				{
+					"id": "401871430",
+					"uid": "s:600~l:745~e:401871430~c:401871430",
+					"date": "2026-05-10T22:00Z",
+					"startDate": "2026-05-10T22:00Z",
+					"attendance": 0,
+					"timeValid": true,
+					"recent": false,
+					"status": {
+						"clock": 7200.0,
+						"displayClock": "120'",
+						"period": 5,
+						"type": {
+							"id": "47",
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true,
+							"description": "Final Score - After Penalties",
+							"detail": "FT-Pens",
+							"shortDetail": "FT-Pens"
+						}
+					},
+					"format": {
+						"regulation": {
+							"periods": 2
+						}
+					},
+					"altGameNote": "Argentine LPF",
+					"broadcast": "",
+					"competitors": [
+						{
+							"id": "16",
+							"uid": "s:600~t:16",
+							"type": "team",
+							"order": 0,
+							"homeAway": "home",
+							"winner": true,
+							"advance": true,
+							"form": "WWLWW",
+							"score": "2",
+							"shootoutScore": 4,
+							"team": {
+								"id": "16",
+								"uid": "s:600~t:16",
+								"abbreviation": "RIV",
+								"displayName": "River Plate",
+								"shortDisplayName": "River Plate",
+								"name": "River Plate",
+								"location": "River Plate",
+								"color": "C60000",
+								"alternateColor": "792DCD",
+								"isActive": true
+							}
+						},
+						{
+							"id": "18",
+							"uid": "s:600~t:18",
+							"type": "team",
+							"order": 1,
+							"homeAway": "away",
+							"winner": false,
+							"advance": false,
+							"form": "LDDWW",
+							"score": "2",
+							"shootoutScore": 3,
+							"team": {
+								"id": "18",
+								"uid": "s:600~t:18",
+								"abbreviation": "SLO",
+								"displayName": "San Lorenzo",
+								"shortDisplayName": "San Lorenzo ",
+								"name": "San Lorenzo",
+								"location": "San Lorenzo",
+								"color": "0060f0",
+								"alternateColor": "C60000",
+								"isActive": true
+							}
+						}
+					],
+					"wasSuspended": false,
+					"playByPlayAvailable": true
+				}
+			],
+			"status": {
+				"clock": 7200.0,
+				"displayClock": "120'",
+				"period": 5,
+				"type": {
+					"id": "47",
+					"name": "STATUS_FINAL_PEN",
+					"state": "post",
+					"completed": true,
+					"description": "Final Score - After Penalties",
+					"detail": "FT-Pens",
+					"shortDetail": "FT-Pens"
+				}
+			}
+		},
+		{
+			"id": "401871437",
+			"uid": "s:600~l:745~e:401871437",
+			"date": "2026-05-09T22:00Z",
+			"name": "Huracán at Boca Juniors",
+			"shortName": "HUR @ CABJ",
+			"season": {
+				"year": 2026,
+				"type": 13904,
+				"slug": "apertura---round-of-16"
+			},
+			"competitions": [
+				{
+					"id": "401871437",
+					"uid": "s:600~l:745~e:401871437~c:401871437",
+					"date": "2026-05-09T22:00Z",
+					"startDate": "2026-05-09T22:00Z",
+					"attendance": 0,
+					"timeValid": true,
+					"recent": false,
+					"status": {
+						"clock": 7200.0,
+						"displayClock": "120'+3'",
+						"period": 4,
+						"type": {
+							"id": "45",
+							"name": "STATUS_FINAL_AET",
+							"state": "post",
+							"completed": true,
+							"description": "Final Score - After Extra Time",
+							"detail": "AET",
+							"shortDetail": "AET"
+						}
+					},
+					"format": {
+						"regulation": {
+							"periods": 2
+						}
+					},
+					"altGameNote": "Argentine LPF",
+					"broadcast": "",
+					"competitors": [
+						{
+							"id": "5",
+							"uid": "s:600~t:5",
+							"type": "team",
+							"order": 0,
+							"homeAway": "home",
+							"winner": false,
+							"advance": false,
+							"form": "WWWWW",
+							"score": "2",
+							"team": {
+								"id": "5",
+								"uid": "s:600~t:5",
+								"abbreviation": "CABJ",
+								"displayName": "Boca Juniors",
+								"shortDisplayName": "Boca ",
+								"name": "Boca Juniors",
+								"location": "Boca Juniors",
+								"color": "fcb000",
+								"alternateColor": "0060f0",
+								"isActive": true
+							}
+						},
+						{
+							"id": "10",
+							"uid": "s:600~t:10",
+							"type": "team",
+							"order": 1,
+							"homeAway": "away",
+							"winner": true,
+							"advance": true,
+							"form": "LWLLL",
+							"score": "3",
+							"team": {
+								"id": "10",
+								"uid": "s:600~t:10",
+								"abbreviation": "HUR",
+								"displayName": "Huracán",
+								"shortDisplayName": "Huracán ",
+								"name": "Huracán",
+								"location": "Huracán",
+								"color": "C60000",
+								"alternateColor": "000000",
+								"isActive": true
+							}
+						}
+					],
+					"wasSuspended": false,
+					"playByPlayAvailable": true
+				}
+			],
+			"status": {
+				"clock": 7200.0,
+				"displayClock": "120'+3'",
+				"period": 4,
+				"type": {
+					"id": "45",
+					"name": "STATUS_FINAL_AET",
+					"state": "post",
+					"completed": true,
+					"description": "Final Score - After Extra Time",
+					"detail": "AET",
+					"shortDetail": "AET"
+				}
+			}
+		},
+		{
+			"id": "401871999",
+			"uid": "s:600~l:745~e:401871999",
+			"date": "2026-05-10T18:00Z",
+			"name": "Huracán at Boca Juniors",
+			"shortName": "HUR @ CABJ",
+			"season": {
+				"year": 2026,
+				"type": 13904,
+				"slug": "apertura---round-of-16"
+			},
+			"competitions": [
+				{
+					"id": "401871999",
+					"uid": "s:600~l:745~e:401871437~c:401871437",
+					"date": "2026-05-10T18:00Z",
+					"startDate": "2026-05-09T22:00Z",
+					"attendance": 0,
+					"timeValid": true,
+					"recent": false,
+					"status": {
+						"clock": 7200.0,
+						"displayClock": "120'+3'",
+						"period": 4,
+						"type": {
+							"id": "6",
+							"name": "STATUS_POSTPONED",
+							"state": "pre",
+							"completed": false,
+							"description": "Postponed",
+							"detail": "Postponed",
+							"shortDetail": "Postponed"
+						}
+					},
+					"format": {
+						"regulation": {
+							"periods": 2
+						}
+					},
+					"altGameNote": "Argentine LPF",
+					"broadcast": "",
+					"competitors": [
+						{
+							"id": "5",
+							"uid": "s:600~t:5",
+							"type": "team",
+							"order": 0,
+							"homeAway": "home",
+							"winner": false,
+							"advance": false,
+							"form": "WWWWW",
+							"score": "0",
+							"team": {
+								"id": "5",
+								"uid": "s:600~t:5",
+								"abbreviation": "CABJ",
+								"displayName": "Boca Juniors",
+								"shortDisplayName": "Boca ",
+								"name": "Boca Juniors",
+								"location": "Boca Juniors",
+								"color": "fcb000",
+								"alternateColor": "0060f0",
+								"isActive": true
+							}
+						},
+						{
+							"id": "10",
+							"uid": "s:600~t:10",
+							"type": "team",
+							"order": 1,
+							"homeAway": "away",
+							"winner": false,
+							"advance": true,
+							"form": "LWLLL",
+							"score": "0",
+							"team": {
+								"id": "10",
+								"uid": "s:600~t:10",
+								"abbreviation": "HUR",
+								"displayName": "Huracán",
+								"shortDisplayName": "Huracán ",
+								"name": "Huracán",
+								"location": "Huracán",
+								"color": "C60000",
+								"alternateColor": "000000",
+								"isActive": true
+							}
+						}
+					],
+					"wasSuspended": false,
+					"playByPlayAvailable": true
+				}
+			],
+			"status": {
+				"clock": 7200.0,
+				"displayClock": "120'+3'",
+				"period": 4,
+				"type": {
+					"id": "45",
+					"name": "STATUS_FINAL_AET",
+					"state": "post",
+					"completed": true,
+					"description": "Final Score - After Extra Time",
+					"detail": "AET",
+					"shortDetail": "AET"
+				}
+			}
+		}
+	],
+	"provider": {
+		"id": "100",
+		"name": "DraftKings",
+		"priority": 1,
+		"displayName": "DraftKings",
+		"logos": [
+			{
+				"href": "https://a.espncdn.com/i/betting/Draftkings_Light.svg",
+				"rel": ["light"]
+			},
+			{
+				"href": "https://a.espncdn.com/i/betting/Draftkings_Dark.svg",
+				"rel": ["dark"]
+			}
+		]
+	}
+}

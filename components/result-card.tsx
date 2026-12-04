@@ -99,6 +99,10 @@ export function ResultCard({
 	const state = detailState(match, events);
 	const rows = state === "events" ? detailRows(match, events ?? []) : [];
 	const score = (n: number | null) => (n === null ? "–" : n);
+	const pens =
+		match.homePenalties != null && match.awayPenalties != null
+			? { hp: match.homePenalties, ap: match.awayPenalties }
+			: null;
 	const stageKey =
 		match.phaseKind === "playoff" ? playoffStage(match.round) : null;
 	const strip = stripParts({
@@ -121,12 +125,21 @@ export function ResultCard({
 						center={
 							<>
 								<span className="sr-only">
-									{t("scoreAria", {
-										home: match.home.name,
-										hs: score(match.homeScore),
-										away: match.away.name,
-										as: score(match.awayScore),
-									})}
+									{pens
+										? t("scoreAriaPens", {
+												home: match.home.name,
+												hs: score(match.homeScore),
+												away: match.away.name,
+												as: score(match.awayScore),
+												hp: pens.hp,
+												ap: pens.ap,
+											})
+										: t("scoreAria", {
+												home: match.home.name,
+												hs: score(match.homeScore),
+												away: match.away.name,
+												as: score(match.awayScore),
+											})}
 								</span>
 								<span
 									aria-hidden="true"
@@ -158,6 +171,11 @@ export function ResultCard({
 						<div className="mcard-bar">
 							<span className="mcard-when">
 								<span className="mcard-final">{tc("finalShort")}</span>
+								{pens ? (
+									<span className="mcard-date num">
+										{t("penScore", { hp: pens.hp, ap: pens.ap })}
+									</span>
+								) : null}
 								<span className="mcard-date">
 									<time dateTime={match.date}>{strip.day}</time>
 								</span>

@@ -21,6 +21,13 @@ export interface MatchLite {
 	awayId: string;
 	homeScore: number | null;
 	awayScore: number | null;
+	/** Tanda de penales (ambos o ninguno); ausente si el partido no se definio asi. */
+	homePenalties?: number | null;
+	awayPenalties?: number | null;
+	/** Pierna de un cruce de ida y vuelta (1 o 2); ausente en partido unico. */
+	leg?: number | null;
+	/** Clave del cruce de ida y vuelta (igual en ambas piernas). */
+	tieKey?: string | null;
 }
 
 export interface Record5 {
