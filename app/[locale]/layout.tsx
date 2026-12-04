@@ -9,6 +9,7 @@ import {
 } from "next-intl/server";
 import type { ReactNode } from "react";
 import "@/app/globals.css";
+import { BottomNav } from "@/components/bottom-nav";
 import { CompetitionProvider } from "@/components/competition-provider";
 import { SettingsMenu } from "@/components/settings-menu";
 import { SiteFooter } from "@/components/site-footer";
@@ -141,6 +142,8 @@ export default async function LocaleLayout({ children, params }: Props) {
 						<SiteHeader />
 						{/* Flotante (position: fixed): en el DOM va tras el encabezado para llegar con pocos Tab y no despues de todo el contenido. */}
 						<SettingsMenu />
+						{/* Navegacion movil (<1024px): barra flotante inferior; el menu superior solo existe desde 1024px. */}
+						<BottomNav />
 						<main
 							id="contenido"
 							className="page-enter mx-auto max-w-6xl pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-8 sm:py-12"

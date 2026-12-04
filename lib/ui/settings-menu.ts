@@ -1,5 +1,11 @@
 /** Logica pura del menu flotante de ajustes (testeable sin DOM). */
 
+/** Evento de window con el que la barra inferior movil pide abrir Ajustes. */
+export const OPEN_SETTINGS_EVENT = "futbolytics:open-settings";
+
+/** Ancho minimo (px) desde el que existe la seccion Inicio (grillas de varias columnas). */
+export const HOME_SECTION_MIN_WIDTH = 640;
+
 /** Orden fijo de las secciones del menu. */
 export const SECTION_ORDER = [
 	"theme",

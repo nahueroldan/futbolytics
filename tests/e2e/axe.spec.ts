@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { RUTAS } from "./datos";
 
 const TEMAS = ["light", "dark"] as const;
-const ANCHOS = [390, 1280] as const;
+const ANCHOS = [360, 390, 1280] as const;
 
 /**
  * Violaciones reales conocidas que no se arreglan con un cambio chico: nombre
@@ -14,7 +14,7 @@ const CONOCIDAS: Record<string, { regla: string; motivo: string }[]> = {};
 
 for (const { nombre, ruta } of RUTAS) {
 	for (const tema of TEMAS) {
-		for (const ancho of nombre === "home" ? [360, ...ANCHOS] : ANCHOS) {
+		for (const ancho of ANCHOS) {
 			test(`axe: ${nombre} en tema ${tema} a ${ancho}px`, async ({ page }) => {
 				await page.setViewportSize({ width: ancho, height: 900 });
 				// Sin animaciones: las entradas con fade (page-enter, stagger) y el

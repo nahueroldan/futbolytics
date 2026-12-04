@@ -1,88 +1,42 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
 import { Link, usePathname } from "@/lib/i18n";
+import { isActivePath, NAV_ITEMS } from "@/lib/ui/nav-items";
 import { cn } from "@/lib/utils";
-import { IconButton } from "./icon-button";
 
-const ITEMS = [
-	{ href: "/", key: "home" },
-	{ href: "/tablas", key: "tables" },
-	{ href: "/fixture", key: "fixture" },
-	{ href: "/llaves", key: "bracket" },
-	{ href: "/estadisticas", key: "stats" },
-	{ href: "/equipos", key: "teams" },
-	{ href: "/promedios", key: "averages" },
-] as const;
-
+/**
+ * Menu superior, solo desde 1024px (`hidden lg:flex`: con display:none los
+ * lectores de pantalla no lo ven en movil). Por debajo de 1024px la navegacion
+ * es la barra inferior (`BottomNav`), sin duplicar enlaces en el DOM.
+ */
 export function NavLinks() {
 	const t = useTranslations("Nav");
 	const pathname = usePathname();
-	const [open, setOpen] = useState(false);
-	const wrapRef = useRef<HTMLDivElement>(null);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: cerrar el menu al navegar
-	useEffect(() => {
-		setOpen(false);
-	}, [pathname]);
-
-	// Escape cierra el menu y devuelve el foco al boton.
-	useEffect(() => {
-		if (!open) return;
-		const onKey = (e: KeyboardEvent) => {
-			if (e.key !== "Escape") return;
-			setOpen(false);
-			wrapRef.current?.querySelector<HTMLElement>("button")?.focus();
-		};
-		document.addEventListener("keydown", onKey);
-		return () => document.removeEventListener("keydown", onKey);
-	}, [open]);
-
-	const isActive = (href: string) =>
-		href === "/" ? pathname === "/" : pathname.startsWith(href);
 
 	return (
-		<div ref={wrapRef} className="contents">
-			<span className="lg:hidden">
-				<IconButton
-					variant="dark"
-					icon={open ? X : Menu}
-					label={open ? t("close") : t("menu")}
-					side="bottom"
-					expanded={open}
-					controls="menu-principal"
-					onClick={() => setOpen((v) => !v)}
-				/>
-			</span>
-			<nav
-				id="menu-principal"
-				aria-label={t("label")}
-				className={cn(
-					"absolute inset-x-0 top-full border-b-4 border-gold bg-pitch-deep px-[max(1rem,env(safe-area-inset-left))] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_18px_30px_rgb(0_0_0/0.35)] lg:static lg:flex lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none",
-					open ? "block" : "hidden lg:flex",
-				)}
-			>
-				<ul className="mx-auto flex max-w-6xl flex-col lg:flex-row lg:gap-1">
-					{ITEMS.map((item) => (
+		<nav aria-label={t("label")} className="hidden lg:flex">
+			<ul className="flex gap-1">
+				{NAV_ITEMS.map((item) => {
+					const active = isActivePath(pathname, item.href);
+					return (
 						<li key={item.href}>
 							<Link
 								href={item.href}
-								aria-current={isActive(item.href) ? "page" : undefined}
+								aria-current={active ? "page" : undefined}
 								className={cn(
-									"on-dark flex min-h-12 items-center border-b border-white/15 px-1 text-base no-underline lg:min-h-11 lg:rounded-md lg:border-b-2 lg:border-transparent lg:px-3 lg:text-sm",
-									isActive(item.href)
-										? "font-bold text-chalk lg:border-gold"
+									"on-dark flex min-h-11 items-center rounded-md border-b-2 border-transparent px-3 text-sm no-underline",
+									active
+										? "border-gold font-bold text-chalk"
 										: "font-medium text-chalk/80 hover:text-chalk",
 								)}
 							>
 								{t(item.key)}
 							</Link>
 						</li>
-					))}
-				</ul>
-			</nav>
-		</div>
+					);
+				})}
+			</ul>
+		</nav>
 	);
 }
