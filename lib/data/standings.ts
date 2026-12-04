@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Outcome } from "@/lib/analytics/matches";
 import { DEFAULT_COMPETITION_KEY } from "@/lib/competitions";
 import type { Tournament } from "@/lib/tournaments";
+import { readCachedByComp } from "./cache";
 import { query } from "./query";
 import { getSeasonContext } from "./season";
 import type { StandingRow } from "./types";
@@ -66,15 +67,22 @@ export const getZoneStandings = cache(
 			? ctx?.phases.find((p) => p.kind === "regular" && p.slug === torneo)
 			: ctx?.standingsPhase;
 		if (!phase) return [];
-		const { data } = await query<Raw>(
-			`SELECT ${COLUMNS}, s.group_name
-		   FROM v_phase_standings s
-		   JOIN teams t ON t.id = s.team_id
-		  WHERE s.phase_id = $1
-		  ORDER BY s.group_name, s.position, t.name`,
-			[phase.id],
+		return readCachedByComp(
+			"zone-standings",
+			compKey,
+			[phase.slug],
+			async () => {
+				const { data } = await query<Raw>(
+					`SELECT ${COLUMNS}, s.group_name
+			   FROM v_phase_standings s
+			   JOIN teams t ON t.id = s.team_id
+			  WHERE s.phase_id = $1
+			  ORDER BY s.group_name, s.position, t.name`,
+					[phase.id],
+				);
+				return (data ?? []).map(map);
+			},
 		);
-		return (data ?? []).map(map);
 	},
 );
 
@@ -83,15 +91,17 @@ export const getAnnualStandings = cache(
 	async (compKey: string = DEFAULT_COMPETITION_KEY): Promise<StandingRow[]> => {
 		const ctx = await getSeasonContext(compKey);
 		if (!ctx) return [];
-		const { data } = await query<Raw>(
-			`SELECT ${COLUMNS}, NULL::text AS group_name
-		   FROM v_annual_standings s
-		   JOIN teams t ON t.id = s.team_id
-		  WHERE s.season_id = $1
-		  ORDER BY s.position, t.name`,
-			[ctx.season.id],
-		);
-		return (data ?? []).map(map);
+		return readCachedByComp("annual-standings", compKey, [], async () => {
+			const { data } = await query<Raw>(
+				`SELECT ${COLUMNS}, NULL::text AS group_name
+			   FROM v_annual_standings s
+			   JOIN teams t ON t.id = s.team_id
+			  WHERE s.season_id = $1
+			  ORDER BY s.position, t.name`,
+				[ctx.season.id],
+			);
+			return (data ?? []).map(map);
+		});
 	},
 );
 

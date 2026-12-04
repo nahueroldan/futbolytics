@@ -29,7 +29,7 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 - Componentes propios en `components/` (tablas, fixture, badges, header, footer, etc.); no hay librería de UI (se eliminó shadcn). Estilos con Tailwind 4; helper `cn` en `lib/utils.ts`.
 - No hay API REST pública. `api/index.ts` (Hono, montado en `app/api/[[...route]]`) expone solo:
   - `GET /api/health` (`select 1`, responde `{status, db}`)
-  - `POST /api/revalidate` (header `x-revalidate-secret` = `REVALIDATE_SECRET`, comparación en tiempo constante)
+  - `POST /api/revalidate` (header `x-revalidate-secret` = `REVALIDATE_SECRET`, comparación en tiempo constante). Sin body invalida todo el sitio; con `{ "tags": [...] }` invalida solo esos tags (ver "Caché de datos")
 - Base de datos: Neon. `DATABASE_URL` (pooled) para la app, `DATABASE_URL_UNPOOLED` para migraciones y scripts.
 
 ## CI/CD y deploy
@@ -78,6 +78,22 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 - HTTP: User-Agent honesto, nada de `Origin`/`Referer`/`x-ver` falsos. Si una fuente exige headers de otro cliente, se deja el error y se reporta.
 - Tests: unitarios en `tests/unit/pipeline` (capturas en `tests/fixtures/sources`); integracion en `tests/integration/*.int.ts` con `npm run test:integration` (schema temporal en la base de `TEST_DATABASE_URL`, no corre en `npm run test`).
 - Workflow: `.github/workflows/sync.yml`. El footer del sitio ya no lleva atribución de fuentes, aviso de no afiliación ni contacto (retirados por decisión del dueño): solo "Datos al ..." (último sync exitoso, `getLastSuccessfulSync` en `components/site-footer.tsx`) y "© año Futbolytics · nahuroldan.dev".
+
+## Caché de datos
+
+- Las lecturas de `lib/data/*` van por `unstable_cache` (`lib/data/cache.ts`: `readCached`, `readCachedByComp`, `readCachedGlobal`) con `revalidate: 86400` (solo respaldo; la invalidación real la hace el sync) y tags. Las páginas siguen siendo ISR (`revalidate = 21600`) y ahora regenerarse cuesta casi cero consultas mientras los datos no cambien. `cache()` de React sigue encima para el dedupe por request.
+- **Tags** (whitelist en `lib/revalidate-tags.ts`, patrón `^comp:[a-z]{2,12}/[a-z0-9-]+$` o `teams`):
+  - `comp:<clave>` (p. ej. `comp:ar/liga-profesional`): contexto de temporada, tablas de zonas y anual, avance de zonas, índice/rondas/días de fixture, partidos de la temporada, últimos resultados y próximos, eventos (`getMatchEvents(ids, compKey)`) y `getLastSuccessfulSync` (pie "Datos actualizados al").
+  - `teams` (más `comp:<clave>` de cada competencia `live`): `getTeams`, `getCurrentSeasonIds`, `getTeamMatches`, `getHeadToHeadMatches`. Un cambio de competencia también los invalida; `teams` solo hace falta si cambió el plantel/los equipos sin pasar por una competencia.
+- **Claves**: `["data", <nombre>, ...argumentos]`, cada argumento serializado con `JSON.stringify` (`cacheKeyParts`); siempre primitivos (compKey, slug de fase, ronda, día, límite, hash de ids), nunca objetos. Una `compKey` fuera del catálogo o un catálogo inyectado (tests) no se cachea: no se crean entradas ni tags arbitrarios.
+- **Qué NO se cachea**: lo que depende de la hora se calcula afuera (`getSeasonContext` cachea solo la base `season-base` y deriva `currentPhase`/`standingsPhase` con la hora actual); si la lectura lanza (`lib/data/query.ts`, base caída) el error se propaga y `unstable_cache` no lo cachea (la ISR conserva la última página buena). Durante `next build` sin `VERCEL=1` el caché se saltea (la base puede no existir y `query` tolera errores: no debe congelarse un estado vacío); en Vercel sí se usa. `DATA_CACHE_DISABLED=1` lo apaga para depurar.
+- **Serialización**: el valor se guarda en JSON, así que las lecturas solo devuelven tipos planos (strings ISO ya convertidos por `lib/db.ts`, números, arrays, objetos, `null`; nada de `Map`, `Set`, `Date` ni `undefined`). `tests/integration/cache-datos.int.ts` lo verifica con el pool real. Límite de Vercel: 2 MB por entrada (hoy `season-matches` pesa una fracción).
+- **Invalidar**: `POST /api/revalidate` con `x-revalidate-secret`.
+  - Sin body (o `{}`): `revalidatePath('/', 'layout')`, compatible hacia atrás; también deja obsoletas las entradas del caché de datos leídas desde páginas.
+  - `{ "tags": ["comp:ar/liga-profesional", "teams"] }`: `revalidateTag` por cada tag válido (los inválidos se ignoran y se cuentan en `ignored`; si ninguno es válido, 400 y no se invalida nada; máx. 50). Verificado con `next start` (build local): `unstable_cache` propaga sus tags a la entrada ISR de cada página que lo usa, así que `revalidateTag` también invalida esas páginas y la primera visita posterior ya las regenera con datos frescos. No hace falta combinarlo con `revalidatePath`.
+  - El pipeline (`scripts/pipeline/revalidate.ts`, `notifyRevalidate`) manda `comp:<clave>` de la competencia con cambios y `teams` si insertó partidos (pueden sumar equipos); si el sitio responde error (salvo 401/403) reintenta una vez sin body.
+- **Idempotencia**: las lecturas son `SELECT` puros (sin efectos ni escrituras), así que repetirlas o cachearlas es seguro. Las escrituras del pipeline son upserts por clave natural (`applySnapshot`, `season_teams` con `ON CONFLICT`), y una corrida repetida sin datos nuevos no cambia filas ni `sync_log` con cambios (por eso el pie no cambia y no se invalida).
+- Medición local (build con `VERCEL=1`, base sembrada del E2E, recorrido de 9 páginas tras invalidar todo): sin caché 81 consultas, con caché 24 en frío y 0 con todo en caché.
 
 ## Escudos
 

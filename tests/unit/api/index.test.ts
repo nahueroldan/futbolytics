@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { queryMock, revalidatePathMock } = vi.hoisted(() => ({
+const { queryMock, revalidatePathMock, revalidateTagMock } = vi.hoisted(() => ({
 	queryMock: vi.fn(),
 	revalidatePathMock: vi.fn(),
+	revalidateTagMock: vi.fn(),
 }));
 
 vi.mock("@/lib/db", () => ({ query: queryMock }));
-vi.mock("next/cache", () => ({ revalidatePath: revalidatePathMock }));
+vi.mock("next/cache", () => ({
+	revalidatePath: revalidatePathMock,
+	revalidateTag: revalidateTagMock,
+}));
 
 import { app } from "@/api";
 
@@ -62,6 +66,65 @@ describe("POST /api/revalidate", () => {
 		const res = await app.request("/api/revalidate", { method: "POST" });
 		expect(res.status).toBe(401);
 		expect(revalidatePathMock).not.toHaveBeenCalled();
+	});
+
+	const post = (body?: string, secret = "s3cret") =>
+		app.request("/api/revalidate", {
+			method: "POST",
+			headers: {
+				"x-revalidate-secret": secret,
+				...(body === undefined ? {} : { "content-type": "application/json" }),
+			},
+			body,
+		});
+
+	it("sin body invalida todo el sitio y no toca tags", async () => {
+		const res = await post();
+		expect(res.status).toBe(200);
+		expect(revalidatePathMock).toHaveBeenCalledWith("/", "layout");
+		expect(revalidateTagMock).not.toHaveBeenCalled();
+	});
+
+	it("con tags validos llama revalidateTag por cada uno y no invalida todo", async () => {
+		const res = await post(
+			JSON.stringify({ tags: ["comp:ar/liga-profesional", "teams", "nope"] }),
+		);
+		expect(res.status).toBe(200);
+		expect(await res.json()).toEqual({
+			revalidated: true,
+			tags: ["comp:ar/liga-profesional", "teams"],
+			ignored: 1,
+		});
+		expect(revalidateTagMock).toHaveBeenCalledTimes(2);
+		expect(revalidateTagMock).toHaveBeenCalledWith("comp:ar/liga-profesional");
+		expect(revalidateTagMock).toHaveBeenCalledWith("teams");
+		expect(revalidatePathMock).not.toHaveBeenCalled();
+	});
+
+	it("body sin campo tags equivale a sin body (invalidacion global)", async () => {
+		const res = await post("{}");
+		expect(res.status).toBe(200);
+		expect(revalidatePathMock).toHaveBeenCalledWith("/", "layout");
+	});
+
+	it("rechaza con 400 JSON malformado o tags sin ninguno valido, sin invalidar nada", async () => {
+		for (const body of [
+			"{no json",
+			'{"tags":["x"]}',
+			'{"tags":[]}',
+			'{"tags":"teams"}',
+		]) {
+			const res = await post(body);
+			expect(res.status).toBe(400);
+		}
+		expect(revalidateTagMock).not.toHaveBeenCalled();
+		expect(revalidatePathMock).not.toHaveBeenCalled();
+	});
+
+	it("con tags pero secreto incorrecto responde 401 sin invalidar", async () => {
+		const res = await post(JSON.stringify({ tags: ["teams"] }), "nope");
+		expect(res.status).toBe(401);
+		expect(revalidateTagMock).not.toHaveBeenCalled();
 	});
 
 	it("rejects everything when REVALIDATE_SECRET is not configured", async () => {

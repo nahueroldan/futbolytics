@@ -5,6 +5,7 @@ import {
 	DEFAULT_COMPETITION_KEY,
 	getCompetitionByKey,
 } from "@/lib/competitions";
+import { readCachedByComp, readCachedGlobal } from "./cache";
 import { getCurrentSeasonIds } from "./current-seasons";
 import { query } from "./query";
 import { getSeasonContext } from "./season";
@@ -84,19 +85,27 @@ export const getFixtureIndex = cache(
 	): Promise<FixtureIndexPhase[]> => {
 		const ctx = await getSeasonContext(compKey);
 		if (!ctx) return [];
-		const { data } = await query<{
-			slug: string;
-			round: number;
-			pending: number;
-		}>(
-			`SELECT p.slug, f.round,
-			        count(*) FILTER (WHERE f.status <> 'finished')::int AS pending
-			   FROM fixtures f
-			   JOIN season_phases p ON p.id = f.phase_id
-			  WHERE f.season_id = $1
-			  GROUP BY p.slug, f.round
-			  ORDER BY p.slug, f.round`,
-			[ctx.season.id],
+		const data = await readCachedByComp(
+			"fixture-index",
+			compKey,
+			[],
+			async () => {
+				const res = await query<{
+					slug: string;
+					round: number;
+					pending: number;
+				}>(
+					`SELECT p.slug, f.round,
+				        count(*) FILTER (WHERE f.status <> 'finished')::int AS pending
+				   FROM fixtures f
+				   JOIN season_phases p ON p.id = f.phase_id
+				  WHERE f.season_id = $1
+				  GROUP BY p.slug, f.round
+				  ORDER BY p.slug, f.round`,
+					[ctx.season.id],
+				);
+				return res.data ?? [];
+			},
 		);
 		const bySlug = new Map<string, { round: number; pending: number }[]>();
 		for (const r of data ?? []) {
@@ -120,13 +129,20 @@ export async function getRoundMatches(
 ): Promise<Match[]> {
 	const ctx = await getSeasonContext(compKey);
 	if (!ctx) return [];
-	const { data } = await query<Raw>(
-		`${SELECT}
+	return readCachedByComp(
+		"round-matches",
+		compKey,
+		[phaseSlug, round],
+		async () => {
+			const { data } = await query<Raw>(
+				`${SELECT}
 		  WHERE f.season_id = $1 AND p.slug = $2 AND f.round = $3
 		  ORDER BY f.match_date, h.name`,
-		[ctx.season.id, phaseSlug, round],
+				[ctx.season.id, phaseSlug, round],
+			);
+			return (data ?? []).map(map);
+		},
 	);
-	return (data ?? []).map(map);
 }
 
 /** Dias (YYYY-MM-DD, zona horaria de la competencia) con al menos un partido, ascendente. */
@@ -135,14 +151,16 @@ export const getFixtureDays = cache(
 		const comp = getCompetitionByKey(compKey);
 		const ctx = await getSeasonContext(compKey);
 		if (!comp || !ctx) return [];
-		const { data } = await query<{ day: string }>(
-			`SELECT DISTINCT to_char(f.match_date AT TIME ZONE $2, 'YYYY-MM-DD') AS day
-		   FROM fixtures f
-		  WHERE f.season_id = $1
-		  ORDER BY day`,
-			[ctx.season.id, comp.timeZone],
-		);
-		return (data ?? []).map((r) => r.day);
+		return readCachedByComp("fixture-days", compKey, [], async () => {
+			const { data } = await query<{ day: string }>(
+				`SELECT DISTINCT to_char(f.match_date AT TIME ZONE $2, 'YYYY-MM-DD') AS day
+			   FROM fixtures f
+			  WHERE f.season_id = $1
+			  ORDER BY day`,
+				[ctx.season.id, comp.timeZone],
+			);
+			return (data ?? []).map((r) => r.day);
+		});
 	},
 );
 
@@ -154,14 +172,16 @@ export async function getDayMatches(
 	const comp = getCompetitionByKey(compKey);
 	const ctx = await getSeasonContext(compKey);
 	if (!comp || !ctx) return [];
-	const { data } = await query<Raw>(
-		`${SELECT}
+	return readCachedByComp("day-matches", compKey, [day], async () => {
+		const { data } = await query<Raw>(
+			`${SELECT}
 		  WHERE f.season_id = $1
 		    AND (f.match_date AT TIME ZONE $3)::date = $2::date
 		  ORDER BY f.match_date, h.name`,
-		[ctx.season.id, day, comp.timeZone],
-	);
-	return (data ?? []).map(map);
+			[ctx.season.id, day, comp.timeZone],
+		);
+		return (data ?? []).map(map);
+	});
 }
 
 /** Todos los partidos de la temporada vigente (para resumenes de equipos). */
@@ -169,13 +189,15 @@ export const getSeasonMatches = cache(
 	async (compKey: string = DEFAULT_COMPETITION_KEY): Promise<Match[]> => {
 		const ctx = await getSeasonContext(compKey);
 		if (!ctx) return [];
-		const { data } = await query<Raw>(
-			`${SELECT}
-		  WHERE f.season_id = $1
-		  ORDER BY f.match_date`,
-			[ctx.season.id],
-		);
-		return (data ?? []).map(map);
+		return readCachedByComp("season-matches", compKey, [], async () => {
+			const { data } = await query<Raw>(
+				`${SELECT}
+			  WHERE f.season_id = $1
+			  ORDER BY f.match_date`,
+				[ctx.season.id],
+			);
+			return (data ?? []).map(map);
+		});
 	},
 );
 
@@ -186,14 +208,16 @@ export async function getRecentResults(
 ): Promise<Match[]> {
 	const ctx = await getSeasonContext(compKey);
 	if (!ctx) return [];
-	const { data } = await query<Raw>(
-		`${SELECT}
+	return readCachedByComp("recent-results", compKey, [limit], async () => {
+		const { data } = await query<Raw>(
+			`${SELECT}
 		  WHERE f.season_id = $1 AND f.status = 'finished'
 		  ORDER BY f.match_date DESC
 		  LIMIT $2`,
-		[ctx.season.id, limit],
-	);
-	return (data ?? []).map(map);
+			[ctx.season.id, limit],
+		);
+		return (data ?? []).map(map);
+	});
 }
 
 /** Proximos partidos sin jugar, en orden cronologico. */
@@ -203,14 +227,16 @@ export async function getUpcomingMatches(
 ): Promise<Match[]> {
 	const ctx = await getSeasonContext(compKey);
 	if (!ctx) return [];
-	const { data } = await query<Raw>(
-		`${SELECT}
+	return readCachedByComp("upcoming-matches", compKey, [limit], async () => {
+		const { data } = await query<Raw>(
+			`${SELECT}
 		  WHERE f.season_id = $1 AND f.status IN ('scheduled', 'live', 'postponed')
 		  ORDER BY f.match_date
 		  LIMIT $2`,
-		[ctx.season.id, limit],
-	);
-	return (data ?? []).map(map);
+			[ctx.season.id, limit],
+		);
+		return (data ?? []).map(map);
+	});
 }
 
 /**
@@ -222,16 +248,18 @@ export async function getTeamMatches(
 	teamId: string,
 	catalog: readonly Competition[] = COMPETITIONS,
 ): Promise<Match[]> {
-	const seasonIds = await getCurrentSeasonIds(catalog);
-	if (seasonIds.length === 0) return [];
-	const { data } = await query<Raw>(
-		`${SELECT}
+	return readCachedGlobal("team-matches", catalog, [teamId], async () => {
+		const seasonIds = await getCurrentSeasonIds(catalog);
+		if (seasonIds.length === 0) return [];
+		const { data } = await query<Raw>(
+			`${SELECT}
 		  WHERE f.season_id = ANY($1::uuid[])
 		    AND (f.home_team_id = $2 OR f.away_team_id = $2)
 		  ORDER BY f.match_date`,
-		[seasonIds, teamId],
-	);
-	return (data ?? []).map(map);
+			[seasonIds, teamId],
+		);
+		return (data ?? []).map(map);
+	});
 }
 
 /**
@@ -244,15 +272,17 @@ export async function getHeadToHeadMatches(
 	teamB: string,
 	catalog: readonly Competition[] = COMPETITIONS,
 ): Promise<Match[]> {
-	const seasonIds = await getCurrentSeasonIds(catalog);
-	if (seasonIds.length === 0) return [];
-	const { data } = await query<Raw>(
-		`${SELECT}
+	return readCachedGlobal("h2h-matches", catalog, [teamA, teamB], async () => {
+		const seasonIds = await getCurrentSeasonIds(catalog);
+		if (seasonIds.length === 0) return [];
+		const { data } = await query<Raw>(
+			`${SELECT}
 		  WHERE f.season_id = ANY($1::uuid[])
 		    AND ((f.home_team_id = $2 AND f.away_team_id = $3)
 		      OR (f.home_team_id = $3 AND f.away_team_id = $2))
 		  ORDER BY f.match_date DESC`,
-		[seasonIds, teamA, teamB],
-	);
-	return (data ?? []).map(map);
+			[seasonIds, teamA, teamB],
+		);
+		return (data ?? []).map(map);
+	});
 }

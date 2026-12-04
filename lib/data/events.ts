@@ -1,3 +1,5 @@
+import { DEFAULT_COMPETITION_KEY } from "@/lib/competitions";
+import { hashIds, readCachedByComp } from "./cache";
 import { query } from "./query";
 import type { MatchEvent, MatchEventsByFixture } from "./types";
 
@@ -19,8 +21,17 @@ interface Raw {
  */
 export async function getMatchEvents(
 	fixtureIds: string[],
+	compKey: string = DEFAULT_COMPETITION_KEY,
 ): Promise<MatchEventsByFixture> {
 	if (fixtureIds.length === 0) return {};
+	return readCachedByComp("match-events", compKey, [hashIds(fixtureIds)], () =>
+		loadMatchEvents(fixtureIds),
+	);
+}
+
+async function loadMatchEvents(
+	fixtureIds: string[],
+): Promise<MatchEventsByFixture> {
 	const { data } = await query<Raw>(
 		`SELECT e.id, e.fixture_id, e.team_id, e.type, e.minute, e.minute_extra,
 		        e.player_name, e.jersey
