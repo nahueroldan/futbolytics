@@ -12,7 +12,8 @@ export type WritePolicy = "primary" | "update-only" | "verify-only";
 export interface WriteOptions {
 	policy: WritePolicy;
 	seasonYear: number;
-	leagueSlug?: string;
+	/** `leagues.id` de la competencia: todas las lecturas y escrituras se acotan a ella. */
+	leagueId: string;
 }
 
 export interface WriteResult {
@@ -62,6 +63,7 @@ const MAX_LISTED = 10;
 export async function recordIssue(
 	client: PoolClient,
 	issue: {
+		leagueId: string;
 		kind: string;
 		entityType: string;
 		entityId: string;
@@ -72,25 +74,28 @@ export async function recordIssue(
 	const { rowCount } = await client.query(
 		`UPDATE data_quality_issues
 		    SET last_seen = now(), details = $5::jsonb
-		  WHERE kind = $1 AND entity_type = $2 AND entity_id = $3 AND source = $4 AND resolved_at IS NULL`,
+		  WHERE kind = $1 AND entity_type = $2 AND entity_id = $3 AND source = $4
+		    AND league_id = $6 AND resolved_at IS NULL`,
 		[
 			issue.kind,
 			issue.entityType,
 			issue.entityId,
 			issue.source,
 			JSON.stringify(issue.details),
+			issue.leagueId,
 		],
 	);
 	if (rowCount === 0) {
 		await client.query(
-			`INSERT INTO data_quality_issues (kind, entity_type, entity_id, source, details)
-			 VALUES ($1, $2, $3, $4, $5::jsonb)`,
+			`INSERT INTO data_quality_issues (kind, entity_type, entity_id, source, details, league_id)
+			 VALUES ($1, $2, $3, $4, $5::jsonb, $6)`,
 			[
 				issue.kind,
 				issue.entityType,
 				issue.entityId,
 				issue.source,
 				JSON.stringify(issue.details),
+				issue.leagueId,
 			],
 		);
 	}
@@ -119,9 +124,8 @@ export async function applySnapshot(
 	};
 
 	const season = await client.query(
-		`SELECT s.id FROM seasons s JOIN leagues l ON l.id = s.league_id
-		  WHERE l.slug = $1 AND s.year_start = $2`,
-		[opts.leagueSlug ?? "liga-profesional", opts.seasonYear],
+		`SELECT id FROM seasons WHERE league_id = $1 AND year_start = $2`,
+		[opts.leagueId, opts.seasonYear],
 	);
 	if (season.rowCount === 0)
 		throw new Error(
@@ -150,8 +154,9 @@ export async function applySnapshot(
 	if (opts.policy !== "verify-only" && teams.size > 0) {
 		await client.query(
 			`UPDATE data_quality_issues SET resolved_at = now()
-			  WHERE kind = 'unmapped_team' AND source = $1 AND resolved_at IS NULL AND entity_id = ANY($2::text[])`,
-			[source, [...teams.keys()].map((k) => `${source}:${k}`)],
+			  WHERE kind = 'unmapped_team' AND source = $1 AND resolved_at IS NULL
+			    AND league_id = $3 AND entity_id = ANY($2::text[])`,
+			[source, [...teams.keys()].map((k) => `${source}:${k}`), opts.leagueId],
 		);
 	}
 
@@ -258,6 +263,7 @@ export async function applySnapshot(
 			if (opts.policy === "verify-only") {
 				result.conflicts++;
 				await recordIssue(client, {
+					leagueId: opts.leagueId,
 					kind: "orientation_conflict",
 					entityType: "fixture",
 					entityId: cur.id,
@@ -278,6 +284,7 @@ export async function applySnapshot(
 					`localia invertida en ${f.externalId} choca con otro partido (${occupant.id}), se omite`,
 				);
 				await recordIssue(client, {
+					leagueId: opts.leagueId,
 					kind: "identity_conflict",
 					entityType: "fixture",
 					entityId: cur.id,
@@ -311,6 +318,7 @@ export async function applySnapshot(
 			// Otra fuente ya cerro este partido con otro resultado: no se sobrescribe.
 			result.conflicts++;
 			await recordIssue(client, {
+				leagueId: opts.leagueId,
 				kind: "score_conflict",
 				entityType: "fixture",
 				entityId: cur.id,
@@ -362,6 +370,7 @@ export async function applySnapshot(
 		);
 		if (opts.policy !== "verify-only")
 			await recordIssue(client, {
+				leagueId: opts.leagueId,
 				kind: "unmapped_team",
 				entityType: "team",
 				entityId: `${source}:${ext}`,
@@ -435,6 +444,20 @@ export async function applySnapshot(
 		result.updated = toUpdate.length;
 	}
 
+	// Participantes de la temporada: ambos equipos de cada partido escrito.
+	const participants = new Set<string>();
+	for (const t of toInsert) participants.add(t.home).add(t.away);
+	for (const u of toUpdate)
+		participants.add(u.home_team_id).add(u.away_team_id);
+	if (participants.size > 0) {
+		await client.query(
+			`INSERT INTO season_teams (season_id, team_id)
+			 SELECT $1::uuid, * FROM unnest($2::uuid[])
+			 ON CONFLICT (season_id, team_id) DO NOTHING`,
+			[seasonId, [...participants]],
+		);
+	}
+
 	if (mappings.length) {
 		const res = await client.query(
 			`INSERT INTO source_mappings (source, entity_type, external_id, internal_id)
@@ -497,7 +520,7 @@ export interface MatchEventsResult {
 export async function applyMatchEvents(
 	client: PoolClient,
 	snapshot: SourceSnapshot,
-	opts: Pick<WriteOptions, "seasonYear" | "leagueSlug">,
+	opts: Pick<WriteOptions, "seasonYear" | "leagueId">,
 ): Promise<MatchEventsResult> {
 	const result: MatchEventsResult = { fixtures: 0, events: 0, skipped: 0 };
 	const withEvents = snapshot.fixtures.filter(
@@ -528,9 +551,8 @@ export async function applyMatchEvents(
 			   FROM fixtures f
 			   JOIN season_phases p ON p.id = f.phase_id
 			   JOIN seasons s ON s.id = f.season_id
-			   JOIN leagues l ON l.id = s.league_id
-			  WHERE l.slug = $1 AND s.year_start = $2`,
-			[opts.leagueSlug ?? "liga-profesional", opts.seasonYear],
+			  WHERE s.league_id = $1 AND s.year_start = $2`,
+			[opts.leagueId, opts.seasonYear],
 		)
 	).rows as Array<{
 		id: string;

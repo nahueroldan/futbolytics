@@ -1,3 +1,5 @@
+import { AR_LIGA_PROFESIONAL } from "../profiles/ar-liga-profesional";
+import type { CompetitionProfile } from "../profiles/types";
 import {
 	type EspnDetail,
 	type EspnScoreboard,
@@ -24,31 +26,17 @@ import {
 
 const BASE = "https://site.api.espn.com/apis";
 
-/** Ids de "season type" de ESPN con tabla de posiciones (fases regulares). */
-const STANDINGS_TYPES: Array<{ seasonType: number; phase: string }> = [
-	{ seasonType: 1, phase: "apertura" },
-	{ seasonType: 6, phase: "clausura" },
-];
-
-const STAGE_ROUND: Record<string, number> = {
-	"round-of-16": 1,
-	quarterfinals: 2,
-	semifinals: 3,
-	final: 4,
-};
-
-/** Slug de season de ESPN -> fase interna y ronda (solo playoffs). */
+/**
+ * Slug de season de ESPN -> fase interna y ronda (solo playoffs), segun el mapa
+ * del perfil de la competencia (por defecto la Liga Profesional).
+ */
 export function phaseFromEspnSlug(
 	slug: string,
+	profile: CompetitionProfile = AR_LIGA_PROFESIONAL,
 ): { phase: string; stage: number | null } | null {
-	if (slug === "torneo-apertura") return { phase: "apertura", stage: null };
-	if (slug === "torneo-clausura") return { phase: "clausura", stage: null };
-	const m =
-		/^(apertura|clausura)---(round-of-16|quarterfinals|semifinals|final)$/.exec(
-			slug,
-		);
-	if (m) return { phase: `${m[1]}-playoffs`, stage: STAGE_ROUND[m[2]] };
-	return null;
+	return Object.hasOwn(profile.espn.seasonSlugs, slug)
+		? profile.espn.seasonSlugs[slug]
+		: null;
 }
 
 function mapStatus(
@@ -165,6 +153,7 @@ export function normalizeMatchEvents(
 export function normalizeScoreboard(
 	data: EspnScoreboard,
 	warnings: string[],
+	profile: CompetitionProfile = AR_LIGA_PROFESIONAL,
 ): NormalizedFixture[] {
 	const unknown = new Set<string>();
 	const base: Array<NormalizedFixture & { _stage: number | null }> = [];
@@ -201,7 +190,7 @@ export function normalizeScoreboard(
 		const t = comp.status.type;
 		const status = mapStatus(t.name, t.state, t.completed);
 		const hasScore = status === "finished" || status === "live";
-		const phase = phaseFromEspnSlug(ev.season.slug);
+		const phase = phaseFromEspnSlug(ev.season.slug, profile);
 		if (!phase)
 			warnings.push(
 				`espn: season slug desconocido "${ev.season.slug}" (evento ${ev.id})`,
@@ -231,9 +220,6 @@ export function normalizeScoreboard(
 	deriveRegularRounds(base);
 	return base.map(({ _stage, ...f }) => normalizedFixtureSchema.parse(f));
 }
-
-/** Fechas de la fase de zonas (cada equipo juega 16 partidos). */
-export const ZONE_ROUNDS = 16;
 
 /**
  * ESPN no informa la fecha (matchday): el payload no trae `week`, `round` ni
@@ -336,12 +322,14 @@ export const espnAdapter: SourceAdapter = {
 		kickoffIsUtc: true,
 	},
 	async fetchSnapshot(ctx: SnapshotContext): Promise<SourceSnapshot> {
+		const profile = ctx.profile ?? AR_LIGA_PROFESIONAL;
+		const espnLeague = profile.espn.leagueSlug;
 		const warnings: string[] = [];
 		const raw: unknown[] = [];
 
 		const scoreboardRaw = await ctx.http.getJson(
 			"espn",
-			`${BASE}/site/v2/sports/soccer/arg.1/scoreboard?dates=${ctx.seasonYear}&limit=1000`,
+			`${BASE}/site/v2/sports/soccer/${espnLeague}/scoreboard?dates=${ctx.seasonYear}&limit=1000`,
 		);
 		raw.push(scoreboardRaw);
 		const parsed = espnScoreboardSchema.safeParse(scoreboardRaw);
@@ -353,7 +341,7 @@ export const espnAdapter: SourceAdapter = {
 			);
 		let fixtures: NormalizedFixture[];
 		try {
-			fixtures = normalizeScoreboard(parsed.data, warnings);
+			fixtures = normalizeScoreboard(parsed.data, warnings, profile);
 		} catch (e) {
 			throw new SourceError(
 				"schema_error",
@@ -369,11 +357,11 @@ export const espnAdapter: SourceAdapter = {
 
 		const standings: NormalizedStanding[] = [];
 		if (ctx.withStandings) {
-			for (const { seasonType, phase } of STANDINGS_TYPES) {
+			for (const { seasonType, phase } of profile.espn.standingsTypes) {
 				try {
 					const stRaw = await ctx.http.getJson(
 						"espn",
-						`${BASE}/v2/sports/soccer/arg.1/standings?season=${ctx.seasonYear}&seasontype=${seasonType}`,
+						`${BASE}/v2/sports/soccer/${espnLeague}/standings?season=${ctx.seasonYear}&seasontype=${seasonType}`,
 					);
 					raw.push(stRaw);
 					const st = espnStandingsSchema.safeParse(stRaw);

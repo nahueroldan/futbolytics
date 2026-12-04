@@ -10,7 +10,7 @@ import {
 	type WritePolicy,
 } from "../../scripts/pipeline/write";
 import { fullSnapshot } from "../helpers/snapshot";
-import { createTestDb, DB_URL, type TestDb } from "./db-helper";
+import { createTestDb, DB_URL, leagueIdOf, type TestDb } from "./db-helper";
 
 const ev = (
 	fixtureExt: string,
@@ -32,11 +32,11 @@ describe.skipIf(!DB_URL)(
 	"match_events (Postgres real, schema temporal)",
 	() => {
 		let db: TestDb;
-		const opts = { seasonYear: 2026 };
+		let leagueId: string;
 		const applyAll = (snap: SourceSnapshot, policy: WritePolicy = "primary") =>
 			withTransaction(db.pool, async (c) => {
-				await applySnapshot(c, snap, { policy, seasonYear: 2026 });
-				return applyMatchEvents(c, snap, opts);
+				await applySnapshot(c, snap, { policy, seasonYear: 2026, leagueId });
+				return applyMatchEvents(c, snap, { seasonYear: 2026, leagueId });
 			});
 		const rows = async (ext: string) =>
 			(
@@ -64,6 +64,7 @@ describe.skipIf(!DB_URL)(
 
 		beforeAll(async () => {
 			db = await createTestDb();
+			leagueId = await leagueIdOf(db.pool);
 		});
 		afterAll(async () => {
 			await db?.drop();

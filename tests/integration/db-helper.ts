@@ -73,3 +73,15 @@ export async function addPromiedosMappings(pool: Pool): Promise<void> {
 			[`pm-${t.slug}`, t.espnId],
 		);
 }
+
+/** `leagues.id` de una liga por slug (por defecto la Liga Profesional). */
+export async function leagueIdOf(
+	pool: Pool,
+	slug = "liga-profesional",
+): Promise<string> {
+	const { rows } = await pool.query(`SELECT id FROM leagues WHERE slug = $1`, [
+		slug,
+	]);
+	if (rows.length === 0) throw new Error(`no existe la liga ${slug}`);
+	return rows[0].id as string;
+}

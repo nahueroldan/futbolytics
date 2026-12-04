@@ -15,10 +15,14 @@ export type SyncStatus =
 export const ARTIFACTS_DIR = "sync-artifacts";
 
 /** Inserta la fila 'running'. Va fuera de la transaccion de escritura. */
-export async function startSync(pool: Pool, mode: SyncMode): Promise<string> {
+export async function startSync(
+	pool: Pool,
+	mode: SyncMode,
+	league: { id: string; syncSource: string },
+): Promise<string> {
 	const { rows } = await pool.query(
-		`INSERT INTO sync_log (source, status, mode) VALUES ('lpf', 'running', $1) RETURNING id`,
-		[mode],
+		`INSERT INTO sync_log (source, status, mode, league_id) VALUES ($1, 'running', $2, $3) RETURNING id`,
+		[league.syncSource, mode, league.id],
 	);
 	return rows[0].id as string;
 }

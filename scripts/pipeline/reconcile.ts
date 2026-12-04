@@ -26,25 +26,25 @@ export async function reconcileStandings(
 	client: PoolClient,
 	seasonYear: number,
 	snapshots: SourceSnapshot[],
-	leagueSlug = "liga-profesional",
+	leagueId: string,
 ): Promise<ReconcileResult> {
 	const derivedRows = (
 		await client.query(
 			`WITH m AS (
 			   SELECT f.phase_id, f.home_team_id AS team_id, f.home_score AS gf, f.away_score AS ga
-			     FROM fixtures f JOIN seasons s ON s.id = f.season_id JOIN leagues l ON l.id = s.league_id
-			    WHERE l.slug = $1 AND s.year_start = $2 AND f.status = 'finished'
+			     FROM fixtures f JOIN seasons s ON s.id = f.season_id
+			    WHERE s.league_id = $1 AND s.year_start = $2 AND f.status = 'finished'
 			   UNION ALL
 			   SELECT f.phase_id, f.away_team_id, f.away_score, f.home_score
-			     FROM fixtures f JOIN seasons s ON s.id = f.season_id JOIN leagues l ON l.id = s.league_id
-			    WHERE l.slug = $1 AND s.year_start = $2 AND f.status = 'finished'
+			     FROM fixtures f JOIN seasons s ON s.id = f.season_id
+			    WHERE s.league_id = $1 AND s.year_start = $2 AND f.status = 'finished'
 			 )
 			 SELECT p.slug AS phase, m.team_id,
 			        count(*)::int AS played,
 			        sum(CASE WHEN m.gf > m.ga THEN 3 WHEN m.gf = m.ga THEN 1 ELSE 0 END)::int AS points
 			   FROM m JOIN season_phases p ON p.id = m.phase_id AND p.kind = 'regular'
 			  GROUP BY p.slug, m.team_id`,
-			[leagueSlug, seasonYear],
+			[leagueId, seasonYear],
 		)
 	).rows as Array<{
 		phase: string;
@@ -95,6 +95,7 @@ export async function reconcileStandings(
 				const entityId = `${s.phaseHint}:${teamId}`;
 				currentIds.add(entityId);
 				await recordIssue(client, {
+					leagueId,
 					kind: "standings_mismatch",
 					entityType: "team",
 					entityId,
@@ -112,8 +113,9 @@ export async function reconcileStandings(
 			await client.query(
 				`UPDATE data_quality_issues SET resolved_at = now()
 				  WHERE kind = 'standings_mismatch' AND source = $1 AND resolved_at IS NULL
+				    AND league_id = $4
 				    AND entity_id LIKE $2 AND NOT (entity_id = ANY($3::text[]))`,
-				[snap.source, `${phase}:%`, [...currentIds]],
+				[snap.source, `${phase}:%`, [...currentIds], leagueId],
 			);
 		}
 	}

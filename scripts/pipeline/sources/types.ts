@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { HttpClient } from "../lib/http";
+import type { CompetitionProfile } from "../profiles/types";
 
 export const SOURCE_NAMES = ["promiedos", "espn"] as const;
 export type SourceName = (typeof SOURCE_NAMES)[number];
@@ -112,6 +113,8 @@ export interface SnapshotContext {
 	withStandings: boolean;
 	/** Torneo en curso, para fuentes que no lo informan (`apertura` | `clausura`). */
 	tournament?: "apertura" | "clausura";
+	/** Perfil de la competencia (slug de liga y mapas de ESPN); sin el, la Liga Profesional. */
+	profile?: CompetitionProfile;
 	now: Date;
 }
 

@@ -15,6 +15,7 @@ import {
 	addPromiedosMappings,
 	createTestDb,
 	DB_URL,
+	leagueIdOf,
 	type TestDb,
 } from "./db-helper";
 
@@ -328,8 +329,9 @@ describe.skipIf(!DB_URL)("run (Postgres real, schema temporal)", () => {
 				await db.pool.query(`DELETE FROM sync_log`);
 				for (let i = 0; i < n; i++)
 					await db.pool.query(
-						`INSERT INTO sync_log (source, status, mode, source_used, started_at)
-						 VALUES ('lpf', 'success', 'full', 'espn', now() - ($1 || ' hours')::interval)`,
+						`INSERT INTO sync_log (source, status, mode, source_used, started_at, league_id)
+						 VALUES ('lpf', 'success', 'full', 'espn', now() - ($1 || ' hours')::interval,
+						         (SELECT id FROM leagues WHERE slug = 'liga-profesional'))`,
 						[String(i + 1)],
 					);
 			};
@@ -356,8 +358,9 @@ describe.skipIf(!DB_URL)("run (Postgres real, schema temporal)", () => {
 			// Una corrida con Promiedos entre medio corta la racha.
 			await seedLog(2);
 			await db.pool.query(
-				`INSERT INTO sync_log (source, status, mode, source_used, started_at)
-				 VALUES ('lpf', 'success', 'full', 'promiedos', now() - interval '30 minutes')`,
+				`INSERT INTO sync_log (source, status, mode, source_used, started_at, league_id)
+				 VALUES ('lpf', 'success', 'full', 'promiedos', now() - interval '30 minutes',
+				         (SELECT id FROM leagues WHERE slug = 'liga-profesional'))`,
 			);
 			await db.pool.query(`DELETE FROM fixtures`);
 			const broken = await runSync(
@@ -480,10 +483,17 @@ describe.skipIf(!DB_URL)(
 				teams[3].id,
 			);
 			const now = new Date("2026-11-25T12:00:00Z");
-			expect(await detectTournament(db.pool, 2026, now)).toBe("apertura");
-			expect(await detectTournament(db.pool, 2026, now, "liga-falsa")).toBe(
-				"clausura",
-			);
+			expect(
+				await detectTournament(db.pool, 2026, now, await leagueIdOf(db.pool)),
+			).toBe("apertura");
+			expect(
+				await detectTournament(
+					db.pool,
+					2026,
+					now,
+					await leagueIdOf(db.pool, "liga-falsa"),
+				),
+			).toBe("clausura");
 		});
 	},
 );
