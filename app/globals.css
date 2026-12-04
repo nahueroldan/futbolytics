@@ -2528,7 +2528,8 @@
 		border-radius: 999px;
 		background: var(--line-strong);
 	}
-	/* Solo el cuerpo hace scroll: el tooltip del boton Cerrar no queda recortado. */
+	/* Solo el cuerpo hace scroll: el tooltip del boton Cerrar no queda recortado.
+	   Sombras de scroll (background-attachment: local) arriba y abajo. */
 	.settings-body {
 		flex: 1;
 		min-height: 0;
@@ -2537,29 +2538,105 @@
 		/* aire para que el anillo de foco no se recorte */
 		margin: -0.25rem;
 		padding: 0.25rem;
+		background:
+			linear-gradient(var(--surface) 30%, transparent) top / 100% 1.25rem
+			no-repeat local,
+			linear-gradient(transparent, var(--surface) 70%) bottom / 100% 1.25rem
+			no-repeat local,
+			radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.25), transparent)
+			top / 100% 0.5rem no-repeat scroll,
+			radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.25), transparent)
+			bottom / 100% 0.5rem no-repeat scroll;
 	}
-	.settings-opt {
+	.settings-body > section + section {
+		margin-top: 1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--line);
+	}
+	/* El bloque Pais/Competencia es una placa oscura (lenguaje de cartas) y no lleva filete. */
+	.settings-body > .settings-place {
+		padding: 0.875rem;
+		border: 2px solid var(--frame);
+		border-radius: 14px;
+		background: var(--plate);
+		color: #f4f4f4;
+		box-shadow: 0 0 0 1px var(--frame-ring);
+	}
+	.settings-body > .settings-place + section {
+		border-top: 0;
+		padding-top: 0;
+	}
+	.settings-eyebrow {
+		margin-bottom: 0.5rem;
+		color: var(--muted);
+	}
+	.settings-place .settings-eyebrow {
+		color: var(--gold);
+	}
+	.settings-place :focus-visible {
+		outline-color: var(--gold);
+	}
+	.settings-countries {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
+	}
+	.settings-chip,
+	.settings-comp {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		width: 100%;
+		gap: 0.625rem;
 		min-height: 2.75rem;
-		padding: 0.5rem 0.75rem;
-		border: 1px solid var(--line-strong);
+		padding: 0.25rem 0.75rem;
+		border: 1px solid #8c8c8c;
 		border-radius: 12px;
-		background: var(--raised);
-		color: var(--ink);
+		background: rgb(255 255 255 / 0.08);
+		color: #f4f4f4;
 		font-size: 0.9375rem;
 		font-weight: 600;
 		text-align: left;
 		cursor: pointer;
 		touch-action: manipulation;
 	}
-	.settings-opt[aria-pressed="true"],
-	.settings-opt[aria-current="page"] {
-		background: var(--ink);
-		color: var(--paper);
-		border-color: var(--ink);
+	.settings-chip {
+		max-width: 100%;
+	}
+	.settings-chip[aria-checked="true"],
+	.settings-comp[aria-checked="true"] {
+		background: var(--gold);
+		border-color: var(--gold);
+		color: var(--pitch-deep);
+	}
+	/* Lista de competencias: crece a varias ligas con scroll interno acotado (4 filas y media). */
+	.settings-comps {
+		display: grid;
+		gap: 0.5rem;
+		max-height: 14.5rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		/* aire para el anillo de foco */
+		margin: -0.25rem;
+		padding: 0.25rem;
+	}
+	.settings-comp {
+		width: 100%;
+		min-height: 3.25rem;
+	}
+	.settings-emblem {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 8px;
+		background: #ffffff;
+	}
+	.settings-note {
+		margin-top: 0.625rem;
+		font-size: 0.8125rem;
+		line-height: 1.4;
+		color: #d4d4d4;
 	}
 	/* Tablet (640-1023px): la hoja inferior no se estira a todo el ancho. */
 	@media (min-width: 640px) and (max-width: 1023.98px) {
@@ -2578,8 +2655,8 @@
 			left: auto;
 			right: max(1rem, env(safe-area-inset-right));
 			bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.25rem);
-			width: 21rem;
-			max-height: min(36rem, calc(100dvh - 7rem));
+			width: 22rem;
+			max-height: min(40rem, calc(100dvh - 7rem));
 			padding: 1.25rem;
 			border-bottom: 1px solid var(--line-strong);
 			border-radius: 20px;

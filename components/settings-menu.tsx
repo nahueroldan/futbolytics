@@ -12,7 +12,11 @@ import {
 	useState,
 	useSyncExternalStore,
 } from "react";
-import { COUNTRIES, getCompetitions } from "@/lib/competitions";
+import {
+	COUNTRIES,
+	type CountryCode,
+	getCompetitions,
+} from "@/lib/competitions";
 import { usePathname, useRouter } from "@/lib/i18n";
 import { browserStorage } from "@/lib/storage";
 import {
@@ -32,8 +36,10 @@ import {
 } from "@/lib/ui/home-layout";
 import {
 	HOME_SECTION_MIN_WIDTH,
+	hasMoreSoon,
 	nextFabVisible,
 	nextFocusIndex,
+	nextRadioIndex,
 	OPEN_SETTINGS_EVENT,
 	visibleSections,
 } from "@/lib/ui/settings-menu";
@@ -64,12 +70,27 @@ function useWide(): boolean {
 	);
 }
 
+/** Flechas, Home y End en un radiogroup: selecciona y mueve el foco (tabindex itinerante). */
+function arrowSelect<T extends string>(
+	e: KeyboardEvent<HTMLDivElement>,
+	values: readonly T[],
+	current: T,
+	choose: (v: T) => void,
+) {
+	const idx = nextRadioIndex(values.length, values.indexOf(current), e.key);
+	if (idx < 0) return;
+	e.preventDefault();
+	choose(values[idx]);
+	e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[idx]?.focus();
+}
+
 /**
  * Ajustes. Desde 1024px: boton flotante (FAB) que abre un popover. Por debajo
  * de 1024px el FAB no se muestra (`display: none`): el panel, siempre como
  * bottom sheet, lo abre la barra inferior (item "Mas" > Ajustes) con el evento
- * `OPEN_SETTINGS_EVENT`. Tema, Idioma, Inicio (solo en el inicio y desde 640px:
- * en el celular la grilla es siempre 1 columna), Pais y Competencia. El FAB se
+ * `OPEN_SETTINGS_EVENT`. Pais y competencia (siempre, lo primero que se ve),
+ * Inicio (solo en el inicio y desde 640px: en el celular la grilla es siempre
+ * 1 columna), Idioma y Tema. El FAB se
  * oculta al bajar el scroll y reaparece al subir (listener pasivo con rAF).
  */
 export function SettingsMenu() {
@@ -109,11 +130,27 @@ export function SettingsMenu() {
 	};
 	const { selection, setCountry, setCompetition } = useCompetition();
 	const competitions = getCompetitions(selection.country);
-	const sections = visibleSections({
-		countries: COUNTRIES.length,
-		competitions: competitions.length,
-		home: pathname === "/" && wide,
-	});
+	const sections = visibleSections({ home: pathname === "/" && wide });
+	const moreSoon = hasMoreSoon(COUNTRIES.length, competitions.length);
+	const chooseCountry = (code: CountryCode) => {
+		if (code === selection.country) return;
+		setCountry(code);
+		setAnnouncement(
+			t("countryChanged", {
+				country: COUNTRIES.find((c) => c.code === code)?.name[locale] ?? code,
+			}),
+		);
+	};
+	const chooseCompetition = (slug: string) => {
+		if (slug === selection.competition) return;
+		setCompetition(slug);
+		setAnnouncement(
+			t("competitionChanged", {
+				competition:
+					competitions.find((c) => c.slug === slug)?.name[locale] ?? slug,
+			}),
+		);
+	};
 
 	const close = useCallback(() => {
 		setOpen(false);
@@ -172,7 +209,13 @@ export function SettingsMenu() {
 	// Foco inicial al abrir el dialogo.
 	useEffect(() => {
 		if (!open) return;
-		panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+		// Pais y competencia es lo primero: el foco entra por la opcion elegida del bloque.
+		const panel = panelRef.current;
+		(
+			panel?.querySelector<HTMLElement>(
+				'.settings-place [role="radio"][tabindex="0"]',
+			) ?? panel?.querySelector<HTMLElement>(FOCUSABLE)
+		)?.focus();
 	}, [open]);
 
 	const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -262,28 +305,120 @@ export function SettingsMenu() {
 								onClick={close}
 							/>
 						</div>
-						<div className="settings-body space-y-5">
+						<div className="settings-body">
 							{sections.map((id) => (
-								<section key={id} aria-labelledby={`${panelId}-${id}`}>
+								<section
+									key={id}
+									aria-labelledby={`${panelId}-${id}`}
+									className={id === "place" ? "settings-place" : undefined}
+								>
 									<h3
 										id={`${panelId}-${id}`}
-										className="eyebrow mb-2 text-muted"
+										className="settings-eyebrow eyebrow"
 									>
 										{t(id)}
 									</h3>
-									{id === "theme" ? (
-										<div className="flex gap-2">
-											{THEMES.map((th) => (
-												<IconButton
-													key={th}
-													icon={THEME_ICON[th]}
-													label={tTheme(th)}
-													pressed={theme === th}
-													side="top"
-													onClick={() => chooseTheme(th)}
-												/>
-											))}
-										</div>
+									{id === "place" ? (
+										<>
+											{/* biome-ignore lint/a11y/useSemanticElements: radiogroup de botones (patron WAI-ARIA), sin <fieldset> */}
+											<div
+												role="radiogroup"
+												aria-label={t("countryList")}
+												className="settings-countries"
+												onKeyDown={(e) =>
+													arrowSelect(
+														e,
+														COUNTRIES.map((c) => c.code),
+														selection.country,
+														chooseCountry,
+													)
+												}
+											>
+												{COUNTRIES.map((c) => {
+													const on = selection.country === c.code;
+													return (
+														// biome-ignore lint/a11y/useSemanticElements: radio de botones (patron WAI-ARIA), sin <input type="radio">
+														<button
+															key={c.code}
+															type="button"
+															role="radio"
+															aria-checked={on}
+															tabIndex={on ? 0 : -1}
+															className="settings-chip"
+															onClick={() => chooseCountry(c.code)}
+														>
+															<CountryFlag
+																code={c.code}
+																className="h-4 w-6 shrink-0 rounded-[2px]"
+															/>
+															<span className="min-w-0 truncate">
+																{c.name[locale]}
+															</span>
+														</button>
+													);
+												})}
+											</div>
+											{/* biome-ignore lint/a11y/useSemanticElements: radiogroup de botones (patron WAI-ARIA), sin <fieldset> */}
+											<div
+												role="radiogroup"
+												aria-label={t("competitionList")}
+												className="settings-comps"
+												onKeyDown={(e) =>
+													arrowSelect(
+														e,
+														competitions.map((c) => c.slug),
+														selection.competition,
+														chooseCompetition,
+													)
+												}
+											>
+												{competitions.map((c) => {
+													const on = selection.competition === c.slug;
+													return (
+														// biome-ignore lint/a11y/useSemanticElements: radio de botones (patron WAI-ARIA), sin <input type="radio">
+														<button
+															key={c.slug}
+															type="button"
+															role="radio"
+															aria-checked={on}
+															tabIndex={on ? 0 : -1}
+															className="settings-comp"
+															onClick={() => chooseCompetition(c.slug)}
+														>
+															<span className="settings-emblem">
+																<Image
+																	src={c.logo}
+																	alt=""
+																	width={c.logoWidth}
+																	height={c.logoHeight}
+																	unoptimized
+																	className="h-7 w-auto"
+																/>
+															</span>
+															<span className="min-w-0 flex-1 truncate">
+																{c.name[locale]}
+															</span>
+															{on ? (
+																<Check
+																	aria-hidden="true"
+																	className="size-5 shrink-0"
+																/>
+															) : null}
+														</button>
+													);
+												})}
+											</div>
+											{moreSoon ? (
+												<p className="settings-note">{t("moreSoon")}</p>
+											) : null}
+										</>
+									) : null}
+									{id === "home" ? (
+										<HomeLayoutPicker
+											layout={homeLayout}
+											onChange={chooseHomeLayout}
+											announce={setAnnouncement}
+										/>
 									) : null}
 									{id === "language" ? (
 										<div className="flex gap-2">
@@ -303,80 +438,19 @@ export function SettingsMenu() {
 											))}
 										</div>
 									) : null}
-									{id === "home" ? (
-										<HomeLayoutPicker
-											layout={homeLayout}
-											onChange={chooseHomeLayout}
-											announce={setAnnouncement}
-										/>
-									) : null}
-									{id === "country" ? (
-										<ul className="space-y-2" aria-label={t("countryList")}>
-											{COUNTRIES.map((c) => (
-												<li key={c.code}>
-													<button
-														type="button"
-														className="settings-opt"
-														aria-pressed={selection.country === c.code}
-														onClick={() => {
-															setCountry(c.code);
-															setAnnouncement(
-																t("countryChanged", {
-																	country: c.name[locale],
-																}),
-															);
-														}}
-													>
-														<CountryFlag
-															code={c.code}
-															className="h-4 w-6 shrink-0 rounded-[2px]"
-														/>
-														<span className="min-w-0 flex-1 truncate">
-															{c.name[locale]}
-														</span>
-														{selection.country === c.code ? (
-															<Check aria-hidden="true" className="size-4" />
-														) : null}
-													</button>
-												</li>
+									{id === "theme" ? (
+										<div className="flex gap-2">
+											{THEMES.map((th) => (
+												<IconButton
+													key={th}
+													icon={THEME_ICON[th]}
+													label={tTheme(th)}
+													pressed={theme === th}
+													side="top"
+													onClick={() => chooseTheme(th)}
+												/>
 											))}
-										</ul>
-									) : null}
-									{id === "competition" ? (
-										<ul className="space-y-2" aria-label={t("competitionList")}>
-											{competitions.map((c) => (
-												<li key={c.slug}>
-													<button
-														type="button"
-														className="settings-opt"
-														aria-pressed={selection.competition === c.slug}
-														onClick={() => {
-															setCompetition(c.slug);
-															setAnnouncement(
-																t("competitionChanged", {
-																	competition: c.name[locale],
-																}),
-															);
-														}}
-													>
-														<Image
-															src={c.logo}
-															alt=""
-															width={c.logoWidth}
-															height={c.logoHeight}
-															unoptimized
-															className="h-6 w-auto shrink-0 rounded-[3px]"
-														/>
-														<span className="min-w-0 flex-1 truncate">
-															{c.name[locale]}
-														</span>
-														{selection.competition === c.slug ? (
-															<Check aria-hidden="true" className="size-4" />
-														) : null}
-													</button>
-												</li>
-											))}
-										</ul>
+										</div>
 									) : null}
 								</section>
 							))}
