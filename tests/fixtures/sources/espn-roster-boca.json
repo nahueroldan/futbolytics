@@ -1,0 +1,788 @@
+{
+	"team": {
+		"id": "5",
+		"displayName": "Boca Juniors"
+	},
+	"athletes": [
+		{
+			"id": "145617",
+			"fullName": "Javier García",
+			"shortName": "J. García",
+			"jersey": "30",
+			"dateOfBirth": "1987-01-29T08:00Z",
+			"height": 72,
+			"weight": 163,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Goalkeeper",
+				"abbreviation": "G"
+			}
+		},
+		{
+			"id": "166323",
+			"fullName": "Álvaro Montero",
+			"shortName": "Á. Montero",
+			"jersey": "1",
+			"dateOfBirth": "1995-03-29T08:00Z",
+			"height": 79,
+			"weight": 214,
+			"citizenship": "Colombia",
+			"citizenshipCountry": {
+				"alternateId": "23",
+				"abbreviation": "COL"
+			},
+			"position": {
+				"name": "Goalkeeper",
+				"abbreviation": "G"
+			}
+		},
+		{
+			"id": "195663",
+			"fullName": "Agustín Marchesín",
+			"shortName": "A. Marchesín",
+			"jersey": "1",
+			"dateOfBirth": "1988-03-16T08:00Z",
+			"height": 74,
+			"weight": 181,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Goalkeeper",
+				"abbreviation": "G"
+			}
+		},
+		{
+			"id": "335580",
+			"fullName": "Leandro Brey",
+			"shortName": "L. Brey",
+			"jersey": "12",
+			"dateOfBirth": "2002-09-21T07:00Z",
+			"height": 76,
+			"weight": 194,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Goalkeeper",
+				"abbreviation": "G"
+			}
+		},
+		{
+			"id": "421345",
+			"fullName": "Fernando Rodríguez",
+			"shortName": "F. Rodríguez",
+			"jersey": "47",
+			"dateOfBirth": "2004-09-15T07:00Z",
+			"height": 75,
+			"weight": 185,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Goalkeeper",
+				"abbreviation": "G"
+			}
+		},
+		{
+			"id": "189952",
+			"fullName": "Jorge Figal",
+			"shortName": "J. Figal",
+			"jersey": "4",
+			"dateOfBirth": "1994-04-03T08:00Z",
+			"height": 72,
+			"weight": 163,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "286902",
+			"fullName": "Ayrton Costa",
+			"shortName": "A. Costa",
+			"jersey": "32",
+			"dateOfBirth": "1999-07-12T07:00Z",
+			"height": 70,
+			"weight": 159,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "290542",
+			"fullName": "Lautaro Blanco",
+			"shortName": "L. Blanco",
+			"jersey": "3",
+			"dateOfBirth": "1999-02-19T08:00Z",
+			"height": 69,
+			"weight": 179,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "303633",
+			"fullName": "Marco Pellegrino",
+			"shortName": "M. Pellegrino",
+			"jersey": "26",
+			"dateOfBirth": "2002-07-18T07:00Z",
+			"height": 72,
+			"weight": 172,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "338991",
+			"fullName": "Leandro Lozano",
+			"shortName": "L. Lozano",
+			"jersey": "17",
+			"dateOfBirth": "1998-12-19T08:00Z",
+			"height": 67,
+			"weight": 152,
+			"citizenship": "Uruguay",
+			"citizenshipCountry": {
+				"alternateId": "27",
+				"abbreviation": "URU"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "341457",
+			"fullName": "Lautaro Di Lollo",
+			"shortName": "L. Di Lollo",
+			"jersey": "2",
+			"dateOfBirth": "2004-03-10T08:00Z",
+			"height": 74,
+			"weight": 192,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "371485",
+			"fullName": "Dylan Gorosito",
+			"shortName": "D. Gorosito",
+			"jersey": "48",
+			"dateOfBirth": "2006-02-03T08:00Z",
+			"height": 68,
+			"weight": 139,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "400357",
+			"fullName": "Facundo Herrera",
+			"shortName": "F. Herrera",
+			"jersey": "42",
+			"dateOfBirth": "2006-07-11T07:00Z",
+			"height": 71,
+			"weight": 185,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "403948",
+			"fullName": "Matías Satas",
+			"shortName": "M. Satas",
+			"jersey": "46",
+			"dateOfBirth": "2008-02-28T08:00Z",
+			"height": 72,
+			"weight": 174,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "404709",
+			"fullName": "Gian Paoli",
+			"shortName": "G. Paoli",
+			"jersey": "51",
+			"dateOfBirth": "2005-10-01T07:00Z",
+			"height": 71,
+			"weight": 161,
+			"citizenship": "Paraguay",
+			"citizenshipCountry": {
+				"alternateId": "25",
+				"abbreviation": "PAR"
+			},
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "3103365",
+			"fullName": "Baltazar Blum Macías",
+			"shortName": "B. Blum Macías",
+			"jersey": "48",
+			"position": {
+				"name": "Defender",
+				"abbreviation": "D"
+			}
+		},
+		{
+			"id": "104506",
+			"fullName": "Camilo Rey",
+			"shortName": "C. Rey",
+			"jersey": "38",
+			"dateOfBirth": "2006-03-10T08:00Z",
+			"height": 69,
+			"weight": 159,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "152706",
+			"fullName": "Rodrigo Battaglia",
+			"shortName": "R. Battaglia",
+			"jersey": "6",
+			"dateOfBirth": "1991-07-12T07:00Z",
+			"height": 74,
+			"weight": 172,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "153115",
+			"fullName": "Leandro Paredes",
+			"shortName": "L. Paredes",
+			"jersey": "5",
+			"dateOfBirth": "1994-06-29T07:00Z",
+			"height": 71,
+			"weight": 161,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "202025",
+			"fullName": "Carlos Palacios",
+			"shortName": "C. Palacios",
+			"jersey": "7",
+			"dateOfBirth": "2000-07-20T07:00Z",
+			"height": 71,
+			"weight": 172,
+			"citizenship": "Chile",
+			"citizenshipCountry": {
+				"alternateId": "22",
+				"abbreviation": "CHI"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "233734",
+			"fullName": "Santiago Ascacibar",
+			"shortName": "S. Ascacibar",
+			"jersey": "25",
+			"dateOfBirth": "1997-02-25T08:00Z",
+			"height": 66,
+			"weight": 152,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "256199",
+			"fullName": "Tomás Belmonte",
+			"shortName": "T. Belmonte",
+			"jersey": "8",
+			"dateOfBirth": "1998-05-27T07:00Z",
+			"height": 70,
+			"weight": 150,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "259166",
+			"fullName": "Malcom Braida",
+			"shortName": "M. Braida",
+			"jersey": "27",
+			"dateOfBirth": "1997-05-17T07:00Z",
+			"height": 69,
+			"weight": 152,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "274298",
+			"fullName": "William Alarcón",
+			"shortName": "W. Alarcón",
+			"jersey": "15",
+			"dateOfBirth": "2000-11-29T08:00Z",
+			"height": 72,
+			"weight": 170,
+			"citizenship": "Chile",
+			"citizenshipCountry": {
+				"alternateId": "22",
+				"abbreviation": "CHI"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "286516",
+			"fullName": "Alan Velasco",
+			"shortName": "A. Velasco",
+			"jersey": "20",
+			"dateOfBirth": "2002-07-27T07:00Z",
+			"height": 66,
+			"weight": 139,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "382978",
+			"fullName": "Milton Delgado",
+			"shortName": "M. Delgado",
+			"jersey": "18",
+			"dateOfBirth": "2005-06-16T07:00Z",
+			"height": 65,
+			"weight": 128,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "400358",
+			"fullName": "Dante Gonzalez",
+			"shortName": "D. Gonzalez",
+			"jersey": "50",
+			"dateOfBirth": "2006-11-15T08:00Z",
+			"height": 68,
+			"weight": 150,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "400359",
+			"fullName": "Tomás Aranda",
+			"shortName": "T. Aranda",
+			"jersey": "36",
+			"dateOfBirth": "2007-05-09T07:00Z",
+			"height": 68,
+			"weight": 146,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "3103366",
+			"fullName": "Gonzalo Tomás Márquez",
+			"shortName": "G. Márquez",
+			"jersey": "31",
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "3103367",
+			"fullName": "Matias Calegari",
+			"shortName": "M. Calegari",
+			"jersey": "39",
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "3103368",
+			"fullName": "Lautaro Mendieta",
+			"shortName": "L. Mendieta",
+			"jersey": "33",
+			"position": {
+				"name": "Midfielder",
+				"abbreviation": "M"
+			}
+		},
+		{
+			"id": "141790",
+			"fullName": "Sebastián Villa",
+			"shortName": "S. Villa",
+			"jersey": "22",
+			"dateOfBirth": "1996-05-19T07:00Z",
+			"height": 70,
+			"weight": 150,
+			"citizenship": "Colombia",
+			"citizenshipCountry": {
+				"alternateId": "23",
+				"abbreviation": "COL"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "171771",
+			"fullName": "Enner Valencia",
+			"shortName": "E. Valencia",
+			"jersey": "13",
+			"dateOfBirth": "1989-11-04T08:00Z",
+			"height": 70,
+			"weight": 161,
+			"citizenship": "Ecuador",
+			"citizenshipCountry": {
+				"alternateId": "24",
+				"abbreviation": "ECU"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "193634",
+			"fullName": "Ángel Romero",
+			"shortName": "Á. Romero",
+			"jersey": "29",
+			"dateOfBirth": "1992-07-04T07:00Z",
+			"height": 69,
+			"weight": 159,
+			"citizenship": "Paraguay",
+			"citizenshipCountry": {
+				"alternateId": "25",
+				"abbreviation": "PAR"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "252629",
+			"fullName": "Adam Bareiro",
+			"shortName": "A. Bareiro",
+			"jersey": "28",
+			"dateOfBirth": "1996-07-26T07:00Z",
+			"height": 72,
+			"weight": 183,
+			"citizenship": "Paraguay",
+			"citizenshipCountry": {
+				"alternateId": "25",
+				"abbreviation": "PAR"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "260812",
+			"fullName": "Miguel Merentiel",
+			"shortName": "M. Merentiel",
+			"jersey": "16",
+			"dateOfBirth": "1996-02-24T08:00Z",
+			"height": 70,
+			"weight": 152,
+			"citizenship": "Uruguay",
+			"citizenshipCountry": {
+				"alternateId": "27",
+				"abbreviation": "URU"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "310767",
+			"fullName": "Milton Gimenez",
+			"shortName": "M. Gimenez",
+			"jersey": "9",
+			"dateOfBirth": "1996-08-12T07:00Z",
+			"height": 72,
+			"weight": 183,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "382976",
+			"fullName": "Juan Payal",
+			"shortName": "J. Payal",
+			"jersey": "34",
+			"dateOfBirth": "2005-06-11T07:00Z",
+			"height": 66,
+			"weight": 146,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "392903",
+			"fullName": "Joaquín Ruíz",
+			"shortName": "J. Ruíz",
+			"jersey": "53",
+			"dateOfBirth": "2006-07-21T07:00Z",
+			"height": 70,
+			"weight": 161,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "400360",
+			"fullName": "Leonel Flores",
+			"shortName": "L. Flores",
+			"jersey": "44",
+			"dateOfBirth": "2007-02-06T08:00Z",
+			"height": 69,
+			"weight": 161,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "404208",
+			"fullName": "Joaquín Piñeyro",
+			"shortName": "J. Piñeyro",
+			"jersey": "49",
+			"dateOfBirth": "2008-02-22T08:00Z",
+			"height": 76,
+			"weight": 190,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "404539",
+			"fullName": "Kevin Ferreira",
+			"shortName": "K. Ferreira",
+			"jersey": "54",
+			"dateOfBirth": "2008-07-01T07:00Z",
+			"height": 69,
+			"weight": 161,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "421348",
+			"fullName": "Rodrigo Bacidalupe",
+			"shortName": "R. Bacidalupe",
+			"jersey": "44",
+			"dateOfBirth": "2007-07-22T07:00Z",
+			"height": 70,
+			"weight": 161,
+			"citizenship": "Argentina",
+			"citizenshipCountry": {
+				"alternateId": "1",
+				"abbreviation": "ARG"
+			},
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "3093751",
+			"fullName": "Silvio Miguel Ventos",
+			"shortName": "S. Ventos",
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "3093860",
+			"fullName": "Juan Augusto Pussetto Schramm",
+			"shortName": "J. Pussetto Schramm",
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "3103369",
+			"fullName": "Franco Sebastián Pérez",
+			"shortName": "F. Pérez",
+			"jersey": "35",
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		},
+		{
+			"id": "3139337",
+			"fullName": "Lautaro Facundo Bianco",
+			"shortName": "L. Bianco",
+			"jersey": "40",
+			"position": {
+				"name": "Forward",
+				"abbreviation": "F"
+			}
+		}
+	]
+}
