@@ -20,18 +20,6 @@ export const getCurrentTournament = cache(
 	},
 );
 
-/** Partidos de la fase de zonas de un torneo (o de ambos si es null). */
-export async function getZoneMatches(
-	torneo: Tournament | null,
-	compKey: string = DEFAULT_COMPETITION_KEY,
-): Promise<Match[]> {
-	const all = await getSeasonMatches(compKey);
-	return all.filter(
-		(m) =>
-			m.phaseKind === "regular" && (torneo === null || m.phaseSlug === torneo),
-	);
-}
-
 /** Partidos de los playoffs de un torneo. */
 export async function getPlayoffMatches(
 	torneo: Tournament,
