@@ -35,7 +35,7 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 ## CI/CD y deploy
 
 - Deploy: integración Git de Vercel (previews por PR, producción desde `main`). No hay `deploy.yml`.
-- `.github/workflows/ci.yml`: jobs `Typecheck`, `Lint`, `Tests (Vitest)`, `Build` (sin DB real), `Database Migration` (dbmate sobre un Postgres 17 vacío del runner; sin secrets) y `Migrate Neon` (solo push: `main` migra el branch de Neon `main`; `develop` migra el branch playground `develop`). E2E está deshabilitado (`if: false`).
+- `.github/workflows/ci.yml`: jobs `Typecheck`, `Lint`, `Tests (Vitest)`, `Build` (sin DB real), `Database Migration` (dbmate sobre un Postgres 17 vacío del runner; sin secrets) y `Migrate Neon` (solo push: `main` migra el branch de Neon `main`; `develop` migra el branch playground `develop`). El job E2E (Playwright) está activo en el CI.
 - Secrets de GitHub requeridos: `DATABASE_URL_DEVELOP_UNPOOLED`, `DATABASE_URL_MAIN_UNPOOLED`, `REVALIDATE_SECRET`.
 - Env de Vercel requeridas: `DATABASE_URL` por entorno (Production = Neon branch `main`, Preview = Neon branch `develop`) y `REVALIDATE_SECRET`.
 - Migraciones a `main`: expand/contract. Deben ser compatibles hacia atrás porque el deploy anterior sigue sirviendo con el schema ya migrado.
@@ -54,7 +54,7 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 - Equipos solo por `source_mappings` (semilla: `db/seeds/team_mappings.json`, `npm run db:seed:mappings`). Sin mapping: `unmapped_team` y el partido se omite. Nunca emparejar por nombre (ILIKE).
 - Un partido finished nunca vuelve atras; los goles 0 se guardan como 0; la identidad del partido es `(phase_id, home, away)` y una reprogramacion actualiza `match_date`.
 - HTTP: User-Agent honesto, nada de `Origin`/`Referer`/`x-ver` falsos. Si una fuente exige headers de otro cliente, se deja el error y se reporta.
-- Tests: unitarios en `tests/unit/pipeline` (capturas en `tests/fixtures/sources`); integracion en `tests/integration/*.int.ts` con `npm run test:integration` (schema temporal en `DATABASE_URL_UNPOOLED`, no corre en `npm run test`).
+- Tests: unitarios en `tests/unit/pipeline` (capturas en `tests/fixtures/sources`); integracion en `tests/integration/*.int.ts` con `npm run test:integration` (schema temporal en la base de `TEST_DATABASE_URL`, no corre en `npm run test`).
 - Workflow: `.github/workflows/sync.yml`. El footer del sitio ya no lleva atribución de fuentes, aviso de no afiliación ni contacto (retirados por decisión del dueño): solo "Datos al ..." (último sync exitoso, `getLastSuccessfulSync` en `components/site-footer.tsx`) y "© año Futbolytics · nahuroldan.dev".
 
 ## Escudos
@@ -71,7 +71,12 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 - Eleccion del usuario: cookie `fb_comp` (`AR.liga-profesional`, SameSite=Lax, 1 año, sin datos personales) y `localStorage` (`futbolytics:competition`) como respaldo, ambos con try/catch. `middleware.ts` solo la crea la primera vez (navegaciones de documento sin cookie) y no toca el cache de las paginas ISR. `components/competition-provider.tsx` expone la seleccion; el HTML estatico y la primera hidratacion usan la competencia por defecto y el cliente solo cambia si la guardada difiere.
 - Menu flotante de ajustes: `components/settings-menu.tsx` (desde 1024px: FAB abajo a la derecha y popover; por debajo de 1024px el FAB es `display: none` y el panel es un bottom sheet que abre la barra inferior con `OPEN_SETTINGS_EVENT`, ver "Navegacion movil"; Tema, Idioma, Inicio (solo en el inicio y desde 640px), Pais, Competencia). Logica pura en `lib/ui/settings-menu.ts`. El FAB se oculta al bajar el scroll y reaparece al subir.
 - Logo de la Liga Profesional: `public/competitions/ar-liga-profesional.webp`, bajado del sitio oficial (https://www.ligaprofesional.ar/, emblema LPF de la cabecera) el 2026-11-25 con `robots.txt` respetado. Fuente en `db/seeds/competition_sources.json`; se regenera con `npm run competitions:logos` (mismas reglas de cortesia que los escudos). Es marca de la liga: se usa solo para identificar la competencia en un sitio no comercial; no la edites ni la uses en otro contexto. Baja: issues del repo.
-- PENDIENTE para la segunda competencia (no hecho a proposito): hoy las URLs y `lib/data` asumen una sola competencia. Habra que scopear las rutas a `/[locale]/[competencia]/...` (mover `app/[locale]/*` bajo `app/[locale]/[competencia]/`, validar el slug con `getCompetition` y 404 si no existe, `generateStaticParams` por competencia), filtrar `lib/data` por competencia (torneo/temporada), agregar `competition` a los mapeos y a la tabla de torneos, hacer que `nav-links`, `Link` y el sitemap incluyan el slug, redirigir las URLs actuales al slug de la Liga Profesional, y que el selector de competencia navegue en vez de solo cambiar el estado.
+- Plan multi-liga (D0 hecho: catálogo con `scope`, `leagueSlug`, `timeZone`, `status` y `sections` en `lib/competitions.ts`; `lib/data` recibe `compKey` string, default `ar/liga-profesional`, porque `cache()` compara por identidad; `getTeamMatches`/`getHeadToHeadMatches` siguen en LPF hasta D5):
+  - La 2ª competencia será la Copa Libertadores.
+  - El segmento de URL será `/{locale}/{scope}/{comp}/...`; el cambio se hace en el receso de la LPF (15-dic a 20-ene), nunca en playoffs.
+  - Redirects 307 durante 72 h y luego 301 desde las URLs actuales.
+  - La URL manda sobre la cookie `fb_comp` (el formato de cookie y localStorage no cambia).
+  - Pipeline por liga, en un solo job secuencial (`detectTournament` ya filtra por liga).
 
 ## Diseño y GUI
 

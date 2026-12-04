@@ -1,4 +1,7 @@
-const TZ = "America/Argentina/Buenos_Aires";
+import { getDefaultCompetitionEntry } from "@/lib/competitions";
+
+/** Zona horaria por defecto: la de la competencia por defecto (LPF). */
+const TZ = getDefaultCompetitionEntry().timeZone;
 
 function intlLocale(locale: string): string {
 	return locale === "en" ? "en-GB" : "es-AR";

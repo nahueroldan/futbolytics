@@ -95,17 +95,20 @@ export async function hasPendingMatches(
 	return rows[0].pending as boolean;
 }
 
-async function detectTournament(
+/** Torneo (apertura/clausura) de la fase con el partido mas cercano a `now`, solo de la liga dada. */
+export async function detectTournament(
 	pool: Pool,
 	seasonYear: number,
 	now: Date,
+	leagueSlug = "liga-profesional",
 ): Promise<"apertura" | "clausura"> {
 	const { rows } = await pool.query(
 		`SELECT p.slug FROM fixtures f JOIN season_phases p ON p.id = f.phase_id
 		   JOIN seasons s ON s.id = f.season_id
-		  WHERE s.year_start = $1
+		   JOIN leagues l ON l.id = s.league_id
+		  WHERE s.year_start = $1 AND l.slug = $3
 		  ORDER BY abs(extract(epoch FROM (f.match_date - $2::timestamptz))) LIMIT 1`,
-		[seasonYear, now.toISOString()],
+		[seasonYear, now.toISOString(), leagueSlug],
 	);
 	return rows[0]?.slug?.startsWith("clausura") ? "clausura" : "apertura";
 }

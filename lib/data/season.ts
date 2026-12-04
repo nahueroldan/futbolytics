@@ -1,10 +1,12 @@
 import { cache } from "react";
 import type { ZonePhaseProgress } from "@/lib/analytics/champion";
 import { qualifiersPerZone } from "@/lib/analytics/matches";
+import {
+	DEFAULT_COMPETITION_KEY,
+	getCompetitionByKey,
+} from "@/lib/competitions";
 import { query } from "./query";
 import type { Phase, PhaseKind, Season, SeasonContext } from "./types";
-
-const LEAGUE_SLUG = "liga-profesional";
 
 /**
  * Contexto de la temporada vigente: fases con partidos, fase en curso, fase de
@@ -12,7 +14,11 @@ const LEAGUE_SLUG = "liga-profesional";
  * (base vacia o caida): las paginas muestran un estado vacio.
  */
 export const getSeasonContext = cache(
-	async (): Promise<SeasonContext | null> => {
+	async (
+		compKey: string = DEFAULT_COMPETITION_KEY,
+	): Promise<SeasonContext | null> => {
+		const comp = getCompetitionByKey(compKey);
+		if (!comp) return null;
 		const { data: seasons } = await query<Season>(
 			`SELECT s.id, s.name
 			   FROM seasons s
@@ -21,7 +27,7 @@ export const getSeasonContext = cache(
 			  ORDER BY EXISTS (SELECT 1 FROM fixtures f WHERE f.season_id = s.id) DESC,
 			           s.year_start DESC
 			  LIMIT 1`,
-			[LEAGUE_SLUG],
+			[comp.leagueSlug],
 		);
 		const season = seasons?.[0];
 		if (!season) return null;
@@ -90,8 +96,10 @@ export const getSeasonContext = cache(
  * totales y finished): con eso se decide si ya hay Campeon de Liga.
  */
 export const getZonePhaseProgress = cache(
-	async (): Promise<ZonePhaseProgress[]> => {
-		const ctx = await getSeasonContext();
+	async (
+		compKey: string = DEFAULT_COMPETITION_KEY,
+	): Promise<ZonePhaseProgress[]> => {
+		const ctx = await getSeasonContext(compKey);
 		if (!ctx) return [];
 		const { data } = await query<ZonePhaseProgress>(
 			`SELECT p.slug, count(f.id)::int AS total,
