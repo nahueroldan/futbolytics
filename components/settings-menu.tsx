@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Monitor, Moon, Settings2, Sun, X } from "lucide-react";
+import { Check, Monitor, Moon, Settings2, StarOff, Sun, X } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -132,7 +132,7 @@ export function SettingsMenu() {
 	};
 	const { selection, setCountry, setCompetition } = useCompetition();
 	const competitions = getCompetitions(selection.country);
-	const [favorite] = useFavorite();
+	const [favorite, setFavorite] = useFavorite();
 	const [teamColors, setTeamColors] = useTeamColors();
 	const sections = visibleSections({
 		home: pathname === "/" && wide,
@@ -255,6 +255,11 @@ export function SettingsMenu() {
 		const next = !teamColors;
 		setTeamColors(next);
 		setAnnouncement(t(next ? "teamColorsOn" : "teamColorsOff"));
+	};
+
+	const removeFavorite = () => {
+		setFavorite(null);
+		setAnnouncement(t("favoriteRemoved"));
 	};
 
 	const chooseLocale = (next: string) => {
@@ -481,6 +486,19 @@ export function SettingsMenu() {
 												<span className="settings-switch" aria-hidden="true" />
 											</button>
 											<p className="settings-note">{t("teamColorsNote")}</p>
+											<button
+												type="button"
+												className="settings-comp mt-3"
+												onClick={removeFavorite}
+											>
+												<StarOff
+													aria-hidden="true"
+													className="size-5 shrink-0"
+												/>
+												<span className="min-w-0 flex-1 truncate">
+													{t("removeFavorite")}
+												</span>
+											</button>
 										</>
 									) : null}
 								</section>

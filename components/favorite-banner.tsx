@@ -10,7 +10,7 @@ import { useFavorite } from "@/lib/use-favorite";
 import { BannerCard } from "./banner-card";
 
 /**
- * Carta "Mi equipo" del inicio: el mismo banner vertical protagonista que el
+ * Carta del favorito del inicio ("Mi equipo"): el mismo banner vertical protagonista que el
  * campeon (`BannerCard`, variante hero, con su giro movil y el mosaico en el
  * dorso), con el escudo del favorito, su posicion, PJ/G/E/P/GF/GC y el enlace a
  * su ficha. El favorito vive en localStorage y la pagina es estatica: el
@@ -18,9 +18,10 @@ import { BannerCard } from "./banner-card";
  * del favorito despues de montar. Sin favorito (o sin fila en las tablas) no
  * renderiza nada y el `li` que la envuelve queda vacio (oculto por CSS).
  *
- * Mantiene `data-fav` de <html>, que el script del <head> ya dejo antes de
- * pintar: el CSS acomoda el inicio (carta arriba en movil, dos columnas en
- * escritorio) y reserva el lugar de la carta mientras hidrata.
+ * Mantiene `data-fav` y `data-fav-team` de <html>, que el script del <head> ya
+ * dejo antes de pintar: el CSS acomoda el inicio (carta arriba en movil, dos
+ * columnas en escritorio), reserva el lugar de la carta mientras hidrata y
+ * oculta los banners de ese mismo equipo (campeon o lider) para no repetirlo.
  */
 export function FavoriteBanner({
 	stats,
@@ -35,10 +36,12 @@ export function FavoriteBanner({
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `favorite` dispara el efecto cuando cambia el favorito; el valor se lee del storage
 	useEffect(() => {
 		const stored = readFavorite(browserStorage());
-		document.documentElement.toggleAttribute(
-			"data-fav",
-			Boolean(stored && stats[stored]),
-		);
+		const root = document.documentElement;
+		const has = Boolean(stored && stats[stored]);
+		root.toggleAttribute("data-fav", has);
+		// El favorito que no figura en las tablas no tiene carta: tampoco oculta banners de nadie.
+		if (stored && has) root.setAttribute("data-fav-team", stored);
+		else root.removeAttribute("data-fav-team");
 	}, [favorite, stats]);
 
 	if (!data) return null;

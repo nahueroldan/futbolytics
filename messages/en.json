@@ -367,15 +367,6 @@
 		"isMine": "My team",
 		"matchBadge": "My team"
 	},
-	"MyTeam": {
-		"title": "My team",
-		"remove": "Remove favorite",
-		"next": "Next match",
-		"nextHome": "Home vs. {rival}",
-		"nextAway": "Away at {rival}",
-		"noNext": "No match scheduled",
-		"noZone": "Zone"
-	},
 	"Theme": {
 		"system": "System",
 		"light": "Light",
@@ -441,9 +432,11 @@
 		"homeResetDone": "Home layout reset",
 		"team": "My team",
 		"teamColors": "Use my team colors",
-		"teamColorsNote": "The app background and accents take the colors of your favorite team.",
+		"teamColorsNote": "The bar, accents and borders of the app take the colors of your favorite team.",
 		"teamColorsOn": "My team colors on",
-		"teamColorsOff": "My team colors off"
+		"teamColorsOff": "My team colors off",
+		"removeFavorite": "Remove favorite",
+		"favoriteRemoved": "Favorite team removed"
 	},
 	"ResultCard": {
 		"won": "won",

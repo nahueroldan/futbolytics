@@ -3,11 +3,14 @@ import { expect, type Page, test } from "@playwright/test";
 import { deriveTeamTheme } from "../../lib/ui/team-theme";
 
 /**
- * Equipo favorito: tema con los colores del equipo (CSS variables vía
- * data-team-theme, sin flash) y carta "Mi equipo" del inicio. La base E2E tiene
+ * Equipo favorito: tema plano con los colores del equipo (CSS variables vía
+ * data-team-theme, sin flash) y carta del favorito en el inicio. La base E2E tiene
  * 6 equipos (boca-juniors, estudiantes-de-la-plata, independiente, lanus,
  * newells-old-boys, san-lorenzo); los slugs sin fila en las tablas
  * (aldosivi, central-cordoba-sde) solo prueban el tema, sin carta.
+ * En esa base el lider anual (banner principal) e independiente, que tambien
+ * lidera la zona A; newells-old-boys lidera la zona B; boca no figura en ningun
+ * banner. Con eso se prueba que el favorito no se repite en la columna de "otros".
  */
 const PREF = "futbolytics:team-colors";
 
@@ -82,7 +85,50 @@ test.describe("tema del equipo favorito", () => {
 		);
 	});
 
-	test("modo oscuro: fondo oscuro tintado y acento claro", async ({ page }) => {
+	test("tema plano: barra en el color primario, texto por luminancia, sin degradados ni sombras", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await favorito(page, "boca-juniors", { "futbolytics:theme": "light" });
+		await page.goto("/es");
+		const barra = page.locator("header.brand-bar");
+		await expect(barra).toHaveCSS("background-color", rgb("#07458c"));
+		await expect(barra).toHaveCSS("background-image", "none");
+		await expect(barra.locator("a.brand-link")).toHaveCSS(
+			"color",
+			rgb("#ffffff"),
+		);
+		// Franja con el patron de la camiseta (Boca: horizontal) debajo de la barra.
+		const franja = await barra.evaluate((el) => {
+			const cs = getComputedStyle(el, "::after");
+			return { alto: cs.height, fondo: cs.backgroundImage };
+		});
+		expect(franja.alto).toBe("6px");
+		expect(franja.fondo).toContain("linear-gradient");
+		// Sin sombra de carta: la sombra elevada queda transparente y de tamano cero (solo el aro del marco).
+		const sombra = await page
+			.locator(".tbl")
+			.first()
+			.evaluate((el) => getComputedStyle(el).boxShadow);
+		expect(sombra).toMatch(/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px/);
+	});
+
+	test("primario claro (Aldosivi, amarillo): la barra va en amarillo con texto negro", async ({
+		page,
+	}) => {
+		await favorito(page, "aldosivi", { "futbolytics:theme": "light" });
+		await page.goto("/es");
+		const barra = page.locator("header.brand-bar");
+		await expect(barra).toHaveCSS("background-color", rgb("#eec709"));
+		await expect(barra.locator("a.brand-link")).toHaveCSS(
+			"color",
+			rgb("#000000"),
+		);
+	});
+
+	test("modo oscuro: fondo oscuro neutro y acento del equipo", async ({
+		page,
+	}) => {
 		await favorito(page, "boca-juniors", { "futbolytics:theme": "dark" });
 		await page.goto("/es");
 		const dark = deriveTeamTheme({ colors: ["#07458c", "#f9b919"] }, "dark");
@@ -151,7 +197,7 @@ test.describe("tema del equipo favorito", () => {
 		await expect(page.getByRole("switch")).toHaveCount(0);
 	});
 
-	test("quitar el favorito vuelve al tema y al layout de siempre", async ({
+	test("quitar el favorito (Ajustes > Mi equipo) vuelve al tema y al layout de siempre", async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
@@ -161,15 +207,38 @@ test.describe("tema del equipo favorito", () => {
 			"data-team-theme",
 			"san-lorenzo",
 		);
-		await page.getByRole("button", { name: /Quitar de favoritos/i }).click();
+		await expect(page.locator("html")).toHaveAttribute(
+			"data-fav-team",
+			"san-lorenzo",
+		);
+		await page.getByRole("button", { name: "Abrir ajustes" }).click();
+		await page.getByRole("button", { name: "Quitar de favoritos" }).click();
 		const html = page.locator("html");
 		await expect(html).not.toHaveAttribute("data-team-theme", /.*/);
 		await expect(html).not.toHaveAttribute("data-fav", /.*/);
+		await expect(html).not.toHaveAttribute("data-fav-team", /.*/);
 		await expect(page.locator(".bnr-fav")).toBeHidden();
 		await expect(page.locator("body")).toHaveCSS(
 			"background-color",
 			rgb("#e8eee6"),
 		);
+		expect(
+			await page.evaluate(() =>
+				localStorage.getItem("futbolytics:favorite-team"),
+			),
+		).toBeNull();
+	});
+
+	test("no queda 'Mi equipo' como seccion aparte: el favorito es solo la carta del banner", async ({
+		page,
+	}) => {
+		await favorito(page, "boca-juniors");
+		await page.goto("/es");
+		await expect(page.locator(".bnr-fav .bn-hero")).toBeVisible();
+		await expect(page.locator("#mi-equipo")).toHaveCount(0);
+		await expect(
+			page.getByRole("button", { name: "Quitar de favoritos" }),
+		).toHaveCount(0);
 	});
 });
 
@@ -297,10 +366,157 @@ test.describe("inicio con favorito: escritorio (1440px)", () => {
 	});
 });
 
+/**
+ * El favorito no se repite en los banners de "otros equipos": si ya aparece por
+ * ser campeon o lider (anual o de zona), esos banners se ocultan y la grilla se
+ * reacomoda sin huecos. En la base E2E: banner principal = independiente
+ * (lider anual), zona A = independiente, zona B = newells-old-boys.
+ */
+async function visibles(page: Page) {
+	const lista = page.locator("ul.bnr");
+	await expect(lista.locator(".bnr-fav .bn-hero")).toBeVisible();
+	const items = lista.locator("> li:visible");
+	const n = await items.count();
+	return Promise.all(
+		Array.from({ length: n }, async (_, i) => {
+			const li = items.nth(i);
+			const b = await li.boundingBox();
+			if (!b) throw new Error("sin caja");
+			return {
+				...b,
+				team: await li.getAttribute("data-team"),
+				banner: await li.getAttribute("data-banner"),
+			};
+		}),
+	);
+}
+
+test.describe("favorito sin repetir en los banners (escritorio 1440px)", () => {
+	test.use({ viewport: { width: 1440, height: 900 } });
+
+	test("favorito = lider anual y de zona A: queda solo el banner del otro equipo, ocupando el alto de la carta", async ({
+		page,
+	}) => {
+		await favorito(page, "independiente");
+		await page.goto("/es");
+		const [fav, ...otros] = await visibles(page);
+		expect(otros).toHaveLength(1);
+		expect(otros[0].team).toBe("newells-old-boys");
+		expect(otros[0].x).toBeGreaterThan(fav.x + fav.width);
+		// Sin huecos: el unico banner llena el alto de la carta del favorito.
+		expect(Math.abs(otros[0].y - fav.y)).toBeLessThan(2);
+		expect(
+			Math.abs(otros[0].y + otros[0].height - (fav.y + fav.height)),
+		).toBeLessThan(2);
+		// Y no queda ningun banner del favorito en la grilla (solo su carta).
+		await expect(
+			page.locator('ul.bnr > li[data-team="independiente"]:visible'),
+		).toHaveCount(0);
+		await expect(page.locator(".bnr-fav .bn-name")).toHaveText("Independiente");
+	});
+
+	test("favorito = lider de la zona B: quedan los dos banners de independiente, apilados y parejos", async ({
+		page,
+	}) => {
+		await favorito(page, "newells-old-boys");
+		await page.goto("/es");
+		const [fav, ...otros] = await visibles(page);
+		expect(otros.map((o) => o.banner)).toEqual(["hero", "zone-A"]);
+		for (const o of otros) expect(o.team).toBe("independiente");
+		expect(Math.abs(otros[0].height - otros[1].height)).toBeLessThan(2);
+		expect(otros[1].y).toBeGreaterThanOrEqual(otros[0].y + otros[0].height - 1);
+		// Los dos juntos ocupan exactamente el alto de la carta del favorito.
+		expect(Math.abs(otros[0].y - fav.y)).toBeLessThan(2);
+		expect(
+			Math.abs(otros[1].y + otros[1].height - (fav.y + fav.height)),
+		).toBeLessThan(2);
+		await expect(
+			page.locator('ul.bnr > li[data-team="newells-old-boys"]:visible'),
+		).toHaveCount(0);
+	});
+
+	test("favorito cualquiera (boca no esta en ningun banner): no se oculta nada", async ({
+		page,
+	}) => {
+		await favorito(page, "boca-juniors");
+		await page.goto("/es");
+		const [, ...otros] = await visibles(page);
+		expect(otros.map((o) => o.banner)).toEqual(["hero", "zone-A", "zone-B"]);
+	});
+
+	test("la version chica crece cuando quedan pocos banners (menos vacio)", async ({
+		page,
+	}) => {
+		await favorito(page, "independiente");
+		await page.goto("/es");
+		const solo = await page
+			.locator('ul.bnr > li[data-banner="zone-B"] .bn-name')
+			.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+		// Con otro favorito (que no figura en ningun banner) vuelven los tres.
+		await page.evaluate(() =>
+			document.documentElement.setAttribute("data-fav-team", "boca-juniors"),
+		);
+		const tres = await page
+			.locator('ul.bnr > li[data-banner="zone-B"] .bn-name')
+			.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+		expect(solo).toBeGreaterThan(tres);
+	});
+});
+
+test.describe("favorito sin repetir en los banners (movil 390px)", () => {
+	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+	test("favorito = lider anual y de zona A: la carta va arriba y el otro lider ocupa todo el ancho", async ({
+		page,
+	}) => {
+		await favorito(page, "independiente");
+		await page.goto("/es");
+		const [fav, ...otros] = await visibles(page);
+		const ancho = (await page.locator("ul.bnr").boundingBox())?.width ?? 0;
+		expect(otros).toHaveLength(1);
+		expect(otros[0].team).toBe("newells-old-boys");
+		expect(fav.width).toBeGreaterThan(ancho - 2);
+		// Un lider suelto no deja un hueco al lado: ocupa las dos columnas.
+		expect(otros[0].width).toBeGreaterThan(ancho - 2);
+		expect(otros[0].y).toBeGreaterThan(fav.y);
+		const sobra = await page.evaluate(
+			() => document.documentElement.scrollWidth - window.innerWidth,
+		);
+		expect(sobra).toBeLessThanOrEqual(0);
+	});
+
+	test("favorito = lider de la zona B: el campeon sigue y el lider restante ocupa todo el ancho", async ({
+		page,
+	}) => {
+		await favorito(page, "newells-old-boys");
+		await page.goto("/es");
+		const [fav, hero, zonaA] = await visibles(page);
+		const ancho = (await page.locator("ul.bnr").boundingBox())?.width ?? 0;
+		expect(hero.banner).toBe("hero");
+		expect(zonaA.banner).toBe("zone-A");
+		expect(fav.y).toBeLessThan(hero.y);
+		expect(hero.y).toBeLessThan(zonaA.y);
+		expect(zonaA.width).toBeGreaterThan(ancho - 2);
+	});
+
+	test("favorito cualquiera: la grilla de siempre (lideres lado a lado)", async ({
+		page,
+	}) => {
+		await favorito(page, "boca-juniors");
+		await page.goto("/es");
+		const [, , a, b] = await visibles(page);
+		expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+		expect(b.x).toBeGreaterThan(a.x + a.width - 1);
+	});
+});
+
 const EXTREMOS = [
 	// Con carta (estan en la base E2E): azul y oro; azul marino muy oscuro.
 	["boca-juniors", "azul y oro"],
 	["san-lorenzo", "azul muy oscuro"],
+	// Con carta y sin sus banners repetidos (lider anual y de zona; lider de zona).
+	["independiente", "rojo, lider anual"],
+	["newells-old-boys", "rojo y negro, lider de zona"],
 	// Solo tema (sin fila en las tablas de prueba): amarillo muy claro; negro y blanco.
 	["aldosivi", "amarillo claro"],
 	["central-cordoba-sde", "negro y blanco"],
