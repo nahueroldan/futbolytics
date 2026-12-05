@@ -519,7 +519,9 @@ const EXTREMOS = [
 	["newells-old-boys", "rojo y negro, lider de zona"],
 	// Solo tema (sin fila en las tablas de prueba): amarillo muy claro; negro y blanco.
 	["aldosivi", "amarillo claro"],
-	["central-cordoba-sde", "negro y blanco"],
+	["central-cordoba-sde", "blanco y negro"],
+	// Blanco primario con banda roja (River).
+	["river-plate", "blanco y rojo"],
 ] as const;
 
 test.describe("axe con el tema del favorito (colores extremos)", () => {
