@@ -169,6 +169,20 @@ export function nameSize(name: string, max = 6.4, budget = 108): number {
 	return round(Math.min(max, budget / len));
 }
 
+/**
+ * Nombres que no entran en la pestana de la carta a 12px (el piso de la tipografia
+ * movil) a 360px: se muestran abreviados SOLO en el carrusel; el nombre completo
+ * sigue en el resto de las vistas y en los nombres accesibles.
+ */
+const CAROUSEL_NAMES: Record<string, string> = {
+	"Central Córdoba (Santiago del Estero)": "Central Córdoba (SdE)",
+};
+
+/** Nombre del club para el titulo de la carta del carrusel (abreviado si es muy largo). */
+export function carouselName(name: string): string {
+	return CAROUSEL_NAMES[name] ?? name;
+}
+
 function round(n: number): number {
 	return Math.round(n * 100) / 100;
 }

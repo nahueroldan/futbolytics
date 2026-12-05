@@ -35,6 +35,8 @@ export interface PartidoSeed {
 	resultado: [number, number] | null;
 	/** Goles y tarjetas (solo de partidos terminados). Sin la clave = sin detalle. */
 	eventos?: EventoSeed[];
+	/** Definicion por penales [local, visitante] (solo con resultado empatado). */
+	penales?: [number, number];
 }
 
 export interface EventoSeed {
@@ -94,6 +96,7 @@ export const PARTIDOS: PartidoSeed[] = [
 		ronda: 1,
 		kickoffUtc: "2026-01-20T20:00:00.000Z",
 		resultado: [0, 0],
+		penales: [3, 2],
 	},
 	// Zonas, fecha 2 (terminada).
 	{
