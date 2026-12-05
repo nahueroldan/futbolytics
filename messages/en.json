@@ -329,6 +329,7 @@
 			"assists": "{n, plural, one {# assist} other {# assists}}",
 			"yellow": "{n, plural, one {# yellow card} other {# yellow cards}}",
 			"red": "{n, plural, one {# red card} other {# red cards}}",
+			"flipHint": "Tap a card to see its back.",
 			"subsTitle": "Came on from the bench",
 			"subsNone": "No substitutions recorded.",
 			"subMinute": "min {n}",

@@ -761,16 +761,30 @@ export const PAIRS: Pair[] = [
 		bg: () => parseHex("#26804a"),
 	},
 	{
-		name: "formacion: carta de jugador #1a1a1a / dorado mas oscuro #e2ae3e",
+		name: "formacion: foco blanco de la carta / cesped #26804a (3:1)",
+		min: 3,
+		fg: () => parseHex("#ffffff"),
+		bg: () => parseHex("#26804a"),
+	},
+	// Carta de camiseta: la tinta (blanco o negro) y la placa se eligen con
+	// `jerseyInk` (lib/ui/jersey-card.ts); el test unitario recorre los 30 equipos.
+	{
+		name: "carta de camiseta: blanco / placa #1a1a1a (iniciales del avatar)",
 		min: 4.5,
-		fg: () => parseHex("#1a1a1a"),
-		bg: () => parseHex("#e2ae3e"),
+		fg: () => parseHex("#ffffff"),
+		bg: () => parseHex("#1a1a1a"),
 	},
 	{
-		name: "formacion: etiqueta de stat #3d2c04 / dorado mas oscuro #e2ae3e",
+		name: "carta de camiseta: peor caso, tinta negra / gris #767676 (cruce de luminancia)",
 		min: 4.5,
-		fg: () => parseHex("#3d2c04"),
-		bg: () => parseHex("#e2ae3e"),
+		fg: () => parseHex("#000000"),
+		bg: () => parseHex("#767676"),
+	},
+	{
+		name: "carta de camiseta: peor caso, tinta blanca / gris #747474 (cruce de luminancia)",
+		min: 4.5,
+		fg: () => parseHex("#ffffff"),
+		bg: () => parseHex("#747474"),
 	},
 	{
 		name: "formacion: lineas de la cancha (blanco 70%) / cesped #26804a (3:1)",

@@ -37,6 +37,12 @@ async function auditar(
 	await expect(page.locator("h1").first()).toBeAttached();
 
 	if (abrir) {
+		// Una carta de la cancha dada vuelta: el dorso tambien debe pasar axe.
+		const carta = page.locator(".pitch-players .pc").first();
+		if (await carta.count()) {
+			await carta.click();
+			await expect(carta).toHaveAttribute("aria-pressed", "true");
+		}
 		const resumen = page.locator(".sq-group > summary:visible").nth(1);
 		if (await resumen.count()) {
 			const grupo = page.locator(".sq-group").nth(1);

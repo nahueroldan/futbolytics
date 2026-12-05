@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { getTeamColors } from "../../lib/teams";
 import { EQUIPOS } from "./datos";
 
 const BOCA = `/es/equipos/${EQUIPOS[0].slug}`;
@@ -23,17 +24,17 @@ test.describe("ficha: ultima formacion", () => {
 		const items = lineup.locator(".pitch-players > li");
 		await expect(items).toHaveCount(11);
 		// Arquero primero, delantero al final; nombre, posicion y dorsal en el aria-label.
-		await expect(items.first()).toHaveAttribute(
+		await expect(items.first().locator("button")).toHaveAttribute(
 			"aria-label",
 			/^Boca Jugador1, Arquero \(ARQ\), dorsal 1, \d+ minutos$/,
 		);
-		await expect(items.last()).toHaveAttribute(
+		await expect(items.last().locator("button")).toHaveAttribute(
 			"aria-label",
 			/Boca Jugador11, Delantero \(DC\), dorsal 11, 1 gol/,
 		);
 		// El pibote del 4-2-3-1: mediapunta (MCO) con gol.
 		await expect(
-			lineup.getByRole("listitem", { name: /MCO\), dorsal 9, 1 gol/ }),
+			lineup.getByRole("button", { name: /MCO\), dorsal 9, 1 gol/ }),
 		).toBeVisible();
 		// Suplentes que entraron, con minuto.
 		await expect(lineup.locator(".lineup-sub")).toHaveCount(2);
@@ -65,11 +66,13 @@ test.describe("ficha: ultima formacion", () => {
 				.locator(".pitch-players > li .pc")
 				.evaluateAll((els) =>
 					els.map((e) => {
-						const r = e.getBoundingClientRect();
+						const r = e.querySelector(".pc-tilt")?.getBoundingClientRect();
+						const c = e.querySelector(".pc-edge")?.getBoundingClientRect();
+						if (!r || !c) throw new Error("carta sin tilt o canto");
 						return {
-							top: Math.round(r.top),
-							left: r.left,
-							right: r.right,
+							top: Math.round(e.getBoundingClientRect().top),
+							left: Math.min(r.left, c.left),
+							right: Math.max(r.right, c.right),
 						};
 					}),
 				);
@@ -93,25 +96,173 @@ test.describe("ficha: ultima formacion", () => {
 		});
 	}
 
-	test("cartas de escudo: dorsal, posicion, iniciales, apellido y mini-stats propias", async ({
+	test("carta: el frente es limpio (dorsal, posicion, iniciales, apellido) y el resto va en el dorso", async ({
 		page,
 	}) => {
 		await page.goto(BOCA);
 		const cartas = page.locator(".pitch-players > li .pc");
 		await expect(cartas).toHaveCount(11);
 		const ultima = cartas.last();
-		await expect(ultima.locator(".pc-num")).toHaveText("11");
-		await expect(ultima.locator(".pc-pos")).toHaveText("DC");
-		await expect(ultima.locator(".pavatar-inner")).toHaveText(
+		const frente = ultima.locator(".pc-front");
+		await expect(frente.locator(".pc-num")).toHaveText("11");
+		await expect(frente.locator(".pc-pos")).toHaveText("DC");
+		await expect(frente.locator(".pavatar-inner")).toHaveText(
 			/^[A-ZÁÉÍÓÚÑ?]{1,2}$/,
 		);
-		await expect(ultima.locator(".pc-name")).not.toBeEmpty();
+		await expect(frente.locator(".pc-name")).not.toBeEmpty();
+		// Nada de stats, escudo ni tarjetas en el frente.
+		await expect(frente.locator(".pc-stat, .pc-crest, .mstats")).toHaveCount(0);
+		const dorso = ultima.locator(".pc-back");
+		await expect(dorso.locator(".pc-full")).toHaveText("Boca Jugador11");
 		// Goles, asistencias y minutos: nada de ratings inventados.
-		await expect(ultima.locator(".pc-stat")).toHaveCount(3);
-		await expect(ultima.locator(".pc-stat-l")).toHaveText(["G", "A", "'"]);
-		await expect(ultima.locator(".pc-stat-v").first()).toHaveText("1");
-		// La carta es decorativa: el nombre accesible lo lleva el li.
-		await expect(ultima).toHaveAttribute("aria-hidden", "true");
+		await expect(dorso.locator(".pc-stat")).toHaveCount(3);
+		await expect(dorso.locator(".pc-stat-l")).toHaveText(["G", "A", "'"]);
+		await expect(dorso.locator(".pc-stat-v").first()).toHaveText("1");
+		await expect(dorso.locator(".pc-crest")).toHaveCount(1);
+		// El contenido visual es decorativo: el nombre accesible lo lleva el boton.
+		await expect(ultima).toHaveAttribute("aria-pressed", "false");
+		await expect(ultima.locator(".pc-tilt")).toHaveAttribute(
+			"aria-hidden",
+			"true",
+		);
+	});
+
+	test("voltear: click y teclado, una sola carta a la vez; afuera y Escape la devuelven", async ({
+		page,
+	}) => {
+		await page.goto(BOCA);
+		const cartas = page.locator(".pitch-players .pc");
+		const a = cartas.nth(0);
+		const b = cartas.nth(1);
+		await a.click();
+		await expect(a).toHaveAttribute("aria-pressed", "true");
+		await expect(a.locator(".pc-back")).toHaveCSS("visibility", "visible");
+		await expect(a.locator(".pc-front")).toHaveCSS("visibility", "hidden");
+		// Otra carta: la primera vuelve al frente.
+		await b.click();
+		await expect(b).toHaveAttribute("aria-pressed", "true");
+		await expect(a).toHaveAttribute("aria-pressed", "false");
+		await expect(a.locator(".pc-front")).toHaveCSS("visibility", "visible");
+		// Tocar afuera.
+		await page.locator(".lineup-head").click();
+		await expect(b).toHaveAttribute("aria-pressed", "false");
+		// Teclado: Enter y Espacio alternan; Escape devuelve.
+		await b.focus();
+		await page.keyboard.press("Enter");
+		await expect(b).toHaveAttribute("aria-pressed", "true");
+		await page.keyboard.press("Space");
+		await expect(b).toHaveAttribute("aria-pressed", "false");
+		await page.keyboard.press("Enter");
+		await expect(b).toHaveAttribute("aria-pressed", "true");
+		await page.keyboard.press("Escape");
+		await expect(b).toHaveAttribute("aria-pressed", "false");
+		// El nombre accesible no cambia al voltear (ya incluye lo del dorso).
+		await expect(b).toHaveAttribute("aria-label", /dorsal \d+/);
+	});
+
+	test("voltear: un giro de ~0.4s en Y con el patron del repo (backface + visibility)", async ({
+		page,
+	}) => {
+		await page.goto(BOCA);
+		const carta = page.locator(".pitch-players .pc").first();
+		const inner = carta.locator(".pc-inner");
+		await expect(inner).toHaveCSS("transition-duration", "0.4s");
+		await carta.click();
+		await expect(inner).toHaveCSS("transform", /^matrix3d\(-1,/);
+		await expect(carta.locator(".pc-face").first()).toHaveCSS(
+			"backface-visibility",
+			"hidden",
+		);
+	});
+
+	test("reduced-motion: el volteo es instantaneo, sin giro ni transicion", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto(BOCA);
+		const carta = page.locator(".pitch-players .pc").first();
+		await carta.click();
+		await expect(carta).toHaveAttribute("aria-pressed", "true");
+		const inner = carta.locator(".pc-inner");
+		await expect(inner).toHaveCSS("transform", "none");
+		await expect(inner).toHaveCSS("transition-duration", "0s");
+		await expect(carta.locator(".pc-back")).toHaveCSS("visibility", "visible");
+		await expect(carta.locator(".pc-front")).toHaveCSS("visibility", "hidden");
+	});
+
+	test("profundidad: tilt 3D hacia atras, canto y sombra proyectada", async ({
+		page,
+	}) => {
+		await page.goto(BOCA);
+		const carta = page.locator(".pitch-players .pc").first();
+		await expect(carta).toHaveCSS("perspective", /px$/);
+		await expect(carta.locator(".pc-tilt")).toHaveCSS(
+			"transform",
+			/^matrix3d\(/,
+		);
+		await expect(carta.locator(".pc-edge")).toHaveCSS(
+			"transform",
+			/^matrix3d\(/,
+		);
+		await expect(page.locator(".pitch-players .pp").first()).toHaveCSS(
+			"filter",
+			/drop-shadow/,
+		);
+	});
+
+	test("camiseta: el fondo de la carta (frente y dorso) usa los colores del club, plano y con tinta blanca o negra", async ({
+		page,
+	}) => {
+		const { colors, pattern } = getTeamColors(EQUIPOS[0].slug);
+		const rgb = (hex: string) => {
+			const n = Number.parseInt(hex.slice(1), 16);
+			return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
+		};
+		await page.goto(BOCA);
+		const carta = page.locator(".pitch-players .pc").first();
+		for (const cara of [".pc-front", ".pc-back"]) {
+			const bg = await carta
+				.locator(cara)
+				.evaluate((e) => getComputedStyle(e).backgroundImage);
+			expect(bg).toContain(rgb(colors[0]));
+			// Estilo plano: con diseno de bandas los cortes son duros (cada color con porcentajes).
+			if (pattern !== "solid") {
+				expect(bg).toContain(rgb(colors[1]));
+				expect(bg).toMatch(/\d+(\.\d+)?%/);
+			}
+		}
+		const tinta = await carta
+			.locator(".pc-front")
+			.evaluate((e) => getComputedStyle(e).color);
+		expect(["rgb(255, 255, 255)", "rgb(0, 0, 0)"]).toContain(tinta);
+	});
+
+	test("movil 390: cartas legibles y con area tactil de al menos 44px", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(BOCA);
+		const cajas = await page.locator(".pitch-players .pc").evaluateAll((els) =>
+			els.map((e) => {
+				const r = e.getBoundingClientRect();
+				return { w: r.width, h: r.height };
+			}),
+		);
+		expect(cajas).toHaveLength(11);
+		for (const c of cajas) {
+			expect(c.w).toBeGreaterThanOrEqual(44);
+			expect(c.h).toBeGreaterThanOrEqual(44);
+		}
+		// Texto del frente: nada baja de 12px.
+		const chicos = await page
+			.locator(".pitch-players .pc-front *")
+			.evaluateAll(
+				(els) =>
+					els.filter(
+						(e) => Number.parseFloat(getComputedStyle(e).fontSize) < 12,
+					).length,
+			);
+		expect(chicos).toBe(0);
 	});
 
 	for (const vista of [
@@ -131,13 +282,18 @@ test.describe("ficha: ultima formacion", () => {
 					.locator(".pitch-players > li .pc")
 					.evaluateAll((els) =>
 						els.map((e) => {
-							const r = e.getBoundingClientRect();
+							// Caja de la carta ya inclinada (tilt 3D) y con su canto.
+							const r = e.querySelector(".pc-tilt")?.getBoundingClientRect();
+							const c = e.querySelector(".pc-edge")?.getBoundingClientRect();
+							if (!r || !c) throw new Error("carta sin tilt o canto");
+							const l = Math.min(r.left, c.left);
+							const rr = Math.max(r.right, c.right);
 							return {
-								l: r.left,
-								r: r.right,
-								t: r.top,
-								b: r.bottom,
-								w: r.width,
+								l,
+								r: rr,
+								t: Math.min(r.top, c.top),
+								b: Math.max(r.bottom, c.bottom),
+								w: rr - l,
 							};
 						}),
 					);
@@ -202,10 +358,9 @@ test.describe("ficha: ultima formacion", () => {
 		await expect(
 			page.getByRole("heading", { name: "Last line-up" }),
 		).toBeVisible();
-		await expect(page.locator(".pitch-players > li").first()).toHaveAttribute(
-			"aria-label",
-			/Goalkeeper \(GK\), shirt 1/,
-		);
+		await expect(
+			page.locator(".pitch-players > li > button").first(),
+		).toHaveAttribute("aria-label", /Goalkeeper \(GK\), shirt 1/);
 	});
 
 	test("no hay scroll horizontal a 360px", async ({ page }) => {
