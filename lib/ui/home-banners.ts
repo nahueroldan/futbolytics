@@ -84,3 +84,54 @@ export function bannerNameSize(name: string, max: number, budget = 86): number {
 export function bannerNameSizeMobile(name: string, hero: boolean): number {
 	return bannerNameSize(name, hero ? 6.2 : 9, hero ? 86 : 70);
 }
+
+/** Datos de la carta "Mi equipo" del inicio (un equipo, serializable al cliente). */
+export interface FavoriteStats {
+	team: TeamRef;
+	/** Zona del torneo en curso y posicion en ella; null si no esta en una zona. */
+	zone: { name: string; position: number } | null;
+	/** Posicion en la tabla anual; null si no figura. */
+	annualPosition: number | null;
+	points: number;
+	played: number;
+	won: number;
+	drawn: number;
+	lost: number;
+	goalsFor: number;
+	goalsAgainst: number;
+}
+
+/**
+ * Datos de la carta del favorito para cada equipo con fila (el favorito vive en
+ * el navegador, asi que la pagina, estatica, lleva el mapa de todos). Puntos y
+ * partidos salen de la fila de zona (el torneo en curso) y, sin ella, de la
+ * anual. Equipo sin ninguna fila: no figura.
+ */
+export function favoriteStats(
+	zones: readonly StandingRow[],
+	annual: readonly StandingRow[],
+): Record<string, FavoriteStats> {
+	const out: Record<string, FavoriteStats> = {};
+	for (const row of [...annual, ...zones]) {
+		const zoneRow = zones.find((r) => r.team.slug === row.team.slug);
+		const annualRow = annual.find((r) => r.team.slug === row.team.slug);
+		const src = zoneRow ?? annualRow;
+		if (!src || out[row.team.slug]) continue;
+		out[row.team.slug] = {
+			team: src.team,
+			zone:
+				zoneRow?.group != null
+					? { name: zoneRow.group, position: zoneRow.position }
+					: null,
+			annualPosition: annualRow?.position ?? null,
+			points: src.points,
+			played: src.played,
+			won: src.won,
+			drawn: src.drawn,
+			lost: src.lost,
+			goalsFor: src.goalsFor,
+			goalsAgainst: src.goalsAgainst,
+		};
+	}
+	return out;
+}

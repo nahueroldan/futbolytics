@@ -105,7 +105,13 @@
 		},
 		"bracketProgress": "Round progress",
 		"roundDone": "round finished",
-		"fullBracket": "View full bracket"
+		"fullBracket": "View full bracket",
+		"favoriteTitle": "My team",
+		"favoriteShort": "My team",
+		"favoriteZone": "{zone} · {n}th",
+		"favoriteAnnual": "Annual · {n}th",
+		"favoriteRecord": "P {p} · W {w} · D {d} · L {l}",
+		"favoriteGoals": "GF {gf} · GA {ga}"
 	},
 	"Tables": {
 		"title": "Tables",
@@ -431,7 +437,12 @@
 		"columnsAuto": "Automatic",
 		"homeChanged": "{block}: {value}",
 		"homeReset": "Reset",
-		"homeResetDone": "Home layout reset"
+		"homeResetDone": "Home layout reset",
+		"team": "My team",
+		"teamColors": "Use my team colors",
+		"teamColorsNote": "The app background and accents take the colors of your favorite team.",
+		"teamColorsOn": "My team colors on",
+		"teamColorsOff": "My team colors off"
 	},
 	"ResultCard": {
 		"won": "won",
