@@ -71,42 +71,58 @@ export function cardDistance(
 	return pitch > 0 ? (itemCenter - viewCenter) / pitch : 0;
 }
 
+/** Geometria del carrusel: ancho visible, margen lateral (`inset`), ancho de carta y paso (carta + hueco). */
+export interface CarouselGeometry {
+	count: number;
+	viewport: number;
+	inset: number;
+	itemWidth: number;
+	pitch: number;
+}
+
 /**
- * Pendiente con la que el "punto de enfoque" del carrusel se desplaza por la
- * pantalla mientras se hace scroll. Con scroll 0 la primera carta esta en su
- * lugar (a `inset` del borde, p. ej. alineada con el contenido) y con el scroll
- * maximo la ultima termina a `inset` del borde derecho; en el medio el foco
- * queda centrado. Asi no hay hueco a los costados. Si todo entra en la
- * pantalla, o si `inset` deja la carta centrada (movil), la pendiente es 0 y el
- * foco es fijo.
+ * Posicion (px desde el borde izquierdo visible) donde queda el centro de la
+ * carta `index` cuando es la activa. En los extremos (primera y ultima) la carta
+ * se alinea al margen del contenido (sin hueco a los costados); las del medio
+ * quedan centradas en el area visible, y la segunda y la anteultima hacen la
+ * transicion (interpolacion lineal) entre ambos. Si `inset` ya la centra
+ * (movil), todas quedan centradas.
  */
-export function focusSlope(
-	viewport: number,
-	inset: number,
-	itemWidth: number,
-	scrollMax: number,
-): number {
-	if (!(scrollMax > 0)) return 0;
-	return (viewport - 2 * inset - itemWidth) / scrollMax;
+export function focusForIndex(index: number, g: CarouselGeometry): number {
+	const left = g.inset + g.itemWidth / 2;
+	const right = g.viewport - left;
+	const fromLeft = index <= g.count - 1 - index;
+	const edge = fromLeft ? left : right;
+	const t = clamp(Math.min(index, g.count - 1 - index) / 2, 0, 1);
+	return edge + (g.viewport / 2 - edge) * t;
 }
 
-/** Posicion (px desde el borde izquierdo del scroller) del foco para un scroll dado. */
-export function focusX(
-	scroll: number,
-	inset: number,
-	itemWidth: number,
-	slope: number,
-): number {
-	return inset + itemWidth / 2 + slope * scroll;
+/** Scroll con el que la carta `index` queda en su foco (`focusForIndex`). */
+export function scrollForIndex(index: number, g: CarouselGeometry): number {
+	return g.inset + index * g.pitch + g.itemWidth / 2 - focusForIndex(index, g);
 }
 
-/** Scroll con el que la carta `index` queda en el foco. */
-export function scrollForIndex(
-	index: number,
-	pitch: number,
-	slope: number,
-): number {
-	return (index * pitch) / (1 + slope);
+/**
+ * Posicion del foco (px desde el borde izquierdo visible) para un scroll
+ * cualquiera: interpola entre los focos de cada carta, asi mientras se
+ * desplaza el carrusel el foco se mueve de forma continua.
+ */
+export function focusX(scroll: number, g: CarouselGeometry): number {
+	let prevS = scrollForIndex(0, g);
+	let prevF = focusForIndex(0, g);
+	if (scroll <= prevS) return prevF;
+	for (let i = 1; i < g.count; i++) {
+		const s = scrollForIndex(i, g);
+		const f = focusForIndex(i, g);
+		if (scroll <= s) {
+			return s === prevS
+				? f
+				: prevF + ((f - prevF) * (scroll - prevS)) / (s - prevS);
+		}
+		prevS = s;
+		prevF = f;
+	}
+	return prevF;
 }
 
 /**
@@ -116,16 +132,9 @@ export function scrollForIndex(
  * la escala de las laterales no mueven su centro. Agrandar solo el lado derecho
  * del area corre su centro la mitad del margen.
  */
-export function snapMargin(
-	index: number,
-	pitch: number,
-	inset: number,
-	itemWidth: number,
-	viewport: number,
-	slope: number,
-): number {
-	const center = inset + index * pitch + itemWidth / 2;
-	return 2 * (scrollForIndex(index, pitch, slope) + viewport / 2 - center);
+export function snapMargin(index: number, g: CarouselGeometry): number {
+	const center = g.inset + index * g.pitch + g.itemWidth / 2;
+	return 2 * (scrollForIndex(index, g) + g.viewport / 2 - center);
 }
 
 /** Indice de la carta mas cercana al centro, o -1 sin cartas. */

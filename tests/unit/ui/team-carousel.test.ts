@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { contrastRatio, parseHex } from "@/lib/contrast";
 import {
+	type CarouselGeometry,
 	cardDistance,
 	cardTransform,
 	DESKTOP_PARAMS,
-	focusSlope,
+	focusForIndex,
 	focusX,
 	MAX_ROTATE,
 	MIN_OPACITY,
@@ -129,57 +130,84 @@ describe("contraste de la placa", () => {
 	});
 });
 
-describe("foco del carrusel (primera y ultima carta sin hueco)", () => {
-	// 1440 de ancho, contenido a 144px, carta de 374 + hueco de 20, 30 cartas.
-	const W = 1440;
-	const inset = 144;
-	const w = 374;
-	const pitch = 394;
-	const n = 30;
-	const scrollMax = inset * 2 + n * w + (n - 1) * 20 - W;
-	const k = focusSlope(W, inset, w, scrollMax);
-
-	it("scroll 0: el foco esta sobre la primera carta (alineada al margen)", () => {
-		expect(focusX(0, inset, w, k)).toBe(inset + w / 2);
+describe("foco del carrusel (extremos al margen, el resto centrado)", () => {
+	const geo = (
+		n: number,
+		W: number,
+		inset: number,
+		w: number,
+	): CarouselGeometry => ({
+		count: n,
+		viewport: W,
+		inset,
+		itemWidth: w,
+		pitch: w + 20,
 	});
+	const scrollMax = (g: CarouselGeometry) =>
+		g.inset * 2 + g.count * g.itemWidth + (g.count - 1) * 20 - g.viewport;
+	// Centro de la carta i en pantalla cuando es la activa.
+	const screenCenter = (i: number, g: CarouselGeometry) =>
+		g.inset + i * g.pitch + g.itemWidth / 2 - scrollForIndex(i, g);
 
-	it("scroll maximo: el foco esta sobre la ultima carta, a un margen del borde derecho", () => {
-		expect(focusX(scrollMax, inset, w, k)).toBeCloseTo(W - inset - w / 2, 6);
-		// La ultima carta, con el scroll maximo, termina en W - inset.
-		const lastLeft = inset + (n - 1) * pitch;
-		expect(lastLeft + w - scrollMax).toBeCloseTo(W - inset, 6);
-	});
-
-	it("la carta del medio queda centrada", () => {
-		const s = scrollMax / 2;
-		expect(focusX(s, inset, w, k)).toBeCloseTo(W / 2, 6);
-	});
-
-	it("scrollForIndex lleva cada carta al foco y la ultima al scroll maximo", () => {
-		for (const i of [0, 1, 7, 15, n - 1]) {
-			const s = scrollForIndex(i, pitch, k);
-			const center = inset + i * pitch + w / 2;
-			expect(center - s).toBeCloseTo(focusX(s, inset, w, k), 6);
+	for (const [W, inset, w] of [
+		[1440, 160, 374],
+		[1920, 448, 499],
+		[1024, 16, 304],
+	] as const) {
+		for (const n of [30, 6, 3]) {
+			it(`n=${n} a ${W}: medios centrados, extremos al margen`, () => {
+				const g = geo(n, W, inset, w);
+				for (let i = 2; i <= n - 3; i++) {
+					expect(screenCenter(i, g)).toBeCloseTo(W / 2, 6);
+				}
+				expect(screenCenter(0, g)).toBeCloseTo(inset + w / 2, 6);
+				expect(screenCenter(n - 1, g)).toBeCloseTo(W - inset - w / 2, 6);
+				expect(scrollForIndex(0, g)).toBeCloseTo(0, 6);
+				if (n > 1) {
+					expect(scrollForIndex(n - 1, g)).toBeCloseTo(scrollMax(g), 6);
+				}
+			});
 		}
-		expect(scrollForIndex(0, pitch, k)).toBe(0);
-		expect(scrollForIndex(n - 1, pitch, k)).toBeCloseTo(scrollMax, 6);
+	}
+
+	it("la segunda y la anteultima interpolan entre margen y centro", () => {
+		const g = geo(30, 1440, 160, 374);
+		const edge = 160 + 187;
+		expect(focusForIndex(1, g)).toBeCloseTo((edge + 720) / 2, 6);
+		expect(focusForIndex(28, g)).toBeCloseTo((1440 - edge + 720) / 2, 6);
 	});
 
-	it("snapMargin deja el centro del area de snap en scrollForIndex + mitad del ancho", () => {
-		for (const i of [0, 3, n - 1]) {
-			const center = inset + i * pitch + w / 2;
-			const mr = snapMargin(i, pitch, inset, w, W, k);
-			// Area = caja + margen derecho: su centro se corre mr / 2.
-			expect(center + mr / 2 - W / 2).toBeCloseTo(
-				scrollForIndex(i, pitch, k),
+	it("focusX interpola entre focos y coincide con el foco de cada carta", () => {
+		const g = geo(30, 1440, 160, 374);
+		for (const i of [0, 1, 2, 15, 28, 29]) {
+			expect(focusX(scrollForIndex(i, g), g)).toBeCloseTo(
+				focusForIndex(i, g),
 				6,
 			);
 		}
+		const mid = (scrollForIndex(0, g) + scrollForIndex(1, g)) / 2;
+		expect(focusX(mid, g)).toBeCloseTo(
+			(focusForIndex(0, g) + focusForIndex(1, g)) / 2,
+			6,
+		);
+		expect(focusX(-50, g)).toBe(focusForIndex(0, g));
+		expect(focusX(1e6, g)).toBe(focusForIndex(29, g));
 	});
 
-	it("movil (carta centrada) o sin scroll: pendiente 0 y foco fijo", () => {
-		expect(focusSlope(390, (390 - 280) / 2, 280, 5000)).toBeCloseTo(0, 9);
-		expect(focusSlope(1440, 144, 374, 0)).toBe(0);
-		expect(focusSlope(1440, 144, 374, -5)).toBe(0);
+	it("snapMargin deja el centro del area de snap en scrollForIndex + mitad del ancho", () => {
+		const g = geo(30, 1440, 160, 374);
+		for (const i of [0, 1, 3, 29]) {
+			const center = g.inset + i * g.pitch + g.itemWidth / 2;
+			const mr = snapMargin(i, g);
+			expect(center + mr / 2 - 720).toBeCloseTo(scrollForIndex(i, g), 6);
+		}
+	});
+
+	it("movil (carta centrada): todas centradas y margenes de snap 0", () => {
+		const g = geo(30, 390, (390 - 280) / 2, 280);
+		for (let i = 0; i < 30; i++) {
+			expect(screenCenter(i, g)).toBeCloseTo(195, 6);
+			expect(snapMargin(i, g)).toBeCloseTo(0, 6);
+		}
 	});
 });
