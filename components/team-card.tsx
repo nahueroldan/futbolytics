@@ -7,7 +7,7 @@ import type { TeamRef } from "@/lib/data/types";
 import { Link } from "@/lib/i18n";
 import { getCrestHdSrc, getCrestSrc, getTeamColors } from "@/lib/teams";
 import { accentOnPlate, patternPaint } from "@/lib/ui/pattern-paint";
-import { nameSize, padPosition } from "@/lib/ui/team-carousel";
+import { carouselName, nameSize, padPosition } from "@/lib/ui/team-carousel";
 import { CrestMosaic } from "./crest-mosaic";
 import { FavoriteButton } from "./favorite-button";
 
@@ -77,7 +77,7 @@ export function TeamCard({
 	const vars: CardVars = {
 		"--tc-paint": patternPaint(colors, pattern),
 		"--tc-accent": accentOnPlate(colors),
-		"--tc-name": `${nameSize(team.name)}cqw`,
+		"--tc-name": `${nameSize(carouselName(team.name))}cqw`,
 	};
 	if (crest) vars["--tc-crest"] = `url(${crest})`;
 	const seasonLabel = t("season", { year: season });
@@ -138,7 +138,9 @@ export function TeamCard({
 					<div className="tc-plate" />
 					<div className="tc-tab" />
 					<div className="tc-info">
-						<h2 className="tc-name font-card-title">{team.name}</h2>
+						<h2 className="tc-name font-card-title">
+							{carouselName(team.name)}
+						</h2>
 						<p className="tc-season font-card-mono">{seasonLabel}</p>
 					</div>
 					<dl
@@ -213,7 +215,9 @@ export function TeamCard({
 					<div className="tc-plate" />
 					<div className="tc-tab" />
 					<div className="tc-back-info">
-						<p className="tc-name tc-name-back font-card-title">{team.name}</p>
+						<p className="tc-name tc-name-back font-card-title">
+							{carouselName(team.name)}
+						</p>
 						<span className="tc-rule" />
 						<p className="tc-season font-card-mono">{seasonLabel}</p>
 					</div>

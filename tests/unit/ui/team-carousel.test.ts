@@ -4,6 +4,7 @@ import {
 	type CarouselGeometry,
 	cardDistance,
 	cardTransform,
+	carouselName,
 	DESKTOP_PARAMS,
 	focusForIndex,
 	focusX,
@@ -209,5 +210,14 @@ describe("foco del carrusel (extremos al margen, el resto centrado)", () => {
 			expect(screenCenter(i, g)).toBeCloseTo(195, 6);
 			expect(snapMargin(i, g)).toBeCloseTo(0, 6);
 		}
+	});
+});
+
+describe("carouselName", () => {
+	it("abrevia solo el nombre que no entra a 12px y deja el resto igual", () => {
+		expect(carouselName("Central Córdoba (Santiago del Estero)")).toBe(
+			"Central Córdoba (SdE)",
+		);
+		expect(carouselName("Boca Juniors")).toBe("Boca Juniors");
 	});
 });

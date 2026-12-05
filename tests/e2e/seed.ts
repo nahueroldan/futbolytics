@@ -44,6 +44,9 @@ function snapshot(): SourceSnapshot {
 		status: p.resultado ? "finished" : "scheduled",
 		homeScore: p.resultado?.[0] ?? null,
 		awayScore: p.resultado?.[1] ?? null,
+		...(p.penales
+			? { homePenalties: p.penales[0], awayPenalties: p.penales[1] }
+			: {}),
 		...(p.eventos
 			? {
 					events: p.eventos.map((e, n) => ({
