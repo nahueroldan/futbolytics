@@ -115,6 +115,61 @@ test.describe("equipos: cartas con carrusel", () => {
 				.toContain("rotateY(-35deg)");
 		});
 
+		test("1440: la primera carta arranca en el margen del contenido y la ultima termina en el otro margen (sin hueco)", async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: 1440, height: 900 });
+			await page.goto("/es/equipos");
+			const items = page.locator(".tcar-item");
+			const anterior = page.getByRole("button", { name: "Carta anterior" });
+			const siguiente = page.getByRole("button", { name: "Carta siguiente" });
+			// Contenido: max-w-6xl (72rem) centrado + 1rem de padding => x = 144 a 1296 a 1440.
+			const izq = (1440 - 72 * 16) / 2 + 16;
+			const der = 1440 - izq;
+			await expect(anterior).toHaveAttribute("aria-disabled", "true");
+			const primera = await items.first().boundingBox();
+			// La izquierda de la primera carta no deja ni media carta de hueco.
+			expect(Math.abs((primera?.x ?? 0) - izq)).toBeLessThanOrEqual(24);
+
+			await page.locator(".tc-flip").first().focus();
+			await page.keyboard.press("End");
+			await expect(siguiente).toHaveAttribute("aria-disabled", "true");
+			await expect(anterior).not.toHaveAttribute("aria-disabled", "true");
+			await expect
+				.poll(async () => {
+					const b = await items.last().boundingBox();
+					return Math.abs((b?.x ?? 0) + (b?.width ?? 0) - der);
+				})
+				.toBeLessThanOrEqual(24);
+
+			await page.keyboard.press("Home");
+			await expect(anterior).toHaveAttribute("aria-disabled", "true");
+			await expect
+				.poll(async () => {
+					const b = await items.first().boundingBox();
+					return Math.abs((b?.x ?? 0) - izq);
+				})
+				.toBeLessThanOrEqual(24);
+		});
+
+		test("1440: al avanzar con el boton, la carta activa (de frente) queda dentro de la pantalla", async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: 1440, height: 900 });
+			await page.goto("/es/equipos");
+			await page.getByRole("button", { name: "Carta siguiente" }).click();
+			await expect(
+				page.getByRole("button", { name: "Carta anterior" }),
+			).not.toHaveAttribute("aria-disabled", "true");
+			const segunda = page.locator(".tcar-item").nth(1);
+			await expect
+				.poll(() => segunda.evaluate((el) => el.style.transform))
+				.toMatch(/rotateY\(-?[0-4](\.\d+)?deg\)/);
+			const b = await segunda.boundingBox();
+			expect(b?.x ?? -1).toBeGreaterThanOrEqual(0);
+			expect((b?.x ?? 0) + (b?.width ?? 0)).toBeLessThanOrEqual(1440);
+		});
+
 		test("movil 390: carta de hasta 19rem y el carrusel no sangra", async ({
 			page,
 		}) => {

@@ -71,6 +71,63 @@ export function cardDistance(
 	return pitch > 0 ? (itemCenter - viewCenter) / pitch : 0;
 }
 
+/**
+ * Pendiente con la que el "punto de enfoque" del carrusel se desplaza por la
+ * pantalla mientras se hace scroll. Con scroll 0 la primera carta esta en su
+ * lugar (a `inset` del borde, p. ej. alineada con el contenido) y con el scroll
+ * maximo la ultima termina a `inset` del borde derecho; en el medio el foco
+ * queda centrado. Asi no hay hueco a los costados. Si todo entra en la
+ * pantalla, o si `inset` deja la carta centrada (movil), la pendiente es 0 y el
+ * foco es fijo.
+ */
+export function focusSlope(
+	viewport: number,
+	inset: number,
+	itemWidth: number,
+	scrollMax: number,
+): number {
+	if (!(scrollMax > 0)) return 0;
+	return (viewport - 2 * inset - itemWidth) / scrollMax;
+}
+
+/** Posicion (px desde el borde izquierdo del scroller) del foco para un scroll dado. */
+export function focusX(
+	scroll: number,
+	inset: number,
+	itemWidth: number,
+	slope: number,
+): number {
+	return inset + itemWidth / 2 + slope * scroll;
+}
+
+/** Scroll con el que la carta `index` queda en el foco. */
+export function scrollForIndex(
+	index: number,
+	pitch: number,
+	slope: number,
+): number {
+	return (index * pitch) / (1 + slope);
+}
+
+/**
+ * `scroll-margin-right` de la carta `index` para que, con `scroll-snap-align:
+ * center`, su punto de snap sea `scrollForIndex`. Se alinea por el centro (y no
+ * por el borde) porque el area de snap usa la caja ya transformada, y el giro y
+ * la escala de las laterales no mueven su centro. Agrandar solo el lado derecho
+ * del area corre su centro la mitad del margen.
+ */
+export function snapMargin(
+	index: number,
+	pitch: number,
+	inset: number,
+	itemWidth: number,
+	viewport: number,
+	slope: number,
+): number {
+	const center = inset + index * pitch + itemWidth / 2;
+	return 2 * (scrollForIndex(index, pitch, slope) + viewport / 2 - center);
+}
+
 /** Indice de la carta mas cercana al centro, o -1 sin cartas. */
 export function nearestIndex(distances: readonly number[]): number {
 	let best = -1;
