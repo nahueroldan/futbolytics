@@ -32,7 +32,7 @@ export async function SiteFooter() {
 					<a
 						href="https://nahuroldan.dev"
 						rel="noopener"
-						className="font-medium text-chalk underline"
+						className="site-footer-link font-medium text-chalk underline"
 					>
 						nahuroldan.dev
 					</a>
