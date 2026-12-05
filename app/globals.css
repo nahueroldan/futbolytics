@@ -572,6 +572,86 @@
 			inset 0 2px 0 var(--fav),
 			inset 0 -2px 0 var(--fav);
 	}
+	/* Tema del equipo (Ajustes > "Usar colores de mi equipo"): las filas alternan
+	   en cebra el color primario y el secundario del club, planos, con texto
+	   blanco o negro por luminancia (--row-*-ink) y la posicion y los puntos en
+	   el otro color del equipo si da AA (--row-*-num). Sin favorito (o sin el
+	   tema) no hay data-team-theme y rige la cebra neutra de arriba. La fila
+	   del favorito conserva su resalte y la linea de corte no entra en la cuenta.
+	   El casillero de zona (verde) y su etiqueta siguen marcando a los clasificados. */
+	html:root[data-team-theme] .data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline))
+		> * {
+		background: var(--row-a);
+		color: var(--row-a-ink);
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline))
+		> *
+		.text-muted {
+		color: inherit;
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline))
+		a:focus-visible {
+		outline-color: var(--row-a-ink);
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline))
+		> .font-bold,
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline)):not(
+			.tone-playoff
+		)
+		.pos-chip {
+		color: var(--row-a-num);
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline))
+		> * {
+		background: var(--row-b);
+		color: var(--row-b-ink);
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline))
+		> *
+		.text-muted {
+		color: inherit;
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline))
+		a:focus-visible {
+		outline-color: var(--row-b-ink);
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline))
+		> .font-bold,
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline)):not(
+			.tone-playoff
+		)
+		.pos-chip {
+		color: var(--row-b-num);
+	}
 	/* Nombre del equipo: hasta 2 lineas (no se corta feo en movil). */
 	.team-name {
 		display: -webkit-box;

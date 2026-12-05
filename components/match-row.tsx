@@ -1,4 +1,3 @@
-import { Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type Outcome, outcomeFor } from "@/lib/analytics/matches";
 import type { Match } from "@/lib/data/types";
@@ -60,11 +59,10 @@ export function MatchRow({
 	showStage?: string;
 	/** Dos filas siempre (para columnas angostas). */
 	stacked?: boolean;
-	/** Partido del equipo favorito: fondo sutil, estrella y texto para lectores. */
+	/** Partido del equipo favorito: fondo sutil (sin pill "Mi equipo": solo va en Proximos partidos). */
 	highlight?: boolean;
 }) {
 	const t = useTranslations("Common");
-	const tFav = useTranslations("Favorite");
 	const locale = useLocale();
 	const played = match.status === "finished" && match.homeScore !== null;
 	const outcome = perspective ? outcomeFor(match, perspective) : null;
@@ -98,12 +96,6 @@ export function MatchRow({
 				</time>
 				<span className="num">{formatTime(match.date, locale)}</span>
 				{showStage ? <span className="block">{showStage}</span> : null}
-				{highlight ? (
-					<span className="mt-0.5 flex items-center gap-1 font-semibold text-fav">
-						<Star aria-hidden="true" className="size-3 fill-fav" />
-						{tFav("matchBadge")}
-					</span>
-				) : null}
 			</div>
 			<div className="flex items-center gap-3">
 				<div className="match-teams min-w-0 flex-1">

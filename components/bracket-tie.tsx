@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Star, Trophy } from "lucide-react";
+import { Check, Trophy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import type { BracketNode } from "@/lib/analytics/bracket";
@@ -103,7 +103,6 @@ export function BracketTie({
 }) {
 	const t = useTranslations("Bracket");
 	const tc = useTranslations("Common");
-	const tFav = useTranslations("Favorite");
 	const locale = useLocale();
 	const [favorite] = useFavorite();
 	const m = node.match;
@@ -153,12 +152,6 @@ export function BracketTie({
 				<span className="tie-time">{formatTime(m.date, locale)}</span>
 				{live ? (
 					<span className="tie-live">{tc(`status.${m.status}`)}</span>
-				) : null}
-				{isFav ? (
-					<span className="tie-live inline-flex items-center gap-1">
-						<Star aria-hidden="true" className="size-3 fill-current" />
-						{tFav("matchBadge")}
-					</span>
 				) : null}
 			</p>
 			<ul className="tie-teams">
