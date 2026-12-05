@@ -264,6 +264,19 @@ export async function TeamLineupSection({
 					base,
 					...extra,
 				].join(", "),
+				// Con la carta del dorso, el nombre empieza con el texto visible del dorso
+				// (minutos, nombre completo, G, A y, si hay mas de 1, tarjetas).
+				labelBack: [
+					[
+						p.minutes === null ? "—" : `${p.minutes}${t("lineup.statMinutes")}`,
+						p.name,
+						`${p.goals} ${t("lineup.statGoals")}`,
+						`${p.assists} ${t("lineup.statAssists")}`,
+						...[p.yellowCards, p.redCards].filter((n) => n > 1).map(String),
+					].join(" "),
+					base,
+					...extra,
+				].join(", "),
 				shirt: p.shirt === null ? "—" : String(p.shirt),
 				position: label,
 				name: displayName(p.name, p.shortName),

@@ -12,6 +12,8 @@ export interface LineupCardData {
 	s: number;
 	/** Nombre accesible con TODO lo del dorso (nombre, posicion, dorsal, stats, minutos). */
 	label: string;
+	/** Nombre accesible con la carta del dorso: empieza con el texto visible del dorso. */
+	labelBack: string;
 	shirt: string;
 	position: string;
 	name: string;
@@ -94,7 +96,7 @@ export function LineupPlayers({
 							className="pc"
 							data-flipped={flipped ? "true" : "false"}
 							aria-pressed={flipped}
-							aria-label={p.label}
+							aria-label={flipped ? p.labelBack : p.label}
 							onClick={() => setOpen(flipped ? null : p.id)}
 						>
 							<span aria-hidden="true" className="pc-tilt">
@@ -133,20 +135,20 @@ export function LineupPlayers({
 													{p.minutes}
 													{p.minutes === "—" ? "" : statLabels.minutes}
 												</span>
-											</span>
+											</span>{" "}
 											<span
 												className="pc-full"
 												style={{ fontStretch: `${p.fullStretch}%` }}
 											>
 												{p.fullName}
-											</span>
+											</span>{" "}
 											<span className="pc-stats">
 												{stats.map((st) => (
 													<span key={st.key} className="pc-stat">
-														<span className="pc-stat-v num">{st.value}</span>
-														<span className="pc-stat-l">{st.label}</span>
+														<span className="pc-stat-v num">{st.value}</span>{" "}
+														<span className="pc-stat-l">{st.label}</span>{" "}
 													</span>
-												))}
+												))}{" "}
 												<MatchStatIcons
 													goals={0}
 													assists={0}
