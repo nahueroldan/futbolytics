@@ -176,7 +176,10 @@ export default async function HomePage({ params }: Props) {
 						<h2 id="zonas" className="display t-h2">
 							{t("zonesHeading")}
 						</h2>
-						<Link href="/tablas" className="text-sm font-semibold underline">
+						<Link
+							href="/tablas"
+							className="inline-flex min-h-11 items-center text-sm font-semibold underline"
+						>
 							{t("fullTables")}
 						</Link>
 					</div>
@@ -203,7 +206,10 @@ export default async function HomePage({ params }: Props) {
 					<h2 id="proximos" className="display t-h2">
 						{t("upcoming")}
 					</h2>
-					<Link href="/fixture" className="text-sm font-semibold underline">
+					<Link
+						href="/fixture"
+						className="inline-flex min-h-11 items-center text-sm font-semibold underline"
+					>
 						{t("fullFixture")}
 					</Link>
 				</div>

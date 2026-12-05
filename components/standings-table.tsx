@@ -62,7 +62,7 @@ export function StandingsTable({
 			cell: (r) => (
 				<Link
 					href={`/equipos/${r.team.slug}`}
-					className="flex items-center gap-2 font-semibold hover:underline"
+					className="team-link flex items-center gap-2 font-semibold hover:underline"
 				>
 					<TeamBadge
 						slug={r.team.slug}

@@ -4234,3 +4234,95 @@ html[data-team-theme] .ibtn-dark:focus-visible {
 html[data-team-theme] .bn {
 	box-shadow: none;
 }
+
+/* ---- Tipografia movil, fase 2 (tablas, llaves, jerarquia y zonas tactiles) ----
+   Sin capa: tiene que ganarle a las utilidades de Tailwind (font-bold del PTS).
+   Solo <640px salvo la hora de las cartas; escritorio no cambia. Medido con
+   build de produccion en 360, 390 y 430 (ver AGENTS.md > Diseno y GUI). */
+@media (max-width: 639.98px) {
+	/* Tablas y llaves a 14px. Archivo trae el eje wdth (62-125%): al 88% el
+	   nombre mide casi lo mismo que a 13px normal y no gana saltos de linea. */
+	.data-table td.num,
+	.data-table td.text-right,
+	.pos-chip,
+	.tbl-legend {
+		font-size: 0.875rem;
+	}
+	.team-name,
+	.tie-name {
+		font-size: 0.875rem;
+		font-stretch: 88%;
+	}
+	/* Puntos: Anton 18px (peso 400 propio, sin negrita falsa). El color lo
+	   siguen poniendo la cebra y el tema del equipo (--row-*-num, AA). */
+	.data-table td.font-bold.num {
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-synthesis: none;
+		font-weight: 400;
+		font-size: 1.125rem;
+		letter-spacing: 0.01em;
+	}
+	/* Etiquetas con aire libre medido: 12px a 13px. */
+	.sq-meta,
+	.lineup-hint,
+	.lineup-subs-title,
+	.cutline-label,
+	.pill-link {
+		font-size: 0.8125rem;
+	}
+	/* Zonas tactiles de 44px SIN crecer filas: el area extra es un ::after del enlace. */
+	.data-table a.team-link {
+		position: relative;
+	}
+	.data-table a.team-link::after {
+		content: "";
+		position: absolute;
+		inset: -6px 0;
+	}
+	.match-home > a,
+	.match-away > a {
+		position: relative;
+	}
+	/* Local arriba y visitante abajo: la extension va hacia afuera para no solaparse (hueco de 4px). */
+	.match-home > a::after {
+		content: "";
+		position: absolute;
+		inset: -10px 0 -2px;
+	}
+	.match-away > a::after {
+		content: "";
+		position: absolute;
+		inset: -2px 0 -10px;
+	}
+	.tie-link {
+		align-self: stretch;
+	}
+}
+/* Hora de las cartas en italica: JetBrains Mono se carga solo en normal, asi que la
+   inclinacion es una oblicua controlada (skewX) con font-synthesis: none, como el
+   dorsal del plantel; el ancho de la caja no cambia. */
+.mcard-time {
+	display: inline-block;
+	font-synthesis: none;
+	transform: skewX(-10deg);
+	transform-origin: 50% 100%;
+}
+.bnav-item[aria-current="page"] {
+	font-weight: 800;
+}
+/* Items del panel "Mas": fila de 44px (antes sin estilo, 41px). */
+.settings-opt {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 2.75rem;
+}
+/* Enlace del pie: 44px de area tactil sin agrandar la linea. */
+.site-footer-link {
+	position: relative;
+}
+.site-footer-link::after {
+	content: "";
+	position: absolute;
+	inset: -15px -4px;
+}
