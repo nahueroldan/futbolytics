@@ -362,15 +362,6 @@
 		"isMine": "Es mi equipo",
 		"matchBadge": "Mi equipo"
 	},
-	"MyTeam": {
-		"title": "Mi equipo",
-		"remove": "Quitar de favoritos",
-		"next": "Próximo partido",
-		"nextHome": "Local vs. {rival}",
-		"nextAway": "Visitante en {rival}",
-		"noNext": "Sin partido programado",
-		"noZone": "Zona"
-	},
 	"Theme": {
 		"system": "Sistema",
 		"light": "Claro",
@@ -436,9 +427,11 @@
 		"homeResetDone": "Distribución del inicio restablecida",
 		"team": "Mi equipo",
 		"teamColors": "Usar colores de mi equipo",
-		"teamColorsNote": "El fondo y los acentos de la app toman los colores de tu equipo favorito.",
+		"teamColorsNote": "La barra, los acentos y los bordes de la app toman los colores de tu equipo favorito.",
 		"teamColorsOn": "Colores de mi equipo activados",
-		"teamColorsOff": "Colores de mi equipo desactivados"
+		"teamColorsOff": "Colores de mi equipo desactivados",
+		"removeFavorite": "Quitar de favoritos",
+		"favoriteRemoved": "Equipo favorito quitado"
 	},
 	"ResultCard": {
 		"won": "ganó",

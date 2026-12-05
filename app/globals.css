@@ -15,6 +15,7 @@
 	--color-pitch-soft: var(--pitch-soft);
 	--color-chalk: var(--chalk);
 	--color-gold: var(--gold);
+	--color-bar-accent: var(--bar-accent);
 	--color-accent: var(--accent);
 	--color-zone-playoff: var(--zone-playoff);
 	--color-zone-playoff-bg: var(--zone-playoff-bg);
@@ -48,6 +49,7 @@
 	--pitch-soft: #11553a;
 	--chalk: #f4f7f1;
 	--gold: #f6b93b;
+	--bar-accent: #f6b93b;
 	--accent: #8a5600;
 	--zone-playoff: #0a7048;
 	--zone-playoff-bg: #d6efdf;
@@ -93,6 +95,7 @@
 		--pitch-soft: #0f4a33;
 		--chalk: #f4f7f1;
 		--gold: #f6b93b;
+		--bar-accent: #f6b93b;
 		--accent: #f6b93b;
 		--zone-playoff: #4fdc9d;
 		--zone-playoff-bg: #123a29;
@@ -124,6 +127,7 @@
 	--pitch-soft: #0f4a33;
 	--chalk: #f4f7f1;
 	--gold: #f6b93b;
+	--bar-accent: #f6b93b;
 	--accent: #f6b93b;
 	--zone-playoff: #4fdc9d;
 	--zone-playoff-bg: #123a29;
@@ -324,7 +328,7 @@
 			),
 			linear-gradient(180deg, var(--pitch-soft), var(--pitch-deep) 85%);
 		color: var(--chalk);
-		border-bottom: 3px solid var(--gold);
+		border-bottom: 3px solid var(--bar-accent);
 		padding-top: env(safe-area-inset-top);
 	}
 	.brand-link {
@@ -336,7 +340,7 @@
 	}
 	.brand-link:focus-visible,
 	.on-dark:focus-visible {
-		outline-color: var(--gold);
+		outline-color: var(--bar-accent);
 	}
 	/* Encabezado de pagina con degradado sutil y textura de cancha. */
 	.page-hero {
@@ -1651,7 +1655,7 @@
 		   Los tamanos van en rem: los cqw del banner vertical serian enormes en una barra ancha. */
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn {
 			display: grid;
-			grid-template-columns: 8.5rem minmax(0, 1fr);
+			grid-template-columns: calc(8.5rem * var(--bnr-k, 1)) minmax(0, 1fr);
 			grid-template-rows: auto 1fr;
 			aspect-ratio: auto;
 			border-width: 3px;
@@ -1662,21 +1666,21 @@
 		}
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-crest-link,
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-hero .bn-crest-link {
-			width: 6.25rem;
+			width: calc(6.25rem * var(--bnr-k, 1));
 			border-radius: 0.5rem;
 		}
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-badge {
 			top: 0.5rem;
 			left: 0.5rem;
-			width: 1.75rem;
-			height: 1.75rem;
+			width: calc(1.75rem * var(--bnr-k, 1));
+			height: calc(1.75rem * var(--bnr-k, 1));
 		}
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-head {
 			grid-column: 2;
 			grid-row: 1;
 			width: fit-content;
 			max-width: calc(100% - 1rem);
-			padding: 0.4rem 1rem 0.15rem;
+			padding: 0.4rem calc(1rem * var(--bnr-k, 1)) 0.15rem;
 			border-radius: 0.75rem 0.75rem 0 0;
 		}
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-head::after {
@@ -1689,10 +1693,10 @@
 			);
 		}
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-label {
-			font-size: 0.75rem;
+			font-size: calc(0.75rem * var(--bnr-k, 1));
 		}
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-title {
-			font-size: 1.5rem;
+			font-size: calc(1.5rem * var(--bnr-k, 1));
 			letter-spacing: 0;
 		}
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-plate {
@@ -1702,20 +1706,20 @@
 			align-content: center;
 			align-items: end;
 			gap: 0.25rem 1rem;
-			padding: 0.5rem 1rem 0.75rem;
+			padding: 0.5rem calc(1rem * var(--bnr-k, 1)) 0.75rem;
 		}
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-name {
 			grid-column: 1 / -1;
-			font-size: 1.375rem;
+			font-size: calc(1.375rem * var(--bnr-k, 1));
 			line-height: 1.1;
 		}
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-num,
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-hero .bn-num {
-			font-size: 2.25rem;
+			font-size: calc(2.25rem * var(--bnr-k, 1));
 		}
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-unit,
 		html[data-fav] .bnr > li:not(.bnr-fav) .bn-detail {
-			font-size: 0.75rem;
+			font-size: calc(0.75rem * var(--bnr-k, 1));
 		}
 	}
 	/* ---- Banners que giran (solo movil, <640px) ----------------------------
@@ -2657,7 +2661,7 @@
 		height: 3.5rem;
 		border-radius: 999px;
 		border: 2px solid var(--ink);
-		background: var(--gold);
+		background: var(--bar-accent);
 		color: var(--pitch-deep);
 		box-shadow: var(--shadow-2);
 		cursor: pointer;
@@ -2791,8 +2795,8 @@
 	}
 	.settings-chip[aria-checked="true"],
 	.settings-comp[aria-checked="true"] {
-		background: var(--gold);
-		border-color: var(--gold);
+		background: var(--bar-accent);
+		border-color: var(--bar-accent);
 		color: var(--pitch-deep);
 	}
 	/* Lista de competencias: crece a varias ligas con scroll interno acotado (4 filas y media). */
@@ -2890,7 +2894,7 @@
 		bottom: max(0.75rem, env(safe-area-inset-bottom));
 		width: min(calc(100% - 1.5rem), 30rem);
 		padding: 0.25rem;
-		border: 2px solid var(--gold);
+		border: 2px solid var(--bar-accent);
 		border-radius: 999px;
 		background: var(--pitch-deep);
 		color: var(--chalk);
@@ -2944,16 +2948,16 @@
 	}
 	/* Activo: placa dorada rellena (no solo color). */
 	.bnav-item[aria-current="page"] {
-		background: var(--gold);
+		background: var(--bar-accent);
 		color: var(--pitch-deep);
 	}
 	/* "Mas" con una seccion suya activa: filete dorado (es un boton, no un enlace). */
 	.bnav-item-on {
-		box-shadow: inset 0 0 0 2px var(--gold);
+		box-shadow: inset 0 0 0 2px var(--bar-accent);
 		color: var(--chalk);
 	}
 	.bnav-item:focus-visible {
-		outline: 3px solid var(--gold);
+		outline: 3px solid var(--bar-accent);
 		outline-offset: 1px;
 	}
 	.bnav-item[aria-current="page"]:focus-visible {
@@ -3897,4 +3901,65 @@
 	::view-transition-new(*) {
 		animation: none;
 	}
+}
+
+/* ---- Tema plano del equipo favorito ---------------------------------------
+   Con data-team-theme (ver lib/ui/team-theme.ts y app/team-themes.css) la app
+   usa los colores del equipo tal cual: barra, pie y barra inferior en el color
+   primario PLANO (texto blanco o negro por luminancia), acentos y bordes en el
+   primario o el secundario, fondos neutros. Sin degradados, sin tintes y sin
+   sombras: aqui se aplanan los efectos del tema de siempre. Sin el atributo no
+   rige nada de esto. */
+html[data-team-theme] {
+	--shadow-1: 0 0 0 0 transparent;
+	--shadow-2: 0 0 0 0 transparent;
+}
+html[data-team-theme] .brand-bar {
+	background: var(--pitch);
+	border-bottom: 0;
+}
+/* Franja con el patron de la camiseta (rayas, franja, mitades) o una linea lisa. */
+html[data-team-theme] .brand-bar::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0 0;
+	height: 6px;
+	background: var(--team-stripe, var(--bar-accent));
+}
+html[data-team-theme] footer.bg-pitch-deep {
+	border-top-width: 6px;
+}
+html[data-team-theme] .page-hero {
+	background: var(--raised);
+}
+html[data-team-theme] .page-hero::before {
+	content: none;
+}
+html[data-team-theme] .t-h2::before {
+	background: var(--accent);
+}
+html[data-team-theme] .bn[data-champion="true"] .bn-crest-link::before {
+	content: none;
+}
+/* Texto atenuado de la barra: sin atenuar (un primario medio no deja margen de contraste). */
+html[data-team-theme] .text-chalk\/80,
+html[data-team-theme] .bnav-item {
+	color: var(--chalk);
+}
+html[data-team-theme] .bnav-item[aria-current="page"] {
+	color: var(--pitch-deep);
+}
+/* El boton de detalle de los resultados va sobre la placa oscura: claro fijo, no el chalk del equipo. */
+html[data-team-theme] .ibtn-dark {
+	color: #f4f7f1;
+}
+html[data-team-theme] .ibtn-dark[aria-expanded="true"] {
+	background: #f4f7f1;
+	color: #1a1a1a;
+}
+html[data-team-theme] .ibtn-dark:focus-visible {
+	outline-color: #f4f7f1;
+}
+html[data-team-theme] .bn {
+	box-shadow: none;
 }

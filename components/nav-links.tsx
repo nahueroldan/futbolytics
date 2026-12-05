@@ -27,7 +27,7 @@ export function NavLinks() {
 								className={cn(
 									"on-dark flex min-h-11 items-center rounded-md border-b-2 border-transparent px-3 text-sm no-underline",
 									active
-										? "border-gold font-bold text-chalk"
+										? "border-bar-accent font-bold text-chalk"
 										: "font-medium text-chalk/80 hover:text-chalk",
 								)}
 							>

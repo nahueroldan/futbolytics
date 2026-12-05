@@ -73,8 +73,17 @@ export interface Pair {
 }
 
 const c = (k: string) => (t: Tokens) => parseHex(t[k]);
+/**
+ * Mezcla de dos tokens. Con `flat: "1"` (tema plano del equipo, ver
+ * lib/ui/team-theme.ts) el texto `chalk` de la barra va SIN atenuar (el CSS lo
+ * fuerza): un color primario de luminancia media no deja margen para 80 %.
+ */
 const mixed = (a: string, pct: number, b: string) => (t: Tokens) =>
-	mix(parseHex(t[a]), pct, parseHex(t[b]));
+	mix(
+		parseHex(t[a]),
+		a === "chalk" && t.flat === "1" ? 100 : pct,
+		parseHex(t[b]),
+	);
 
 export const PAIRS: Pair[] = [
 	{ name: "texto: ink / paper", min: 4.5, fg: c("ink"), bg: c("paper") },
@@ -224,12 +233,6 @@ export const PAIRS: Pair[] = [
 		bg: mixed("fav-bg", 60, "paper"),
 	},
 	{
-		name: "favorito: ink / tarjeta Mi equipo",
-		min: 4.5,
-		fg: c("ink"),
-		bg: mixed("fav-bg", 60, "paper"),
-	},
-	{
 		name: "favorito: estrella fav / surface (3:1)",
 		min: 3,
 		fg: c("fav"),
@@ -252,14 +255,14 @@ export const PAIRS: Pair[] = [
 		name: "ajustes: icono del boton flotante pitch-deep / gold",
 		min: 4.5,
 		fg: c("pitch-deep"),
-		bg: c("gold"),
+		bg: c("bar-accent"),
 	},
 	// --- Barra inferior movil (pildora pitch-deep con borde y placa activa dorados) ---
 	{
 		name: "barra inferior: item activo pitch-deep / gold",
 		min: 4.5,
 		fg: c("pitch-deep"),
-		bg: c("gold"),
+		bg: c("bar-accent"),
 	},
 	{
 		name: "barra inferior: item inactivo chalk 80% / pitch-deep",
@@ -270,7 +273,7 @@ export const PAIRS: Pair[] = [
 	{
 		name: "barra inferior: borde y foco gold / pitch-deep (3:1)",
 		min: 3,
-		fg: c("gold"),
+		fg: c("bar-accent"),
 		bg: c("pitch-deep"),
 	},
 	{
@@ -331,19 +334,19 @@ export const PAIRS: Pair[] = [
 	{
 		name: "barra de marca: foco gold / pitch-deep (3:1)",
 		min: 3,
-		fg: c("gold"),
+		fg: c("bar-accent"),
 		bg: c("pitch-deep"),
 	},
 	{
 		name: "hero: gold (etiqueta) / pitch",
 		min: 4.5,
-		fg: c("gold"),
+		fg: c("bar-accent"),
 		bg: c("pitch"),
 	},
 	{
 		name: "hero: gold (etiqueta) / pitch-soft",
 		min: 4.5,
-		fg: c("gold"),
+		fg: c("bar-accent"),
 		bg: c("pitch-soft"),
 	},
 	{
@@ -653,14 +656,16 @@ export const PAIRS: Pair[] = [
 	{
 		name: "resultado: icono de detalle chalk / placa + 10% blanco",
 		min: 4.5,
-		fg: c("chalk"),
+		// Con el tema plano del equipo el boton lleva el blanco de siempre (el chalk puede ser negro).
+		fg: (t) => (t.flat === "1" ? parseHex("#f4f7f1") : parseHex(t.chalk)),
 		bg: () => mix([255, 255, 255], 10, parseHex("#1a1a1a")),
 	},
 	{
 		name: "resultado: icono de detalle abierto pitch-deep / chalk",
 		min: 4.5,
-		fg: c("pitch-deep"),
-		bg: c("chalk"),
+		fg: (t) =>
+			t.flat === "1" ? parseHex("#1a1a1a") : parseHex(t["pitch-deep"]),
+		bg: (t) => (t.flat === "1" ? parseHex("#f4f7f1") : parseHex(t.chalk)),
 	},
 	{
 		name: "resultado: tarjeta roja #ff6b6b / placa #1a1a1a (3:1)",
@@ -697,7 +702,7 @@ export const PAIRS: Pair[] = [
 		name: "ajustes: opcion elegida pitch-deep / gold",
 		min: 4.5,
 		fg: c("pitch-deep"),
-		bg: c("gold"),
+		bg: c("bar-accent"),
 	},
 	{
 		name: "ajustes: nota #d4d4d4 / placa #1a1a1a",
