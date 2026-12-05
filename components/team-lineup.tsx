@@ -256,7 +256,14 @@ export async function TeamLineupSection({
 				x: perspectiveX(spot.x, spot.y),
 				y: spot.y,
 				s: cardScale(spot.y),
-				label: [base, ...extra].join(", "),
+				// WCAG 2.5.3 (label-content-name-mismatch): el nombre accesible empieza con
+				// el texto visible del frente, en el mismo orden ("11 DC Jugador"), y sigue
+				// con todo lo del dorso.
+				label: [
+					`${p.shirt === null ? "—" : p.shirt} ${label} ${displayName(p.name, p.shortName)}`,
+					base,
+					...extra,
+				].join(", "),
 				shirt: p.shirt === null ? "—" : String(p.shirt),
 				position: label,
 				name: displayName(p.name, p.shortName),

@@ -27,11 +27,11 @@ test.describe("ficha: ultima formacion", () => {
 		// Arquero primero, delantero al final; nombre, posicion y dorsal en el aria-label.
 		await expect(items.first().locator("button")).toHaveAttribute(
 			"aria-label",
-			/^Boca Jugador1, Arquero \(ARQ\), dorsal 1, \d+ minutos$/,
+			/^1 ARQ Jugador1, Boca Jugador1, Arquero \(ARQ\), dorsal 1, \d+ minutos$/,
 		);
 		await expect(items.last().locator("button")).toHaveAttribute(
 			"aria-label",
-			/Boca Jugador11, Delantero \(DC\), dorsal 11, 1 gol/,
+			/^11 DC Jugador11, Boca Jugador11, Delantero \(DC\), dorsal 11, 1 gol/,
 		);
 		// El pibote del 4-2-3-1: mediapunta (MCO) con gol.
 		await expect(

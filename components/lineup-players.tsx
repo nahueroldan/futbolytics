@@ -103,9 +103,9 @@ export function LineupPlayers({
 									<span className="pc-face pc-front">
 										<span className="pc-body">
 											<span className="pc-top">
-												<span className="pc-num num">{p.shirt}</span>
+												<span className="pc-num num">{p.shirt}</span>{" "}
 												<span className="pc-pos">{p.position}</span>
-											</span>
+											</span>{" "}
 											<span
 												className="pc-name"
 												style={{ fontStretch: `${p.nameStretch}%` }}
