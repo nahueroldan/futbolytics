@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { contrastRatio, parseHex } from "../../lib/contrast";
 import { getTeamColors } from "../../lib/teams";
 import { EQUIPOS } from "./datos";
 
@@ -96,7 +97,7 @@ test.describe("ficha: ultima formacion", () => {
 		});
 	}
 
-	test("carta: el frente es limpio (dorsal, posicion, iniciales, apellido) y el resto va en el dorso", async ({
+	test("carta: el frente es limpio (dorsal, posicion, apellido; sin avatar) y el resto va en el dorso", async ({
 		page,
 	}) => {
 		await page.goto(BOCA);
@@ -106,18 +107,17 @@ test.describe("ficha: ultima formacion", () => {
 		const frente = ultima.locator(".pc-front");
 		await expect(frente.locator(".pc-num")).toHaveText("11");
 		await expect(frente.locator(".pc-pos")).toHaveText("DC");
-		await expect(frente.locator(".pavatar-inner")).toHaveText(
-			/^[A-ZÁÉÍÓÚÑ?]{1,2}$/,
-		);
+		await expect(frente.locator(".pavatar")).toHaveCount(0);
 		await expect(frente.locator(".pc-name")).not.toBeEmpty();
 		// Nada de stats, escudo ni tarjetas en el frente.
 		await expect(frente.locator(".pc-stat, .pc-crest, .mstats")).toHaveCount(0);
 		const dorso = ultima.locator(".pc-back");
 		await expect(dorso.locator(".pc-full")).toHaveText("Boca Jugador11");
 		// Goles, asistencias y minutos: nada de ratings inventados.
-		await expect(dorso.locator(".pc-stat")).toHaveCount(3);
-		await expect(dorso.locator(".pc-stat-l")).toHaveText(["G", "A", "'"]);
+		await expect(dorso.locator(".pc-stat")).toHaveCount(2);
+		await expect(dorso.locator(".pc-stat-l")).toHaveText(["G", "A"]);
 		await expect(dorso.locator(".pc-stat-v").first()).toHaveText("1");
+		await expect(dorso.locator(".pc-min")).toHaveText(/^\d+'$/);
 		await expect(dorso.locator(".pc-crest")).toHaveCount(1);
 		// El contenido visual es decorativo: el nombre accesible lo lleva el boton.
 		await expect(ultima).toHaveAttribute("aria-pressed", "false");
@@ -210,7 +210,7 @@ test.describe("ficha: ultima formacion", () => {
 		);
 	});
 
-	test("camiseta: el fondo de la carta (frente y dorso) usa los colores del club, plano y con tinta blanca o negra", async ({
+	test("camiseta: cuerpo plano del color principal con tinta AA y marco con el diseno del club (frente y dorso)", async ({
 		page,
 	}) => {
 		const { colors, pattern } = getTeamColors(EQUIPOS[0].slug);
@@ -221,20 +221,47 @@ test.describe("ficha: ultima formacion", () => {
 		await page.goto(BOCA);
 		const carta = page.locator(".pitch-players .pc").first();
 		for (const cara of [".pc-front", ".pc-back"]) {
-			const bg = await carta
+			const marco = await carta
 				.locator(cara)
 				.evaluate((e) => getComputedStyle(e).backgroundImage);
-			expect(bg).toContain(rgb(colors[0]));
+			expect(marco).toContain(rgb(colors[0]));
 			// Estilo plano: con diseno de bandas los cortes son duros (cada color con porcentajes).
 			if (pattern !== "solid") {
-				expect(bg).toContain(rgb(colors[1]));
-				expect(bg).toMatch(/\d+(\.\d+)?%/);
+				expect(marco).toContain(rgb(colors[1]));
+				expect(marco).toMatch(/\d+(\.\d+)?%/);
 			}
+			// Todo el texto va sobre un cuerpo plano del color principal.
+			const cuerpo = await carta
+				.locator(`${cara} .pc-body`)
+				.evaluate((e) => getComputedStyle(e).backgroundColor);
+			expect(cuerpo).toBe(rgb(colors[0]));
 		}
 		const tinta = await carta
 			.locator(".pc-front")
 			.evaluate((e) => getComputedStyle(e).color);
 		expect(["rgb(255, 255, 255)", "rgb(0, 0, 0)"]).toContain(tinta);
+		const [r, g, b] = tinta.match(/\d+/g)?.map(Number) ?? [0, 0, 0];
+		const hex = `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+		expect(
+			contrastRatio(parseHex(hex), parseHex(colors[0])),
+		).toBeGreaterThanOrEqual(4.5);
+	});
+
+	test("apellidos largos: sin cortes feos (condensan en vez de partir la palabra)", async ({
+		page,
+	}) => {
+		await page.goto(BOCA);
+		const nombres = await page
+			.locator(".pitch-players .pc-name")
+			.evaluateAll((els) =>
+				els.map((e) => ({
+					t: e.textContent,
+					corta: e.scrollHeight > e.clientHeight + 1,
+					stretch: getComputedStyle(e).fontStretch,
+				})),
+			);
+		expect(nombres).toHaveLength(11);
+		for (const n of nombres) expect(n.corta, n.t ?? "").toBe(false);
 	});
 
 	test("movil 390: cartas legibles y con area tactil de al menos 44px", async ({

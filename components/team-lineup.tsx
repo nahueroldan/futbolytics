@@ -3,13 +3,13 @@ import type { CSSProperties } from "react";
 import type { LineupPlayer, TeamLineup, TeamRef } from "@/lib/data";
 import { formatShortDay } from "@/lib/format";
 import { getCrestSrc, getTeamColors } from "@/lib/teams";
-import { edgeColor, jerseyInk } from "@/lib/ui/jersey-card";
+import { jerseyCard } from "@/lib/ui/jersey-card";
 import {
 	cardScale,
 	layoutFormation,
+	nameStretch,
 	perspectiveWidth,
 	perspectiveX,
-	playerInitials,
 	positionLabel,
 } from "@/lib/ui/lineup-layout";
 import { barPaint, patternPaint } from "@/lib/ui/pattern-paint";
@@ -260,8 +260,9 @@ export async function TeamLineupSection({
 				shirt: p.shirt === null ? "—" : String(p.shirt),
 				position: label,
 				name: displayName(p.name, p.shortName),
+				nameStretch: nameStretch(displayName(p.name, p.shortName), 2),
 				fullName: p.name,
-				initials: playerInitials(p.name),
+				fullStretch: nameStretch(p.name, 2),
 				goals: p.goals,
 				assists: p.assists,
 				minutes: p.minutes === null ? "—" : String(p.minutes),
@@ -270,12 +271,12 @@ export async function TeamLineupSection({
 			},
 		];
 	});
-	const jersey = jerseyInk(colors.colors, colors.pattern);
+	const jersey = jerseyCard(colors.colors, colors.pattern);
 	const cardVars = {
-		"--jc-paint": patternPaint(colors.colors, colors.pattern),
+		"--jc-paint": jersey.trim,
 		"--jc-ink": jersey.ink,
-		"--jc-plate": jersey.plate ?? "transparent",
-		"--jc-edge": edgeColor(colors.colors),
+		"--jc-plate": jersey.body,
+		"--jc-edge": jersey.edge,
 	} as Record<`--${string}`, string>;
 	const frameStyle = {
 		"--lineup-paint": patternPaint(colors.colors, colors.pattern),
@@ -333,7 +334,6 @@ export async function TeamLineupSection({
 						formation,
 					})}
 					players={cards}
-					colors={colors}
 					crest={crest}
 					statLabels={{
 						goals: t("lineup.statGoals"),

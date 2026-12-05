@@ -1,62 +1,43 @@
 import { contrastRatio, parseHex } from "@/lib/contrast";
 import type { KitPattern } from "@/lib/teams";
 import { NEUTRAL_COLOR, normalizeColors } from "@/lib/ui/match-card";
+import { patternPaint } from "@/lib/ui/pattern-paint";
 
-/** Texto de la carta: blanco o negro, el que mejor se lee sobre el color de la camiseta. */
+/** Texto de la carta: blanco o negro, el que mejor se lee sobre el color principal. */
 export const INK_LIGHT = "#ffffff";
 export const INK_DARK = "#000000";
 /** Minimo WCAG AA para texto normal. */
 export const CARD_MIN_CONTRAST = 4.5;
 
-export interface JerseyInk {
-	/** Color del texto de la carta (`#ffffff` o `#000000`). */
+export interface JerseyCard {
+	/** Color del texto (`#ffffff` o `#000000`): siempre >= 4.58:1 sobre `body`. */
 	ink: string;
+	/** Cuerpo plano de la carta (donde va todo el texto): el color principal del club. */
+	body: string;
 	/**
-	 * Color plano de la placa donde va el texto cuando ninguna tinta alcanza AA
-	 * sobre TODOS los colores de la camiseta (p. ej. amarillo y azul); `null` si
-	 * el texto puede ir directo sobre el diseno de la camiseta.
+	 * Fondo CSS plano (cortes duros) del marco de la carta: el diseno de la
+	 * camiseta (rayas, franja, banda o mitades) o, en camisetas lisas, el color
+	 * secundario como filete. Nunca lleva texto encima.
 	 */
-	plate: string | null;
+	trim: string;
+	/** Canto (grosor) de la carta: el color principal oscurecido. */
+	edge: string;
 }
 
-/** Colores que realmente pinta `patternPaint` para ese diseno (liso = solo el principal). */
-export function paintColors(
-	colors: readonly string[] | null | undefined,
-	pattern: KitPattern | null | undefined,
-): string[] {
-	const list = normalizeColors(colors);
-	const a = list[0] ?? NEUTRAL_COLOR;
-	const b = list[1] ?? a;
-	return pattern === "solid" || !pattern || a === b ? [a] : [a, b];
+function flat(color: string): string {
+	return `linear-gradient(${color}, ${color})`;
 }
 
-function worst(ink: string, bgs: readonly string[]): number {
-	const fg = parseHex(ink);
-	return Math.min(...bgs.map((bg) => contrastRatio(fg, parseHex(bg))));
+function ratio(ink: string, bg: string): number {
+	return contrastRatio(parseHex(ink), parseHex(bg));
 }
 
-/**
- * Tinta y placa de la carta de jugador. Elige blanco o negro por el peor
- * contraste contra los colores de la camiseta; si ninguno llega a 4.5:1 sobre
- * todos (el texto cae sobre cualquier raya), el texto va sobre una placa plana
- * del color principal, donde blanco o negro siempre llegan a >= 4.58:1.
- */
-export function jerseyInk(
-	colors: readonly string[] | null | undefined,
-	pattern: KitPattern | null | undefined,
-): JerseyInk {
-	const bgs = paintColors(colors, pattern);
-	const light = worst(INK_LIGHT, bgs);
-	const dark = worst(INK_DARK, bgs);
-	if (Math.max(light, dark) >= CARD_MIN_CONTRAST) {
-		return { ink: light >= dark ? INK_LIGHT : INK_DARK, plate: null };
-	}
-	const plate = bgs[0];
-	const onPlate = worst(INK_LIGHT, [plate]) >= worst(INK_DARK, [plate]);
-	return { ink: onPlate ? INK_LIGHT : INK_DARK, plate };
+/** Blanco o negro, el de mayor contraste sobre `bg` (siempre >= 4.58:1). */
+export function inkOn(bg: string): string {
+	return ratio(INK_LIGHT, bg) >= ratio(INK_DARK, bg) ? INK_LIGHT : INK_DARK;
 }
 
-/** Color del canto (grosor) de la carta: el principal oscurecido, para que no se pierda en la cancha. */
+/** Color principal oscurecido al 45% (canto de la carta). */
 export function edgeColor(
 	colors: readonly string[] | null | undefined,
 ): string {
@@ -69,4 +50,28 @@ export function edgeColor(
 		)
 		.join("");
 	return `#${hex}`;
+}
+
+/**
+ * Colores de la carta de jugador. Todo el texto va sobre un cuerpo plano del
+ * color principal (tinta blanca o negra por contraste, AA garantizado sin
+ * importar los colores del club) y el diseno de la camiseta queda como marco:
+ * asi las rayas nunca quedan detras de una letra.
+ */
+export function jerseyCard(
+	colors: readonly string[] | null | undefined,
+	pattern: KitPattern | null | undefined,
+): JerseyCard {
+	const list = normalizeColors(colors);
+	const body = list[0] ?? NEUTRAL_COLOR;
+	const second = list[1] ?? body;
+	return {
+		ink: inkOn(body),
+		body,
+		trim:
+			pattern && pattern !== "solid"
+				? patternPaint(colors, pattern)
+				: flat(second),
+		edge: edgeColor(colors),
+	};
 }

@@ -182,6 +182,26 @@ export function perspectiveX(x: number, y: number): number {
 	return Math.round((50 + (x - 50) * perspectiveWidth(y)) * 100) / 100;
 }
 
+/** Ancho minimo (%) de la tipografia condensada de los nombres de la carta. */
+export const NAME_MIN_STRETCH = 58;
+
+/**
+ * `font-stretch` (%) para que un nombre entre en el ancho de la carta (~48px a
+ * 12px de alto) sin cortar palabras: Archivo tiene eje de ancho, asi que las
+ * palabras largas (Ascacibar, Breitenbruch) se condensan en vez de partirse o
+ * perder letras. `lines` es la cantidad de renglones disponibles; una palabra
+ * sola no se parte, por eso cuenta tambien la mas larga. Entre
+ * `NAME_MIN_STRETCH` y 100.
+ */
+export function nameStretch(name: string, lines = 2): number {
+	const words = name.trim().split(/\s+/).filter(Boolean);
+	const longest = Math.max(1, ...words.map((w) => w.length));
+	const total = Math.max(1, name.trim().length);
+	const byWord = Math.floor(640 / longest);
+	const byTotal = Math.floor((lines * 620) / total);
+	return Math.min(100, Math.max(NAME_MIN_STRETCH, Math.min(byWord, byTotal)));
+}
+
 /** Iniciales para el avatar: primera letra del nombre y de la ultima palabra. */
 export function playerInitials(name: string): string {
 	const words = name

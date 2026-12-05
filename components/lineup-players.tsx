@@ -1,9 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useState } from "react";
-import type { TeamColors } from "@/lib/teams";
 import { MatchStatIcons } from "./match-stat-icons";
-import { PlayerAvatar } from "./player-avatar";
 
 /** Datos ya resueltos en el servidor (textos traducidos) de un titular de la cancha. */
 export interface LineupCardData {
@@ -17,8 +15,10 @@ export interface LineupCardData {
 	shirt: string;
 	position: string;
 	name: string;
+	/** `font-stretch` (%) para que el apellido entre sin cortarse. */
+	nameStretch: number;
 	fullName: string;
-	initials: string;
+	fullStretch: number;
 	goals: number;
 	assists: number;
 	minutes: string;
@@ -29,7 +29,6 @@ export interface LineupCardData {
 export interface LineupPlayersProps {
 	label: string;
 	players: LineupCardData[];
-	colors: Pick<TeamColors, "colors" | "pattern">;
 	crest: string | null;
 	statLabels: { goals: string; assists: string; minutes: string };
 	/** Variables CSS de la camiseta: --jc-paint, --jc-ink, --jc-plate, --jc-edge. */
@@ -47,7 +46,6 @@ export interface LineupPlayersProps {
 export function LineupPlayers({
 	label,
 	players,
-	colors,
 	crest,
 	statLabels,
 	vars,
@@ -88,7 +86,6 @@ export function LineupPlayers({
 				const stats = [
 					{ key: "g", value: p.goals, label: statLabels.goals },
 					{ key: "a", value: p.assists, label: statLabels.assists },
-					{ key: "m", value: p.minutes, label: statLabels.minutes },
 				];
 				return (
 					<li key={p.id} className="pp" style={style}>
@@ -106,22 +103,43 @@ export function LineupPlayers({
 									<span className="pc-face pc-front">
 										<span className="pc-body">
 											<span className="pc-top">
-												<span className="pc-id">
-													<span className="pc-num num">{p.shirt}</span>
-													<span className="pc-pos">{p.position}</span>
-												</span>
-												<PlayerAvatar
-													colors={colors}
-													label={p.initials}
-													size="sm"
-												/>
+												<span className="pc-num num">{p.shirt}</span>
+												<span className="pc-pos">{p.position}</span>
 											</span>
-											<span className="pc-name">{p.name}</span>
+											<span
+												className="pc-name"
+												style={{ fontStretch: `${p.nameStretch}%` }}
+											>
+												{p.name}
+											</span>
 										</span>
 									</span>
 									<span className="pc-face pc-back">
 										<span className="pc-body">
-											<span className="pc-full">{p.fullName}</span>
+											<span className="pc-head">
+												{crest ? (
+													// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
+													<img
+														src={crest}
+														alt=""
+														width={16}
+														height={16}
+														loading="lazy"
+														decoding="async"
+														className="pc-crest"
+													/>
+												) : null}
+												<span className="pc-min num">
+													{p.minutes}
+													{p.minutes === "—" ? "" : statLabels.minutes}
+												</span>
+											</span>
+											<span
+												className="pc-full"
+												style={{ fontStretch: `${p.fullStretch}%` }}
+											>
+												{p.fullName}
+											</span>
 											<span className="pc-stats">
 												{stats.map((st) => (
 													<span key={st.key} className="pc-stat">
@@ -129,25 +147,13 @@ export function LineupPlayers({
 														<span className="pc-stat-l">{st.label}</span>
 													</span>
 												))}
-											</span>
-											<MatchStatIcons
-												goals={0}
-												assists={0}
-												yellowCards={p.yellowCards}
-												redCards={p.redCards}
-											/>
-											{crest ? (
-												// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
-												<img
-													src={crest}
-													alt=""
-													width={16}
-													height={16}
-													loading="lazy"
-													decoding="async"
-													className="pc-crest"
+												<MatchStatIcons
+													goals={0}
+													assists={0}
+													yellowCards={p.yellowCards}
+													redCards={p.redCards}
 												/>
-											) : null}
+											</span>
 										</span>
 									</span>
 								</span>

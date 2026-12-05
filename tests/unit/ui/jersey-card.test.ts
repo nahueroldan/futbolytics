@@ -6,8 +6,8 @@ import {
 	edgeColor,
 	INK_DARK,
 	INK_LIGHT,
-	jerseyInk,
-	paintColors,
+	inkOn,
+	jerseyCard,
 } from "@/lib/ui/jersey-card";
 
 const PATTERNS: KitPattern[] = [
@@ -18,16 +18,10 @@ const PATTERNS: KitPattern[] = [
 	"halves",
 ];
 
-/** Peor contraste de la tinta contra el fondo que realmente queda detras del texto. */
-function worstRatio(colors: string[], pattern: KitPattern): number {
-	const { ink, plate } = jerseyInk(colors, pattern);
-	const behind = plate ? [plate] : paintColors(colors, pattern);
-	return Math.min(
-		...behind.map((bg) => contrastRatio(parseHex(ink), parseHex(bg))),
-	);
-}
+const aa = (c: ReturnType<typeof jerseyCard>) =>
+	contrastRatio(parseHex(c.ink), parseHex(c.body));
 
-describe("jerseyInk", () => {
+describe("jerseyCard", () => {
 	it("hay 30 equipos con colores", () => {
 		expect(teamColorSlugs()).toHaveLength(30);
 	});
@@ -36,7 +30,7 @@ describe("jerseyInk", () => {
 		for (const slug of teamColorSlugs()) {
 			const { colors, pattern } = getTeamColors(slug);
 			expect(
-				worstRatio(colors, pattern),
+				aa(jerseyCard(colors, pattern)),
 				`${slug} (${pattern})`,
 			).toBeGreaterThanOrEqual(CARD_MIN_CONTRAST);
 		}
@@ -47,7 +41,7 @@ describe("jerseyInk", () => {
 			const { colors } = getTeamColors(slug);
 			for (const pattern of PATTERNS) {
 				expect(
-					worstRatio(colors, pattern),
+					aa(jerseyCard(colors, pattern)),
 					`${slug} (${pattern})`,
 				).toBeGreaterThanOrEqual(CARD_MIN_CONTRAST);
 			}
@@ -58,8 +52,9 @@ describe("jerseyInk", () => {
 		["blanco y negro", ["#ffffff", "#000000"]],
 		["negro y blanco", ["#000000", "#ffffff"]],
 		["amarillo y azul marino", ["#ffe600", "#001a57"]],
-		["gris de cruce (#777777)", ["#777777", "#777777"]],
-		["gris de cruce y blanco", ["#767676", "#ffffff"]],
+		["gris de cruce #777777", ["#777777", "#777777"]],
+		["gris #767676 y blanco", ["#767676", "#ffffff"]],
+		["gris #747474", ["#747474"]],
 		["rojo puro y celeste", ["#ff0000", "#87ceeb"]],
 		["verde neon y violeta oscuro", ["#39ff14", "#2a0845"]],
 		["un solo color claro", ["#fafafa"]],
@@ -70,39 +65,40 @@ describe("jerseyInk", () => {
 		it(`extremos: ${nombre} llega a AA en todos los disenos`, () => {
 			for (const pattern of PATTERNS) {
 				expect(
-					worstRatio(colors, pattern),
+					aa(jerseyCard(colors, pattern)),
 					`${nombre} (${pattern})`,
 				).toBeGreaterThanOrEqual(CARD_MIN_CONTRAST);
 			}
 		});
 	}
 
-	it("camiseta clara: tinta negra y sin placa", () => {
-		expect(jerseyInk(["#ffffff"], "solid")).toEqual({
+	it("el cuerpo es el color principal y la tinta, blanco o negro", () => {
+		expect(jerseyCard(["#ffffff", "#000000"], "vertical")).toMatchObject({
+			body: "#ffffff",
 			ink: INK_DARK,
-			plate: null,
 		});
-	});
-
-	it("camiseta oscura: tinta blanca y sin placa", () => {
-		expect(jerseyInk(["#0a1a3a", "#101010"], "vertical")).toEqual({
+		expect(jerseyCard(["#07458c", "#f9b919"], "horizontal")).toMatchObject({
+			body: "#07458c",
 			ink: INK_LIGHT,
-			plate: null,
 		});
 	});
 
-	it("camiseta clara y oscura a la vez: el texto va sobre una placa plana del color principal", () => {
-		const r = jerseyInk(["#ffe600", "#001a57"], "vertical");
-		expect(r.plate).toBe("#ffe600");
-		expect(r.ink).toBe(INK_DARK);
+	it("el marco usa el diseno de la camiseta, o el secundario si es lisa", () => {
+		const rayas = jerseyCard(["#eec709", "#048a40"], "vertical").trim;
+		expect(rayas).toContain("#eec709");
+		expect(rayas).toContain("#048a40");
+		expect(rayas).toMatch(/\d+(\.\d+)?%/);
+		expect(jerseyCard(["#bf0913", "#ffffff"], "solid").trim).toBe(
+			"linear-gradient(#ffffff, #ffffff)",
+		);
+		expect(jerseyCard(["#bf0913"], "solid").trim).toBe(
+			"linear-gradient(#bf0913, #bf0913)",
+		);
 	});
 
-	it("liso usa solo el color principal (el secundario no cuenta)", () => {
-		expect(paintColors(["#ffffff", "#000000"], "solid")).toEqual(["#ffffff"]);
-		expect(paintColors(["#ffffff", "#000000"], "vertical")).toEqual([
-			"#ffffff",
-			"#000000",
-		]);
+	it("inkOn elige el de mayor contraste", () => {
+		expect(inkOn("#000000")).toBe(INK_LIGHT);
+		expect(inkOn("#ffffff")).toBe(INK_DARK);
 	});
 });
 
