@@ -34,8 +34,10 @@ export function accentOnPlate(
  * - solid: un solo color.
  * - vertical: rayas verticales alternadas (principal / secundario).
  * - horizontal: franja central del secundario entre dos del principal.
- * - sash: banda diagonal del principal sobre fondo del secundario (de arriba
- *   a la izquierda hacia abajo a la derecha).
+ * - sash: banda diagonal "/" del secundario sobre el fondo del principal
+ *   (de abajo a la izquierda hacia arriba a la derecha, como la banda roja de
+ *   River sobre blanco). `to bottom right` deja las lineas de corte
+ *   perpendiculares a la diagonal principal: la banda corre de esquina a esquina.
  * - halves: mitades verticales (principal a la izquierda, secundario a la derecha).
  */
 export function patternPaint(
@@ -57,7 +59,7 @@ export function patternPaint(
 		case "horizontal":
 			return `linear-gradient(180deg, ${a} 0 30%, ${b} 30% 70%, ${a} 70% 100%)`;
 		case "sash":
-			return `linear-gradient(to top right, ${b} 0 34%, ${a} 34% 66%, ${b} 66% 100%)`;
+			return `linear-gradient(to bottom right, ${a} 0 34%, ${b} 34% 66%, ${a} 66% 100%)`;
 		case "halves":
 			return `linear-gradient(90deg, ${a} 0 50%, ${b} 50% 100%)`;
 		default:

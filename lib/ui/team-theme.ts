@@ -40,6 +40,12 @@ export const TEAM_THEME_TOKENS = [
 	"chalk",
 	"gold",
 	"bar-accent",
+	"row-a",
+	"row-a-ink",
+	"row-a-num",
+	"row-b",
+	"row-b-ink",
+	"row-b-num",
 ] as const;
 export type TeamThemeToken = (typeof TEAM_THEME_TOKENS)[number];
 export type TeamThemeTokens = Record<TeamThemeToken, string>;
@@ -132,8 +138,15 @@ export function onColor(bg: string): string {
  *   contrasta >= 4,6 con el primario; si no, chalk.
  * - accent (enlaces, foco): el primario o el secundario, el primero que cumple
  *   AA sobre paper, surface y raised; si ninguno, ink.
- * - line-strong y frame (bordes de controles y marcos de carta): primario o
- *   secundario si dan >= 3:1; si no, un gris neutro (y el marco de siempre).
+ * - line-strong (bordes de controles): primario o secundario si dan >= 3:1; si
+ *   no, un gris neutro.
+ * - frame (marco de cartas y tablas): SIEMPRE el neutro de siempre; el tema no
+ *   agrega borde de color a tablas ni cartas.
+ * - row-a / row-b: fondos planos de las filas alternadas de las tablas, el
+ *   color primario y el secundario (sin secundario, la superficie neutra).
+ *   row-*-ink es el texto de la fila (blanco o negro por luminancia, AA) y
+ *   row-*-num el numero destacado (posicion, puntos): el OTRO color del equipo si
+ *   da >= 4,6 sobre el fondo de la fila; si no, el texto de la fila.
  * - gold (texto y filetes sobre las placas oscuras #1a1a1a): el secundario, o el
  *   primario, o blanco: el primero que cumple AA sobre la placa.
  */
@@ -162,12 +175,6 @@ export function deriveTeamTheme(
 		EDGE_TARGET,
 		NEUTRAL_EDGE[mode],
 	);
-	const frame = firstReadable(
-		secondary ? [primary, secondary] : [primary],
-		bgs,
-		3,
-		DEFAULT_FRAME,
-	);
 	const barAccent = firstReadable(
 		secondary ? [secondary] : [],
 		[parseHex(primary)],
@@ -181,11 +188,34 @@ export function deriveTeamTheme(
 		WHITE,
 	);
 
+	const rowA = primary;
+	const rowB = secondary ?? base.surface;
+	const rowAInk = onColor(rowA);
+	const rowBInk = secondary ? onColor(rowB) : base.ink;
+	const rowANum = firstReadable(
+		secondary ? [secondary] : [],
+		[parseHex(rowA)],
+		TEXT_TARGET,
+		rowAInk,
+	);
+	const rowBNum = firstReadable(
+		[primary],
+		[parseHex(rowB)],
+		TEXT_TARGET,
+		rowBInk,
+	);
+
 	return {
 		...base,
 		"line-strong": lineStrong,
 		accent,
-		frame,
+		frame: DEFAULT_FRAME,
+		"row-a": rowA,
+		"row-a-ink": rowAInk,
+		"row-a-num": rowANum,
+		"row-b": rowB,
+		"row-b-ink": rowBInk,
+		"row-b-num": rowBNum,
 		pitch: primary,
 		"pitch-deep": primary,
 		"pitch-soft": primary,

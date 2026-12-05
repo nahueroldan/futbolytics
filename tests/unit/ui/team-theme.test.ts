@@ -221,6 +221,70 @@ describe("contraste AA con el tema de cada equipo", () => {
 	}
 });
 
+describe("cebra de las tablas con el tema del equipo", () => {
+	const slugs = Object.keys(equipos);
+
+	it("hay 30 equipos reales y los 9 extremos", () => {
+		expect(teamColorSlugs()).toHaveLength(30);
+		expect(Object.keys(EXTREMOS)).toHaveLength(9);
+		expect(slugs).toHaveLength(39);
+	});
+
+	for (const mode of MODES) {
+		it(`texto y numero de cada fila dan AA sobre su fondo en ${mode} (30 equipos y 9 extremos, filas A y B)`, () => {
+			const malos: string[] = [];
+			for (const slug of slugs) {
+				const t = deriveTeamTheme(equipos[slug], mode);
+				for (const fila of ["a", "b"] as const) {
+					const bg = t[`row-${fila}`];
+					for (const k of ["ink", "num"] as const) {
+						const r = ratio(t[`row-${fila}-${k}`], bg);
+						if (r < 4.5)
+							malos.push(`${slug} ${mode} fila ${fila} ${k}: ${r.toFixed(2)}`);
+					}
+				}
+			}
+			expect(malos).toEqual([]);
+		});
+	}
+
+	it("las filas alternan el primario y el secundario del equipo, planos y sin mezclas", () => {
+		for (const slug of slugs)
+			for (const mode of MODES) {
+				const [primary, secondary] = equipos[slug].colors.map((c) =>
+					c.toLowerCase(),
+				);
+				const t = deriveTeamTheme(equipos[slug], mode);
+				if (primary) expect(t["row-a"], slug).toBe(primary);
+				if (secondary) expect(t["row-b"], slug).toBe(secondary);
+				else expect(t["row-b"], slug).toBe(t.surface);
+			}
+	});
+
+	it("River: filas blancas y rojas; la posicion va en rojo sobre blanco", () => {
+		const river = getTeamColors("river-plate");
+		const t = deriveTeamTheme(river, "light");
+		expect(t["row-a"]).toBe("#ffffff");
+		expect(t["row-b"]).toBe(river.colors[1]);
+		expect(t["row-a-ink"]).toBe("#000000");
+		expect(t["row-a-num"]).toBe(river.colors[1]);
+	});
+
+	it("si el otro color no da AA, el numero usa el texto de la fila", () => {
+		// Aldosivi: el verde no llega a 4,6 sobre el amarillo.
+		const t = deriveTeamTheme(ALDOSIVI, "light");
+		expect(t["row-a-num"]).toBe(t["row-a-ink"]);
+	});
+
+	it("el marco de cartas y tablas es siempre el de siempre (el tema no agrega borde de color)", () => {
+		for (const slug of slugs)
+			for (const mode of MODES)
+				expect(deriveTeamTheme(equipos[slug], mode).frame, slug).toBe(
+					"#0d0d0d",
+				);
+	});
+});
+
 describe("teamThemesCss", () => {
 	const css = teamThemesCss({
 		"boca-juniors": { colors: ["#07458c", "#f9b919"] },
@@ -229,6 +293,9 @@ describe("teamThemesCss", () => {
 	it("declara claro y oscuro por equipo y tres reglas generales", () => {
 		expect(css).toContain('html:root[data-team-theme="boca-juniors"]{');
 		expect(css).toContain("--tl-accent:#07458c;");
+		expect(css).toContain("--tl-frame:#0d0d0d;");
+		expect(css).toContain("--tl-row-a:#07458c;");
+		expect(css).toContain("--tl-row-b:#f9b919;");
 		expect(css).toContain("--td-accent:");
 		expect(css).toContain("@media (prefers-color-scheme:dark){");
 		expect(css).toContain(':not([data-theme="light"])');
