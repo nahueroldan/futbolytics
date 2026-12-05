@@ -108,7 +108,7 @@ test.describe("equipos: cartas con carrusel", () => {
 			await expect
 				.poll(() =>
 					page
-						.locator(".tcar-item")
+						.locator(".tcar-item > .tc")
 						.nth(1)
 						.evaluate((el) => el.style.transform),
 				)
@@ -163,7 +163,7 @@ test.describe("equipos: cartas con carrusel", () => {
 			).not.toHaveAttribute("aria-disabled", "true");
 			const segunda = page.locator(".tcar-item").nth(1);
 			await expect
-				.poll(() => segunda.evaluate((el) => el.style.transform))
+				.poll(() => segunda.locator(".tc").evaluate((el) => el.style.transform))
 				.toMatch(/rotateY\(-?[0-4](\.\d+)?deg\)/);
 			const b = await segunda.boundingBox();
 			expect(b?.x ?? -1).toBeGreaterThanOrEqual(0);
@@ -182,7 +182,7 @@ test.describe("equipos: cartas con carrusel", () => {
 			await expect
 				.poll(() =>
 					page
-						.locator(".tcar-item")
+						.locator(".tcar-item > .tc")
 						.nth(1)
 						.evaluate((el) => el.style.transform),
 				)
@@ -306,4 +306,151 @@ test.describe("equipos: cartas con carrusel", () => {
 			expect(Number.parseFloat(outline.w)).toBeGreaterThanOrEqual(3);
 		});
 	});
+
+	for (const vp of [
+		{ width: 1440, height: 900 },
+		{ width: 390, height: 844 },
+	]) {
+		test.describe(`primer giro y click en laterales (${vp.width})`, () => {
+			test.beforeEach(async ({ page }) => {
+				await page.setViewportSize(vp);
+				await page.goto("/es/equipos");
+				await page.locator(".tc").first().waitFor();
+			});
+
+			test("la primera vez que se da vuelta una carta no cambia su ancho ni hay layout shift (2 equipos)", async ({
+				page,
+			}) => {
+				await page.evaluate(() => {
+					const w = window as unknown as { __cls: number };
+					w.__cls = 0;
+					new PerformanceObserver((list) => {
+						for (const e of list.getEntries()) {
+							const ls = e as PerformanceEntry & {
+								value: number;
+								hadRecentInput: boolean;
+							};
+							if (!ls.hadRecentInput) w.__cls += ls.value;
+						}
+					}).observe({ type: "layout-shift", buffered: false });
+				});
+				for (const indice of [0, 1]) {
+					if (indice > 0) {
+						await page.getByRole("button", { name: "Carta siguiente" }).click();
+						// Espera a que termine el desplazamiento (scrollLeft estable).
+						await page.evaluate(
+							() =>
+								new Promise<void>((done) => {
+									const sc = document.querySelector(".tcar") as HTMLElement;
+									let last = -1;
+									let quietos = 0;
+									const f = () => {
+										quietos = sc.scrollLeft === last ? quietos + 1 : 0;
+										last = sc.scrollLeft;
+										if (quietos >= 20) done();
+										else requestAnimationFrame(f);
+									};
+									requestAnimationFrame(f);
+								}),
+						);
+					}
+					const r = await page.evaluate(
+						(i) =>
+							new Promise<{
+								widths: number[];
+								lefts: number[];
+								flipped: string;
+							}>((done) => {
+								const sc = document.querySelector(".tcar") as HTMLElement;
+								const item = sc.children[i] as HTMLElement;
+								const card = item.querySelector(".tc") as HTMLElement;
+								const rect = () => card.getBoundingClientRect();
+								const widths = [rect().width];
+								const lefts = [rect().left];
+								const t0 = performance.now();
+								(
+									card.querySelector(
+										".tc-front:not([inert]) .tc-flip",
+									) as HTMLElement
+								).click();
+								const f = () => {
+									widths.push(rect().width);
+									lefts.push(rect().left);
+									if (performance.now() - t0 < 1000) requestAnimationFrame(f);
+									else
+										done({
+											widths,
+											lefts,
+											flipped: card.dataset.flipped ?? "",
+										});
+								};
+								requestAnimationFrame(f);
+							}),
+						indice,
+					);
+					expect(r.flipped).toBe("true");
+					expect(
+						Math.max(...r.widths) - Math.min(...r.widths),
+					).toBeLessThanOrEqual(0.5);
+					expect(
+						Math.max(...r.lefts) - Math.min(...r.lefts),
+					).toBeLessThanOrEqual(0.5);
+				}
+				const cls = await page.evaluate(
+					() => (window as unknown as { __cls: number }).__cls,
+				);
+				expect(cls).toBe(0);
+			});
+
+			test("click en una carta lateral la centra sin darla vuelta; click en la activa la da vuelta", async ({
+				page,
+			}) => {
+				const anterior = page.getByRole("button", { name: "Carta anterior" });
+				const vecina = page.locator(".tcar-item").nth(1);
+				await expect(anterior).toHaveAttribute("aria-disabled", "true");
+				// Punto visible de la vecina (en movil asoma solo por el borde derecho).
+				const caja = await vecina.boundingBox();
+				const x = Math.min(
+					(caja?.width ?? 0) / 2,
+					vp.width - (caja?.x ?? 0) - 10,
+				);
+				await vecina.click({ position: { x: Math.max(x, 5), y: 120 } });
+				await expect(anterior).not.toHaveAttribute("aria-disabled", "true");
+				await expect(vecina.locator(".tc")).toHaveAttribute(
+					"data-flipped",
+					"false",
+				);
+				await expect
+					.poll(() =>
+						vecina
+							.locator(".tc")
+							.evaluate((el) => (el as HTMLElement).style.transform),
+					)
+					.toMatch(/rotateY\(-?0(\.\d+)?deg\)/);
+				// Ya activa: un click en el cuerpo la da vuelta.
+				await vecina.click({ position: { x: 150, y: 120 } });
+				await expect(vecina.locator(".tc")).toHaveAttribute(
+					"data-flipped",
+					"true",
+				);
+				// Y la primera (ahora lateral) sigue de frente.
+				await expect(page.locator(".tc").first()).toHaveAttribute(
+					"data-flipped",
+					"false",
+				);
+			});
+
+			test("teclado: Enter y Espacio en el boton de girar siguen dando vuelta la carta", async ({
+				page,
+			}) => {
+				const carta = page.locator(".tc").first();
+				const boton = carta.locator(".tc-front .tc-flip");
+				await boton.focus();
+				await page.keyboard.press("Enter");
+				await expect(carta).toHaveAttribute("data-flipped", "true");
+				await page.keyboard.press("Space");
+				await expect(carta).toHaveAttribute("data-flipped", "false");
+			});
+		});
+	}
 });
