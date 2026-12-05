@@ -40,6 +40,7 @@ export function TeamCard({
 	season,
 	onFlipChange,
 	priority = false,
+	active = true,
 }: {
 	tile: TeamTile;
 	season: string;
@@ -47,6 +48,8 @@ export function TeamCard({
 	onFlipChange?: (slug: string, flipped: boolean) => void;
 	/** Primera carta visible: el escudo es el LCP de la pagina, se carga sin demora. */
 	priority?: boolean;
+	/** Carta activa (centrada) del carrusel: tocar el cuerpo de una carta lateral no la gira, solo la centra (lo hace el carrusel). */
+	active?: boolean;
 }) {
 	const t = useTranslations("Teams");
 	const { team, zone, annual } = tile;
@@ -113,7 +116,8 @@ export function TeamCard({
 					aria-hidden={flipped}
 					inert={flipped}
 					onClick={(e) => {
-						if (!(e.target as HTMLElement).closest("a,button")) flip(true);
+						if (active && !(e.target as HTMLElement).closest("a,button"))
+							flip(true);
 					}}
 				>
 					<div className="tc-art" style={{ background: "var(--tc-paint)" }}>
@@ -199,7 +203,8 @@ export function TeamCard({
 					aria-hidden={!flipped}
 					inert={!flipped}
 					onClick={(e) => {
-						if (!(e.target as HTMLElement).closest("a,button")) flip(false);
+						if (active && !(e.target as HTMLElement).closest("a,button"))
+							flip(false);
 					}}
 				>
 					<div className="tc-art tc-art-back">

@@ -164,12 +164,16 @@ export function TeamsGrid({
 			cardDistance(it.offsetLeft + it.offsetWidth / 2, focus, pitch),
 		);
 		items.forEach((it, i) => {
+			// El giro va en la carta (hija), no en el <li>: el area de snap usa la caja
+			// transformada del <li>, y con perspectiva su centro se corria ~13px del
+			// punto que calcula snapMargin (el navegador "reajustaba" al dar vuelta una carta).
+			const card = it.firstElementChild as HTMLElement | null;
 			if (reduced) {
-				it.style.transform = "";
+				if (card) card.style.transform = "";
 				it.style.opacity = "";
 			} else {
 				const c = cardTransform(distances[i], params);
-				it.style.transform = c.transform;
+				if (card) card.style.transform = c.transform;
 				it.style.opacity = String(c.opacity);
 			}
 		});
@@ -350,9 +354,18 @@ export function TeamsGrid({
 				onFocus={onFocus}
 			>
 				{sorted.map((tile, i) => (
+					// biome-ignore lint/a11y/useKeyWithClickEvents: comodidad para mouse y tactil; con teclado se navega con flechas y Tab
 					<li
 						key={tile.team.id}
 						className="tcar-item"
+						onClick={(e) => {
+							// Tocar una carta lateral solo la centra; girarla es cosa de la carta activa.
+							if (
+								i !== active &&
+								!(e.target as HTMLElement).closest("a,button")
+							)
+								goTo(i);
+						}}
 						aria-label={t("cardLabel", {
 							n: i + 1,
 							total: sorted.length,
@@ -364,6 +377,7 @@ export function TeamsGrid({
 							season={season}
 							onFlipChange={onFlipChange}
 							priority={i < PRIORITY_CARDS}
+							active={i === active}
 						/>
 					</li>
 				))}
