@@ -1815,6 +1815,27 @@
 		.bn-back {
 			transform: rotateY(180deg);
 		}
+		/* `backface-visibility` no alcanza en Safari/WebKit: un descendiente con su
+		   propia capa (el escudo flota con animation + filter) se sigue viendo del
+		   lado equivocado y el dorso mostraba el escudo grande del frente. Por eso la
+		   cara que queda atras tambien se oculta con `visibility`, a mitad del giro
+		   (la 3D sigue siendo solo estetica). */
+		.bn-face {
+			transition: visibility 0s linear 0.225s;
+		}
+		.bn-flip[data-flipped="true"] .bn-front,
+		.bn-flip[data-flipped="false"] .bn-back {
+			visibility: hidden;
+		}
+		.bn-flip[data-flipped="true"] .bn-back,
+		.bn-flip[data-flipped="false"] .bn-front {
+			visibility: visible;
+			transition-delay: 0s;
+		}
+		.bn-flip[data-flipped="true"] .bn-front .bn-crest,
+		.bn-flip[data-flipped="true"] .bn-front .bn-crest-link::before {
+			animation-play-state: paused;
+		}
 		.bn-flip-btn {
 			display: inline-flex;
 		}
@@ -1971,11 +1992,13 @@
 	}
 	.tcar {
 		--tc-w: min(72vw, 19rem);
+		/* Margen lateral: carta centrada en movil; en escritorio, alineado con el contenido. */
+		--tc-inset: calc(50% - var(--tc-w) / 2);
 		position: relative;
 		display: flex;
 		gap: 1rem;
 		margin: 0;
-		padding: 1.75rem calc(50% - var(--tc-w) / 2);
+		padding: 1.75rem var(--tc-inset);
 		list-style: none;
 		overflow-x: auto;
 		overflow-y: hidden;
@@ -1989,6 +2012,7 @@
 	.tcar-item {
 		flex: none;
 		width: var(--tc-w);
+		/* El margen de snap lo escribe teams-grid (el foco se mueve con el scroll). */
 		scroll-snap-align: center;
 	}
 	/* Escritorio: carrusel a ancho de ventana (sangra fuera del max-w del layout), cartas mas grandes y controles centrados junto al carrusel. */
@@ -2005,8 +2029,10 @@
 		}
 		.tcar {
 			--tc-w: clamp(19rem, 26vw, 28rem);
+			/* Alineado con el header y el contenido (max-w-6xl + 1rem de padding). */
+			--tc-inset: max(1rem, calc(50% - 36rem + 1rem));
 			gap: 1.25rem;
-			padding-block: 1.5rem 2.5rem;
+			padding-block: 1.5rem 1rem;
 		}
 	}
 	.tc {

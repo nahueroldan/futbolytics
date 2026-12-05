@@ -22,8 +22,12 @@ import {
 	cardDistance,
 	cardTransform,
 	DESKTOP_PARAMS,
+	focusSlope,
+	focusX,
 	MOBILE_PARAMS,
 	nearestIndex,
+	scrollForIndex,
+	snapMargin,
 } from "@/lib/ui/team-carousel";
 import { IconButton } from "./icon-button";
 import { TeamCard, type TeamTile } from "./team-card";
@@ -120,6 +124,9 @@ export function TeamsGrid({
 	const frame = useRef(0);
 	// Destino de un desplazamiento por flecha en curso: varias pulsaciones seguidas se acumulan.
 	const target = useRef<number | null>(null);
+	// Pendiente del foco (ver focusSlope) y huella de la ultima geometria aplicada a los margenes de snap.
+	const slope = useRef(0);
+	const geometryKey = useRef("");
 	const sorted = useMemo(
 		() => sortTiles(tiles, sort, locale),
 		[tiles, sort, locale],
@@ -131,21 +138,42 @@ export function TeamsGrid({
 		if (!el) return;
 		const items = Array.from(el.children) as HTMLElement[];
 		if (items.length === 0) return;
-		const viewCenter = el.scrollLeft + el.clientWidth / 2;
 		const pitch =
 			items.length > 1
 				? items[1].offsetLeft - items[0].offsetLeft
 				: items[0].offsetWidth;
+		const inset = items[0].offsetLeft;
+		const width = items[0].offsetWidth;
+		const k = focusSlope(
+			el.clientWidth,
+			inset,
+			width,
+			el.scrollWidth - el.clientWidth,
+		);
+		slope.current = k;
+		// Los puntos de snap siguen al foco: se reescriben solo si cambia la geometria.
+		const key = `${items.length}|${pitch}|${inset}|${width}|${el.clientWidth}|${k}`;
+		if (key !== geometryKey.current) {
+			geometryKey.current = key;
+			items.forEach((it, i) => {
+				it.style.scrollMarginRight = `${snapMargin(i, pitch, inset, width, el.clientWidth, k)}px`;
+			});
+		}
+		const focus = el.scrollLeft + focusX(el.scrollLeft, inset, width, k);
 		const distances = items.map((it) =>
-			cardDistance(it.offsetLeft + it.offsetWidth / 2, viewCenter, pitch),
+			cardDistance(it.offsetLeft + it.offsetWidth / 2, focus, pitch),
 		);
 		items.forEach((it, i) => {
+			// El giro va en la carta (hija), no en el <li>: el area de snap usa la caja
+			// transformada del <li>, y con perspectiva su centro se corria ~13px del
+			// punto que calcula snapMargin (el navegador "reajustaba" al dar vuelta una carta).
+			const card = it.firstElementChild as HTMLElement | null;
 			if (reduced) {
-				it.style.transform = "";
+				if (card) card.style.transform = "";
 				it.style.opacity = "";
 			} else {
 				const c = cardTransform(distances[i], params);
-				it.style.transform = c.transform;
+				if (card) card.style.transform = c.transform;
 				it.style.opacity = String(c.opacity);
 			}
 		});
@@ -178,10 +206,14 @@ export function TeamsGrid({
 		(index: number) => {
 			const el = scroller.current;
 			const item = el?.children[index] as HTMLElement | undefined;
+			const next = el?.children[1] as HTMLElement | undefined;
 			if (!el || !item) return;
 			target.current = index;
+			const pitch = next
+				? next.offsetLeft - (el.children[0] as HTMLElement).offsetLeft
+				: item.offsetWidth;
 			el.scrollTo({
-				left: item.offsetLeft + item.offsetWidth / 2 - el.clientWidth / 2,
+				left: scrollForIndex(index, pitch, slope.current),
 				behavior: reduced ? "auto" : "smooth",
 			});
 		},
@@ -322,9 +354,18 @@ export function TeamsGrid({
 				onFocus={onFocus}
 			>
 				{sorted.map((tile, i) => (
+					// biome-ignore lint/a11y/useKeyWithClickEvents: comodidad para mouse y tactil; con teclado se navega con flechas y Tab
 					<li
 						key={tile.team.id}
 						className="tcar-item"
+						onClick={(e) => {
+							// Tocar una carta lateral solo la centra; girarla es cosa de la carta activa.
+							if (
+								i !== active &&
+								!(e.target as HTMLElement).closest("a,button")
+							)
+								goTo(i);
+						}}
 						aria-label={t("cardLabel", {
 							n: i + 1,
 							total: sorted.length,
@@ -336,6 +377,7 @@ export function TeamsGrid({
 							season={season}
 							onFlipChange={onFlipChange}
 							priority={i < PRIORITY_CARDS}
+							active={i === active}
 						/>
 					</li>
 				))}

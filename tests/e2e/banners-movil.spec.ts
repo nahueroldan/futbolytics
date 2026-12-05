@@ -111,6 +111,56 @@ test.describe("inicio: banners en movil (390px)", () => {
 		}
 	});
 
+	test("girada, la carta muestra el mosaico y NO el escudo grande del frente (tambien con animaciones)", async ({
+		page,
+	}) => {
+		// Con animaciones: el escudo del campeon flota (animation + filter), el caso que Safari
+		// dibujaba del lado equivocado aunque la cara tuviera `backface-visibility: hidden`.
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await page.reload();
+		await expect(page.locator("ul.bnr")).toBeVisible();
+		const cartas = page.locator(".bn-flip");
+		const total = await cartas.count();
+		expect(total).toBeGreaterThanOrEqual(3);
+		for (let i = 0; i < total; i++) {
+			const carta = cartas.nth(i);
+			await carta.getByRole("button", { name: /^Ver datos de / }).click();
+			await expect(carta).toHaveAttribute("data-flipped", "true");
+			const frente = carta.locator(".bn-front");
+			const escudo = frente.locator(".bn-crest");
+			// Tras el giro (0,45 s) el frente deja de pintarse: visibility, no solo backface.
+			await expect
+				.poll(() => frente.evaluate((el) => getComputedStyle(el).visibility))
+				.toBe("hidden");
+			await expect(escudo).toBeHidden();
+			await expect(carta.locator(".bn-back svg.crest-mosaic")).toBeVisible();
+			// Lo que hay en el centro de la carta es el dorso, nunca el escudo del frente.
+			const arriba = await carta.evaluate((el) => {
+				const r = el.getBoundingClientRect();
+				const hit = document.elementFromPoint(
+					r.left + r.width / 2,
+					r.top + r.height * 0.3,
+				);
+				return {
+					enFrente: !!hit?.closest(".bn-front"),
+					esEscudo: !!hit?.closest(".bn-crest-link"),
+				};
+			});
+			expect(arriba.enFrente).toBe(false);
+			expect(arriba.esEscudo).toBe(false);
+			// Y al volver, el frente reaparece y el dorso se oculta.
+			await carta.getByRole("button", { name: "Volver" }).click();
+			await expect(escudo).toBeVisible();
+			await expect
+				.poll(() =>
+					carta
+						.locator(".bn-back")
+						.evaluate((el) => getComputedStyle(el).visibility),
+				)
+				.toBe("hidden");
+		}
+	});
+
 	test("con teclado: boton de girar, foco al dorso, Escape vuelve", async ({
 		page,
 	}) => {
