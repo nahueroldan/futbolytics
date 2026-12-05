@@ -29,6 +29,11 @@ export const FALLBACK_TEAM_COLORS: TeamColors = {
 	pattern: "solid",
 };
 
+/** Slugs con colores calculados (los mismos que tienen escudo), en el orden de colors.json. */
+export function teamColorSlugs(): string[] {
+	return Object.keys(COLORS);
+}
+
 /** Colores del escudo del equipo; nunca lanza: slug desconocido devuelve un gris neutro. */
 export function getTeamColors(slug: string | null | undefined): TeamColors {
 	if (!slug) return FALLBACK_TEAM_COLORS;

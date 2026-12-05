@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { CSSProperties } from "react";
 import { ChampionCard } from "@/components/champion-card";
 import { CompetitionHeading } from "@/components/competition-heading";
 import { EmptyState } from "@/components/empty-state";
+import { FavoriteBanner } from "@/components/favorite-banner";
 import { HomeBracket } from "@/components/home-bracket";
 import { LeaderCard } from "@/components/leader-card";
 import { MatchCardGrid } from "@/components/match-card";
@@ -32,7 +34,7 @@ import {
 import { Link } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
 import { seoAlternates } from "@/lib/seo";
-import { heroBanner, zoneLeaders } from "@/lib/ui/home-banners";
+import { favoriteStats, heroBanner, zoneLeaders } from "@/lib/ui/home-banners";
 
 export const revalidate = 21600;
 
@@ -110,6 +112,8 @@ export default async function HomePage({ params }: Props) {
 	const tournament = [...phaseName.split(/,\s*/), ctx.season.name].join(" · ");
 	const zoneList = zoneNames(zones);
 	const leaders = zoneLeaders(zones, zoneList);
+	// Carta "Mi equipo": el favorito vive en el navegador, asi que van los datos de todos.
+	const favorites = favoriteStats(zones, annual);
 	const upcomingCards = upcoming.filter((m) => m.status === "scheduled");
 	const upcomingRows = upcoming.filter((m) => m.status !== "scheduled");
 
@@ -128,7 +132,16 @@ export default async function HomePage({ params }: Props) {
 				<h2 id="kpis" className="sr-only">
 					{t("kpiHeading")}
 				</h2>
-				<ul className="bnr">
+				<ul
+					className="bnr"
+					// Cantidad de banners "de siempre": con favorito, en escritorio van apilados al costado de su carta.
+					style={
+						{ "--bnr-rest": (hero ? 1 : 0) + leaders.length } as CSSProperties
+					}
+				>
+					<li className="bnr-fav">
+						<FavoriteBanner stats={favorites} />
+					</li>
 					{hero ? (
 						<li>
 							<ChampionCard

@@ -9,9 +9,26 @@ import {
 } from "@/lib/ui/settings-menu";
 
 describe("secciones del menu", () => {
-	it("orden: Pais y competencia, Inicio, Idioma, Tema", () => {
-		expect(SECTION_ORDER).toEqual(["place", "home", "language", "theme"]);
-		expect(visibleSections({ home: true })).toEqual([...SECTION_ORDER]);
+	it("orden: Pais y competencia, Inicio, Idioma, Tema, Mi equipo", () => {
+		expect(SECTION_ORDER).toEqual([
+			"place",
+			"home",
+			"language",
+			"theme",
+			"team",
+		]);
+		expect(visibleSections({ home: true, team: true })).toEqual([
+			...SECTION_ORDER,
+		]);
+	});
+	it("Mi equipo (colores) solo aparece con un favorito", () => {
+		expect(visibleSections({ team: true })).toEqual([
+			"place",
+			"language",
+			"theme",
+			"team",
+		]);
+		expect(visibleSections({ home: true })).not.toContain("team");
 	});
 	it("Inicio solo aparece en el inicio", () => {
 		expect(visibleSections({})).toEqual(["place", "language", "theme"]);
