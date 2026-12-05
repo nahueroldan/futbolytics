@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Temas de equipo (generado: npm run themes:build). Pisan los tokens con html:root[data-team-theme]. */
+@import "./team-themes.css";
 
 @theme inline {
 	--color-paper: var(--paper);
@@ -1604,6 +1606,118 @@
 		letter-spacing: 0.02em;
 		color: #a3a3a3;
 	}
+	/* ---- Carta "Mi equipo" del inicio ---------------------------------------
+	   El favorito vive en localStorage y la pagina es estatica: el <li> .bnr-fav
+	   siempre existe y su carta llega al hidratar (FavoriteBanner). El script del
+	   <head> deja data-fav en <html> antes de pintar, y con eso el CSS reserva el
+	   lugar de la carta (sin salto) y acomoda el inicio:
+	   - movil (<640px): la carta va arriba de la grilla de siempre (ocupa las 2
+	     columnas, como el campeon, que se queda en su lugar);
+	   - tablet (640-1023px): primera del carril, antes del campeon;
+	   - escritorio (>=1024px): dos columnas. Izquierda la carta grande; derecha los
+	     banners de siempre (campeon y lideres) en version chica, apilados. */
+	.bn-line {
+		display: block;
+	}
+	.bnr > .bnr-fav:empty {
+		display: none;
+	}
+	html[data-fav] .bnr > .bnr-fav:empty {
+		display: block;
+		aspect-ratio: 5 / 7;
+	}
+	@media (max-width: 639px) {
+		.bnr > .bnr-fav {
+			grid-column: 1 / -1;
+		}
+		html[data-fav] .bnr > .bnr-fav:empty {
+			aspect-ratio: auto;
+			height: 15rem;
+		}
+	}
+	@media (min-width: 1024px) {
+		html[data-fav] .bnr {
+			grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+			grid-template-rows: repeat(var(--bnr-rest, 3), minmax(0, 1fr));
+		}
+		html[data-fav] .bnr > .bnr-fav {
+			grid-column: 1;
+			grid-row: 1 / span var(--bnr-rest, 3);
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) {
+			grid-column: 2;
+		}
+		/* Version chica (horizontal): escudo a la izquierda, pestana y placa a la derecha.
+		   Los tamanos van en rem: los cqw del banner vertical serian enormes en una barra ancha. */
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn {
+			display: grid;
+			grid-template-columns: 8.5rem minmax(0, 1fr);
+			grid-template-rows: auto 1fr;
+			aspect-ratio: auto;
+			border-width: 3px;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-stage {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-crest-link,
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-hero .bn-crest-link {
+			width: 6.25rem;
+			border-radius: 0.5rem;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-badge {
+			top: 0.5rem;
+			left: 0.5rem;
+			width: 1.75rem;
+			height: 1.75rem;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-head {
+			grid-column: 2;
+			grid-row: 1;
+			width: fit-content;
+			max-width: calc(100% - 1rem);
+			padding: 0.4rem 1rem 0.15rem;
+			border-radius: 0.75rem 0.75rem 0 0;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-head::after {
+			width: 0.75rem;
+			height: 0.75rem;
+			background: radial-gradient(
+				circle 0.75rem at 100% 0,
+				transparent 0.7rem,
+				var(--bn-ink) 0.75rem
+			);
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-label {
+			font-size: 0.75rem;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-title {
+			font-size: 1.5rem;
+			letter-spacing: 0;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-plate {
+			grid-column: 2;
+			grid-row: 2;
+			grid-template-columns: auto minmax(0, 1fr);
+			align-content: center;
+			align-items: end;
+			gap: 0.25rem 1rem;
+			padding: 0.5rem 1rem 0.75rem;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-name {
+			grid-column: 1 / -1;
+			font-size: 1.375rem;
+			line-height: 1.1;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-num,
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-hero .bn-num {
+			font-size: 2.25rem;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-unit,
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-detail {
+			font-size: 0.75rem;
+		}
+	}
 	/* ---- Banners que giran (solo movil, <640px) ----------------------------
 	   Escritorio: las caras se aplanan (display: contents) y es el banner de
 	   siempre; el dorso, el boton de girar y la etiqueta corta no existen
@@ -2678,6 +2792,35 @@
 		height: 2.25rem;
 		border-radius: 8px;
 		background: #ffffff;
+	}
+	/* Interruptor "Usar colores de mi equipo": pista y perilla; el estado tambien va en aria-checked. */
+	.settings-switch {
+		position: relative;
+		flex: none;
+		width: 2.5rem;
+		height: 1.5rem;
+		border: 2px solid currentColor;
+		border-radius: 999px;
+	}
+	.settings-switch::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 0.2rem;
+		width: 0.85rem;
+		height: 0.85rem;
+		border-radius: 50%;
+		background: currentColor;
+		transform: translateY(-50%);
+		transition: left 0.15s ease;
+	}
+	.settings-comp[aria-checked="true"] .settings-switch::after {
+		left: calc(100% - 0.2rem - 0.85rem);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.settings-switch::after {
+			transition: none;
+		}
 	}
 	.settings-note {
 		margin-top: 0.625rem;

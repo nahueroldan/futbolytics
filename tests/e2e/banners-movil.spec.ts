@@ -26,7 +26,8 @@ test.describe("inicio: banners en movil (390px)", () => {
 		);
 		expect(pagina).toBeLessThanOrEqual(0);
 
-		const cartas = page.locator("ul.bnr > li");
+		// El <li class="bnr-fav"> (carta del favorito) esta vacio y oculto sin favorito.
+		const cartas = page.locator("ul.bnr > li:visible");
 		expect(await cartas.count()).toBeGreaterThanOrEqual(3);
 		const [hero, a, b] = await Promise.all(
 			[0, 1, 2].map((i) => cartas.nth(i).boundingBox()),

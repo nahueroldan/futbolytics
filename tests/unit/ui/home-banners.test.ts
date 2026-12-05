@@ -4,6 +4,7 @@ import type { StandingRow, TeamRef } from "@/lib/data/types";
 import {
 	bannerNameSize,
 	bannerNameSizeMobile,
+	favoriteStats,
 	heroBanner,
 	zoneLeaders,
 } from "@/lib/ui/home-banners";
@@ -128,5 +129,61 @@ describe("bannerNameSizeMobile", () => {
 		const largo = bannerNameSizeMobile("Independiente Rivadavia", false);
 		expect(largo).toBeLessThan(9);
 		expect(largo).toBeGreaterThan(0);
+	});
+});
+
+describe("favoriteStats", () => {
+	const zones = [
+		row("boca", 2, 20, "A", {
+			played: 10,
+			won: 6,
+			drawn: 2,
+			lost: 2,
+			goalsFor: 15,
+			goalsAgainst: 9,
+		}),
+		row("river", 1, 22, "B", { played: 10 }),
+	];
+	const annual = [
+		row("river", 1, 50, null, { played: 25 }),
+		row("boca", 3, 44, null, { played: 25 }),
+		row("lanus", 9, 30, null, {
+			played: 25,
+			won: 8,
+			drawn: 6,
+			lost: 11,
+			goalsFor: 20,
+			goalsAgainst: 25,
+		}),
+	];
+	const stats = favoriteStats(zones, annual);
+
+	it("un mapa con todos los equipos con fila (zona o anual)", () => {
+		expect(Object.keys(stats).sort()).toEqual(["boca", "lanus", "river"]);
+	});
+	it("usa la fila de zona (torneo en curso) y suma la posicion anual", () => {
+		expect(stats.boca).toMatchObject({
+			zone: { name: "A", position: 2 },
+			annualPosition: 3,
+			points: 20,
+			played: 10,
+			won: 6,
+			drawn: 2,
+			lost: 2,
+			goalsFor: 15,
+			goalsAgainst: 9,
+		});
+	});
+	it("sin zona cae a la fila anual", () => {
+		expect(stats.lanus).toMatchObject({
+			zone: null,
+			annualPosition: 9,
+			points: 30,
+			played: 25,
+			goalsAgainst: 25,
+		});
+	});
+	it("sin filas: mapa vacio", () => {
+		expect(favoriteStats([], [])).toEqual({});
 	});
 });

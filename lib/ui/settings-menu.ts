@@ -8,18 +8,31 @@ export const HOME_SECTION_MIN_WIDTH = 640;
 
 /**
  * Orden fijo de las secciones: Pais y competencia primero (es el contexto de
- * todo lo demas), despues Inicio, Idioma y Tema.
+ * todo lo demas), despues Inicio, Idioma, Tema y los colores del equipo favorito.
  */
-export const SECTION_ORDER = ["place", "home", "language", "theme"] as const;
+export const SECTION_ORDER = [
+	"place",
+	"home",
+	"language",
+	"theme",
+	"team",
+] as const;
 export type SectionId = (typeof SECTION_ORDER)[number];
 
 /**
  * Secciones visibles: Pais y competencia siempre (aunque haya una sola opcion,
  * comunica el contexto); Inicio solo en el inicio (`home`), donde se ve el
- * efecto de lo que se elige.
+ * efecto de lo que se elige; Mi equipo (toggle de los colores) solo con un
+ * equipo favorito (`team`): sin favorito el toggle no tendria efecto.
  */
-export function visibleSections(opts: { home?: boolean } = {}): SectionId[] {
-	return SECTION_ORDER.filter((id) => id !== "home" || opts.home === true);
+export function visibleSections(
+	opts: { home?: boolean; team?: boolean } = {},
+): SectionId[] {
+	return SECTION_ORDER.filter(
+		(id) =>
+			(id !== "home" || opts.home === true) &&
+			(id !== "team" || opts.team === true),
+	);
 }
 
 /** Nota "Mas competencias proximamente": solo con un unico pais y una unica competencia. */

@@ -14,9 +14,11 @@ import { CompetitionProvider } from "@/components/competition-provider";
 import { SettingsMenu } from "@/components/settings-menu";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { TeamThemeSync } from "@/components/team-theme-sync";
 import { routing } from "@/lib/i18n";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { HOME_LAYOUT_INIT_SCRIPT } from "@/lib/ui/home-layout";
+import { TEAM_THEME_INIT_SCRIPT } from "@/lib/ui/team-theme";
 
 /**
  * Tipografias del sitio, autohospedadas en build por next/font (con las metricas
@@ -129,10 +131,15 @@ export default async function LocaleLayout({ children, params }: Props) {
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: script constante, aplica la distribucion del inicio antes de pintar
 					dangerouslySetInnerHTML={{ __html: HOME_LAYOUT_INIT_SCRIPT }}
 				/>
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: script constante, aplica el tema del equipo favorito antes de pintar
+					dangerouslySetInnerHTML={{ __html: TEAM_THEME_INIT_SCRIPT }}
+				/>
 			</head>
 			<body className="antialiased">
 				<NextIntlClientProvider messages={messages}>
 					<CompetitionProvider>
+						<TeamThemeSync />
 						<a
 							href="#contenido"
 							className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
