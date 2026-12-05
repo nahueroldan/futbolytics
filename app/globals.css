@@ -3198,6 +3198,48 @@
 		width: 6px;
 		background: var(--squad-paint);
 	}
+	/* Plantel en escritorio: cada grupo es un <details> abierto por defecto; la
+	   cabecera (summary) es la placa con nombre, cantidad y el chevron de siempre. */
+	.sq-sec > .tbl {
+		margin-top: 0.5rem;
+	}
+	.sq-sec-sum {
+		cursor: pointer;
+		list-style: none;
+		align-items: center;
+		min-height: 3.5rem;
+		padding-block: 0.375rem;
+		padding-right: 0.5rem;
+	}
+	.sq-sec-sum::-webkit-details-marker {
+		display: none;
+	}
+	.sq-sec-sum:focus-visible {
+		outline: 3px solid var(--gold);
+		outline-offset: -3px;
+	}
+	.sq-sec-title {
+		margin-right: auto;
+	}
+	.sq-sec-chev {
+		flex: none;
+		pointer-events: none;
+	}
+	.sq-sec-chev svg {
+		transition: transform 0.2s ease-out;
+	}
+	.sq-sec[open] > .sq-sec-sum .sq-sec-chev {
+		background: var(--chalk);
+		color: var(--pitch-deep);
+	}
+	.sq-sec[open] > .sq-sec-sum .sq-sec-chev svg {
+		transform: rotate(180deg);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sq-sec-chev svg {
+			transition: none;
+		}
+	}
 	.squad-head-count {
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
@@ -3325,7 +3367,7 @@
 	}
 	.prow-sum {
 		display: grid;
-		grid-template-columns: 1.5rem 2.125rem minmax(0, 1fr) 2.75rem;
+		grid-template-columns: 1.75rem minmax(0, 1fr) 2.75rem;
 		column-gap: 0.5rem;
 		align-items: center;
 		min-height: 3.75rem;
@@ -3333,10 +3375,29 @@
 	}
 	.prow-shirt {
 		text-align: right;
-		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
-		font-size: 1.125rem;
+		font-size: 1.25rem;
 		line-height: 1;
 		color: var(--gold);
+	}
+	/* Dorsal del plantel: Anton (la de los numeros grandes del sitio) inclinada.
+	   Anton no trae italica y sintetizarla da un trazo pobre, asi que la
+	   inclinacion es una oblicua controlada: skewX(-10deg) sobre un inline-block
+	   (font-synthesis: none evita la falsa italica del navegador). Sin cambiar
+	   el ancho de la caja ni el alineado a la derecha de la columna. */
+	.sq-num {
+		display: inline-block;
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-synthesis: none;
+		font-style: normal;
+		font-weight: 400;
+		font-size: 1.375em;
+		line-height: 1;
+		letter-spacing: 0.02em;
+		transform: skewX(-10deg);
+		transform-origin: 50% 100%;
+	}
+	.data-table .sq-num {
+		font-size: 1.5rem;
 	}
 	.prow-main {
 		display: grid;
@@ -3410,6 +3471,7 @@
 	@media (prefers-reduced-motion: no-preference) {
 		@supports selector(::details-content) {
 			.sq-group::details-content,
+			.sq-sec::details-content,
 			.prow::details-content {
 				block-size: 0;
 				overflow: clip;
@@ -3418,6 +3480,7 @@
 					content-visibility 0.24s allow-discrete;
 			}
 			.sq-group[open]::details-content,
+			.sq-sec[open]::details-content,
 			.prow[open]::details-content {
 				block-size: auto;
 			}
@@ -3566,6 +3629,7 @@
 	   .pc-inner), asi el layout no depende de ningun transform 3D. */
 	.pp {
 		--pc-w: 3.75rem;
+		--pc-h: calc(var(--pc-w) * 1.56);
 		--pc-shield: polygon(
 			0 7%,
 			11% 0,
@@ -3588,12 +3652,18 @@
 			--pc-w: 3.4375rem;
 		}
 	}
+	/* Escritorio: la columna de la formacion es mas ancha (30rem) y las cartas crecen con ella. */
+	@media (min-width: 1024px) {
+		.pp {
+			--pc-w: 4.375rem;
+		}
+	}
 	/* La carta es un <button> (zona tactil = toda la carta, >= 44px incluso a escala .84). */
 	.pc {
 		position: relative;
 		display: block;
 		width: 100%;
-		height: 5.625rem;
+		height: var(--pc-h);
 		margin: 0;
 		padding: 0;
 		border: 0;
@@ -3673,107 +3743,68 @@
 		inset: 4px;
 		display: flex;
 		flex-direction: column;
-		align-items: stretch;
-		padding: 0.1875rem 0.0625rem 0;
+		align-items: center;
+		justify-content: center;
+		/* El centro de masa queda sobre el eje vertical de la carta; el pie se
+		   recorta en punta, asi que el contenido sube un poco. */
+		padding: 0 0.0625rem 0.3125rem;
 		background: var(--jc-plate, #1a1a1a);
 		clip-path: var(--pc-shield);
+		text-align: center;
 	}
-	.pc-top {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 0;
-		padding-inline: 0.0625rem;
-	}
+	/* Frente: tres datos apilados y centrados. Jerarquia: dorsal enorme (Anton),
+	   apellido en Archivo 800 (con eje de ancho, condensa si es largo) y la
+	   posicion chica en JetBrains Mono. Los tamanos salen del ancho de la carta
+	   (--pc-w) para que escritorio y movil guarden la misma proporcion. */
 	.pc-num {
 		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
-		font-size: 1.75rem;
-		line-height: 2rem;
+		font-size: calc(var(--pc-w) * 0.52);
+		line-height: 1;
+		letter-spacing: 0.01em;
 	}
 	.pc-pos {
-		margin-top: 0.1875rem;
+		margin-top: 0.125rem;
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: max(0.75rem, calc(var(--pc-w) * 0.19));
 		font-weight: 700;
-		line-height: 0.875rem;
-		letter-spacing: -0.08em;
+		line-height: 1;
+		letter-spacing: 0.02em;
+		opacity: 0.92;
 	}
-	.pc-name,
-	.pc-full {
+	.pc-name {
 		display: -webkit-box;
+		max-width: 100%;
 		overflow: hidden;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
-		font-size: 0.75rem;
-		font-weight: 700;
-		line-height: 0.875rem;
+		margin-top: 0.1875rem;
+		font-size: max(0.75rem, calc(var(--pc-w) * 0.2));
+		font-weight: 800;
+		line-height: 1.1;
 		letter-spacing: -0.02em;
 		overflow-wrap: anywhere;
 		text-align: center;
 		text-wrap: balance;
 	}
-	.pc-name {
-		margin-top: 0.125rem;
+	/* Carta mas angosta: el apellido en 700 (800 es ~4% mas ancho y ya no entra en una linea). */
+	@media (max-width: 379px) {
+		.pc-name {
+			font-weight: 700;
+		}
 	}
-	/* Dorso: nombre completo, G / A / minutos, tarjetas (si hubo) y el escudo en la punta. */
-	.pc-back .pc-body {
-		gap: 0.125rem;
-		padding-inline: 0;
-	}
-	.pc-back .mstats {
-		gap: 0.125rem;
-		padding: 0 0.1875rem;
-		line-height: 0.875rem;
-	}
-	.pc-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		height: 0.875rem;
-		padding-inline: 0.25rem;
-	}
+	/* Dorso: solo el escudo del club al centro y, debajo, la posicion. */
 	.pc-crest {
-		width: 0.875rem;
-		height: 0.875rem;
+		width: calc(var(--pc-w) * 0.5);
+		height: calc(var(--pc-w) * 0.5);
 		object-fit: contain;
 	}
-	.pc-min {
-		margin-left: auto;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 700;
-		line-height: 0.875rem;
-		letter-spacing: -0.04em;
-	}
-	.pc-stats {
-		display: flex;
-		align-items: center;
-		justify-content: space-evenly;
-		border-top: 1px solid
-			color-mix(in srgb, var(--jc-ink, #fff) 45%, transparent);
-		padding-top: 0.0625rem;
-	}
-	.pc-stat {
-		display: flex;
-		align-items: baseline;
-		justify-content: center;
-		line-height: 1rem;
-		white-space: nowrap;
-	}
-	.pc-stat + .pc-stat {
-		border-left: 1px solid
-			color-mix(in srgb, var(--jc-ink, #fff) 35%, transparent);
-	}
-	.pc-stat-v {
-		font-size: 0.75rem;
-		font-weight: 800;
-		letter-spacing: -0.04em;
-	}
-	.pc-stat-l {
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 700;
+	.pc-back-pos {
+		margin-top: 0.25rem;
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-size: calc(var(--pc-w) * 0.38);
+		line-height: 1;
+		letter-spacing: 0.04em;
 	}
 	.lineup-hint {
 		padding: 0.375rem 1rem 0.5rem;
@@ -3820,14 +3851,14 @@
 		font-size: 0.875rem;
 		color: #d4d4d4;
 	}
-	/* Ficha, escritorio: la formacion ocupa la columna lateral de 24rem y se pega al scroll solo si la ventana es lo bastante alta. */
+	/* Ficha, escritorio: la formacion ocupa la columna lateral de 30rem y se pega al scroll solo si la ventana es lo bastante alta para que entre entera. */
 	@media (min-width: 1024px) {
 		.lineup {
 			max-width: none;
 			margin-inline: 0;
 		}
 		.lineup .pitch {
-			aspect-ratio: 100 / 150;
+			aspect-ratio: 100 / 138;
 		}
 		.lineup-sublist {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3845,7 +3876,7 @@
 			overflow-wrap: normal;
 		}
 	}
-	@media (min-width: 1024px) and (min-height: 860px) {
+	@media (min-width: 1024px) and (min-height: 1000px) {
 		.lineup-aside {
 			position: sticky;
 			top: 5rem;

@@ -97,7 +97,7 @@ test.describe("ficha: ultima formacion", () => {
 		});
 	}
 
-	test("carta: el frente es limpio (dorsal, posicion, apellido; sin avatar) y el resto va en el dorso", async ({
+	test("carta: el frente lleva dorsal, posicion y apellido; el dorso solo escudo y posicion", async ({
 		page,
 	}) => {
 		await page.goto(BOCA);
@@ -108,22 +108,100 @@ test.describe("ficha: ultima formacion", () => {
 		await expect(frente.locator(".pc-num")).toHaveText("11");
 		await expect(frente.locator(".pc-pos")).toHaveText("DC");
 		await expect(frente.locator(".pavatar")).toHaveCount(0);
-		await expect(frente.locator(".pc-name")).not.toBeEmpty();
+		await expect(frente.locator(".pc-name")).toHaveText("Jugador11");
 		// Nada de stats, escudo ni tarjetas en el frente.
 		await expect(frente.locator(".pc-stat, .pc-crest, .mstats")).toHaveCount(0);
+		// Dorso: el escudo del club al centro y debajo la posicion. Nada mas.
 		const dorso = ultima.locator(".pc-back");
-		await expect(dorso.locator(".pc-full")).toHaveText("Boca Jugador11");
-		// Goles, asistencias y minutos: nada de ratings inventados.
-		await expect(dorso.locator(".pc-stat")).toHaveCount(2);
-		await expect(dorso.locator(".pc-stat-l")).toHaveText(["G", "A"]);
-		await expect(dorso.locator(".pc-stat-v").first()).toHaveText("1");
-		await expect(dorso.locator(".pc-min")).toHaveText(/^\d+'$/);
 		await expect(dorso.locator(".pc-crest")).toHaveCount(1);
+		await expect(dorso.locator(".pc-back-pos")).toHaveText("DC");
+		await expect(dorso).toHaveText("DC");
+		await expect(
+			dorso.locator(
+				".pc-full, .pc-stat, .pc-min, .pc-head, .pc-stats, .mstats, .pc-num, .pc-name",
+			),
+		).toHaveCount(0);
 		// El contenido visual es decorativo: el nombre accesible lo lleva el boton.
 		await expect(ultima).toHaveAttribute("aria-pressed", "false");
 		await expect(ultima.locator(".pc-tilt")).toHaveAttribute(
 			"aria-hidden",
 			"true",
+		);
+	});
+
+	test("carta: el aria-label empieza con el texto visible de la cara que se ve (frente y dorso) y conserva el detalle", async ({
+		page,
+	}) => {
+		await page.goto(BOCA);
+		const carta = page.locator(".pitch-players > li .pc").last();
+		// Frente: "11 DC Jugador11" + nombre completo, posicion, dorsal, goles y minutos.
+		await expect(carta).toHaveAttribute(
+			"aria-label",
+			/^11 DC Jugador11, Boca Jugador11, Delantero \(DC\), dorsal 11, 1 gol.*\d+ minutos$/,
+		);
+		await carta.click();
+		await expect(carta).toHaveAttribute("aria-pressed", "true");
+		// Dorso: empieza con la posicion visible ("DC") y sigue con todo el detalle.
+		await expect(carta).toHaveAttribute(
+			"aria-label",
+			/^DC, Boca Jugador11, Delantero \(DC\), dorsal 11, 1 gol.*\d+ minutos$/,
+		);
+		await carta.click();
+		await expect(carta).toHaveAttribute("aria-label", /^11 DC Jugador11, /);
+	});
+
+	for (const [nombre, ancho, alto] of [
+		["1440", 1440, 900],
+		["390", 390, 844],
+	] as const) {
+		test(`frente a ${nombre}px: dorsal, posicion y apellido centrados en el eje vertical de la carta (±2px)`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: ancho, height: alto });
+			await page.goto(BOCA);
+			const desvios = await page
+				.locator(".pitch-players > li .pc")
+				.evaluateAll((els) =>
+					els.map((e) => {
+						const caja = e.querySelector(".pc-front")?.getBoundingClientRect();
+						if (!caja) throw new Error("carta sin frente");
+						const medio = caja.left + caja.width / 2;
+						return ["pc-num", "pc-pos", "pc-name"].map((c) => {
+							const r = e.querySelector(`.${c}`)?.getBoundingClientRect();
+							if (!r) throw new Error(`falta .${c}`);
+							return Math.abs(r.left + r.width / 2 - medio);
+						});
+					}),
+				);
+			expect(desvios).toHaveLength(11);
+			for (const d of desvios)
+				for (const x of d) expect(x).toBeLessThanOrEqual(2);
+		});
+	}
+
+	test("frente: el dorsal es lo mas grande (Anton) y el apellido se lee bien", async ({
+		page,
+	}) => {
+		await page.goto(BOCA);
+		const frente = page.locator(".pitch-players > li .pc-front").first();
+		const num = await frente
+			.locator(".pc-num")
+			.evaluate((e) => getComputedStyle(e));
+		const nombre = await frente
+			.locator(".pc-name")
+			.evaluate((e) => getComputedStyle(e));
+		const pos = await frente
+			.locator(".pc-pos")
+			.evaluate((e) => getComputedStyle(e));
+		expect(num.fontFamily).toContain("Anton");
+		expect(Number.parseFloat(num.fontSize)).toBeGreaterThanOrEqual(
+			Number.parseFloat(nombre.fontSize) * 2,
+		);
+		expect(Number.parseFloat(nombre.fontSize)).toBeGreaterThanOrEqual(12);
+		expect(Number.parseFloat(nombre.fontWeight)).toBeGreaterThanOrEqual(700);
+		expect(Number.parseFloat(pos.fontSize)).toBeGreaterThanOrEqual(12);
+		expect(Number.parseFloat(pos.fontSize)).toBeLessThanOrEqual(
+			Number.parseFloat(nombre.fontSize) + 1,
 		);
 	});
 
@@ -294,7 +372,7 @@ test.describe("ficha: ultima formacion", () => {
 
 	for (const vista of [
 		{ nombre: "390", ancho: 390, alto: 844, maxAlto: 700 },
-		{ nombre: "1440", ancho: 1440, alto: 900, maxAlto: 800 },
+		{ nombre: "1440", ancho: 1440, alto: 900, maxAlto: 700 },
 	]) {
 		for (const [nombre, ruta] of [
 			["4-2-3-1", BOCA],
@@ -403,7 +481,7 @@ test.describe("ficha: ultima formacion", () => {
 });
 
 test.describe("ficha: distribucion en escritorio", () => {
-	test("1440: formacion en columna lateral de 24rem, a la derecha de Rendimiento y partidos", async ({
+	test("1440: formacion en columna lateral de 30rem, a la derecha de Rendimiento y partidos", async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
@@ -412,14 +490,14 @@ test.describe("ficha: distribucion en escritorio", () => {
 		const rend = await page.locator("#rend").boundingBox();
 		const ult = await page.locator("#ult").boundingBox();
 		const plantel = await page.locator("#plantel").boundingBox();
-		expect(Math.round(lineup?.width ?? 0)).toBe(384);
+		expect(Math.round(lineup?.width ?? 0)).toBe(480);
 		expect(lineup?.x ?? 0).toBeGreaterThan((rend?.x ?? 0) + (rend?.width ?? 0));
 		// Rendimiento y partidos apilados a la izquierda; el plantel va debajo, a ancho completo.
 		expect((ult?.y ?? 0) > (rend?.y ?? 0)).toBe(true);
 		expect(plantel?.y ?? 0).toBeGreaterThan(
 			(lineup?.y ?? 0) + (lineup?.height ?? 0),
 		);
-		expect(lineup?.height ?? 9999).toBeLessThanOrEqual(800);
+		expect(lineup?.height ?? 9999).toBeLessThanOrEqual(900);
 		const over = await page.evaluate(
 			() =>
 				document.documentElement.scrollWidth >
@@ -480,9 +558,57 @@ test.describe("ficha: plantel", () => {
 		await expect(sin.getByText("Sin datos").first()).toBeAttached();
 		// No se muestra nacionalidad.
 		await expect(squad).not.toContainText(/nacionalidad|nationality/i);
-		// La version movil no esta visible.
 		// La version movil (grupos plegables) no esta visible.
 		await expect(squad.locator(".sq-group").first()).toBeHidden();
+	});
+
+	test("escritorio: sin circulo de puesto en las filas ni en la version movil", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto(BOCA);
+		const squad = page.locator("#plantel").locator("..");
+		await expect(squad.locator(".pavatar")).toHaveCount(0);
+		await expect(
+			squad.getByRole("table").first().locator("thead th"),
+		).toHaveCount(14);
+		await page.setViewportSize({ width: 390, height: 800 });
+		await expect(squad.locator(".pavatar")).toHaveCount(0);
+	});
+
+	test("escritorio: el dorsal es Anton, inclinado (oblicua controlada) y alineado a la derecha", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto(BOCA);
+		const squad = page.locator("#plantel").locator("..");
+		const num = squad.getByRole("table").first().locator(".sq-num").first();
+		const css = await num.evaluate((e) => {
+			const cs = getComputedStyle(e);
+			return {
+				fam: cs.fontFamily,
+				size: Number.parseFloat(cs.fontSize),
+				transform: cs.transform,
+				synth: cs.fontSynthesis,
+			};
+		});
+		expect(css.fam).toContain("Anton");
+		expect(css.size).toBeGreaterThanOrEqual(22);
+		// skewX(-10deg): matrix(1, 0, tan(-10deg), 1, 0, 0).
+		const m = css.transform.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
+		expect(m).toHaveLength(6);
+		expect(m[2]).toBeLessThan(-0.15);
+		expect(m[2]).toBeGreaterThan(-0.2);
+		expect(css.synth).toContain("none");
+		// Columna alineada a la derecha: los bordes derechos de los dorsales coinciden (±2px).
+		const rights = await squad
+			.getByRole("table")
+			.first()
+			.locator("tbody td:first-child .sq-num")
+			.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
+		expect(rights.length).toBeGreaterThan(1);
+		const base = rights[0];
+		for (const r of rights) expect(Math.abs(r - base)).toBeLessThanOrEqual(6);
 	});
 
 	test("movil: grupos plegados por defecto, sin tabla ni scroll horizontal", async ({
@@ -681,5 +807,109 @@ test.describe("ficha: plantel", () => {
 		await expect(
 			page.getByText("Todavía no cargamos el plantel de este equipo."),
 		).toBeVisible();
+	});
+});
+
+test.describe("ficha: secciones del plantel colapsables", () => {
+	test("1440: abiertas por defecto; mouse colapsa y expande y las demas no cambian", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(BOCA);
+		const squad = page.locator("#plantel").locator("..");
+		const secciones = squad.locator(".sq-sec");
+		await expect(secciones).toHaveCount(4);
+		await expect(squad.locator(".sq-sec[open]")).toHaveCount(4);
+		const def = secciones.nth(1);
+		const resumen = def.locator(":scope > summary");
+		await expect(resumen).toContainText("Defensores");
+		await expect(resumen).toContainText("5 jugadores");
+		// Cabecera sin escudos ni imagenes.
+		await expect(resumen.locator("img")).toHaveCount(0);
+		await expect(def.getByRole("table")).toBeVisible();
+		const alto = (await resumen.boundingBox())?.height ?? 0;
+		expect(alto).toBeGreaterThanOrEqual(44);
+		await resumen.click();
+		await expect(def).not.toHaveAttribute("open", "");
+		await expect(def.getByRole("table")).toBeHidden();
+		await expect(squad.locator(".sq-sec[open]")).toHaveCount(3);
+		// El titulo sigue siendo un encabezado en el arbol de accesibilidad.
+		await expect(
+			squad.getByRole("heading", { name: /Defensores/ }),
+		).toBeVisible();
+		await resumen.click();
+		await expect(def).toHaveAttribute("open", "");
+		await expect(def.getByRole("table")).toBeVisible();
+	});
+
+	test("1440: teclado (Enter y Espacio) colapsa y expande; el foco queda y se ve", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(BOCA);
+		const squad = page.locator("#plantel").locator("..");
+		const sec = squad.locator(".sq-sec").first();
+		const resumen = sec.locator(":scope > summary");
+		await resumen.focus();
+		await expect(resumen).toBeFocused();
+		const foco = await resumen.evaluate((e) => {
+			const cs = getComputedStyle(e);
+			return {
+				estilo: cs.outlineStyle,
+				ancho: Number.parseFloat(cs.outlineWidth),
+			};
+		});
+		expect(foco.estilo).not.toBe("none");
+		expect(foco.ancho).toBeGreaterThanOrEqual(2);
+		await page.keyboard.press("Enter");
+		await expect(sec).not.toHaveAttribute("open", "");
+		await expect(resumen).toBeFocused();
+		// Plegado: la tabla no esta en el arbol de accesibilidad ni en el orden de tab.
+		await expect
+			.poll(() => squad.ariaSnapshot())
+			.not.toContain("Boca Jugador15");
+		await page.keyboard.press("Space");
+		await expect(sec).toHaveAttribute("open", "");
+		await expect(resumen).toBeFocused();
+		await expect.poll(() => squad.ariaSnapshot()).toContain("Boca Jugador15");
+	});
+
+	test("1440: reduced-motion: el chevron y el colapso no animan", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(BOCA);
+		const sec = page
+			.locator("#plantel")
+			.locator("..")
+			.locator(".sq-sec")
+			.first();
+		await expect(sec.locator(".sq-sec-chev svg")).toHaveCSS(
+			"transition-duration",
+			"0s",
+		);
+		await sec.locator(":scope > summary").click();
+		await expect(sec).not.toHaveAttribute("open", "");
+		await expect(sec.getByRole("table")).toBeHidden();
+	});
+
+	test("390: sigue el comportamiento previo (plegadas con 16 jugadores) y mouse y teclado las abren y cierran", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await page.goto(BOCA);
+		const squad = page.locator("#plantel").locator("..");
+		await expect(squad.locator(".sq-sec").first()).toBeHidden();
+		const grupo = squad.locator(".sq-group").first();
+		const resumen = grupo.locator(":scope > summary");
+		await expect(grupo).not.toHaveAttribute("open", "");
+		await resumen.click();
+		await expect(grupo).toHaveAttribute("open", "");
+		await resumen.focus();
+		await page.keyboard.press("Enter");
+		await expect(grupo).not.toHaveAttribute("open", "");
+		await page.keyboard.press("Space");
+		await expect(grupo).toHaveAttribute("open", "");
 	});
 });

@@ -224,7 +224,7 @@ export default async function TeamPage({ params }: Props) {
 			</PageHeader>
 
 			<div className="space-y-12">
-				<div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
+				<div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-10">
 					<div className="min-w-0 space-y-12">
 						<section aria-labelledby="rend" className="space-y-3">
 							<h2 id="rend" className="display t-h2">

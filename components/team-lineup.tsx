@@ -26,8 +26,8 @@ import { TeamBadge } from "./team-badge";
  * como cartas de camiseta (fondo plano con los colores y el diseno del club),
  * el encabezado con rival, resultado, fecha y formacion, y los suplentes que
  * entraron. Cada carta se da vuelta (`LineupPlayers`, cliente): el frente lleva
- * dorsal, posicion, iniciales y apellido; el dorso, nombre completo, goles,
- * asistencias, minutos, tarjetas y el escudo. Las cartas de las filas lejanas
+ * dorsal, posicion y apellido, centrados; el dorso, solo el escudo y la
+ * posicion (el detalle va en el aria-label). Las cartas de las filas lejanas
  * son un poco mas chicas. Esta seccion es Server Component; solo las cartas
  * llevan JS.
  */
@@ -265,29 +265,12 @@ export async function TeamLineupSection({
 					...extra,
 				].join(", "),
 				// Con la carta del dorso, el nombre empieza con el texto visible del dorso
-				// (minutos, nombre completo, G, A y, si hay mas de 1, tarjetas).
-				labelBack: [
-					[
-						p.minutes === null ? "—" : `${p.minutes}${t("lineup.statMinutes")}`,
-						p.name,
-						`${p.goals} ${t("lineup.statGoals")}`,
-						`${p.assists} ${t("lineup.statAssists")}`,
-						...[p.yellowCards, p.redCards].filter((n) => n > 1).map(String),
-					].join(" "),
-					base,
-					...extra,
-				].join(", "),
+				// (la posicion, "DC") y sigue con el nombre completo y el resto.
+				labelBack: [label, base, ...extra].join(", "),
 				shirt: p.shirt === null ? "—" : String(p.shirt),
 				position: label,
 				name: displayName(p.name, p.shortName),
 				nameStretch: nameStretch(displayName(p.name, p.shortName), 2),
-				fullName: p.name,
-				fullStretch: nameStretch(p.name, 2),
-				goals: p.goals,
-				assists: p.assists,
-				minutes: p.minutes === null ? "—" : String(p.minutes),
-				yellowCards: p.yellowCards,
-				redCards: p.redCards,
 			},
 		];
 	});
@@ -355,11 +338,6 @@ export async function TeamLineupSection({
 					})}
 					players={cards}
 					crest={crest}
-					statLabels={{
-						goals: t("lineup.statGoals"),
-						assists: t("lineup.statAssists"),
-						minutes: t("lineup.statMinutes"),
-					}}
 					vars={cardVars}
 				/>
 			</div>

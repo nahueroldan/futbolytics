@@ -6,7 +6,6 @@ import { getTeamColors } from "@/lib/teams";
 import { barPaint, patternPaint } from "@/lib/ui/pattern-paint";
 import {
 	ageFromBirth,
-	groupAbbr,
 	groupSquad,
 	heightLabel,
 	type SeasonStats,
@@ -17,12 +16,13 @@ import {
 } from "@/lib/ui/squad";
 import { type Column, DataTable } from "./data-table";
 import { InfoDialog } from "./info-dialog";
-import { PlayerAvatar } from "./player-avatar";
 
 /**
  * Plantel: jugadores agrupados por posicion con dorsal, edad, altura, peso y las
  * stats de temporada (derivadas de las alineaciones). Desde 1024px es una tabla
- * por grupo (estilo de las tablas: placa oscura, mono, barra del club); por debajo,
+ * por grupo (estilo de las tablas: placa oscura, mono, barra del club) dentro de
+ * un bloque plegable (`<details>` abierto por defecto, cabecera estilo carta con
+ * nombre, cantidad y chevron, sin escudos); por debajo,
  * cada grupo es un bloque plegable (`<details>` nativo: sin JS, el contenido
  * plegado no esta en el arbol de accesibilidad ni en el orden de tab) con una
  * fila compacta por jugador que tambien se despliega. Sin scroll horizontal.
@@ -132,7 +132,6 @@ export async function TeamSquadSection({
 					now={now}
 					bar={bar}
 					headStyle={headStyle}
-					colors={colors}
 					noStat={t("squad.noStat")}
 					openByDefault={openByDefault}
 				/>
@@ -167,7 +166,6 @@ function GroupBlock({
 	now,
 	bar,
 	headStyle,
-	colors,
 	noStat,
 	openByDefault,
 }: {
@@ -178,13 +176,11 @@ function GroupBlock({
 	now: Date;
 	bar: string;
 	headStyle: CSSProperties;
-	colors: ReturnType<typeof getTeamColors>;
 	noStat: string;
 	openByDefault: boolean;
 }) {
 	const isKeeper = group.key === "GK";
 	const defs = statDefs(isKeeper);
-	const abbr = groupAbbr(group.key === "UNK" ? null : group.key, lang);
 	const groupName = t(`squad.groups.${group.key}`);
 	const headingId = `squad-${group.key}`;
 
@@ -194,19 +190,14 @@ function GroupBlock({
 			header: t("squad.cols.number"),
 			title: t("squad.cols.number"),
 			align: "right",
-			cell: (p) => p.shirt ?? "—",
+			cell: (p) => <span className="sq-num">{p.shirt ?? "—"}</span>,
 		},
 		{
 			key: "player",
 			header: t("squad.cols.player"),
 			rowHeader: true,
 			className: "min-w-44",
-			cell: (p) => (
-				<span className="flex items-center gap-2.5">
-					<PlayerAvatar colors={colors} label={abbr} size="sm" />
-					<span className="font-semibold">{p.name}</span>
-				</span>
-			),
+			cell: (p) => <span className="font-semibold">{p.name}</span>,
 		},
 		{
 			key: "age",
@@ -252,16 +243,21 @@ function GroupBlock({
 
 	return (
 		<div>
-			<section
-				aria-labelledby={headingId}
-				className="hidden space-y-2 lg:block"
-			>
-				<h3 id={headingId} className="squad-head" style={headStyle}>
-					<span className="display t-h4">{groupName}</span>
+			<details className="sq-sec hidden lg:block" open>
+				<summary className="squad-head sq-sec-sum" style={headStyle}>
+					<h3 id={headingId} className="display t-h4 sq-sec-title">
+						{groupName}
+					</h3>
 					<span className="squad-head-count num">
 						{t("squad.count", { n: group.players.length })}
 					</span>
-				</h3>
+					<span
+						aria-hidden="true"
+						className="ibtn ibtn-dark on-dark sq-sec-chev"
+					>
+						<ChevronDown className="size-5" />
+					</span>
+				</summary>
 				<DataTable
 					caption={t("squad.caption", { group: groupName, team: team.name })}
 					columns={columns}
@@ -269,7 +265,7 @@ function GroupBlock({
 					rowKey={(p) => p.id}
 					rowPaint={() => bar}
 				/>
-			</section>
+			</details>
 			<details
 				className="sq-group lg:hidden"
 				style={headStyle}
@@ -291,8 +287,6 @@ function GroupBlock({
 							lang={lang}
 							now={now}
 							bar={bar}
-							colors={colors}
-							abbr={abbr}
 							rowDefs={rowDefs}
 							detailDefs={detailDefs}
 							noStat={noStat}
@@ -310,8 +304,6 @@ function PlayerRow({
 	lang,
 	now,
 	bar,
-	colors,
-	abbr,
 	rowDefs,
 	detailDefs,
 	noStat,
@@ -321,8 +313,6 @@ function PlayerRow({
 	lang: "es" | "en";
 	now: Date;
 	bar: string;
-	colors: ReturnType<typeof getTeamColors>;
-	abbr: string;
 	rowDefs: StatDef[];
 	detailDefs: StatDef[];
 	noStat: string;
@@ -334,14 +324,15 @@ function PlayerRow({
 			<details className="prow">
 				<summary className="prow-sum">
 					<span className="prow-shirt num">
-						<span aria-hidden="true">{p.shirt ?? "—"}</span>
+						<span aria-hidden="true" className="sq-num">
+							{p.shirt ?? "—"}
+						</span>
 						<span className="sr-only">
 							{p.shirt === null
 								? t("squad.noShirt")
 								: t("squad.shirt", { n: p.shirt })}
 						</span>
 					</span>
-					<PlayerAvatar colors={colors} label={abbr} size="sm" />
 					<span className="prow-main">
 						<span className="prow-name">{p.name}</span>
 						{p.stats ? (
