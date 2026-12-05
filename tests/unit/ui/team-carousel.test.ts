@@ -4,6 +4,8 @@ import {
 	cardDistance,
 	cardTransform,
 	DESKTOP_PARAMS,
+	focusSlope,
+	focusX,
 	MAX_ROTATE,
 	MIN_OPACITY,
 	MIN_SCALE,
@@ -11,6 +13,8 @@ import {
 	nameSize,
 	nearestIndex,
 	padPosition,
+	scrollForIndex,
+	snapMargin,
 } from "@/lib/ui/team-carousel";
 
 describe("cardTransform", () => {
@@ -122,5 +126,60 @@ describe("contraste de la placa", () => {
 		expect(
 			contrastRatio(parseHex("#ffffff"), parseHex("#1a1a1a")),
 		).toBeGreaterThanOrEqual(4.5);
+	});
+});
+
+describe("foco del carrusel (primera y ultima carta sin hueco)", () => {
+	// 1440 de ancho, contenido a 144px, carta de 374 + hueco de 20, 30 cartas.
+	const W = 1440;
+	const inset = 144;
+	const w = 374;
+	const pitch = 394;
+	const n = 30;
+	const scrollMax = inset * 2 + n * w + (n - 1) * 20 - W;
+	const k = focusSlope(W, inset, w, scrollMax);
+
+	it("scroll 0: el foco esta sobre la primera carta (alineada al margen)", () => {
+		expect(focusX(0, inset, w, k)).toBe(inset + w / 2);
+	});
+
+	it("scroll maximo: el foco esta sobre la ultima carta, a un margen del borde derecho", () => {
+		expect(focusX(scrollMax, inset, w, k)).toBeCloseTo(W - inset - w / 2, 6);
+		// La ultima carta, con el scroll maximo, termina en W - inset.
+		const lastLeft = inset + (n - 1) * pitch;
+		expect(lastLeft + w - scrollMax).toBeCloseTo(W - inset, 6);
+	});
+
+	it("la carta del medio queda centrada", () => {
+		const s = scrollMax / 2;
+		expect(focusX(s, inset, w, k)).toBeCloseTo(W / 2, 6);
+	});
+
+	it("scrollForIndex lleva cada carta al foco y la ultima al scroll maximo", () => {
+		for (const i of [0, 1, 7, 15, n - 1]) {
+			const s = scrollForIndex(i, pitch, k);
+			const center = inset + i * pitch + w / 2;
+			expect(center - s).toBeCloseTo(focusX(s, inset, w, k), 6);
+		}
+		expect(scrollForIndex(0, pitch, k)).toBe(0);
+		expect(scrollForIndex(n - 1, pitch, k)).toBeCloseTo(scrollMax, 6);
+	});
+
+	it("snapMargin deja el centro del area de snap en scrollForIndex + mitad del ancho", () => {
+		for (const i of [0, 3, n - 1]) {
+			const center = inset + i * pitch + w / 2;
+			const mr = snapMargin(i, pitch, inset, w, W, k);
+			// Area = caja + margen derecho: su centro se corre mr / 2.
+			expect(center + mr / 2 - W / 2).toBeCloseTo(
+				scrollForIndex(i, pitch, k),
+				6,
+			);
+		}
+	});
+
+	it("movil (carta centrada) o sin scroll: pendiente 0 y foco fijo", () => {
+		expect(focusSlope(390, (390 - 280) / 2, 280, 5000)).toBeCloseTo(0, 9);
+		expect(focusSlope(1440, 144, 374, 0)).toBe(0);
+		expect(focusSlope(1440, 144, 374, -5)).toBe(0);
 	});
 });
