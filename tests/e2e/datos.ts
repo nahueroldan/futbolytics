@@ -6,7 +6,14 @@ import { loadTeamMappings } from "../../scripts/seed-mappings";
  * 3, partidos terminados y programados, y un par de cruces de playoffs.
  * Lo usan el seed (seed.ts) y los tests (rutas y fechas).
  */
-export const EQUIPOS = loadTeamMappings().teams.slice(0, 6);
+const TODOS = loadTeamMappings().teams;
+export const EQUIPOS = TODOS.slice(0, 6);
+
+/**
+ * Los 30 equipos reales (como en produccion): se crean todos para que /equipos
+ * muestre el carrusel completo. Solo los 6 de EQUIPOS tienen partidos.
+ */
+export const EQUIPOS_TODOS = TODOS;
 
 /** Zona A: equipos 0-2. Zona B: equipos 3-5. */
 export const ZONA = (i: number) => (i < 3 ? "A" : "B");
