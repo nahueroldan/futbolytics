@@ -18,7 +18,7 @@ async function auditar(
 	ruta: string,
 	tema: (typeof TEMAS)[number],
 	ancho: number,
-	/** Abre un grupo del plantel y un jugador (en movil; en escritorio no hay grupos plegables). */
+	/** Abre un grupo del plantel y un jugador (en movil) y una seccion colapsada (en escritorio). */
 	abrir = false,
 ) {
 	await page.setViewportSize({ width: ancho, height: 900 });
@@ -43,6 +43,9 @@ async function auditar(
 			await carta.click();
 			await expect(carta).toHaveAttribute("aria-pressed", "true");
 		}
+		// Escritorio: una seccion del plantel colapsada (la cabecera con su chevron tambien pasa axe).
+		const seccion = page.locator(".sq-sec > summary:visible").nth(1);
+		if (await seccion.count()) await seccion.click();
 		const resumen = page.locator(".sq-group > summary:visible").nth(1);
 		if (await resumen.count()) {
 			const grupo = page.locator(".sq-group").nth(1);
