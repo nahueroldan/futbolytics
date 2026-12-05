@@ -6,6 +6,20 @@ export const MIN_OPACITY = 0.8;
 /** Perspectiva (px) de cada carta: la deformacion es solo la del giro 3D, sin curvado. */
 export const PERSPECTIVE = 1100;
 
+/** Parametros del giro 3D; en escritorio las laterales giran menos y se leen mas. */
+export interface CarouselParams {
+	maxRotate: number;
+	minScale: number;
+}
+export const MOBILE_PARAMS: CarouselParams = {
+	maxRotate: MAX_ROTATE,
+	minScale: MIN_SCALE,
+};
+export const DESKTOP_PARAMS: CarouselParams = {
+	maxRotate: 35,
+	minScale: 0.9,
+};
+
 export interface CardTransform {
 	/** Giro en Y (grados): 0 en el centro, negativo a la derecha y positivo a la izquierda (miran al centro). */
 	rotate: number;
@@ -24,12 +38,16 @@ const clamp = (n: number, lo: number, hi: number) =>
  * rotateY + scale + opacity, sin deformar. A partir de una carta de distancia
  * se queda en el maximo.
  */
-export function cardTransform(distance: number): CardTransform {
+export function cardTransform(
+	distance: number,
+	params: CarouselParams = MOBILE_PARAMS,
+): CardTransform {
+	const { maxRotate, minScale } = params;
 	const d = Number.isFinite(distance) ? distance : 0;
 	const t = clamp(Math.abs(d), 0, 1);
 	// 0 + 0 evita el -0 cuando la carta esta centrada.
-	const rotate = (d === 0 ? 0 : -Math.sign(d) * MAX_ROTATE * t) + 0;
-	const scale = 1 - (1 - MIN_SCALE) * t;
+	const rotate = (d === 0 ? 0 : -Math.sign(d) * maxRotate * t) + 0;
+	const scale = 1 - (1 - minScale) * t;
 	const opacity = 1 - (1 - MIN_OPACITY) * t;
 	const r = round(rotate);
 	const s = round(scale);

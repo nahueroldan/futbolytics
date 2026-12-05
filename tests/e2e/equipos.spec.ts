@@ -79,6 +79,62 @@ test.describe("equipos: cartas con carrusel", () => {
 		).toHaveText(["PJ", "G", "E", "P", "GF", "GC"]);
 	});
 
+	test.describe("escritorio: carrusel a ancho de ventana", () => {
+		test("1440: cartas mas grandes que en movil, carrusel sangrado y sin scroll horizontal", async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: 1440, height: 900 });
+			await page.goto("/es/equipos");
+			const carta = await page.locator(".tcar-item").first().boundingBox();
+			expect(carta?.width ?? 0).toBeGreaterThanOrEqual(19 * 16);
+			expect(carta?.width ?? 0).toBeLessThanOrEqual(28 * 16);
+			const carrusel = await page.locator(".tcar-section").boundingBox();
+			expect(Math.round(carrusel?.x ?? 99)).toBe(0);
+			expect(Math.round(carrusel?.width ?? 0)).toBe(1440);
+			const over = await page.evaluate(
+				() =>
+					document.documentElement.scrollWidth >
+					document.documentElement.clientWidth,
+			);
+			expect(over).toBe(false);
+		});
+
+		test("1440: las laterales giran menos que en movil (<= 35 grados)", async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: 1440, height: 900 });
+			await page.goto("/es/equipos");
+			// La segunda carta es la vecina de la primera (centrada): rotateY +/- 35 como maximo.
+			await expect
+				.poll(() =>
+					page
+						.locator(".tcar-item")
+						.nth(1)
+						.evaluate((el) => el.style.transform),
+				)
+				.toContain("rotateY(-35deg)");
+		});
+
+		test("movil 390: carta de hasta 19rem y el carrusel no sangra", async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: 390, height: 844 });
+			await page.goto("/es/equipos");
+			const carta = await page.locator(".tcar-item").first().boundingBox();
+			expect(carta?.width ?? 0).toBeLessThanOrEqual(19 * 16);
+			const carrusel = await page.locator(".tcar-section").boundingBox();
+			expect(carrusel?.width ?? 0).toBeLessThanOrEqual(390);
+			await expect
+				.poll(() =>
+					page
+						.locator(".tcar-item")
+						.nth(1)
+						.evaluate((el) => el.style.transform),
+				)
+				.toContain("rotateY(-70deg)");
+		});
+	});
+
 	test.describe("solo teclado", () => {
 		test("el carrusel y cada carta tienen nombre accesible con posicion", async ({
 			page,
