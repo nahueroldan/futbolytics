@@ -1857,11 +1857,13 @@
 	}
 	.tcar {
 		--tc-w: min(72vw, 19rem);
+		/* Margen lateral: carta centrada en movil; en escritorio, alineado con el contenido. */
+		--tc-inset: calc(50% - var(--tc-w) / 2);
 		position: relative;
 		display: flex;
 		gap: 1rem;
 		margin: 0;
-		padding: 1.75rem calc(50% - var(--tc-w) / 2);
+		padding: 1.75rem var(--tc-inset);
 		list-style: none;
 		overflow-x: auto;
 		overflow-y: hidden;
@@ -1875,6 +1877,7 @@
 	.tcar-item {
 		flex: none;
 		width: var(--tc-w);
+		/* El margen de snap lo escribe teams-grid (el foco se mueve con el scroll). */
 		scroll-snap-align: center;
 	}
 	/* Escritorio: carrusel a ancho de ventana (sangra fuera del max-w del layout), cartas mas grandes y controles centrados junto al carrusel. */
@@ -1891,8 +1894,10 @@
 		}
 		.tcar {
 			--tc-w: clamp(19rem, 26vw, 28rem);
+			/* Alineado con el header y el contenido (max-w-6xl + 1rem de padding). */
+			--tc-inset: max(1rem, calc(50% - 36rem + 1rem));
 			gap: 1.25rem;
-			padding-block: 1.5rem 2.5rem;
+			padding-block: 1.5rem 1rem;
 		}
 	}
 	.tc {
