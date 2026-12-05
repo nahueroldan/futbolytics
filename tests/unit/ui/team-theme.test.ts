@@ -11,7 +11,7 @@ import { getTeamColors, teamColorSlugs } from "@/lib/teams";
 import {
 	activeTeamTheme,
 	deriveTeamTheme,
-	hslToHex,
+	onColor,
 	parseTeamColorsEnabled,
 	TEAM_THEME_INIT_SCRIPT,
 	TEAM_THEME_KEY,
@@ -48,56 +48,116 @@ const equipos: Record<string, { colors: string[] }> = {
 
 function tokensOf(slug: string, mode: ThemeMode): Tokens {
 	const base = mode === "light" ? themes.light : themes.dark;
-	return { ...base, ...deriveTeamTheme(equipos[slug], mode) };
+	// `flat`: el tema plano del equipo (el texto chalk de la barra va sin atenuar, ver lib/contrast.ts).
+	return { ...base, ...deriveTeamTheme(equipos[slug], mode), flat: "1" };
 }
 
 const ratio = (a: string, b: string) => contrastRatio(parseHex(a), parseHex(b));
+const BOCA = { colors: ["#07458c", "#f9b919"] };
+const ALDOSIVI = { colors: ["#eec709", "#048a40"] };
 
-describe("hslToHex", () => {
-	it("convierte primarios y grises", () => {
-		expect(hslToHex(0, 1, 0.5)).toBe("#ff0000");
-		expect(hslToHex(120, 1, 0.5)).toBe("#00ff00");
-		expect(hslToHex(240, 1, 0.5)).toBe("#0000ff");
-		expect(hslToHex(0, 0, 0)).toBe("#000000");
-		expect(hslToHex(0, 0, 1)).toBe("#ffffff");
-		expect(hslToHex(200, 0, 0.5)).toBe("#808080");
+describe("onColor", () => {
+	it("elige blanco o negro por luminancia, siempre con AA", () => {
+		expect(onColor("#07458c")).toBe("#ffffff");
+		expect(onColor("#eec709")).toBe("#000000");
+		for (const c of [
+			"#e40c19",
+			"#01a162",
+			"#808080",
+			"#777777",
+			"#767676",
+			"#ff0000",
+			"#39ff14",
+		])
+			expect(ratio(onColor(c), c)).toBeGreaterThanOrEqual(4.5);
 	});
 });
 
-describe("deriveTeamTheme", () => {
+describe("deriveTeamTheme (tema plano)", () => {
 	it("devuelve todos los tokens como #rrggbb", () => {
 		for (const mode of MODES) {
-			const t = deriveTeamTheme({ colors: ["#07458c", "#f9b919"] }, mode);
+			const t = deriveTeamTheme(BOCA, mode);
 			expect(Object.keys(t).sort()).toEqual([...TEAM_THEME_TOKENS].sort());
 			for (const v of Object.values(t)) expect(v).toMatch(/^#[0-9a-f]{6}$/);
 		}
 	});
 
-	it("tinta el fondo con el matiz del equipo, muy claro (claro) o muy oscuro (oscuro)", () => {
-		const boca = { colors: ["#07458c", "#f9b919"] };
-		const l = deriveTeamTheme(boca, "light");
-		const d = deriveTeamTheme(boca, "dark");
-		const [r, , b] = parseHex(l.paper);
-		expect(b).toBeGreaterThan(r); // azulado
-		expect(ratio(l.paper, "#ffffff")).toBeLessThan(1.25);
-		expect(ratio(d.paper, "#000000")).toBeLessThan(1.35);
+	it("la barra, el pie y la barra inferior son el color primario tal cual, sin derivados", () => {
+		for (const mode of MODES)
+			for (const team of [BOCA, ALDOSIVI]) {
+				const t = deriveTeamTheme(team, mode);
+				expect(t.pitch).toBe(team.colors[0]);
+				expect(t["pitch-deep"]).toBe(team.colors[0]);
+				expect(t["pitch-soft"]).toBe(team.colors[0]);
+			}
 	});
 
-	it("no toca el color del equipo si ya cumple (azul oscuro en claro)", () => {
-		expect(
-			deriveTeamTheme({ colors: ["#07458c", "#f9b919"] }, "light").accent,
-		).toBe("#07458c");
+	it("el texto de la barra es blanco o negro segun la luminancia del primario", () => {
+		expect(deriveTeamTheme(BOCA, "light").chalk).toBe("#ffffff");
+		expect(deriveTeamTheme(ALDOSIVI, "light").chalk).toBe("#000000");
 	});
 
-	it("corrige un acento muy claro en modo claro y uno muy oscuro en modo oscuro", () => {
-		const amarillo = { colors: ["#eec709", "#048a40"] };
-		const light = deriveTeamTheme(amarillo, "light");
-		expect(light.accent).not.toBe("#eec709");
-		expect(ratio(light.accent, light.paper)).toBeGreaterThanOrEqual(4.5);
-		const azul = { colors: ["#06103a", "#ffffff"] };
-		const dark = deriveTeamTheme(azul, "dark");
-		expect(dark.accent).not.toBe("#06103a");
-		expect(ratio(dark.accent, dark.paper)).toBeGreaterThanOrEqual(4.5);
+	it("fondos y texto neutros planos (sin matiz), iguales para todos los equipos", () => {
+		for (const mode of MODES) {
+			const a = deriveTeamTheme(BOCA, mode);
+			const b = deriveTeamTheme(ALDOSIVI, mode);
+			for (const k of [
+				"paper",
+				"surface",
+				"raised",
+				"ink",
+				"muted",
+				"line",
+			] as const) {
+				expect(a[k]).toBe(b[k]);
+				const [r, g, bl] = parseHex(a[k]);
+				expect(r).toBe(g);
+				expect(g).toBe(bl);
+			}
+		}
+	});
+
+	it("no mezcla ni corre colores: acento, bordes y filetes son colores del equipo o neutros fijos", () => {
+		for (const slug of Object.keys(equipos))
+			for (const mode of MODES) {
+				const neutros = Object.values(deriveTeamTheme({ colors: [] }, mode));
+				const ok = new Set([
+					...equipos[slug].colors.map((c) => c.toLowerCase()),
+					"#ffffff",
+					"#000000",
+					"#0d0d0d",
+					"#767676",
+					"#8a8a8a",
+					...neutros,
+				]);
+				const t = deriveTeamTheme(equipos[slug], mode);
+				for (const k of [
+					"accent",
+					"line-strong",
+					"frame",
+					"gold",
+					"bar-accent",
+					"chalk",
+				] as const)
+					expect(ok.has(t[k]), `${slug} ${mode} ${k} ${t[k]}`).toBe(true);
+			}
+	});
+
+	it("azul y oro: acento azul en claro y dorado en oscuro; dorado en la barra y las placas", () => {
+		const l = deriveTeamTheme(BOCA, "light");
+		const d = deriveTeamTheme(BOCA, "dark");
+		expect(l.accent).toBe("#07458c");
+		expect(d.accent).toBe("#f9b919");
+		expect(l["bar-accent"]).toBe("#f9b919");
+		expect(l.gold).toBe("#f9b919");
+	});
+
+	it("primario claro (amarillo): texto negro; el dorado de las placas es el amarillo, sin inventar un verde", () => {
+		const t = deriveTeamTheme(ALDOSIVI, "light");
+		expect(t.chalk).toBe("#000000");
+		expect(t.gold).toBe("#eec709");
+		// El verde secundario no contrasta con el amarillo de la barra: el filete usa el texto de la barra.
+		expect(t["bar-accent"]).toBe(t.chalk);
 	});
 
 	it("blanco y negro: tema neutro (grises, sin matiz)", () => {
@@ -111,7 +171,7 @@ describe("deriveTeamTheme", () => {
 		}
 	});
 
-	it("sin colores: no lanza y es neutro", () => {
+	it("sin colores: no lanza", () => {
 		expect(() => deriveTeamTheme({ colors: [] }, "light")).not.toThrow();
 	});
 });
@@ -127,7 +187,7 @@ describe("contraste AA con el tema de cada equipo", () => {
 			expect(malos).toEqual([]);
 		});
 
-		it(`pares propios del tema en ${mode}: acento, bordes, barra de marca y dorado`, () => {
+		it(`pares propios del tema en ${mode}: acento, bordes, marcos, barra de marca y dorado`, () => {
 			const malos: string[] = [];
 			const check = (slug: string, name: string, r: number, min: number) => {
 				if (r < min) malos.push(`${slug} ${mode}: ${name} ${r.toFixed(2)}`);
@@ -140,12 +200,20 @@ describe("contraste AA con el tema de cada equipo", () => {
 					check(slug, `muted/${bg}`, ratio(t.muted, t[bg]), 4.5);
 					check(slug, `line-strong/${bg}`, ratio(t["line-strong"], t[bg]), 3);
 				}
+				// Marco de carta: el del equipo solo si se ve (3:1) sobre el fondo; si no, el de siempre.
+				if (t.frame !== "#0d0d0d")
+					check(slug, "frame/paper", ratio(t.frame, t.paper), 3);
 				for (const p of ["pitch", "pitch-deep", "pitch-soft"]) {
 					check(slug, `chalk/${p}`, ratio(t.chalk, t[p]), 4.5);
-					check(slug, `gold/${p}`, ratio(t.gold, t[p]), 4.5);
-					check(slug, `${p}/gold (texto del boton)`, ratio(t[p], t.gold), 4.5);
+					check(slug, `bar-accent/${p}`, ratio(t["bar-accent"], t[p]), 4.5);
+					check(
+						slug,
+						`${p}/bar-accent (texto del boton)`,
+						ratio(t[p], t["bar-accent"]),
+						4.5,
+					);
 				}
-				// Texto dorado sobre las placas oscuras de los banners y los ajustes.
+				// Texto dorado sobre las placas oscuras de los banners, las tablas y los ajustes.
 				check(slug, "gold/placa #1a1a1a", ratio(t.gold, "#1a1a1a"), 4.5);
 			}
 			expect(malos).toEqual([]);
@@ -228,15 +296,17 @@ describe("TEAM_THEME_INIT_SCRIPT", () => {
 		return attrs;
 	}
 	const FAV = "futbolytics:favorite-team";
-	it("con favorito aplica data-fav y data-team-theme", () => {
+	it("con favorito aplica data-fav, data-fav-team y data-team-theme", () => {
 		expect(run({ [FAV]: "boca-juniors" })).toEqual({
 			"data-fav": "1",
+			"data-fav-team": "boca-juniors",
 			"data-team-theme": "boca-juniors",
 		});
 	});
-	it("con el toggle apagado deja solo data-fav", () => {
+	it("con el toggle apagado deja data-fav y data-fav-team, sin tema", () => {
 		expect(run({ [FAV]: "boca-juniors", [TEAM_THEME_KEY]: "0" })).toEqual({
 			"data-fav": "1",
+			"data-fav-team": "boca-juniors",
 		});
 	});
 	it("sin favorito, slug invalido o storage bloqueado: no escribe ni lanza", () => {
