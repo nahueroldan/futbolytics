@@ -766,6 +766,18 @@ export const PAIRS: Pair[] = [
 		bg: () => parseHex("#26804a"),
 	},
 	{
+		name: "formacion: carta de jugador #1a1a1a / dorado mas oscuro #e2ae3e",
+		min: 4.5,
+		fg: () => parseHex("#1a1a1a"),
+		bg: () => parseHex("#e2ae3e"),
+	},
+	{
+		name: "formacion: etiqueta de stat #3d2c04 / dorado mas oscuro #e2ae3e",
+		min: 4.5,
+		fg: () => parseHex("#3d2c04"),
+		bg: () => parseHex("#e2ae3e"),
+	},
+	{
 		name: "formacion: lineas de la cancha (blanco 70%) / cesped #26804a (3:1)",
 		min: 3,
 		fg: () => mix([255, 255, 255], 70, parseHex("#26804a")),

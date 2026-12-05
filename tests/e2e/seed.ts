@@ -9,7 +9,7 @@ import type {
 } from "../../scripts/pipeline/sources/types";
 import { applyMatchEvents, applySnapshot } from "../../scripts/pipeline/write";
 import { seedMappings } from "../../scripts/seed-mappings";
-import { EQUIPOS, PARTIDOS, ZONA } from "./datos";
+import { EQUIPOS, EQUIPOS_TODOS, PARTIDOS, ZONA } from "./datos";
 import { ALINEACIONES, PLANTELES } from "./plantel-datos";
 
 /**
@@ -232,7 +232,7 @@ async function seedE2E(pool: Pool): Promise<void> {
 		await c.query(
 			readFileSync(path.resolve("db/seeds/lpf-phases.sql"), "utf8"),
 		);
-		await seedMappings(c, { teams: EQUIPOS });
+		await seedMappings(c, { teams: EQUIPOS_TODOS });
 		const snap = snapshot();
 		const { rows } = await c.query(
 			`SELECT id FROM leagues WHERE scope = 'ar' AND slug = 'liga-profesional'`,
@@ -244,6 +244,15 @@ async function seedE2E(pool: Pool): Promise<void> {
 			leagueId,
 		});
 		await applyMatchEvents(c, snap, { seasonYear: 2026, leagueId });
+		// Los 30 equipos participan de la temporada (el carrusel de /equipos lista los de season_teams).
+		await c.query(
+			`INSERT INTO season_teams (season_id, team_id)
+			 SELECT s.id, t.id
+			   FROM seasons s, teams t
+			  WHERE s.league_id = $1 AND s.is_current AND t.slug = ANY($2::text[])
+			 ON CONFLICT DO NOTHING`,
+			[leagueId, EQUIPOS_TODOS.map((e) => e.slug)],
+		);
 		await seedPlantel(c, leagueId);
 		if (r.inserted !== PARTIDOS.length || r.skippedInvalid > 0)
 			throw new Error(`seed E2E incompleto: ${JSON.stringify(r)}`);
@@ -255,7 +264,7 @@ async function main() {
 	try {
 		await seedE2E(pool);
 		console.log(
-			`seed E2E ok: ${EQUIPOS.length} equipos, ${PARTIDOS.length} partidos`,
+			`seed E2E ok: ${EQUIPOS_TODOS.length} equipos (${EQUIPOS.length} con partidos), ${PARTIDOS.length} partidos`,
 		);
 	} finally {
 		await pool.end();

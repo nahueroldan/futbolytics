@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+	CARD_MIN_SCALE,
+	cardScale,
 	type LineupSlot,
 	layoutFormation,
+	PITCH_TOP_WIDTH,
 	type PitchSpot,
 	parseFormation,
+	perspectiveWidth,
+	perspectiveX,
+	playerInitials,
 	positionLabel,
 	sideWeight,
 } from "@/lib/ui/lineup-layout";
@@ -288,5 +294,62 @@ describe("parseFormation / sideWeight / positionLabel", () => {
 		expect(positionLabel("ZZ", "MID", "es")).toBe("MED");
 		expect(positionLabel(null, "FWD", "en")).toBe("FWD");
 		expect(positionLabel(null, null, "es")).toBe("—");
+	});
+});
+
+describe("perspectiva de la cancha", () => {
+	it("el ancho va del tope (arriba) a 1 (abajo) y crece con y", () => {
+		expect(perspectiveWidth(0)).toBe(PITCH_TOP_WIDTH);
+		expect(perspectiveWidth(100)).toBe(1);
+		expect(perspectiveWidth(-20)).toBe(PITCH_TOP_WIDTH);
+		expect(perspectiveWidth(140)).toBe(1);
+		expect(perspectiveWidth(60)).toBeGreaterThan(perspectiveWidth(30));
+	});
+
+	it("las cartas lejanas son mas chicas, pero no menos que el minimo", () => {
+		expect(cardScale(0)).toBe(CARD_MIN_SCALE);
+		expect(cardScale(100)).toBe(1);
+		expect(cardScale(12)).toBeLessThan(cardScale(89));
+		expect(cardScale(12)).toBeGreaterThanOrEqual(0.8);
+	});
+
+	it("perspectiveX acerca al centro arriba y no mueve el centro", () => {
+		expect(perspectiveX(50, 10)).toBe(50);
+		expect(perspectiveX(10, 12)).toBeGreaterThan(10);
+		expect(perspectiveX(10, 12)).toBeGreaterThan(perspectiveX(10, 72));
+		expect(perspectiveX(90, 12) + perspectiveX(10, 12)).toBeCloseTo(100, 1);
+	});
+
+	for (const [formation, specs] of Object.entries(FORMATIONS)) {
+		it(`${formation}: tras la perspectiva ninguna carta pisa a la vecina`, () => {
+			const spots = layoutFormation(slots(specs), formation);
+			const rows = new Map<number, number[]>();
+			for (const s of spots) {
+				const xs = rows.get(s.line) ?? [];
+				xs.push(perspectiveX(s.x, s.y));
+				rows.set(s.line, xs);
+			}
+			for (const xs of rows.values()) {
+				xs.sort((a, b) => a - b);
+				for (let i = 1; i < xs.length; i++) {
+					// Una carta mide ~15% del ancho de la cancha (3,9rem sobre ~375px, a escala 1).
+					expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(15.5);
+				}
+			}
+		});
+	}
+});
+
+describe("playerInitials", () => {
+	it("toma la primera letra del nombre y de la ultima palabra", () => {
+		expect(playerInitials("Edinson Cavani")).toBe("EC");
+		expect(playerInitials("Juan Román Riquelme")).toBe("JR");
+		expect(playerInitials("Ángel di María")).toBe("ÁM");
+	});
+
+	it("una sola palabra: sus dos primeras letras; sin letras, ?", () => {
+		expect(playerInitials("Pitu")).toBe("PI");
+		expect(playerInitials("  ")).toBe("?");
+		expect(playerInitials("123")).toBe("?");
 	});
 });

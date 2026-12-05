@@ -25,7 +25,7 @@ test.describe("ficha: ultima formacion", () => {
 		// Arquero primero, delantero al final; nombre, posicion y dorsal en el aria-label.
 		await expect(items.first()).toHaveAttribute(
 			"aria-label",
-			/^Boca Jugador1, Arquero \(ARQ\), dorsal 1$/,
+			/^Boca Jugador1, Arquero \(ARQ\), dorsal 1, \d+ minutos$/,
 		);
 		await expect(items.last()).toHaveAttribute(
 			"aria-label",
@@ -39,7 +39,7 @@ test.describe("ficha: ultima formacion", () => {
 		await expect(lineup.locator(".lineup-sub")).toHaveCount(2);
 		await expect(lineup.locator(".lineup-sub").first()).toContainText("min 55");
 		// Sin fotos: ninguna imagen de jugador en la cancha.
-		await expect(lineup.locator(".pitch img")).toHaveCount(0);
+		await expect(lineup.locator(".pitch .pavatar img")).toHaveCount(0);
 	});
 
 	test("3-5-2: cinco en la fila del medio y dos arriba", async ({ page }) => {
@@ -62,7 +62,7 @@ test.describe("ficha: ultima formacion", () => {
 			await page.setViewportSize({ width: ancho, height: 800 });
 			await page.goto(LANUS);
 			const cajas = await page
-				.locator(".pitch-players > li .pp-name")
+				.locator(".pitch-players > li .pc")
 				.evaluateAll((els) =>
 					els.map((e) => {
 						const r = e.getBoundingClientRect();
@@ -92,6 +92,102 @@ test.describe("ficha: ultima formacion", () => {
 			);
 		});
 	}
+
+	test("cartas de escudo: dorsal, posicion, iniciales, apellido y mini-stats propias", async ({
+		page,
+	}) => {
+		await page.goto(BOCA);
+		const cartas = page.locator(".pitch-players > li .pc");
+		await expect(cartas).toHaveCount(11);
+		const ultima = cartas.last();
+		await expect(ultima.locator(".pc-num")).toHaveText("11");
+		await expect(ultima.locator(".pc-pos")).toHaveText("DC");
+		await expect(ultima.locator(".pavatar-inner")).toHaveText(
+			/^[A-ZÁÉÍÓÚÑ?]{1,2}$/,
+		);
+		await expect(ultima.locator(".pc-name")).not.toBeEmpty();
+		// Goles, asistencias y minutos: nada de ratings inventados.
+		await expect(ultima.locator(".pc-stat")).toHaveCount(3);
+		await expect(ultima.locator(".pc-stat-l")).toHaveText(["G", "A", "'"]);
+		await expect(ultima.locator(".pc-stat-v").first()).toHaveText("1");
+		// La carta es decorativa: el nombre accesible lo lleva el li.
+		await expect(ultima).toHaveAttribute("aria-hidden", "true");
+	});
+
+	for (const vista of [
+		{ nombre: "390", ancho: 390, alto: 844, maxAlto: 700 },
+		{ nombre: "1440", ancho: 1440, alto: 900, maxAlto: 800 },
+	]) {
+		for (const [nombre, ruta] of [
+			["4-2-3-1", BOCA],
+			["3-5-2", LANUS],
+		] as const) {
+			test(`perspectiva a ${vista.nombre}px (${nombre}): trapecio, cartas lejanas mas chicas, sin solaparse`, async ({
+				page,
+			}) => {
+				await page.setViewportSize({ width: vista.ancho, height: vista.alto });
+				await page.goto(ruta);
+				const cajas = await page
+					.locator(".pitch-players > li .pc")
+					.evaluateAll((els) =>
+						els.map((e) => {
+							const r = e.getBoundingClientRect();
+							return {
+								l: r.left,
+								r: r.right,
+								t: r.top,
+								b: r.bottom,
+								w: r.width,
+							};
+						}),
+					);
+				expect(cajas).toHaveLength(11);
+				for (let i = 0; i < cajas.length; i++)
+					for (let j = i + 1; j < cajas.length; j++) {
+						const a = cajas[i];
+						const b = cajas[j];
+						const solapa =
+							a.l < b.r - 0.5 &&
+							b.l < a.r - 0.5 &&
+							a.t < b.b - 0.5 &&
+							b.t < a.b - 0.5;
+						expect(solapa, `cartas ${i} y ${j}`).toBe(false);
+					}
+				// Arquero (abajo) vs la carta mas alta: la lejana es mas chica.
+				const arriba = cajas.reduce((m, c) => (c.t < m.t ? c : m));
+				expect(arriba.w).toBeLessThan(cajas[0].w - 2);
+				// Trapecio: la primera franja de cesped es mas angosta que la ultima.
+				const franjas = await page
+					.locator(".pitch-svg polygon[class^='pitch-band']")
+					.evaluateAll((els) =>
+						els.map((e) => e.getBoundingClientRect().width),
+					);
+				expect(franjas.length).toBeGreaterThanOrEqual(8);
+				expect(franjas[0]).toBeLessThan(franjas[franjas.length - 1] * 0.75);
+				const pitch = await page.locator(".pitch").boundingBox();
+				expect(pitch?.height ?? 9999).toBeLessThanOrEqual(vista.maxAlto);
+				for (const c of cajas) {
+					expect(c.l).toBeGreaterThanOrEqual(pitch?.x ?? 0);
+					expect(c.r).toBeLessThanOrEqual(
+						(pitch?.x ?? 0) + (pitch?.width ?? 0),
+					);
+				}
+			});
+		}
+	}
+
+	test("reduced-motion: la formacion no anima nada", async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto(BOCA);
+		const anim = await page.locator(".lineup *").evaluateAll(
+			(els) =>
+				els.filter((e) => {
+					const cs = getComputedStyle(e);
+					return cs.animationName !== "none" || cs.transitionDuration !== "0s";
+				}).length,
+		);
+		expect(anim).toBe(0);
+	});
 
 	test("sin alineacion: estado vacio claro (es y en)", async ({ page }) => {
 		await page.goto(VACIO);

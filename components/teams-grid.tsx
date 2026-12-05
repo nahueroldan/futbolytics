@@ -19,10 +19,10 @@ import {
 	useState,
 } from "react";
 import {
+	type CarouselGeometry,
 	cardDistance,
 	cardTransform,
 	DESKTOP_PARAMS,
-	focusSlope,
 	focusX,
 	MOBILE_PARAMS,
 	nearestIndex,
@@ -124,8 +124,8 @@ export function TeamsGrid({
 	const frame = useRef(0);
 	// Destino de un desplazamiento por flecha en curso: varias pulsaciones seguidas se acumulan.
 	const target = useRef<number | null>(null);
-	// Pendiente del foco (ver focusSlope) y huella de la ultima geometria aplicada a los margenes de snap.
-	const slope = useRef(0);
+	// Geometria vigente (ver CarouselGeometry) y huella de la ultima aplicada a los margenes de snap.
+	const geometry = useRef<CarouselGeometry | null>(null);
 	const geometryKey = useRef("");
 	const sorted = useMemo(
 		() => sortTiles(tiles, sort, locale),
@@ -142,24 +142,23 @@ export function TeamsGrid({
 			items.length > 1
 				? items[1].offsetLeft - items[0].offsetLeft
 				: items[0].offsetWidth;
-		const inset = items[0].offsetLeft;
-		const width = items[0].offsetWidth;
-		const k = focusSlope(
-			el.clientWidth,
-			inset,
-			width,
-			el.scrollWidth - el.clientWidth,
-		);
-		slope.current = k;
+		const g: CarouselGeometry = {
+			count: items.length,
+			viewport: el.clientWidth,
+			inset: items[0].offsetLeft,
+			itemWidth: items[0].offsetWidth,
+			pitch,
+		};
+		geometry.current = g;
 		// Los puntos de snap siguen al foco: se reescriben solo si cambia la geometria.
-		const key = `${items.length}|${pitch}|${inset}|${width}|${el.clientWidth}|${k}`;
+		const key = `${g.count}|${g.pitch}|${g.inset}|${g.itemWidth}|${g.viewport}`;
 		if (key !== geometryKey.current) {
 			geometryKey.current = key;
 			items.forEach((it, i) => {
-				it.style.scrollMarginRight = `${snapMargin(i, pitch, inset, width, el.clientWidth, k)}px`;
+				it.style.scrollMarginRight = `${snapMargin(i, g)}px`;
 			});
 		}
-		const focus = el.scrollLeft + focusX(el.scrollLeft, inset, width, k);
+		const focus = el.scrollLeft + focusX(el.scrollLeft, g);
 		const distances = items.map((it) =>
 			cardDistance(it.offsetLeft + it.offsetWidth / 2, focus, pitch),
 		);
@@ -206,14 +205,11 @@ export function TeamsGrid({
 		(index: number) => {
 			const el = scroller.current;
 			const item = el?.children[index] as HTMLElement | undefined;
-			const next = el?.children[1] as HTMLElement | undefined;
-			if (!el || !item) return;
+			const g = geometry.current;
+			if (!el || !item || !g) return;
 			target.current = index;
-			const pitch = next
-				? next.offsetLeft - (el.children[0] as HTMLElement).offsetLeft
-				: item.offsetWidth;
 			el.scrollTo({
-				left: scrollForIndex(index, pitch, slope.current),
+				left: scrollForIndex(index, g),
 				behavior: reduced ? "auto" : "smooth",
 			});
 		},
