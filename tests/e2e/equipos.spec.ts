@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { EQUIPOS } from "./datos";
+import { EQUIPOS_TODOS } from "./datos";
 
 test.describe("equipos: cartas con carrusel", () => {
 	test("la carta se da vuelta con el boton, con Enter y vuelve al frente", async ({
@@ -69,7 +69,7 @@ test.describe("equipos: cartas con carrusel", () => {
 		page,
 	}) => {
 		await page.goto("/es/equipos");
-		await expect(page.locator(".tcar > li")).toHaveCount(EQUIPOS.length);
+		await expect(page.locator(".tcar > li")).toHaveCount(EQUIPOS_TODOS.length);
 		const nombres = await page.locator(".tc-front .tc-name").allTextContents();
 		expect(nombres).toEqual(
 			[...nombres].sort((a, b) => a.localeCompare(b, "es")),
@@ -200,11 +200,11 @@ test.describe("equipos: cartas con carrusel", () => {
 			const items = page.locator(".tcar > li");
 			await expect(items.first()).toHaveAttribute(
 				"aria-label",
-				new RegExp(`^1 de ${EQUIPOS.length}: `),
+				new RegExp(`^1 de ${EQUIPOS_TODOS.length}: `),
 			);
 			await expect(items.last()).toHaveAttribute(
 				"aria-label",
-				new RegExp(`^${EQUIPOS.length} de ${EQUIPOS.length}: `),
+				new RegExp(`^${EQUIPOS_TODOS.length} de ${EQUIPOS_TODOS.length}: `),
 			);
 			// Los controles de orden son pulsadores con estado.
 			await expect(
@@ -285,7 +285,7 @@ test.describe("equipos: cartas con carrusel", () => {
 			await page.locator(".tc-front .tc-flip").first().focus();
 			await page.keyboard.press("ArrowRight");
 			await expect(vivo).toHaveText(
-				new RegExp(`^Carta 2 de ${EQUIPOS.length}: .+, de frente$`),
+				new RegExp(`^Carta 2 de ${EQUIPOS_TODOS.length}: .+, de frente$`),
 			);
 			await page.keyboard.press("Enter");
 			await expect(vivo).toHaveText(/, dorso$/);
