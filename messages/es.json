@@ -329,6 +329,7 @@
 			"assists": "{n, plural, one {# asistencia} other {# asistencias}}",
 			"yellow": "{n, plural, one {# amarilla} other {# amarillas}}",
 			"red": "{n, plural, one {# roja} other {# rojas}}",
+			"flipHint": "Tocá una carta para ver el dorso.",
 			"subsTitle": "Ingresaron desde el banco",
 			"subsNone": "No hubo cambios registrados.",
 			"subMinute": "min {n}",

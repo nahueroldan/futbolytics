@@ -3,17 +3,19 @@ import type { CSSProperties } from "react";
 import type { LineupPlayer, TeamLineup, TeamRef } from "@/lib/data";
 import { formatShortDay } from "@/lib/format";
 import { getCrestSrc, getTeamColors } from "@/lib/teams";
+import { jerseyCard } from "@/lib/ui/jersey-card";
 import {
 	cardScale,
 	layoutFormation,
+	nameStretch,
 	perspectiveWidth,
 	perspectiveX,
-	playerInitials,
 	positionLabel,
 } from "@/lib/ui/lineup-layout";
 import { barPaint, patternPaint } from "@/lib/ui/pattern-paint";
 import { displayName, type SquadGroupKey } from "@/lib/ui/squad";
 import { EmptyState } from "./empty-state";
+import { type LineupCardData, LineupPlayers } from "./lineup-players";
 import { MatchStatIcons } from "./match-stat-icons";
 import { PlayerAvatar } from "./player-avatar";
 import { TeamBadge } from "./team-badge";
@@ -21,12 +23,13 @@ import { TeamBadge } from "./team-badge";
 /**
  * Ultima formacion: una cancha en perspectiva (trapecio: angosta arriba, en el
  * arco rival, y ancha abajo, como la vista de transmision) con los 11 titulares
- * como cartas de escudo (dorado con el borde en los colores del club), el
- * encabezado con rival, resultado, fecha y formacion, y los suplentes que
- * entraron. Cada carta: dorsal y posicion arriba a la izquierda, avatar con las
- * iniciales (sin fotos), apellido, goles, asistencias y minutos del partido y el
- * escudo del club. Las cartas de las filas lejanas son un poco mas chicas.
- * Server Component, sin JS en el cliente.
+ * como cartas de camiseta (fondo plano con los colores y el diseno del club),
+ * el encabezado con rival, resultado, fecha y formacion, y los suplentes que
+ * entraron. Cada carta se da vuelta (`LineupPlayers`, cliente): el frente lleva
+ * dorsal, posicion, iniciales y apellido; el dorso, nombre completo, goles,
+ * asistencias, minutos, tarjetas y el escudo. Las cartas de las filas lejanas
+ * son un poco mas chicas. Esta seccion es Server Component; solo las cartas
+ * llevan JS.
  */
 
 const STRIPES = 10;
@@ -234,6 +237,67 @@ export async function TeamLineupSection({
 					? t("lineup.loss")
 					: t("lineup.draw");
 	const formation = lineup.formation ?? "—";
+	const cards: LineupCardData[] = spots.flatMap((spot) => {
+		const p = byId.get(spot.id);
+		if (!p) return [];
+		const label = positionLabel(p.positionCode, p.group, lang);
+		const position = `${groupName(p.group)} (${label})`;
+		const base =
+			p.shirt === null
+				? t("lineup.playerNoShirt", { name: p.name, position })
+				: t("lineup.player", { name: p.name, position, shirt: p.shirt });
+		const extra = [
+			...statsText(t, p),
+			...(p.minutes !== null ? [t("lineup.minutes", { n: p.minutes })] : []),
+		];
+		return [
+			{
+				id: p.id,
+				x: perspectiveX(spot.x, spot.y),
+				y: spot.y,
+				s: cardScale(spot.y),
+				// WCAG 2.5.3 (label-content-name-mismatch): el nombre accesible empieza con
+				// el texto visible del frente, en el mismo orden ("11 DC Jugador"), y sigue
+				// con todo lo del dorso.
+				label: [
+					`${p.shirt === null ? "—" : p.shirt} ${label} ${displayName(p.name, p.shortName)}`,
+					base,
+					...extra,
+				].join(", "),
+				// Con la carta del dorso, el nombre empieza con el texto visible del dorso
+				// (minutos, nombre completo, G, A y, si hay mas de 1, tarjetas).
+				labelBack: [
+					[
+						p.minutes === null ? "—" : `${p.minutes}${t("lineup.statMinutes")}`,
+						p.name,
+						`${p.goals} ${t("lineup.statGoals")}`,
+						`${p.assists} ${t("lineup.statAssists")}`,
+						...[p.yellowCards, p.redCards].filter((n) => n > 1).map(String),
+					].join(" "),
+					base,
+					...extra,
+				].join(", "),
+				shirt: p.shirt === null ? "—" : String(p.shirt),
+				position: label,
+				name: displayName(p.name, p.shortName),
+				nameStretch: nameStretch(displayName(p.name, p.shortName), 2),
+				fullName: p.name,
+				fullStretch: nameStretch(p.name, 2),
+				goals: p.goals,
+				assists: p.assists,
+				minutes: p.minutes === null ? "—" : String(p.minutes),
+				yellowCards: p.yellowCards,
+				redCards: p.redCards,
+			},
+		];
+	});
+	const jersey = jerseyCard(colors.colors, colors.pattern);
+	const cardVars = {
+		"--jc-paint": jersey.trim,
+		"--jc-ink": jersey.ink,
+		"--jc-plate": jersey.body,
+		"--jc-edge": jersey.edge,
+	} as Record<`--${string}`, string>;
 	const frameStyle = {
 		"--lineup-paint": patternPaint(colors.colors, colors.pattern),
 		"--row-paint": barPaint(colors.colors),
@@ -283,105 +347,23 @@ export async function TeamLineupSection({
 
 			<div className="pitch">
 				<Pitch />
-				<ol
-					className="pitch-players"
-					aria-label={t("lineup.pitchLabel", {
+				<LineupPlayers
+					label={t("lineup.pitchLabel", {
 						team: team.name,
 						rival: lineup.rival.name,
 						formation,
 					})}
-				>
-					{spots.map((spot) => {
-						const p = byId.get(spot.id);
-						if (!p) return null;
-						const label = positionLabel(p.positionCode, p.group, lang);
-						const name = displayName(p.name, p.shortName);
-						const position = `${groupName(p.group)} (${label})`;
-						const base =
-							p.shirt === null
-								? t("lineup.playerNoShirt", {
-										name: p.name,
-										position,
-									})
-								: t("lineup.player", {
-										name: p.name,
-										position,
-										shirt: p.shirt,
-									});
-						const extra = [
-							...statsText(t, p),
-							...(p.minutes !== null
-								? [t("lineup.minutes", { n: p.minutes })]
-								: []),
-						];
-						const style = {
-							"--x": perspectiveX(spot.x, spot.y),
-							"--y": spot.y,
-							"--s": cardScale(spot.y),
-						} as CSSProperties;
-						const stats = [
-							{ key: "g", value: p.goals, label: t("lineup.statGoals") },
-							{ key: "a", value: p.assists, label: t("lineup.statAssists") },
-							{
-								key: "m",
-								value: p.minutes ?? "—",
-								label: t("lineup.statMinutes"),
-							},
-						];
-						return (
-							<li
-								key={p.id}
-								className="pp"
-								style={style}
-								aria-label={[base, ...extra].join(", ")}
-							>
-								<span aria-hidden="true" className="pc">
-									<span className="pc-face">
-										<span className="pc-top">
-											<span className="pc-id">
-												<span className="pc-num num">{p.shirt ?? "—"}</span>
-												<span className="pc-pos">{label}</span>
-											</span>
-											<PlayerAvatar
-												colors={colors}
-												label={playerInitials(p.name)}
-												size="sm"
-											/>
-										</span>
-										<span className="pc-name">{name}</span>
-										<span className="pc-stats">
-											{stats.map((st) => (
-												<span key={st.key} className="pc-stat">
-													<span className="pc-stat-v num">{st.value}</span>
-													<span className="pc-stat-l">{st.label}</span>
-												</span>
-											))}
-										</span>
-										{crest ? (
-											// biome-ignore lint/performance/noImgElement: webp ya optimizado y servido desde /public
-											<img
-												src={crest}
-												alt=""
-												width={16}
-												height={16}
-												loading="lazy"
-												decoding="async"
-												className="pc-crest"
-											/>
-										) : null}
-									</span>
-								</span>
-								<MatchStatIcons
-									goals={0}
-									assists={0}
-									yellowCards={p.yellowCards}
-									redCards={p.redCards}
-								/>
-							</li>
-						);
-					})}
-				</ol>
+					players={cards}
+					crest={crest}
+					statLabels={{
+						goals: t("lineup.statGoals"),
+						assists: t("lineup.statAssists"),
+						minutes: t("lineup.statMinutes"),
+					}}
+					vars={cardVars}
+				/>
 			</div>
+			<p className="lineup-hint">{t("lineup.flipHint")}</p>
 
 			<section aria-labelledby="lineup-subs" className="lineup-subs">
 				<h3 id="lineup-subs" className="lineup-subs-title">

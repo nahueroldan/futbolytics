@@ -4,6 +4,8 @@ import {
 	cardScale,
 	type LineupSlot,
 	layoutFormation,
+	NAME_MIN_STRETCH,
+	nameStretch,
 	PITCH_TOP_WIDTH,
 	type PitchSpot,
 	parseFormation,
@@ -338,6 +340,26 @@ describe("perspectiva de la cancha", () => {
 			}
 		});
 	}
+});
+
+describe("nameStretch", () => {
+	it("apellidos cortos van a ancho normal", () => {
+		expect(nameStretch("Lozano")).toBe(100);
+		expect(nameStretch("Paredes")).toBe(91);
+	});
+	it("las palabras largas se condensan, nunca bajan del minimo", () => {
+		expect(nameStretch("Ascacibar")).toBe(71);
+		expect(nameStretch("Breitenbruch")).toBe(NAME_MIN_STRETCH);
+	});
+	it("nombres largos cuentan el total de letras", () => {
+		expect(nameStretch("Juan Camilo Chala Castillo")).toBe(NAME_MIN_STRETCH);
+		const s = nameStretch("Pedro Silva Torrejón");
+		expect(s).toBeLessThan(100);
+		expect(s).toBeGreaterThanOrEqual(NAME_MIN_STRETCH);
+	});
+	it("vacio no rompe", () => {
+		expect(nameStretch("")).toBe(100);
+	});
 });
 
 describe("playerInitials", () => {

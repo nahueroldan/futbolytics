@@ -3561,93 +3561,197 @@
 		padding: 0;
 		list-style: none;
 	}
-	/* Carta de jugador: --x ya lleva la perspectiva y --s achica las filas lejanas. */
+	/* Carta de jugador: --x ya lleva la perspectiva y --s achica las filas lejanas.
+	   El li solo se posiciona y escala; el tilt y el giro van en hijos (.pc-tilt,
+	   .pc-inner), asi el layout no depende de ningun transform 3D. */
 	.pp {
 		--pc-w: 3.75rem;
-		--pc-avatar: 1.75rem;
+		--pc-shield: polygon(
+			0 7%,
+			11% 0,
+			89% 0,
+			100% 7%,
+			100% 86%,
+			50% 100%,
+			0 86%
+		);
 		position: absolute;
 		left: calc(var(--x) * 1%);
 		top: calc(var(--y) * 1%);
 		width: var(--pc-w);
 		transform: translate(-50%, -50%) scale(var(--s, 1));
-		filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.45));
+		/* Sombra proyectada sobre el cesped: da profundidad a la carta apoyada. */
+		filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.5));
 	}
 	@media (max-width: 379px) {
 		.pp {
-			--pc-w: 3.5rem;
-			--pc-avatar: 1.5rem;
+			--pc-w: 3.4375rem;
 		}
 	}
-	/* Escudo con muesca: el borde lleva las bandas del club y la cara es dorada. */
-	.pc,
-	.pc-face {
-		clip-path: polygon(0 7%, 11% 0, 89% 0, 100% 7%, 100% 76%, 50% 100%, 0 76%);
-	}
+	/* La carta es un <button> (zona tactil = toda la carta, >= 44px incluso a escala .84). */
 	.pc {
 		position: relative;
 		display: block;
+		width: 100%;
 		height: 5.625rem;
-		background: var(--lineup-paint);
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--jc-ink, #fff);
+		font: inherit;
+		text-align: center;
+		cursor: pointer;
+		perspective: 22rem;
+		-webkit-tap-highlight-color: transparent;
 	}
+	.pc:focus-visible {
+		outline: 3px solid #fff;
+		outline-offset: 3px;
+		border-radius: 0.5rem;
+	}
+	/* Tilt 3D sutil hacia atras (la parte de arriba se aleja) coherente con la cancha. */
+	.pc-tilt,
+	.pc-inner {
+		position: absolute;
+		inset: 0;
+		transform-style: preserve-3d;
+	}
+	.pc-tilt {
+		transform: rotateX(10deg);
+		transform-origin: 50% 100%;
+	}
+	.pc-edge,
 	.pc-face {
 		position: absolute;
-		inset: 2px;
+		inset: 0;
+		clip-path: var(--pc-shield);
+	}
+	/* Canto: una capa oscura detras, corrida y mas atras, que se ve como el grosor de la carta. */
+	.pc-edge {
+		background: var(--jc-edge, #1a1a1a);
+		transform: translate3d(1px, 0, -6px);
+	}
+	.pc-face {
+		background: var(--jc-paint);
+		color: var(--jc-ink, #fff);
+		backface-visibility: hidden;
+		-webkit-backface-visibility: hidden;
+	}
+	/* Sin movimiento (base y reduced-motion): el cambio de cara es instantaneo, sin giro. */
+	.pc-back,
+	.pc[data-flipped="true"] .pc-front {
+		visibility: hidden;
+	}
+	.pc[data-flipped="true"] .pc-back {
+		visibility: visible;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.pc-inner {
+			transition: transform 0.4s cubic-bezier(0.4, 0.1, 0.2, 1);
+		}
+		.pc[data-flipped="true"] .pc-inner {
+			transform: rotateY(180deg);
+		}
+		.pc-back {
+			transform: rotateY(180deg);
+		}
+		/* backface-visibility no alcanza en WebKit (ver #131): la cara que queda atras
+		   tambien se oculta con visibility, a mitad del giro. */
+		.pc-face {
+			transition: visibility 0s linear 0.2s;
+		}
+		.pc[data-flipped="true"] .pc-back,
+		.pc[data-flipped="false"] .pc-front {
+			visibility: visible;
+			transition-delay: 0s;
+		}
+	}
+	/* Cuerpo plano del color principal (todo el texto va aca); la camiseta queda como marco de 4px. */
+	.pc-body {
+		position: absolute;
+		inset: 4px;
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
-		padding: 0.25rem 0.125rem 0;
-		background: linear-gradient(170deg, #fbe7a1 0%, #f0c557 55%, #e2ae3e 100%);
-		color: #1a1a1a;
+		padding: 0.1875rem 0.0625rem 0;
+		background: var(--jc-plate, #1a1a1a);
+		clip-path: var(--pc-shield);
 	}
 	.pc-top {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		gap: 0.0625rem;
-	}
-	.pc-id {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		line-height: 1;
+		gap: 0;
+		padding-inline: 0.0625rem;
 	}
 	.pc-num {
 		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
-		font-size: 1.125rem;
-		line-height: 1.125rem;
+		font-size: 1.75rem;
+		line-height: 2rem;
 	}
 	.pc-pos {
+		margin-top: 0.1875rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		line-height: 0.875rem;
+		letter-spacing: -0.08em;
+	}
+	.pc-name,
+	.pc-full {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		font-size: 0.75rem;
+		font-weight: 700;
+		line-height: 0.875rem;
+		letter-spacing: -0.02em;
+		overflow-wrap: anywhere;
+		text-align: center;
+		text-wrap: balance;
+	}
+	.pc-name {
+		margin-top: 0.125rem;
+	}
+	/* Dorso: nombre completo, G / A / minutos, tarjetas (si hubo) y el escudo en la punta. */
+	.pc-back .pc-body {
+		gap: 0.125rem;
+		padding-inline: 0;
+	}
+	.pc-back .mstats {
+		gap: 0.125rem;
+		padding: 0 0.1875rem;
+		line-height: 0.875rem;
+	}
+	.pc-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 0.875rem;
+		padding-inline: 0.25rem;
+	}
+	.pc-crest {
+		width: 0.875rem;
+		height: 0.875rem;
+		object-fit: contain;
+	}
+	.pc-min {
+		margin-left: auto;
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
 		font-weight: 700;
 		line-height: 0.875rem;
 		letter-spacing: -0.04em;
 	}
-	.pc .pavatar-sm {
-		width: var(--pc-avatar);
-		height: var(--pc-avatar);
-		padding: 2px;
-		box-shadow: 0 0 0 1px rgb(26 26 26 / 0.55);
-	}
-	.pc .pavatar-inner {
-		letter-spacing: -0.06em;
-	}
-	.pc-name {
-		display: block;
-		margin-top: 0.0625rem;
-		overflow: hidden;
-		font-size: 0.75rem;
-		font-weight: 800;
-		line-height: 1rem;
-		text-align: center;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
 	.pc-stats {
-		display: grid;
-		grid-template-columns: 1fr 1fr 1.5fr;
-		margin-top: 0.0625rem;
-		border-top: 1px solid rgb(26 26 26 / 0.35);
+		display: flex;
+		align-items: center;
+		justify-content: space-evenly;
+		border-top: 1px solid
+			color-mix(in srgb, var(--jc-ink, #fff) 45%, transparent);
 		padding-top: 0.0625rem;
 	}
 	.pc-stat {
@@ -3658,31 +3762,25 @@
 		white-space: nowrap;
 	}
 	.pc-stat + .pc-stat {
-		border-left: 1px solid rgb(26 26 26 / 0.3);
+		border-left: 1px solid
+			color-mix(in srgb, var(--jc-ink, #fff) 35%, transparent);
 	}
 	.pc-stat-v {
 		font-size: 0.75rem;
 		font-weight: 800;
+		letter-spacing: -0.04em;
 	}
 	.pc-stat-l {
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
 		font-weight: 700;
-		color: #3d2c04;
 	}
-	.pc-crest {
-		position: absolute;
-		bottom: 0.375rem;
-		left: 50%;
-		width: 0.75rem;
-		height: 0.75rem;
-		transform: translateX(-50%);
-		object-fit: contain;
-	}
-	.pp .mstats {
-		position: absolute;
-		top: -0.25rem;
-		right: -0.375rem;
+	.lineup-hint {
+		padding: 0.375rem 1rem 0.5rem;
+		background: var(--plate);
+		color: #d4d4d4;
+		font-size: 0.75rem;
+		text-align: center;
 	}
 
 	.lineup-subs {
