@@ -371,7 +371,7 @@
 		"legendAvg": "Puntos ÷ partidos jugados en las últimas {n} temporadas. En cada celda, puntos/partidos de la temporada.",
 		"legendRelegationTerm": "Descenso por promedio",
 		"legendRelegation": "Los últimos {n} de esta tabla (casillero rojo, flecha y línea de corte).",
-		"legendTie": "Empate en promedio: los equipos comparten posición. El reglamento prevé un partido de desempate en cancha neutral.",
+		"legendTie": "Empate en promedio: los equipos comparten posición.",
 		"legendPromotedTerm": "ASC",
 		"legendPromoted": "Ascendido: solo cuenta lo que jugó en la ventana.",
 		"rulesLine": "Reglamento: {promedio, plural, one {# descenso} other {# descensos}} por promedio y {annual} por tabla anual.",

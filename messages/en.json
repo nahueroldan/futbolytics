@@ -371,7 +371,7 @@
 		"legendAvg": "Points ÷ matches played over the last {n} seasons. Each cell shows the season's points/matches.",
 		"legendRelegationTerm": "Relegation by average",
 		"legendRelegation": "The bottom {n} of this table (red box, arrow and cut line).",
-		"legendTie": "Level on average: teams share a position. The rulebook provides a play-off match on neutral ground.",
+		"legendTie": "Level on average: teams share a position.",
 		"legendPromotedTerm": "PRO",
 		"legendPromoted": "Promoted: only what they played in the window counts.",
 		"rulesLine": "Rulebook: {promedio, plural, one {# relegation} other {# relegations}} by average and {annual} by annual table.",

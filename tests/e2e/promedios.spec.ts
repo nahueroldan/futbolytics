@@ -91,6 +91,8 @@ test.describe("promedios", () => {
 		);
 		// No se afirma como se combinan los dos descensos.
 		await expect(page.locator("main")).not.toContainText(/mismo equipo|doble/i);
+		// El criterio de desempate no esta verificado: no se afirma.
+		await expect(page.locator("main")).not.toContainText(/cancha neutral/i);
 		await expect(page.locator("main")).toContainText(
 			"resultados de ESPN (fuente no oficial)",
 		);
@@ -245,7 +247,10 @@ test.describe("promedios", () => {
 		await page.getByRole("button", { name: "Cómo leer los promedios" }).click();
 		const dialogo = page.getByRole("dialog");
 		await expect(dialogo).toContainText("Descenso por promedio");
-		await expect(dialogo).toContainText("Empate en promedio");
+		await expect(dialogo).toContainText(
+			"Empate en promedio: los equipos comparten posición.",
+		);
+		await expect(dialogo).not.toContainText(/cancha neutral/i);
 		await page.keyboard.press("Escape");
 		await expect(dialogo).toHaveCount(0);
 	});
