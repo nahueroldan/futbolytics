@@ -10,8 +10,9 @@ import { parseArgs, selectProfiles } from "../../../scripts/pipeline/run";
 import { phaseFromEspnSlug } from "../../../scripts/pipeline/sources/espn";
 
 describe("paridad catalogo <-> perfiles", () => {
-	it("cada perfil existe en el catalogo con el mismo scope y slug de liga", () => {
-		for (const p of PROFILES) {
+	it("cada perfil habilitado existe en el catalogo con el mismo scope y slug de liga", () => {
+		// Un perfil deshabilitado (aun sin publicar) puede no estar en el catalogo.
+		for (const p of enabledProfiles()) {
 			const c = getCompetitionByKey(p.key);
 			expect(
 				c,
@@ -19,6 +20,13 @@ describe("paridad catalogo <-> perfiles", () => {
 			).not.toBeNull();
 			expect(c?.scope).toBe(p.scope);
 			expect(c?.leagueSlug).toBe(p.leagueSlug);
+		}
+	});
+
+	it("un perfil deshabilitado que esta en el catalogo no puede estar 'live'", () => {
+		for (const p of PROFILES.filter((x) => !x.enabled)) {
+			const c = getCompetitionByKey(p.key);
+			if (c) expect(c.status).not.toBe("live");
 		}
 	});
 

@@ -10,9 +10,21 @@ import {
 } from "../../../scripts/crests/build-crests";
 
 const root = path.resolve(__dirname, "../../..");
-const mappings = JSON.parse(
-	readFileSync(path.join(root, "db/seeds/team_mappings.json"), "utf8"),
-) as { teams: { slug: string }[] };
+// Equipos con escudo: la LPF (team_mappings.json) y los clubes no argentinos de la
+// Libertadores (team_mappings_conmebol.json); los argentinos de la copa ya estan en el primero.
+const mappings = {
+	teams: [
+		"db/seeds/team_mappings.json",
+		"db/seeds/team_mappings_conmebol.json",
+	].flatMap(
+		(f) =>
+			(
+				JSON.parse(readFileSync(path.join(root, f), "utf8")) as {
+					teams: { slug: string }[];
+				}
+			).teams,
+	),
+};
 const sources = JSON.parse(
 	readFileSync(path.join(root, "db/seeds/crest_sources.json"), "utf8"),
 ) as {
@@ -23,7 +35,7 @@ const sources = JSON.parse(
 };
 
 describe("escudos versionados", () => {
-	it("hay fuente, archivos (chico y HD) y colores para los 30 equipos", () => {
+	it("hay fuente, archivos (chico y HD) y colores para los 70 equipos (30 LPF + 40 Libertadores)", () => {
 		for (const { slug } of mappings.teams) {
 			expect(sources.crests[slug], slug).toBeDefined();
 			expect(
