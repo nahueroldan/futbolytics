@@ -6,6 +6,24 @@ export interface RulesRequirements {
 	playoffs: boolean;
 }
 
+/**
+ * Invariantes de una fase de eliminatorias (ver `checkKnockoutInvariants`): una
+ * ronda es un `stage` de ESPN (`EspnPhaseMapping.stage`) y un cruce es un par de
+ * equipos con su `tieKey`.
+ */
+export interface KnockoutPhaseParams {
+	/** Slug de fase interna. */
+	phase: string;
+	/** 2 = ida y vuelta (cada cruce con `leg` 1 y 2 y `tieKey`); 1 = partido unico (sin `leg`). */
+	legs: 1 | 2;
+	/**
+	 * Cruces esperados por ronda (indice 0 = ronda 1). `null` = sin tope fijo (varia
+	 * por edicion, p. ej. las rondas previas de la Libertadores). Un valor mayor al
+	 * tope es un error; menos cruces es una ronda todavia incompleta.
+	 */
+	ties: ReadonlyArray<number | null>;
+}
+
 /** Parametros de los invariantes de un snapshot (ver `invariants.ts`). */
 export interface InvariantParams {
 	/** Equipos distintos que debe tener cada fase de zonas presente. */
@@ -16,6 +34,8 @@ export interface InvariantParams {
 	zones: number;
 	/** Slugs de fase con formato de zonas (los demas no se validan por fecha). */
 	regularPhases: readonly string[];
+	/** Fases de eliminatorias a validar (ida y vuelta, penales, partido unico). Opcional. */
+	knockout?: readonly KnockoutPhaseParams[];
 }
 
 /** Fase interna y ronda (solo eliminatorias) que corresponden a un slug de season de ESPN. */
@@ -40,6 +60,13 @@ export interface CompetitionProfile {
 	syncSource: string;
 	/** El job programado solo recorre los perfiles habilitados. */
 	enabled: boolean;
+	/**
+	 * Zona horaria con la que se MUESTRAN los horarios de la competencia (la base
+	 * guarda UTC y el pipeline no la usa): la del publico, no la de cada sede.
+	 * Opcional; el catalogo (`lib/competitions.ts`) sigue siendo la fuente de la UI
+	 * y debe coincidir cuando la competencia se publique.
+	 */
+	displayTimeZone?: { id: string; label: { es: string; en: string } };
 	/** Fuentes habilitadas para esta competencia. */
 	sources: readonly SourceName[];
 	espn: {

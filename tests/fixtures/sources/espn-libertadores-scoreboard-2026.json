@@ -1,0 +1,5824 @@
+{
+	"leagues": [{ "season": { "year": 2026 } }],
+	"events": [
+		{
+			"id": "401842610",
+			"date": "2026-02-04T00:30Z",
+			"season": { "year": 2026, "type": 13928, "slug": "first-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-04T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "2687",
+								"displayName": "The Strongest",
+								"abbreviation": "STR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "4818",
+								"displayName": "Deportivo Táchira",
+								"abbreviation": "TAC"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842612",
+			"date": "2026-02-05T00:30Z",
+			"season": { "year": 2026, "type": 13928, "slug": "first-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-05T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "6097",
+								"displayName": "2 de Mayo",
+								"abbreviation": "MAY"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2680",
+								"displayName": "Alianza Lima",
+								"abbreviation": "ALM"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842611",
+			"date": "2026-02-06T00:30Z",
+			"season": { "year": 2026, "type": 13928, "slug": "first-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-06T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "8416",
+								"displayName": "Juventud",
+								"abbreviation": "JUV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "9283",
+								"displayName": "Universidad Católica (Quito)",
+								"abbreviation": "UCA"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842614",
+			"date": "2026-02-11T00:30Z",
+			"season": { "year": 2026, "type": 13928, "slug": "first-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-11T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "4818",
+								"displayName": "Deportivo Táchira",
+								"abbreviation": "TAC"
+							},
+							"shootoutScore": 5
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2687",
+								"displayName": "The Strongest",
+								"abbreviation": "STR"
+							},
+							"shootoutScore": 3
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401842635",
+			"date": "2026-02-12T00:30Z",
+			"season": { "year": 2026, "type": 13928, "slug": "first-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-12T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2680",
+								"displayName": "Alianza Lima",
+								"abbreviation": "ALM"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "6097",
+								"displayName": "2 de Mayo",
+								"abbreviation": "MAY"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401842613",
+			"date": "2026-02-13T00:30Z",
+			"season": { "year": 2026, "type": 13928, "slug": "first-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-13T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "9283",
+								"displayName": "Universidad Católica (Quito)",
+								"abbreviation": "UCA"
+							},
+							"shootoutScore": 3
+						},
+						{
+							"homeAway": "away",
+							"score": "4",
+							"team": {
+								"id": "8416",
+								"displayName": "Juventud",
+								"abbreviation": "JUV"
+							},
+							"shootoutScore": 4
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401842643",
+			"date": "2026-02-17T22:00Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-17T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "6037",
+								"displayName": "Carabobo",
+								"abbreviation": "CAR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "4134",
+								"displayName": "Huachipato",
+								"abbreviation": "HUA"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842640",
+			"date": "2026-02-18T00:30Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-18T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "6097",
+								"displayName": "2 de Mayo",
+								"abbreviation": "MAY"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "2673",
+								"displayName": "Sporting Cristal",
+								"abbreviation": "SCR"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842639",
+			"date": "2026-02-18T00:30Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-18T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "5492",
+								"displayName": "Liverpool",
+								"abbreviation": "LIV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "2690",
+								"displayName": "Independiente Medellín",
+								"abbreviation": "DIM"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842638",
+			"date": "2026-02-18T22:00Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-18T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "6072",
+								"displayName": "O'Higgins",
+								"abbreviation": "OHI"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "9967",
+								"displayName": "Bahia",
+								"abbreviation": "BAH"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842636",
+			"date": "2026-02-19T00:30Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-19T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2686",
+								"displayName": "Barcelona SC",
+								"abbreviation": "BAR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "3",
+								"displayName": "Argentinos Juniors",
+								"abbreviation": "ARGJ"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842637",
+			"date": "2026-02-19T00:30Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-19T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "10311",
+								"displayName": "Nacional Potosí",
+								"abbreviation": "POT"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "6086",
+								"displayName": "Botafogo",
+								"abbreviation": "BOT"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842641",
+			"date": "2026-02-19T22:00Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-19T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "8416",
+								"displayName": "Juventud",
+								"abbreviation": "JUV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "7385",
+								"displayName": "Guaraní",
+								"abbreviation": "GUA"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842642",
+			"date": "2026-02-20T00:30Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-20T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "4818",
+								"displayName": "Deportivo Táchira",
+								"abbreviation": "TAC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401842649",
+			"date": "2026-02-24T22:00Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-24T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "4134",
+								"displayName": "Huachipato",
+								"abbreviation": "HUA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "6037",
+								"displayName": "Carabobo",
+								"abbreviation": "CAR"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401842650",
+			"date": "2026-02-25T00:30Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-25T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2690",
+								"displayName": "Independiente Medellín",
+								"abbreviation": "DIM"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "5492",
+								"displayName": "Liverpool",
+								"abbreviation": "LIV"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401842651",
+			"date": "2026-02-25T00:30Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-25T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2673",
+								"displayName": "Sporting Cristal",
+								"abbreviation": "SCR"
+							},
+							"shootoutScore": 5
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "6097",
+								"displayName": "2 de Mayo",
+								"abbreviation": "MAY"
+							},
+							"shootoutScore": 4
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401842645",
+			"date": "2026-02-25T22:00Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-25T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "9967",
+								"displayName": "Bahia",
+								"abbreviation": "BAH"
+							},
+							"shootoutScore": 3
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "6072",
+								"displayName": "O'Higgins",
+								"abbreviation": "OHI"
+							},
+							"shootoutScore": 4
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401842644",
+			"date": "2026-02-26T00:30Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-26T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "3",
+								"displayName": "Argentinos Juniors",
+								"abbreviation": "ARGJ"
+							},
+							"shootoutScore": 4
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2686",
+								"displayName": "Barcelona SC",
+								"abbreviation": "BAR"
+							},
+							"shootoutScore": 5
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401842646",
+			"date": "2026-02-26T00:30Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-26T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "6086",
+								"displayName": "Botafogo",
+								"abbreviation": "BOT"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "10311",
+								"displayName": "Nacional Potosí",
+								"abbreviation": "POT"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401842647",
+			"date": "2026-02-26T22:00Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-26T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "7385",
+								"displayName": "Guaraní",
+								"abbreviation": "GUA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "8416",
+								"displayName": "Juventud",
+								"abbreviation": "JUV"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401842648",
+			"date": "2026-02-27T00:30Z",
+			"season": { "year": 2026, "type": 13927, "slug": "second-stage" },
+			"competitions": [
+				{
+					"date": "2026-02-27T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							},
+							"shootoutScore": 3
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "4818",
+								"displayName": "Deportivo Táchira",
+								"abbreviation": "TAC"
+							},
+							"shootoutScore": 0
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401862714",
+			"date": "2026-03-04T00:30Z",
+			"season": { "year": 2026, "type": 13926, "slug": "third-stage" },
+			"competitions": [
+				{
+					"date": "2026-03-04T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2686",
+								"displayName": "Barcelona SC",
+								"abbreviation": "BAR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "6086",
+								"displayName": "Botafogo",
+								"abbreviation": "BOT"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401862629",
+			"date": "2026-03-04T22:00Z",
+			"season": { "year": 2026, "type": 13926, "slug": "third-stage" },
+			"competitions": [
+				{
+					"date": "2026-03-04T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "6037",
+								"displayName": "Carabobo",
+								"abbreviation": "CAR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2673",
+								"displayName": "Sporting Cristal",
+								"abbreviation": "SCR"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401862669",
+			"date": "2026-03-05T00:30Z",
+			"season": { "year": 2026, "type": 13926, "slug": "third-stage" },
+			"competitions": [
+				{
+					"date": "2026-03-05T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "6072",
+								"displayName": "O'Higgins",
+								"abbreviation": "OHI"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401862877",
+			"date": "2026-03-06T00:30Z",
+			"season": { "year": 2026, "type": 13926, "slug": "third-stage" },
+			"competitions": [
+				{
+					"date": "2026-03-06T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "8416",
+								"displayName": "Juventud",
+								"abbreviation": "JUV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2690",
+								"displayName": "Independiente Medellín",
+								"abbreviation": "DIM"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401862715",
+			"date": "2026-03-11T00:30Z",
+			"season": { "year": 2026, "type": 13926, "slug": "third-stage" },
+			"competitions": [
+				{
+					"date": "2026-03-11T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "6086",
+								"displayName": "Botafogo",
+								"abbreviation": "BOT"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2686",
+								"displayName": "Barcelona SC",
+								"abbreviation": "BAR"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401862630",
+			"date": "2026-03-11T22:00Z",
+			"season": { "year": 2026, "type": 13926, "slug": "third-stage" },
+			"competitions": [
+				{
+					"date": "2026-03-11T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2673",
+								"displayName": "Sporting Cristal",
+								"abbreviation": "SCR"
+							},
+							"shootoutScore": 3
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "6037",
+								"displayName": "Carabobo",
+								"abbreviation": "CAR"
+							},
+							"shootoutScore": 2
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401862670",
+			"date": "2026-03-12T00:30Z",
+			"season": { "year": 2026, "type": 13926, "slug": "third-stage" },
+			"competitions": [
+				{
+					"date": "2026-03-12T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "6072",
+								"displayName": "O'Higgins",
+								"abbreviation": "OHI"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401862878",
+			"date": "2026-03-13T00:30Z",
+			"season": { "year": 2026, "type": 13926, "slug": "third-stage" },
+			"competitions": [
+				{
+					"date": "2026-03-13T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "2690",
+								"displayName": "Independiente Medellín",
+								"abbreviation": "DIM"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "8416",
+								"displayName": "Juventud",
+								"abbreviation": "JUV"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401865480",
+			"date": "2026-04-07T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-07T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "17090",
+								"displayName": "Deportivo La Guaira",
+								"abbreviation": "LGA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865478",
+			"date": "2026-04-07T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-07T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "9744",
+								"displayName": "Independiente Rivadavia",
+								"abbreviation": "RIV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2681",
+								"displayName": "Bolívar",
+								"abbreviation": "BOL"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865369",
+			"date": "2026-04-08T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-08T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "19425",
+								"displayName": "Always Ready",
+								"abbreviation": "CAR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "4816",
+								"displayName": "Liga de Quito",
+								"abbreviation": "LDU"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865484",
+			"date": "2026-04-08T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-08T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2686",
+								"displayName": "Barcelona SC",
+								"abbreviation": "BAR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2022",
+								"displayName": "Cruzeiro",
+								"abbreviation": "CRU"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865370",
+			"date": "2026-04-08T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-08T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "885",
+								"displayName": "Universidad Católica",
+								"abbreviation": "CDUC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "5",
+								"displayName": "Boca Juniors",
+								"abbreviation": "CABJ"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865481",
+			"date": "2026-04-08T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-08T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2685",
+								"displayName": "Universitario",
+								"abbreviation": "UNI"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865483",
+			"date": "2026-04-08T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-08T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "8186",
+								"displayName": "Coquimbo Unido",
+								"abbreviation": "COQ"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2684",
+								"displayName": "Nacional",
+								"abbreviation": "NAC"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865475",
+			"date": "2026-04-08T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-08T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "9169",
+								"displayName": "Mirassol",
+								"abbreviation": "MIR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "12",
+								"displayName": "Lanús",
+								"abbreviation": "LAN"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865479",
+			"date": "2026-04-09T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-09T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2690",
+								"displayName": "Independiente Medellín",
+								"abbreviation": "DIM"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865476",
+			"date": "2026-04-09T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-09T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "4815",
+								"displayName": "Atlético Junior",
+								"abbreviation": "JUN"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865482",
+			"date": "2026-04-09T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-09T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "11995",
+								"displayName": "Cusco FC",
+								"abbreviation": "CFC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865472",
+			"date": "2026-04-09T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-09T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2673",
+								"displayName": "Sporting Cristal",
+								"abbreviation": "SCR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2671",
+								"displayName": "Cerro Porteño",
+								"abbreviation": "CPT"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865473",
+			"date": "2026-04-09T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-09T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "17",
+								"displayName": "Rosario Central",
+								"abbreviation": "ROS"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "17086",
+								"displayName": "Independiente del Valle",
+								"abbreviation": "IDV"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865471",
+			"date": "2026-04-09T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-09T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "10094",
+								"displayName": "UCV FC",
+								"abbreviation": "UCV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2670",
+								"displayName": "Libertad",
+								"abbreviation": "LIB"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865474",
+			"date": "2026-04-10T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-10T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "7764",
+								"displayName": "Platense",
+								"abbreviation": "PLA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "874",
+								"displayName": "Corinthians",
+								"abbreviation": "COR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865477",
+			"date": "2026-04-10T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-10T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "5488",
+								"displayName": "Independiente Santa Fe",
+								"abbreviation": "SFE"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2683",
+								"displayName": "Peñarol",
+								"abbreviation": "PEN"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865497",
+			"date": "2026-04-14T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-14T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2671",
+								"displayName": "Cerro Porteño",
+								"abbreviation": "CPT"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "4815",
+								"displayName": "Atlético Junior",
+								"abbreviation": "JUN"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865494",
+			"date": "2026-04-14T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-14T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "11995",
+								"displayName": "Cusco FC",
+								"abbreviation": "CFC"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865487",
+			"date": "2026-04-14T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-14T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "2684",
+								"displayName": "Nacional",
+								"abbreviation": "NAC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865499",
+			"date": "2026-04-15T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-15T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "5",
+								"displayName": "Boca Juniors",
+								"abbreviation": "CABJ"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2686",
+								"displayName": "Barcelona SC",
+								"abbreviation": "BAR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865498",
+			"date": "2026-04-15T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-15T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2681",
+								"displayName": "Bolívar",
+								"abbreviation": "BOL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "17090",
+								"displayName": "Deportivo La Guaira",
+								"abbreviation": "LGA"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865490",
+			"date": "2026-04-15T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-15T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "4816",
+								"displayName": "Liga de Quito",
+								"abbreviation": "LDU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "9169",
+								"displayName": "Mirassol",
+								"abbreviation": "MIR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865486",
+			"date": "2026-04-15T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-15T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2685",
+								"displayName": "Universitario",
+								"abbreviation": "UNI"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "8186",
+								"displayName": "Coquimbo Unido",
+								"abbreviation": "COQ"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865495",
+			"date": "2026-04-15T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-15T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2022",
+								"displayName": "Cruzeiro",
+								"abbreviation": "CRU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "885",
+								"displayName": "Universidad Católica",
+								"abbreviation": "CDUC"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865488",
+			"date": "2026-04-15T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-15T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2670",
+								"displayName": "Libertad",
+								"abbreviation": "LIB"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "17",
+								"displayName": "Rosario Central",
+								"abbreviation": "ROS"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865496",
+			"date": "2026-04-16T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-16T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "874",
+								"displayName": "Corinthians",
+								"abbreviation": "COR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "5488",
+								"displayName": "Independiente Santa Fe",
+								"abbreviation": "SFE"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865492",
+			"date": "2026-04-16T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-16T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "9744",
+								"displayName": "Independiente Rivadavia",
+								"abbreviation": "RIV"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865491",
+			"date": "2026-04-16T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-16T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "17086",
+								"displayName": "Independiente del Valle",
+								"abbreviation": "IDV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "10094",
+								"displayName": "UCV FC",
+								"abbreviation": "UCV"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865489",
+			"date": "2026-04-16T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-16T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "12",
+								"displayName": "Lanús",
+								"abbreviation": "LAN"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "19425",
+								"displayName": "Always Ready",
+								"abbreviation": "CAR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865500",
+			"date": "2026-04-16T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-16T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2673",
+								"displayName": "Sporting Cristal",
+								"abbreviation": "SCR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865493",
+			"date": "2026-04-17T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-17T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "4",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2690",
+								"displayName": "Independiente Medellín",
+								"abbreviation": "DIM"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865485",
+			"date": "2026-04-17T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-17T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2683",
+								"displayName": "Peñarol",
+								"abbreviation": "PEN"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "7764",
+								"displayName": "Platense",
+								"abbreviation": "PLA"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865510",
+			"date": "2026-04-28T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-28T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "12",
+								"displayName": "Lanús",
+								"abbreviation": "LAN"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "4816",
+								"displayName": "Liga de Quito",
+								"abbreviation": "LDU"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865511",
+			"date": "2026-04-28T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-28T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "2670",
+								"displayName": "Libertad",
+								"abbreviation": "LIB"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "3",
+							"team": {
+								"id": "17086",
+								"displayName": "Independiente del Valle",
+								"abbreviation": "IDV"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865515",
+			"date": "2026-04-29T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-29T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "10094",
+								"displayName": "UCV FC",
+								"abbreviation": "UCV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "3",
+							"team": {
+								"id": "17",
+								"displayName": "Rosario Central",
+								"abbreviation": "ROS"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865505",
+			"date": "2026-04-29T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-29T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2022",
+								"displayName": "Cruzeiro",
+								"abbreviation": "CRU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "5",
+								"displayName": "Boca Juniors",
+								"abbreviation": "CABJ"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865506",
+			"date": "2026-04-29T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-29T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "8186",
+								"displayName": "Coquimbo Unido",
+								"abbreviation": "COQ"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865514",
+			"date": "2026-04-29T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-29T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "2673",
+								"displayName": "Sporting Cristal",
+								"abbreviation": "SCR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "4815",
+								"displayName": "Atlético Junior",
+								"abbreviation": "JUN"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865512",
+			"date": "2026-04-29T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-29T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "9169",
+								"displayName": "Mirassol",
+								"abbreviation": "MIR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "19425",
+								"displayName": "Always Ready",
+								"abbreviation": "CAR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865513",
+			"date": "2026-04-29T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-29T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "7764",
+								"displayName": "Platense",
+								"abbreviation": "PLA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "5488",
+								"displayName": "Independiente Santa Fe",
+								"abbreviation": "SFE"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865501",
+			"date": "2026-04-30T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-30T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2686",
+								"displayName": "Barcelona SC",
+								"abbreviation": "BAR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "885",
+								"displayName": "Universidad Católica",
+								"abbreviation": "CDUC"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865503",
+			"date": "2026-04-30T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-30T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2671",
+								"displayName": "Cerro Porteño",
+								"abbreviation": "CPT"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865507",
+			"date": "2026-04-30T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-30T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865516",
+			"date": "2026-04-30T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-30T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "4",
+							"team": {
+								"id": "2685",
+								"displayName": "Universitario",
+								"abbreviation": "UNI"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "2684",
+								"displayName": "Nacional",
+								"abbreviation": "NAC"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865502",
+			"date": "2026-04-30T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-30T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "2681",
+								"displayName": "Bolívar",
+								"abbreviation": "BOL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865509",
+			"date": "2026-04-30T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-04-30T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "4",
+							"team": {
+								"id": "9744",
+								"displayName": "Independiente Rivadavia",
+								"abbreviation": "RIV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "17090",
+								"displayName": "Deportivo La Guaira",
+								"abbreviation": "LGA"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865504",
+			"date": "2026-05-01T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-01T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "874",
+								"displayName": "Corinthians",
+								"abbreviation": "COR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2683",
+								"displayName": "Peñarol",
+								"abbreviation": "PEN"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865508",
+			"date": "2026-05-01T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-01T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2690",
+								"displayName": "Independiente Medellín",
+								"abbreviation": "DIM"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "11995",
+								"displayName": "Cusco FC",
+								"abbreviation": "CFC"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865529",
+			"date": "2026-05-05T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-05T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "17",
+								"displayName": "Rosario Central",
+								"abbreviation": "ROS"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2670",
+								"displayName": "Libertad",
+								"abbreviation": "LIB"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865530",
+			"date": "2026-05-05T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-05T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2673",
+								"displayName": "Sporting Cristal",
+								"abbreviation": "SCR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865522",
+			"date": "2026-05-06T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-06T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2686",
+								"displayName": "Barcelona SC",
+								"abbreviation": "BAR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "5",
+								"displayName": "Boca Juniors",
+								"abbreviation": "CABJ"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865531",
+			"date": "2026-05-06T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-06T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "10094",
+								"displayName": "UCV FC",
+								"abbreviation": "UCV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "17086",
+								"displayName": "Independiente del Valle",
+								"abbreviation": "IDV"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865523",
+			"date": "2026-05-06T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-06T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "4",
+							"team": {
+								"id": "19425",
+								"displayName": "Always Ready",
+								"abbreviation": "CAR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "12",
+								"displayName": "Lanús",
+								"abbreviation": "LAN"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865520",
+			"date": "2026-05-06T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-06T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "11995",
+								"displayName": "Cusco FC",
+								"abbreviation": "CFC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865532",
+			"date": "2026-05-06T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-06T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "17090",
+								"displayName": "Deportivo La Guaira",
+								"abbreviation": "LGA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2681",
+								"displayName": "Bolívar",
+								"abbreviation": "BOL"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865524",
+			"date": "2026-05-07T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-07T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "9744",
+								"displayName": "Independiente Rivadavia",
+								"abbreviation": "RIV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865525",
+			"date": "2026-05-07T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-07T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "5488",
+								"displayName": "Independiente Santa Fe",
+								"abbreviation": "SFE"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "874",
+								"displayName": "Corinthians",
+								"abbreviation": "COR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865519",
+			"date": "2026-05-07T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-07T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2684",
+								"displayName": "Nacional",
+								"abbreviation": "NAC"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865518",
+			"date": "2026-05-07T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-07T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "885",
+								"displayName": "Universidad Católica",
+								"abbreviation": "CDUC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2022",
+								"displayName": "Cruzeiro",
+								"abbreviation": "CRU"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865527",
+			"date": "2026-05-07T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-07T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "9169",
+								"displayName": "Mirassol",
+								"abbreviation": "MIR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "4816",
+								"displayName": "Liga de Quito",
+								"abbreviation": "LDU"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865528",
+			"date": "2026-05-07T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-07T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "7764",
+								"displayName": "Platense",
+								"abbreviation": "PLA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2683",
+								"displayName": "Peñarol",
+								"abbreviation": "PEN"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865521",
+			"date": "2026-05-08T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-08T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "8186",
+								"displayName": "Coquimbo Unido",
+								"abbreviation": "COQ"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2685",
+								"displayName": "Universitario",
+								"abbreviation": "UNI"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865517",
+			"date": "2026-05-08T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-08T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2690",
+								"displayName": "Independiente Medellín",
+								"abbreviation": "DIM"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "3",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865526",
+			"date": "2026-05-08T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-08T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "4815",
+								"displayName": "Atlético Junior",
+								"abbreviation": "JUN"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2671",
+								"displayName": "Cerro Porteño",
+								"abbreviation": "CPT"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865537",
+			"date": "2026-05-19T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-19T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "8186",
+								"displayName": "Coquimbo Unido",
+								"abbreviation": "COQ"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865533",
+			"date": "2026-05-19T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-19T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2681",
+								"displayName": "Bolívar",
+								"abbreviation": "BOL"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865542",
+			"date": "2026-05-19T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-19T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "4",
+							"team": {
+								"id": "17",
+								"displayName": "Rosario Central",
+								"abbreviation": "ROS"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "10094",
+								"displayName": "UCV FC",
+								"abbreviation": "UCV"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865539",
+			"date": "2026-05-20T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-20T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "19425",
+								"displayName": "Always Ready",
+								"abbreviation": "CAR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "9169",
+								"displayName": "Mirassol",
+								"abbreviation": "MIR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865540",
+			"date": "2026-05-20T00:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-20T00:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "5488",
+								"displayName": "Independiente Santa Fe",
+								"abbreviation": "SFE"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "7764",
+								"displayName": "Platense",
+								"abbreviation": "PLA"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865538",
+			"date": "2026-05-20T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-20T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "5",
+								"displayName": "Boca Juniors",
+								"abbreviation": "CABJ"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2022",
+								"displayName": "Cruzeiro",
+								"abbreviation": "CRU"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865548",
+			"date": "2026-05-20T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-20T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "4",
+							"team": {
+								"id": "17086",
+								"displayName": "Independiente del Valle",
+								"abbreviation": "IDV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2670",
+								"displayName": "Libertad",
+								"abbreviation": "LIB"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865545",
+			"date": "2026-05-20T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-20T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2684",
+								"displayName": "Nacional",
+								"abbreviation": "NAC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2685",
+								"displayName": "Universitario",
+								"abbreviation": "UNI"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865534",
+			"date": "2026-05-21T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-21T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865546",
+			"date": "2026-05-21T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-21T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "4816",
+								"displayName": "Liga de Quito",
+								"abbreviation": "LDU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "12",
+								"displayName": "Lanús",
+								"abbreviation": "LAN"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865544",
+			"date": "2026-05-21T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-21T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2671",
+								"displayName": "Cerro Porteño",
+								"abbreviation": "CPT"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865547",
+			"date": "2026-05-21T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-21T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "4815",
+								"displayName": "Atlético Junior",
+								"abbreviation": "JUN"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "2673",
+								"displayName": "Sporting Cristal",
+								"abbreviation": "SCR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865536",
+			"date": "2026-05-21T02:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-21T02:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "11995",
+								"displayName": "Cusco FC",
+								"abbreviation": "CFC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "3",
+							"team": {
+								"id": "2690",
+								"displayName": "Independiente Medellín",
+								"abbreviation": "DIM"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865535",
+			"date": "2026-05-21T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-21T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "17090",
+								"displayName": "Deportivo La Guaira",
+								"abbreviation": "LGA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "4",
+							"team": {
+								"id": "9744",
+								"displayName": "Independiente Rivadavia",
+								"abbreviation": "RIV"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865543",
+			"date": "2026-05-22T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-22T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2683",
+								"displayName": "Peñarol",
+								"abbreviation": "PEN"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "874",
+								"displayName": "Corinthians",
+								"abbreviation": "COR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865541",
+			"date": "2026-05-22T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-22T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "885",
+								"displayName": "Universidad Católica",
+								"abbreviation": "CDUC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2686",
+								"displayName": "Barcelona SC",
+								"abbreviation": "BAR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865560",
+			"date": "2026-05-26T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-26T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "12",
+								"displayName": "Lanús",
+								"abbreviation": "LAN"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "9169",
+								"displayName": "Mirassol",
+								"abbreviation": "MIR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865561",
+			"date": "2026-05-26T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-26T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "4816",
+								"displayName": "Liga de Quito",
+								"abbreviation": "LDU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "19425",
+								"displayName": "Always Ready",
+								"abbreviation": "CAR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865554",
+			"date": "2026-05-27T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-27T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2690",
+								"displayName": "Independiente Medellín",
+								"abbreviation": "DIM"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865555",
+			"date": "2026-05-27T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-27T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "11995",
+								"displayName": "Cusco FC",
+								"abbreviation": "CFC"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865558",
+			"date": "2026-05-27T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-27T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2684",
+								"displayName": "Nacional",
+								"abbreviation": "NAC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "8186",
+								"displayName": "Coquimbo Unido",
+								"abbreviation": "COQ"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865550",
+			"date": "2026-05-27T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-27T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2685",
+								"displayName": "Universitario",
+								"abbreviation": "UNI"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865562",
+			"date": "2026-05-27T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-27T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "17086",
+								"displayName": "Independiente del Valle",
+								"abbreviation": "IDV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "17",
+								"displayName": "Rosario Central",
+								"abbreviation": "ROS"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865559",
+			"date": "2026-05-27T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-27T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2670",
+								"displayName": "Libertad",
+								"abbreviation": "LIB"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "10094",
+								"displayName": "UCV FC",
+								"abbreviation": "UCV"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865564",
+			"date": "2026-05-28T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-28T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2681",
+								"displayName": "Bolívar",
+								"abbreviation": "BOL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "3",
+							"team": {
+								"id": "9744",
+								"displayName": "Independiente Rivadavia",
+								"abbreviation": "RIV"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865552",
+			"date": "2026-05-28T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-28T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "874",
+								"displayName": "Corinthians",
+								"abbreviation": "COR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "7764",
+								"displayName": "Platense",
+								"abbreviation": "PLA"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865563",
+			"date": "2026-05-28T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-28T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "17090",
+								"displayName": "Deportivo La Guaira",
+								"abbreviation": "LGA"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865556",
+			"date": "2026-05-28T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-28T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2683",
+								"displayName": "Peñarol",
+								"abbreviation": "PEN"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "5488",
+								"displayName": "Independiente Santa Fe",
+								"abbreviation": "SFE"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865551",
+			"date": "2026-05-28T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-28T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "2671",
+								"displayName": "Cerro Porteño",
+								"abbreviation": "CPT"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2673",
+								"displayName": "Sporting Cristal",
+								"abbreviation": "SCR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865557",
+			"date": "2026-05-28T22:00Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-28T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "4",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "4815",
+								"displayName": "Atlético Junior",
+								"abbreviation": "JUN"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865549",
+			"date": "2026-05-29T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-29T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "5",
+								"displayName": "Boca Juniors",
+								"abbreviation": "CABJ"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "885",
+								"displayName": "Universidad Católica",
+								"abbreviation": "CDUC"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401865553",
+			"date": "2026-05-29T00:30Z",
+			"season": { "year": 2026, "type": 13925, "slug": "group-stage" },
+			"competitions": [
+				{
+					"date": "2026-05-29T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "4",
+							"team": {
+								"id": "2022",
+								"displayName": "Cruzeiro",
+								"abbreviation": "CRU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "2686",
+								"displayName": "Barcelona SC",
+								"abbreviation": "BAR"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "401874070",
+			"date": "2026-08-11T22:00Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-11T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "9744",
+								"displayName": "Independiente Rivadavia",
+								"abbreviation": "RIV"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401874145",
+			"date": "2026-08-12T00:30Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-12T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "885",
+								"displayName": "Universidad Católica",
+								"abbreviation": "CDUC"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401874076",
+			"date": "2026-08-12T22:00Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-12T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2671",
+								"displayName": "Cerro Porteño",
+								"abbreviation": "CPT"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401874074",
+			"date": "2026-08-12T22:00Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-12T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "7764",
+								"displayName": "Platense",
+								"abbreviation": "PLA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "8186",
+								"displayName": "Coquimbo Unido",
+								"abbreviation": "COQ"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401874153",
+			"date": "2026-08-13T00:30Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-13T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2022",
+								"displayName": "Cruzeiro",
+								"abbreviation": "CRU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401874073",
+			"date": "2026-08-13T22:00Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-13T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "9169",
+								"displayName": "Mirassol",
+								"abbreviation": "MIR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "4816",
+								"displayName": "Liga de Quito",
+								"abbreviation": "LDU"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401874075",
+			"date": "2026-08-14T00:30Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-14T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "17",
+								"displayName": "Rosario Central",
+								"abbreviation": "ROS"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "874",
+								"displayName": "Corinthians",
+								"abbreviation": "COR"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401874156",
+			"date": "2026-08-18T22:00Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-18T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "9744",
+								"displayName": "Independiente Rivadavia",
+								"abbreviation": "RIV"
+							},
+							"shootoutScore": 4
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							},
+							"shootoutScore": 5
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401874152",
+			"date": "2026-08-19T00:30Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-19T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "17086",
+								"displayName": "Independiente del Valle",
+								"abbreviation": "IDV"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401874163",
+			"date": "2026-08-19T00:30Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-19T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "885",
+								"displayName": "Universidad Católica",
+								"abbreviation": "CDUC"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "3",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401874155",
+			"date": "2026-08-19T22:00Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-19T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2671",
+								"displayName": "Cerro Porteño",
+								"abbreviation": "CPT"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401874143",
+			"date": "2026-08-19T22:00Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-19T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "8186",
+								"displayName": "Coquimbo Unido",
+								"abbreviation": "COQ"
+							},
+							"shootoutScore": 6
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "7764",
+								"displayName": "Platense",
+								"abbreviation": "PLA"
+							},
+							"shootoutScore": 7
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401874141",
+			"date": "2026-08-20T00:30Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-20T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "2022",
+								"displayName": "Cruzeiro",
+								"abbreviation": "CRU"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401874142",
+			"date": "2026-08-20T22:00Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-20T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "4816",
+								"displayName": "Liga de Quito",
+								"abbreviation": "LDU"
+							},
+							"shootoutScore": 5
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "9169",
+								"displayName": "Mirassol",
+								"abbreviation": "MIR"
+							},
+							"shootoutScore": 4
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401874149",
+			"date": "2026-08-21T00:30Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-21T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "874",
+								"displayName": "Corinthians",
+								"abbreviation": "COR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "17",
+								"displayName": "Rosario Central",
+								"abbreviation": "ROS"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401874147",
+			"date": "2026-08-26T00:30Z",
+			"season": { "year": 2026, "type": 13924, "slug": "round-of-16" },
+			"competitions": [
+				{
+					"date": "2026-08-26T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "17086",
+								"displayName": "Independiente del Valle",
+								"abbreviation": "IDV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "5489",
+								"displayName": "Deportes Tolima",
+								"abbreviation": "TOL"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401912518",
+			"date": "2026-09-08T22:00Z",
+			"season": { "year": 2026, "type": 13923, "slug": "quarterfinals" },
+			"competitions": [
+				{
+					"date": "2026-09-08T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "7764",
+								"displayName": "Platense",
+								"abbreviation": "PLA"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401912527",
+			"date": "2026-09-09T22:00Z",
+			"season": { "year": 2026, "type": 13923, "slug": "quarterfinals" },
+			"competitions": [
+				{
+					"date": "2026-09-09T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "4816",
+								"displayName": "Liga de Quito",
+								"abbreviation": "LDU"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401912541",
+			"date": "2026-09-10T00:30Z",
+			"season": { "year": 2026, "type": 13923, "slug": "quarterfinals" },
+			"competitions": [
+				{
+					"date": "2026-09-10T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "874",
+								"displayName": "Corinthians",
+								"abbreviation": "COR"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401912543",
+			"date": "2026-09-11T00:30Z",
+			"season": { "year": 2026, "type": 13923, "slug": "quarterfinals" },
+			"competitions": [
+				{
+					"date": "2026-09-11T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "17086",
+								"displayName": "Independiente del Valle",
+								"abbreviation": "IDV"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401912517",
+			"date": "2026-09-15T22:00Z",
+			"season": { "year": 2026, "type": 13923, "slug": "quarterfinals" },
+			"competitions": [
+				{
+					"date": "2026-09-15T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "2",
+							"team": {
+								"id": "7764",
+								"displayName": "Platense",
+								"abbreviation": "PLA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401912525",
+			"date": "2026-09-16T22:00Z",
+			"season": { "year": 2026, "type": 13923, "slug": "quarterfinals" },
+			"competitions": [
+				{
+					"date": "2026-09-16T22:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "3",
+							"team": {
+								"id": "4816",
+								"displayName": "Liga de Quito",
+								"abbreviation": "LDU"
+							},
+							"shootoutScore": 3
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							},
+							"shootoutScore": 4
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401912540",
+			"date": "2026-09-17T00:30Z",
+			"season": { "year": 2026, "type": 13923, "slug": "quarterfinals" },
+			"competitions": [
+				{
+					"date": "2026-09-17T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "874",
+								"displayName": "Corinthians",
+								"abbreviation": "COR"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401912526",
+			"date": "2026-09-18T00:30Z",
+			"season": { "year": 2026, "type": 13923, "slug": "quarterfinals" },
+			"competitions": [
+				{
+					"date": "2026-09-18T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "17086",
+								"displayName": "Independiente del Valle",
+								"abbreviation": "IDV"
+							}
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401912522",
+			"date": "2026-10-15T00:30Z",
+			"season": { "year": 2026, "type": 13922, "slug": "semifinals" },
+			"competitions": [
+				{
+					"date": "2026-10-15T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "2",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401912523",
+			"date": "2026-10-16T00:30Z",
+			"season": { "year": 2026, "type": 13922, "slug": "semifinals" },
+			"competitions": [
+				{
+					"date": "2026-10-16T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							}
+						}
+					],
+					"leg": { "value": 1 }
+				}
+			]
+		},
+		{
+			"id": "401912520",
+			"date": "2026-10-22T00:30Z",
+			"season": { "year": 2026, "type": 13922, "slug": "semifinals" },
+			"competitions": [
+				{
+					"date": "2026-10-22T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							},
+							"shootoutScore": 5
+						},
+						{
+							"homeAway": "away",
+							"score": "1",
+							"team": {
+								"id": "3445",
+								"displayName": "Fluminense",
+								"abbreviation": "FLU"
+							},
+							"shootoutScore": 3
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401912521",
+			"date": "2026-10-23T00:30Z",
+			"season": { "year": 2026, "type": 13922, "slug": "semifinals" },
+			"competitions": [
+				{
+					"date": "2026-10-23T00:30Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "0",
+							"team": {
+								"id": "819",
+								"displayName": "Flamengo",
+								"abbreviation": "FLA"
+							},
+							"shootoutScore": 2
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							},
+							"shootoutScore": 3
+						}
+					],
+					"leg": { "value": 2 }
+				}
+			]
+		},
+		{
+			"id": "401912519",
+			"date": "2026-11-28T20:00Z",
+			"season": { "year": 2026, "type": 13921, "slug": "final" },
+			"competitions": [
+				{
+					"date": "2026-11-28T20:00Z",
+					"status": {
+						"type": {
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"homeAway": "home",
+							"score": "1",
+							"team": {
+								"id": "2029",
+								"displayName": "Palmeiras",
+								"abbreviation": "PAL"
+							}
+						},
+						{
+							"homeAway": "away",
+							"score": "0",
+							"team": {
+								"id": "8",
+								"displayName": "Estudiantes de La Plata",
+								"abbreviation": "EST"
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}
