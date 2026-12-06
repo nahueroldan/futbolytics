@@ -189,6 +189,28 @@ export const PARTIDOS: PartidoSeed[] = [
 	},
 ];
 
+/**
+ * Totales de temporadas cerradas para /promedios (`relegation_season_totals`),
+ * [puntos, PJ] por anio. Con los resultados de 2026 de PARTIDOS dan, de mejor a
+ * peor promedio: boca 103/60, lanus 76/60, san-lorenzo 34/33 (ascendido: sin
+ * 2024), estudiantes 61/61 e independiente 60/60 (EMPATE exacto en 1,000) y
+ * newells 50/61 (zona de descenso con by_promedio = 1). Godoy Cruz y San Martin
+ * (SJ) ya no juegan en 2026: tienen totales pero no deben aparecer en la tabla.
+ */
+export const PROMEDIOS_TOTALES: Record<
+	string,
+	{ 2024?: [number, number]; 2025?: [number, number] }
+> = {
+	[EQUIPOS[0].slug]: { 2024: [45, 27], 2025: [55, 32] },
+	[EQUIPOS[1].slug]: { 2024: [25, 27], 2025: [36, 32] },
+	[EQUIPOS[2].slug]: { 2024: [24, 27], 2025: [33, 32] },
+	[EQUIPOS[3].slug]: { 2024: [35, 27], 2025: [40, 32] },
+	[EQUIPOS[4].slug]: { 2024: [20, 27], 2025: [28, 32] },
+	[EQUIPOS[5].slug]: { 2025: [33, 32] },
+	"godoy-cruz": { 2024: [30, 27], 2025: [20, 32] },
+	"san-martin-san-juan": { 2024: [28, 27], 2025: [22, 32] },
+};
+
 /** Rutas publicas que se prueban, con el status esperado. */
 export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 	{ nombre: "home", ruta: "/es", status: 200 },
@@ -240,5 +262,7 @@ export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 		status: 200,
 	},
 	{ nombre: "tablas-en", ruta: "/en/tablas", status: 200 },
+	{ nombre: "promedios", ruta: "/es/promedios", status: 200 },
+	{ nombre: "promedios-en", ruta: "/en/promedios", status: 200 },
 	{ nombre: "404", ruta: "/es/no-existe", status: 404 },
 ];

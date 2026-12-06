@@ -15,7 +15,7 @@
 		"h2hTitle": "{a} vs {b}: 2026 head-to-head",
 		"h2hDescription": "Wins, draws and goals between {a} and {b} in the 2026 Liga Profesional season.",
 		"promediosTitle": "Relegation averages",
-		"promediosDescription": "Averages are under construction: we are verifying the official rulebook.",
+		"promediosDescription": "Liga Profesional averages table: points and matches over the last seasons, relegation zone and promoted teams.",
 		"fixtureDayTitle": "Fixtures by day",
 		"fixtureDayDescription": "Every Liga Profesional match on a given day, grouped by phase, with previous and next day navigation.",
 		"fixtureDayPageTitle": "Fixtures for {day}",
@@ -354,9 +354,36 @@
 	},
 	"Averages": {
 		"title": "Averages",
-		"status": "Under construction",
-		"body": "We are verifying the official rulebook before computing the relegation averages.",
-		"promise": "We will not show numbers until we confirm how they are calculated. We would rather wait than publish a figure that may be wrong."
+		"lead": "Average = points ÷ matches played over the last {n} seasons ({from} to {to}).",
+		"caption": "Averages table {from}-{to}",
+		"avg": "AVG",
+		"avgLong": "Average: points divided by matches",
+		"totalPointsLong": "Points over the seasons in the window",
+		"totalPlayedLong": "Matches played over the seasons in the window",
+		"seasonLong": "Points and matches in {year}",
+		"tie": "level on average",
+		"promoted": "Promoted: only what they played counts",
+		"promotedShort": "PRO",
+		"relegationRow": "relegation zone by average",
+		"cutline": "Relegation by average: bottom {n}",
+		"cutlineUndecided": "Relegation by average: bottom {n} (tie at the cut)",
+		"legendAvgTerm": "Average",
+		"legendAvg": "Points ÷ matches played over the last {n} seasons. Each cell shows the season's points/matches.",
+		"legendRelegationTerm": "Relegation by average",
+		"legendRelegation": "The bottom {n} of this table (red box, arrow and cut line).",
+		"legendTie": "Level on average: teams share a position. The rulebook provides a play-off match on neutral ground.",
+		"legendPromotedTerm": "PRO",
+		"legendPromoted": "Promoted: only what they played in the window counts.",
+		"rulesLine": "Rulebook: {promedio, plural, one {# relegation} other {# relegations}} by average and {annual} by annual table.",
+		"rulesSource": "Source",
+		"rulesUnverifiedTitle": "Rules under verification",
+		"rulesUnverifiedBody": "We have not confirmed the official rulebook text yet: it may change.",
+		"dataNote": "Data: ESPN results (unofficial source) and our own calculations.",
+		"emptyTitle": "No averages for now",
+		"emptyBody": "No teams or matches are loaded, or the database is not responding. Try again later.",
+		"incompleteTitle": "Averages incomplete",
+		"incompleteBody": "The totals for {years} are still missing, so we do not show a table that may be wrong. Try again later.",
+		"incompleteBodyData": "The loaded totals are not consistent across seasons, so we do not show a table that may be wrong. Try again later."
 	},
 	"Favorite": {
 		"toggle": "Set {team} as my team",
@@ -475,6 +502,8 @@
 		"perspectiveLabel": "How to read the result",
 		"perspectiveSummary": "Result from {team}'s side.",
 		"squadLabel": "How the stats are calculated",
-		"squadSummary": "Derived from the loaded line-ups."
+		"squadSummary": "Derived from the loaded line-ups.",
+		"averagesLabel": "How to read the averages",
+		"averagesSummary": "Red: relegation by average. =: level. PRO: promoted."
 	}
 }

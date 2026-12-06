@@ -546,6 +546,59 @@
 	.data-table thead :focus-visible {
 		outline-color: var(--gold);
 	}
+	/* Zona de descenso por promedio: casillero y fila en rojo (--loss) con la
+	   etiqueta de la linea de corte y la flecha: nunca solo color. */
+	.data-table tr.tone-relegation .pos-chip,
+	.legend-chip-relegation {
+		background: var(--loss);
+		color: var(--paper);
+	}
+	.data-table tr.tone-relegation td,
+	.data-table tr.tone-relegation th {
+		background: color-mix(in srgb, var(--loss) 12%, var(--surface));
+	}
+	.data-table tr.cutline.cut-relegation .cutline-label {
+		color: #ff8a80;
+	}
+	/* Promedios: desglose por temporada bajo el nombre (solo movil), marca de
+	   ascendido y la nota de reglamento. */
+	.avg-years {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.625rem;
+		margin-top: 0.125rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		line-height: 1.35;
+		white-space: normal;
+	}
+	.avg-years > span {
+		white-space: nowrap;
+	}
+	.avg-tag {
+		display: inline-block;
+		flex: none;
+		padding: 0 0.25rem;
+		border: 1px solid currentColor;
+		border-radius: 4px;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		line-height: 1.3;
+	}
+	.avg-note {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 12px;
+		background: var(--surface);
+		color: var(--ink);
+		font-size: 0.875rem;
+		line-height: 1.45;
+	}
 	/* Linea de corte: tira oscura con etiqueta mono (verde claro #4fdc9d sobre #1a1a1a). */
 	.data-table tr.cutline td {
 		padding: 0;
@@ -610,7 +663,8 @@
 		.data-table
 		tbody
 		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline)):not(
-			.tone-playoff
+			.tone-playoff,
+			.tone-relegation
 		)
 		.pos-chip {
 		color: var(--row-a-num);
@@ -647,7 +701,8 @@
 		.data-table
 		tbody
 		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline)):not(
-			.tone-playoff
+			.tone-playoff,
+			.tone-relegation
 		)
 		.pos-chip {
 		color: var(--row-b-num);

@@ -636,6 +636,24 @@ export const PAIRS: Pair[] = [
 		bg: c("zone-playoff"),
 	},
 	{
+		name: "promedios: ink / fila de descenso",
+		min: 4.5,
+		fg: c("ink"),
+		bg: mixed("loss", 12, "surface"),
+	},
+	{
+		name: "promedios: muted / fila de descenso",
+		min: 4.5,
+		fg: c("muted"),
+		bg: mixed("loss", 12, "surface"),
+	},
+	{
+		name: "promedios: etiqueta de descenso #ff8a80 / placa #1a1a1a",
+		min: 4.5,
+		fg: () => parseHex("#ff8a80"),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
 		name: "tablas: cabecera #d4d4d4 / placa #1a1a1a",
 		min: 4.5,
 		fg: () => parseHex("#d4d4d4"),

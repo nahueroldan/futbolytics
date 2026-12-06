@@ -64,6 +64,7 @@ for (const ancho of ANCHOS) {
 				"/es",
 				"/es/tablas",
 				"/es/tablas/anual",
+				"/es/promedios",
 				"/es/llaves",
 				"/es/fixture",
 				`/es/fixture/dia/${DIA_TERMINADO}`,
