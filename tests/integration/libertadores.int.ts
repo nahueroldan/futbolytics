@@ -270,7 +270,10 @@ describe.skipIf(!DB_URL)(
 					await count(
 						`SELECT count(*) FROM teams WHERE country_code = 'AR' AND slug <> 'sin-pais'`,
 					),
-				).toBe(30);
+				).toBe(
+					loadTeamMappings().teams.length +
+						loadTeamMappings().historical.length,
+				);
 				// La FK a countries sigue vigente para los valores no nulos.
 				await expect(
 					q(`UPDATE teams SET country_code = 'ZZ' WHERE slug = 'sin-pais'`),
