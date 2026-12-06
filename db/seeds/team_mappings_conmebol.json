@@ -1,0 +1,336 @@
+{
+	"_comment": "Clubes no argentinos de la CONMEBOL Libertadores 2026 (los 7 argentinos ya estan en team_mappings.json). espnId verificado contra el scoreboard (conmebol.libertadores, dates=2026) y /teams de ESPN el 2026-12-06. countryCode: pais de la sede donde el club jugo de local en el scoreboard (venue.address.country de ESPN; ISO 3166-1 alfa-2); null si no se pudo verificar. Sin promiedosId: la competencia solo usa ESPN. Nombres con el pais entre parentesis cuando ESPN los publica sin desambiguar (Nacional, Liverpool, Universidad Catolica). shortCode propio unico (ESPN repite CAR, BAR y UNI con otros clubes de la tabla).",
+	"countries": {
+		"BO": "Bolivia",
+		"BR": "Brazil",
+		"CL": "Chile",
+		"CO": "Colombia",
+		"EC": "Ecuador",
+		"PE": "Peru",
+		"PY": "Paraguay",
+		"UY": "Uruguay",
+		"VE": "Venezuela"
+	},
+	"teams": [
+		{
+			"slug": "2-de-mayo",
+			"name": "2 de Mayo",
+			"shortCode": "MAY",
+			"espnId": "6097",
+			"promiedosId": null,
+			"countryCode": "PY"
+		},
+		{
+			"slug": "alianza-lima",
+			"name": "Alianza Lima",
+			"shortCode": "ALM",
+			"espnId": "2680",
+			"promiedosId": null,
+			"countryCode": "PE"
+		},
+		{
+			"slug": "always-ready",
+			"name": "Always Ready",
+			"shortCode": "ARE",
+			"espnId": "19425",
+			"promiedosId": null,
+			"countryCode": "BO"
+		},
+		{
+			"slug": "atletico-junior",
+			"name": "Atlético Junior",
+			"shortCode": "JUN",
+			"espnId": "4815",
+			"promiedosId": null,
+			"countryCode": "CO"
+		},
+		{
+			"slug": "bahia",
+			"name": "Bahia",
+			"shortCode": "BAH",
+			"espnId": "9967",
+			"promiedosId": null,
+			"countryCode": "BR"
+		},
+		{
+			"slug": "barcelona-sc",
+			"name": "Barcelona SC",
+			"shortCode": "BSC",
+			"espnId": "2686",
+			"promiedosId": null,
+			"countryCode": "EC"
+		},
+		{
+			"slug": "bolivar",
+			"name": "Bolívar",
+			"shortCode": "BOL",
+			"espnId": "2681",
+			"promiedosId": null,
+			"countryCode": "BO"
+		},
+		{
+			"slug": "botafogo",
+			"name": "Botafogo",
+			"shortCode": "BOT",
+			"espnId": "6086",
+			"promiedosId": null,
+			"countryCode": "BR"
+		},
+		{
+			"slug": "carabobo",
+			"name": "Carabobo",
+			"shortCode": "CAR",
+			"espnId": "6037",
+			"promiedosId": null,
+			"countryCode": "VE"
+		},
+		{
+			"slug": "cerro-porteno",
+			"name": "Cerro Porteño",
+			"shortCode": "CPT",
+			"espnId": "2671",
+			"promiedosId": null,
+			"countryCode": "PY"
+		},
+		{
+			"slug": "coquimbo-unido",
+			"name": "Coquimbo Unido",
+			"shortCode": "COQ",
+			"espnId": "8186",
+			"promiedosId": null,
+			"countryCode": "CL"
+		},
+		{
+			"slug": "corinthians",
+			"name": "Corinthians",
+			"shortCode": "COR",
+			"espnId": "874",
+			"promiedosId": null,
+			"countryCode": "BR"
+		},
+		{
+			"slug": "cruzeiro",
+			"name": "Cruzeiro",
+			"shortCode": "CRU",
+			"espnId": "2022",
+			"promiedosId": null,
+			"countryCode": "BR"
+		},
+		{
+			"slug": "cusco-fc",
+			"name": "Cusco FC",
+			"shortCode": "CFC",
+			"espnId": "11995",
+			"promiedosId": null,
+			"countryCode": "PE"
+		},
+		{
+			"slug": "deportes-tolima",
+			"name": "Deportes Tolima",
+			"shortCode": "TOL",
+			"espnId": "5489",
+			"promiedosId": null,
+			"countryCode": "CO"
+		},
+		{
+			"slug": "deportivo-la-guaira",
+			"name": "Deportivo La Guaira",
+			"shortCode": "LGA",
+			"espnId": "17090",
+			"promiedosId": null,
+			"countryCode": "VE"
+		},
+		{
+			"slug": "deportivo-tachira",
+			"name": "Deportivo Táchira",
+			"shortCode": "TAC",
+			"espnId": "4818",
+			"promiedosId": null,
+			"countryCode": "VE"
+		},
+		{
+			"slug": "flamengo",
+			"name": "Flamengo",
+			"shortCode": "FLA",
+			"espnId": "819",
+			"promiedosId": null,
+			"countryCode": "BR"
+		},
+		{
+			"slug": "fluminense",
+			"name": "Fluminense",
+			"shortCode": "FLU",
+			"espnId": "3445",
+			"promiedosId": null,
+			"countryCode": "BR"
+		},
+		{
+			"slug": "guarani",
+			"name": "Guaraní",
+			"shortCode": "GUA",
+			"espnId": "7385",
+			"promiedosId": null,
+			"countryCode": "PY"
+		},
+		{
+			"slug": "huachipato",
+			"name": "Huachipato",
+			"shortCode": "HUA",
+			"espnId": "4134",
+			"promiedosId": null,
+			"countryCode": "CL"
+		},
+		{
+			"slug": "independiente-del-valle",
+			"name": "Independiente del Valle",
+			"shortCode": "IDV",
+			"espnId": "17086",
+			"promiedosId": null,
+			"countryCode": "EC"
+		},
+		{
+			"slug": "independiente-medellin",
+			"name": "Independiente Medellín",
+			"shortCode": "DIM",
+			"espnId": "2690",
+			"promiedosId": null,
+			"countryCode": "CO"
+		},
+		{
+			"slug": "independiente-santa-fe",
+			"name": "Independiente Santa Fe",
+			"shortCode": "SFE",
+			"espnId": "5488",
+			"promiedosId": null,
+			"countryCode": "CO"
+		},
+		{
+			"slug": "juventud",
+			"name": "Juventud",
+			"shortCode": "JUV",
+			"espnId": "8416",
+			"promiedosId": null,
+			"countryCode": "UY"
+		},
+		{
+			"slug": "libertad",
+			"name": "Libertad",
+			"shortCode": "LIB",
+			"espnId": "2670",
+			"promiedosId": null,
+			"countryCode": "PY"
+		},
+		{
+			"slug": "liga-de-quito",
+			"name": "Liga de Quito",
+			"shortCode": "LDU",
+			"espnId": "4816",
+			"promiedosId": null,
+			"countryCode": "EC"
+		},
+		{
+			"slug": "liverpool-uruguay",
+			"name": "Liverpool (Uruguay)",
+			"shortCode": "LIV",
+			"espnId": "5492",
+			"promiedosId": null,
+			"countryCode": "UY"
+		},
+		{
+			"slug": "mirassol",
+			"name": "Mirassol",
+			"shortCode": "MIR",
+			"espnId": "9169",
+			"promiedosId": null,
+			"countryCode": "BR"
+		},
+		{
+			"slug": "nacional-potosi",
+			"name": "Nacional Potosí",
+			"shortCode": "POT",
+			"espnId": "10311",
+			"promiedosId": null,
+			"countryCode": "BO"
+		},
+		{
+			"slug": "nacional-uruguay",
+			"name": "Nacional (Uruguay)",
+			"shortCode": "NAC",
+			"espnId": "2684",
+			"promiedosId": null,
+			"countryCode": "UY"
+		},
+		{
+			"slug": "o-higgins",
+			"name": "O'Higgins",
+			"shortCode": "OHI",
+			"espnId": "6072",
+			"promiedosId": null,
+			"countryCode": "CL"
+		},
+		{
+			"slug": "palmeiras",
+			"name": "Palmeiras",
+			"shortCode": "PAL",
+			"espnId": "2029",
+			"promiedosId": null,
+			"countryCode": "BR"
+		},
+		{
+			"slug": "penarol",
+			"name": "Peñarol",
+			"shortCode": "PEN",
+			"espnId": "2683",
+			"promiedosId": null,
+			"countryCode": "UY"
+		},
+		{
+			"slug": "sporting-cristal",
+			"name": "Sporting Cristal",
+			"shortCode": "SCR",
+			"espnId": "2673",
+			"promiedosId": null,
+			"countryCode": "PE"
+		},
+		{
+			"slug": "the-strongest",
+			"name": "The Strongest",
+			"shortCode": "STR",
+			"espnId": "2687",
+			"promiedosId": null,
+			"countryCode": "BO"
+		},
+		{
+			"slug": "ucv-fc",
+			"name": "UCV FC",
+			"shortCode": "UCV",
+			"espnId": "10094",
+			"promiedosId": null,
+			"countryCode": "VE"
+		},
+		{
+			"slug": "universidad-catolica-chile",
+			"name": "Universidad Católica (Chile)",
+			"shortCode": "CDUC",
+			"espnId": "885",
+			"promiedosId": null,
+			"countryCode": "CL"
+		},
+		{
+			"slug": "universidad-catolica-quito",
+			"name": "Universidad Católica (Quito)",
+			"shortCode": "UCA",
+			"espnId": "9283",
+			"promiedosId": null,
+			"countryCode": "EC"
+		},
+		{
+			"slug": "universitario",
+			"name": "Universitario",
+			"shortCode": "UNV",
+			"espnId": "2685",
+			"promiedosId": null,
+			"countryCode": "PE"
+		}
+	]
+}
