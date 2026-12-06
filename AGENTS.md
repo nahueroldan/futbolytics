@@ -112,6 +112,17 @@ Mismo flujo que challengate y nahuel-landing (skill `github-flow`).
 - **Idempotencia**: las lecturas son `SELECT` puros (sin efectos ni escrituras), así que repetirlas o cachearlas es seguro. Las escrituras del pipeline son upserts por clave natural (`applySnapshot`, `season_teams` con `ON CONFLICT`), y una corrida repetida sin datos nuevos no cambia filas ni `sync_log` con cambios (por eso el pie no cambia y no se invalida).
 - Medición local (build con `VERCEL=1`, base sembrada del E2E, recorrido de 9 páginas tras invalidar todo): sin caché 81 consultas, con caché 24 en frío y 0 con todo en caché.
 
+## Analítica y reglas (`lib/analytics/`)
+
+- `rules.ts`: schema zod de `season_rules.rules`. `relegation` = `{ promedio_seasons, by_promedio, by_annual, overlap, tie }`.
+- `promedios.ts` (código puro, sin DB ni UI): `computePromedios(totales, relegation, añoActual)` recibe `{ teamId, seasonYear, points, played }` y devuelve por equipo las celdas de la ventana (`añoActual - N + 1 .. añoActual`), puntos y PJ totales, `promedio = puntos / PJ` (PJ 0 → `null`, al final, sin dividir por cero), `position`, `tied`, `ascendido`, `inRelegationZone` y `relegationUndecided`.
+  - Temporadas fuera de la ventana se ignoran. Comparación de promedios exacta (producto cruzado, sin flotantes).
+  - Desempate: NO se inventa un criterio. Empatados exactos comparten posición (1, 2, 2, 4) y `tied: true`; el orden entre ellos es por `teamId` solo para ser determinista. El reglamento define partido de desempate en cancha neutral, no diferencia de gol. Si el empate cruza el límite de la zona, `relegationUndecided: true`. `rules.relegation.tie` es texto libre y no se interpreta.
+  - `ascendido`: equipo sin datos al inicio de la ventana; esas temporadas valen 0/0 y cuenta solo lo que jugó. Una temporada faltante DESPUÉS de la primera con datos (o un duplicado, o valores negativos/no enteros) lanza `PromediosDataError`: nunca se rellena en silencio.
+  - `formatPromedio(valor, { separator, empty })`: 3 decimales, independiente de locale (`"0.452"`; `separator: ","` da `"0,452"`; `null` → `"-"`).
+  - No hay proyección `pointsNeededToAvoid`: requiere partidos restantes y fixture, queda fuera de este módulo.
+- `combineRelegation(promedios, descendidosAnual, rules, policy)`: combina el descenso por promedio con el de la tabla anual. PENDIENTE de verificar con el texto del art. 93.1: no hay política por defecto, hay que elegir `"next_by_promedio"` (el cupo pasa al siguiente peor promedio), `"reduce_total"` (desciende uno menos) o `"throw"`. El resultado trae `pendingVerification: true`. No afirmar ninguna como regla oficial hasta verificarla.
+
 ## Escudos
 
 - Procedencia: 29 de 30 del CDN de ESPN (PNG 500x500 con transparencia, `https://a.espncdn.com/i/teamlogos/soccer/500/<espnId>.png`), descargados el 2026-11-26 con `robots.txt` respetado; Central Córdoba (SdE) del SVG real de Wikimedia Commons (`Central_Cordoba_SdE_crest_(2025).svg`) porque su PNG de ESPN mide 362 px. Cada id fue verificado a ojo contra su club. Detalle por club (`source`, `date`, `note`) en `db/seeds/crest_sources.json`, mapeo manual (nunca por substring). El CDN de ESPN no tiene términos publicados ni URL estable: si cambia, usar el respaldo (ligaprofesional.ar si mide >= 400 px, o un SVG real de Commons, sin `<image>` base64) y anotarlo en `note`. Antes eran de ligaprofesional.ar (142 px, borrosos).
