@@ -5,23 +5,23 @@ import type { PoolClient } from "pg";
 import { z } from "zod";
 import { getPool, withTransaction } from "./pipeline/lib/db";
 
+const teamEntrySchema = z.object({
+	slug: z.string().min(1),
+	name: z.string().min(1),
+	shortCode: z.string().min(1).max(10),
+	espnId: z.string().min(1),
+	promiedosId: z.string().min(1).nullable(),
+	/**
+	 * Pais del club (ISO 3166-1 alfa-2). Ausente = Argentina (los equipos de la
+	 * Liga Profesional); `null` = pais no verificado (queda NULL en la base).
+	 */
+	countryCode: z.string().length(2).nullable().optional(),
+});
+
 export const teamMappingsSchema = z.object({
-	teams: z
-		.array(
-			z.object({
-				slug: z.string().min(1),
-				name: z.string().min(1),
-				shortCode: z.string().min(1).max(10),
-				espnId: z.string().min(1),
-				promiedosId: z.string().min(1).nullable(),
-				/**
-				 * Pais del club (ISO 3166-1 alfa-2). Ausente = Argentina (los equipos de la
-				 * Liga Profesional); `null` = pais no verificado (queda NULL en la base).
-				 */
-				countryCode: z.string().length(2).nullable().optional(),
-			}),
-		)
-		.min(1),
+	teams: z.array(teamEntrySchema).min(1),
+	/** Equipos fuera de la LPF vigente que cuentan en el historial de promedios. */
+	historical: z.array(teamEntrySchema).default([]),
 	/** Paises que deben existir en `countries` (FK de `teams.country_code`): codigo -> nombre. */
 	countries: z.record(z.string().length(2), z.string().min(1)).optional(),
 });
@@ -50,7 +50,8 @@ export function loadTeamMappings(
 /** Crea los equipos (por slug) y sus source_mappings. Idempotente. */
 export async function seedMappings(
 	client: PoolClient,
-	data: TeamMappings,
+	data: Pick<TeamMappings, "teams"> &
+		Partial<Pick<TeamMappings, "historical" | "countries">>,
 ): Promise<{ teams: number; mappings: number }> {
 	let mappings = 0;
 	for (const [code, name] of Object.entries(data.countries ?? {}))
@@ -58,7 +59,8 @@ export async function seedMappings(
 			`INSERT INTO countries (code, name) VALUES ($1, $2) ON CONFLICT (code) DO NOTHING`,
 			[code, name],
 		);
-	for (const t of data.teams) {
+	const all = [...data.teams, ...(data.historical ?? [])];
+	for (const t of all) {
 		// Sin `countryCode` el equipo es argentino (Liga Profesional); `null` = sin verificar.
 		const country = t.countryCode === undefined ? "AR" : t.countryCode;
 		// Un pais ya guardado no se pisa; solo se completa si estaba en NULL.
@@ -94,7 +96,7 @@ export async function seedMappings(
 			mappings += res.rowCount ?? 0;
 		}
 	}
-	return { teams: data.teams.length, mappings };
+	return { teams: all.length, mappings };
 }
 
 async function main() {

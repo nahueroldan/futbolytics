@@ -93,4 +93,17 @@ export interface CompetitionProfile {
 	 * absorber los partidos que terminaron durante el dia. `--lineups-limit=N` pisa ambos.
 	 */
 	lineups?: { maxPerRun: number; resultsMaxPerRun?: number };
+	/**
+	 * Backfill de totales historicos para los promedios (`backfill-totals.ts`), por
+	 * temporada (anio): `standingsTypes` son los "season type" de ESPN que suman a la
+	 * tabla de la temporada (se SUMAN: p. ej. Apertura + Clausura) y `scoreboardSlugs`
+	 * los slugs de season de los eventos del scoreboard que juegan por esos puntos (con
+	 * los que se contrasta la tabla). Sin esta clave el perfil no hace backfill de totales.
+	 */
+	relegationTotals?: Readonly<
+		Record<
+			number,
+			{ standingsTypes: readonly number[]; scoreboardSlugs: readonly string[] }
+		>
+	>;
 }

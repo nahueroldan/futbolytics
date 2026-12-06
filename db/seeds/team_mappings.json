@@ -211,5 +211,22 @@
 			"espnId": "19685",
 			"promiedosId": null
 		}
+	],
+	"_historical_comment": "Equipos que ya no estan en la LPF 2026 pero cuentan en la ventana de promedios (2024/2025). No entran en `teams` (los 30 vigentes: paridad con escudos y colores); sin escudo (cae al de iniciales). espnId verificado contra standings?season=2024|2025 de arg.1 el 2026-12-06. Gimnasia (Mendoza) y Estudiantes (Rio Cuarto) no jugaron 2024/2025 y Aldosivi no jugo 2024: entran con 0 PJ/0 PTS.",
+	"historical": [
+		{
+			"slug": "godoy-cruz",
+			"name": "Godoy Cruz",
+			"shortCode": "GCM",
+			"espnId": "6756",
+			"promiedosId": null
+		},
+		{
+			"slug": "san-martin-san-juan",
+			"name": "San Martín (San Juan)",
+			"shortCode": "SMSJ",
+			"espnId": "7845",
+			"promiedosId": null
+		}
 	]
 }

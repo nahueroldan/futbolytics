@@ -9,8 +9,13 @@ on:
       mode:
         description: Modo de sincronizacion
         type: choice
-        options: [results, full, backfill]
+        options: [results, full, backfill, backfill-totals]
         default: results
+      totals_season:
+        description: "Solo backfill-totals: temporada de la que se cargan los totales de promedios (2024, 2025 o all)"
+        type: choice
+        options: ["all", "2024", "2025"]
+        default: "all"
       bootstrap:
         description: "Solo backfill: ESPN crea partidos (--espn-bootstrap); excepcion para la carga inicial"
         type: boolean
@@ -41,6 +46,8 @@ jobs:
       SOURCE_PROMIEDOS_ENABLED: 'false'
       # Excepcion --espn-bootstrap: solo backfill manual (workflow_dispatch).
       SYNC_BOOTSTRAP: ${{ github.event.inputs.bootstrap == 'true' && '1' || '' }}
+      # Solo backfill-totals (manual): temporada de los totales de promedios.
+      TOTALS_SEASON: ${{ github.event.inputs.totals_season || 'all' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -55,11 +62,20 @@ jobs:
         run: npm ci
 
       - name: Sync
+        if: env.SYNC_MODE != 'backfill-totals'
         run: npm run sync -- --mode="$SYNC_MODE" ${SYNC_BOOTSTRAP:+--espn-bootstrap}
         env:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_MAIN_UNPOOLED }}
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
           SITE_URL: ${{ vars.SITE_URL }}
+
+      # Solo manual (workflow_dispatch, modo backfill-totals): el cron nunca lo dispara
+      # porque SYNC_MODE es results o full. Escribe solo en relegation_season_totals.
+      - name: Backfill de totales de promedios
+        if: env.SYNC_MODE == 'backfill-totals'
+        run: npm run backfill:totals -- --season="$TOTALS_SEASON"
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_MAIN_UNPOOLED }}
 
       - name: Upload payload artifact
         if: failure()

@@ -20,6 +20,17 @@ describe("db/seeds/team_mappings.json", () => {
 		expect(by("rosario-central")?.espnId).toBe("17");
 		expect(by("atletico-tucuman")?.espnId).toBe("9785");
 	});
+
+	it("los equipos historicos (promedios) no entran en los 30 vigentes y no repiten ids", () => {
+		const { teams, historical } = loadTeamMappings();
+		expect(historical.map((t) => t.slug)).toEqual([
+			"godoy-cruz",
+			"san-martin-san-juan",
+		]);
+		const all = [...teams, ...historical];
+		for (const key of ["slug", "shortCode", "espnId"] as const)
+			expect(new Set(all.map((t) => t[key])).size).toBe(all.length);
+	});
 });
 
 describe("db/seeds/team_mappings_conmebol.json", () => {

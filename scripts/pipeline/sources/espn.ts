@@ -387,6 +387,28 @@ export function normalizeStandings(
 	return rows;
 }
 
+/**
+ * Valida que el scoreboard sea de la temporada pedida. ESPN devuelve en
+ * `leagues[0].season.year` la temporada VIGENTE (2026 aun con `dates=2024`), asi que
+ * cuando hay eventos se valida contra `events[].season.year`; `leagues[0]` solo se usa
+ * si no hay eventos. Devuelve el warning o `null`.
+ */
+export function scoreboardYearMismatch(
+	data: EspnScoreboard,
+	seasonYear: number,
+): string | null {
+	if (data.events.length === 0) {
+		const y = data.leagues[0].season.year;
+		return y === seasonYear
+			? null
+			: `espn: la temporada devuelta (${y}) difiere de la pedida (${seasonYear})`;
+	}
+	const years = [...new Set(data.events.map((e) => e.season.year))];
+	return years.length === 1 && years[0] === seasonYear
+		? null
+		: `espn: los eventos son de la temporada ${years.join("/")}, no de la pedida (${seasonYear})`;
+}
+
 function schemaError(
 	raw: unknown,
 	error: { issues: Array<{ path: PropertyKey[]; message: string }> },
@@ -427,10 +449,8 @@ export const espnAdapter: SourceAdapter = {
 		const parsed = espnScoreboardSchema.safeParse(scoreboardRaw);
 		if (!parsed.success)
 			throw schemaError(scoreboardRaw, parsed.error, "scoreboard");
-		if (parsed.data.leagues[0].season.year !== ctx.seasonYear)
-			warnings.push(
-				`espn: la temporada devuelta (${parsed.data.leagues[0].season.year}) difiere de la pedida (${ctx.seasonYear})`,
-			);
+		const yearMismatch = scoreboardYearMismatch(parsed.data, ctx.seasonYear);
+		if (yearMismatch) warnings.push(yearMismatch);
 		let fixtures: NormalizedFixture[];
 		const duplicates: DiscardedDuplicate[] = [];
 		try {

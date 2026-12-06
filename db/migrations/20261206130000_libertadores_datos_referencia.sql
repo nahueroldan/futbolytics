@@ -9,7 +9,7 @@
 -- programado la tocan. Idempotente (ON CONFLICT / NOT EXISTS): repetirla no cambia
 -- nada, ni siquiera lo que se haya ajustado a mano despues.
 --
--- Liga internacional: sin pais (`country_code` NULL, ver 20261206120000) y ambito
+-- Liga internacional: sin pais (`country_code` NULL, ver 20261206125000) y ambito
 -- 'conmebol'. El slug lleva el ambito porque `UNIQUE(slug)` de `leagues` sigue vigente.
 INSERT INTO public.leagues (slug, country_code, tier, type, scope)
 VALUES ('conmebol-libertadores', NULL, 1, 'cup', 'conmebol')
