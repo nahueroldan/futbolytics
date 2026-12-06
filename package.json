@@ -15,6 +15,7 @@
 		"test:e2e": "playwright test",
 		"test:e2e:ui": "playwright test --ui",
 		"sync": "tsx scripts/pipeline/run.ts",
+		"backfill:totals": "tsx scripts/pipeline/backfill-totals.ts",
 		"prepare": "husky",
 		"db:migrate": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema up",
 		"db:new": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema new",

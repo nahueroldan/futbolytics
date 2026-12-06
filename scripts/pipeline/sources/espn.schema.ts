@@ -128,6 +128,8 @@ export const espnStandingsSchema = z
 						standings: z
 							.object({
 								seasonType: z.number().int().optional(),
+								/** Temporada de la tabla (la usa el backfill de totales para validar el anio). */
+								season: z.number().int().optional(),
 								entries: z.array(standingsEntrySchema),
 							})
 							.passthrough(),
