@@ -575,6 +575,13 @@
 	.avg-years > span {
 		white-space: nowrap;
 	}
+	/* En 360px la estrella del favorito no entra sin scroll horizontal: la fila
+	   dorada y el texto para lectores ya lo marcan (la estrella vuelve desde 640px). */
+	@media (max-width: 639.98px) {
+		.avg-link > svg.fill-fav {
+			display: none;
+		}
+	}
 	.avg-tag {
 		display: inline-block;
 		flex: none;

@@ -50,7 +50,8 @@ export function PromediosTable({
 			align: "right",
 			sticky: "0",
 			chip: true,
-			className: "w-10 min-w-10 sm:w-12 sm:min-w-12",
+			className:
+				"w-10 min-w-10 max-sm:pr-1 max-sm:[&_.pos-chip]:min-w-6 sm:w-12 sm:min-w-12",
 			cell: (r) => (
 				<>
 					{r.position}
@@ -74,7 +75,7 @@ export function PromediosTable({
 				<>
 					<Link
 						href={`/equipos/${r.team.slug}`}
-						className="team-link flex items-center gap-1.5 font-semibold sm:gap-2 hover:underline"
+						className="team-link avg-link flex items-center gap-1 font-semibold sm:gap-2 hover:underline"
 					>
 						<TeamBadge
 							slug={r.team.slug}
