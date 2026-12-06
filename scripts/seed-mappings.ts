@@ -5,18 +5,18 @@ import type { PoolClient } from "pg";
 import { z } from "zod";
 import { getPool, withTransaction } from "./pipeline/lib/db";
 
+const teamEntrySchema = z.object({
+	slug: z.string().min(1),
+	name: z.string().min(1),
+	shortCode: z.string().min(1).max(10),
+	espnId: z.string().min(1),
+	promiedosId: z.string().min(1).nullable(),
+});
+
 export const teamMappingsSchema = z.object({
-	teams: z
-		.array(
-			z.object({
-				slug: z.string().min(1),
-				name: z.string().min(1),
-				shortCode: z.string().min(1).max(10),
-				espnId: z.string().min(1),
-				promiedosId: z.string().min(1).nullable(),
-			}),
-		)
-		.min(1),
+	teams: z.array(teamEntrySchema).min(1),
+	/** Equipos fuera de la LPF vigente que cuentan en el historial de promedios. */
+	historical: z.array(teamEntrySchema).default([]),
 });
 export type TeamMappings = z.infer<typeof teamMappingsSchema>;
 
@@ -31,10 +31,11 @@ export function loadTeamMappings(
 /** Crea los equipos (por slug) y sus source_mappings. Idempotente. */
 export async function seedMappings(
 	client: PoolClient,
-	data: TeamMappings,
+	data: Pick<TeamMappings, "teams"> & Partial<Pick<TeamMappings, "historical">>,
 ): Promise<{ teams: number; mappings: number }> {
 	let mappings = 0;
-	for (const t of data.teams) {
+	const all = [...data.teams, ...(data.historical ?? [])];
+	for (const t of all) {
 		const { rows } = await client.query(
 			`INSERT INTO teams (slug, name, short_code, country_code)
 			 VALUES ($1, $2, $3, 'AR')
@@ -65,7 +66,7 @@ export async function seedMappings(
 			mappings += res.rowCount ?? 0;
 		}
 	}
-	return { teams: data.teams.length, mappings };
+	return { teams: all.length, mappings };
 }
 
 async function main() {
