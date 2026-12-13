@@ -12,8 +12,29 @@ const E2E_DATABASE_URL =
 	process.env.E2E_DATABASE_URL ??
 	"postgres://postgres:postgres@localhost:5432/futbolytics_ci?sslmode=disable";
 
+/**
+ * Specs "core": lo que no puede romperse nunca (humo, accesibilidad con axe, redirecciones,
+ * teclado, navegacion, ajustes, resultados y el carrusel de equipos, cuyo centrado ya se
+ * rompio una vez). Corren en cada PR con E2E_SCOPE=core (CI corto). La suite completa
+ * (E2E_SCOPE sin definir o "full", el default local) corre cada noche y a mano en
+ * .github/workflows/e2e-full.yml, y en PRs que tocan tests/e2e o esta config.
+ */
+export const CORE_SPECS = [
+	"smoke",
+	"redirecciones",
+	"axe",
+	"teclado",
+	"resultados",
+	"ajustes-pais-competencia",
+	"equipos-centrado",
+	"equipos",
+	"bottom-nav",
+	"info-dialog",
+].map((name) => new RegExp(`/${name}\\.spec\\.ts$`));
+
 export default defineConfig({
 	testDir: "./tests/e2e",
+	testMatch: process.env.E2E_SCOPE === "core" ? CORE_SPECS : undefined,
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
