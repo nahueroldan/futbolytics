@@ -34,6 +34,7 @@ import {
 	favoriteBannerCss,
 	favoriteStats,
 	heroBanner,
+	visibleLeaders,
 	zoneLeaders,
 } from "@/lib/ui/home-banners";
 
@@ -101,7 +102,8 @@ export default async function HomePage({ params }: Props) {
 	// "Clausura · playoffs · 2026": torneo en curso y temporada, de los datos.
 	const tournament = [...phaseName.split(/,\s*/), ctx.season.name].join(" · ");
 	const zoneList = zoneNames(zones);
-	const leaders = zoneLeaders(zones, zoneList);
+	// Con campeon de liga el inicio muestra solo al campeon (sin lideres de zona).
+	const leaders = visibleLeaders(hero, zoneLeaders(zones, zoneList));
 	// Carta del favorito: vive en el navegador, asi que van los datos de todos los equipos.
 	const favorites = favoriteStats(zones, annual);
 	// Banners de otros equipos: el que ya es el favorito no se repite (regla CSS por equipo, ver favoriteBannerCss).
