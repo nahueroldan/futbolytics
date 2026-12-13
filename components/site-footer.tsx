@@ -14,7 +14,7 @@ export async function SiteFooter() {
 	]);
 	const year = new Date().getFullYear();
 	return (
-		<footer className="mt-16 border-t-4 border-gold bg-pitch-deep text-chalk">
+		<footer className="mt-16 border-t-4 border-bar-accent bg-pitch-deep text-chalk">
 			<div className="mx-auto flex max-w-6xl flex-col gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[calc(env(safe-area-inset-bottom)+7rem)] lg:pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] pt-8 text-sm text-chalk/80">
 				{syncedAt ? (
 					<p className="text-pretty leading-relaxed">
@@ -32,7 +32,7 @@ export async function SiteFooter() {
 					<a
 						href="https://nahuroldan.dev"
 						rel="noopener"
-						className="font-medium text-chalk underline"
+						className="site-footer-link font-medium text-chalk underline"
 					>
 						nahuroldan.dev
 					</a>

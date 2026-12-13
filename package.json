@@ -2,6 +2,7 @@
 	"name": "futbolytics",
 	"version": "0.1.0",
 	"private": true,
+	"license": "SEE LICENSE IN LICENSE.md",
 	"scripts": {
 		"dev": "next dev --turbopack",
 		"build": "next build",
@@ -13,8 +14,10 @@
 		"test:coverage": "vitest run --coverage",
 		"test:ui": "vitest --ui",
 		"test:e2e": "playwright test",
+		"test:e2e:core": "E2E_SCOPE=core playwright test",
 		"test:e2e:ui": "playwright test --ui",
 		"sync": "tsx scripts/pipeline/run.ts",
+		"backfill:totals": "tsx scripts/pipeline/backfill-totals.ts",
 		"prepare": "husky",
 		"db:migrate": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema up",
 		"db:new": "dbmate --env-file .env.local --env DATABASE_URL_UNPOOLED --migrations-dir db/migrations --no-dump-schema new",
@@ -23,6 +26,7 @@
 		"db:seed:mappings": "tsx scripts/seed-mappings.ts",
 		"test:integration": "vitest run --config vitest.integration.config.ts",
 		"crests:build": "tsx scripts/crests/build-crests.ts",
+		"themes:build": "tsx scripts/team-themes.ts",
 		"crests:colors": "tsx scripts/crests/extract-colors.ts",
 		"competitions:logos": "tsx scripts/competitions/build-logos.ts"
 	},

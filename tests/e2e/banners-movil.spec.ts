@@ -27,7 +27,8 @@ test.describe("inicio: banners en movil (390px)", () => {
 		);
 		expect(pagina).toBeLessThanOrEqual(0);
 
-		const cartas = page.locator("ul.bnr > li");
+		// El <li class="bnr-fav"> (carta del favorito) esta vacio y oculto sin favorito.
+		const cartas = page.locator("ul.bnr > li:visible");
 		expect(await cartas.count()).toBeGreaterThanOrEqual(3);
 		const [hero, a, b] = await Promise.all(
 			[0, 1, 2].map((i) => cartas.nth(i).boundingBox()),
@@ -108,6 +109,56 @@ test.describe("inicio: banners en movil (390px)", () => {
 				expect(t?.y ?? 0).toBeGreaterThanOrEqual(m.y + m.height - 1);
 			}
 			await carta.getByRole("button", { name: "Volver" }).click();
+		}
+	});
+
+	test("girada, la carta muestra el mosaico y NO el escudo grande del frente (tambien con animaciones)", async ({
+		page,
+	}) => {
+		// Con animaciones: el escudo del campeon flota (animation + filter), el caso que Safari
+		// dibujaba del lado equivocado aunque la cara tuviera `backface-visibility: hidden`.
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await page.reload();
+		await expect(page.locator("ul.bnr")).toBeVisible();
+		const cartas = page.locator(".bn-flip");
+		const total = await cartas.count();
+		expect(total).toBeGreaterThanOrEqual(3);
+		for (let i = 0; i < total; i++) {
+			const carta = cartas.nth(i);
+			await carta.getByRole("button", { name: /^Ver datos de / }).click();
+			await expect(carta).toHaveAttribute("data-flipped", "true");
+			const frente = carta.locator(".bn-front");
+			const escudo = frente.locator(".bn-crest");
+			// Tras el giro (0,45 s) el frente deja de pintarse: visibility, no solo backface.
+			await expect
+				.poll(() => frente.evaluate((el) => getComputedStyle(el).visibility))
+				.toBe("hidden");
+			await expect(escudo).toBeHidden();
+			await expect(carta.locator(".bn-back svg.crest-mosaic")).toBeVisible();
+			// Lo que hay en el centro de la carta es el dorso, nunca el escudo del frente.
+			const arriba = await carta.evaluate((el) => {
+				const r = el.getBoundingClientRect();
+				const hit = document.elementFromPoint(
+					r.left + r.width / 2,
+					r.top + r.height * 0.3,
+				);
+				return {
+					enFrente: !!hit?.closest(".bn-front"),
+					esEscudo: !!hit?.closest(".bn-crest-link"),
+				};
+			});
+			expect(arriba.enFrente).toBe(false);
+			expect(arriba.esEscudo).toBe(false);
+			// Y al volver, el frente reaparece y el dorso se oculta.
+			await carta.getByRole("button", { name: "Volver" }).click();
+			await expect(escudo).toBeVisible();
+			await expect
+				.poll(() =>
+					carta
+						.locator(".bn-back")
+						.evaluate((el) => getComputedStyle(el).visibility),
+				)
+				.toBe("hidden");
 		}
 	});
 

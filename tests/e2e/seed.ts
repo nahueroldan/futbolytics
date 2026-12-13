@@ -9,7 +9,13 @@ import type {
 } from "../../scripts/pipeline/sources/types";
 import { applyMatchEvents, applySnapshot } from "../../scripts/pipeline/write";
 import { seedMappings } from "../../scripts/seed-mappings";
-import { EQUIPOS, PARTIDOS, ZONA } from "./datos";
+import {
+	EQUIPOS,
+	EQUIPOS_TODOS,
+	PARTIDOS,
+	PROMEDIOS_TOTALES,
+	ZONA,
+} from "./datos";
 import { ALINEACIONES, PLANTELES } from "./plantel-datos";
 
 /**
@@ -44,6 +50,9 @@ function snapshot(): SourceSnapshot {
 		status: p.resultado ? "finished" : "scheduled",
 		homeScore: p.resultado?.[0] ?? null,
 		awayScore: p.resultado?.[1] ?? null,
+		...(p.penales
+			? { homePenalties: p.penales[0], awayPenalties: p.penales[1] }
+			: {}),
 		...(p.eventos
 			? {
 					events: p.eventos.map((e, n) => ({
@@ -227,12 +236,40 @@ async function seedPlantel(c: PoolClient, leagueId: string): Promise<void> {
 	}
 }
 
+/**
+ * Datos de /promedios: equipos historicos, temporadas 2024/2027 y reglamento
+ * (db/seeds/lpf-promedios.sql, misma sentencia que la migracion de produccion) y
+ * los totales de 2024 y 2025 de PROMEDIOS_TOTALES en `relegation_season_totals`.
+ */
+async function seedPromedios(c: PoolClient): Promise<void> {
+	await c.query(
+		readFileSync(path.resolve("db/seeds/lpf-promedios.sql"), "utf8"),
+	);
+	for (const [slug, porAnio] of Object.entries(PROMEDIOS_TOTALES)) {
+		for (const [anio, [puntos, pj]] of Object.entries(porAnio)) {
+			const r = await c.query(
+				`INSERT INTO relegation_season_totals (team_id, season_id, points, played, source)
+				 SELECT t.id, s.id, $3, $4, 'e2e-seed'
+				   FROM teams t, seasons s
+				   JOIN leagues l ON l.id = s.league_id AND l.slug = 'liga-profesional'
+				  WHERE t.slug = $1 AND s.name = $2
+				 ON CONFLICT (team_id, season_id) DO UPDATE SET points = $3, played = $4`,
+				[slug, anio, puntos, pj],
+			);
+			if (r.rowCount !== 1)
+				throw new Error(
+					`totales de promedios sin equipo/temporada: ${slug} ${anio}`,
+				);
+		}
+	}
+}
+
 async function seedE2E(pool: Pool): Promise<void> {
 	await withTransaction(pool, async (c) => {
 		await c.query(
 			readFileSync(path.resolve("db/seeds/lpf-phases.sql"), "utf8"),
 		);
-		await seedMappings(c, { teams: EQUIPOS });
+		await seedMappings(c, { teams: EQUIPOS_TODOS });
 		const snap = snapshot();
 		const { rows } = await c.query(
 			`SELECT id FROM leagues WHERE scope = 'ar' AND slug = 'liga-profesional'`,
@@ -244,7 +281,17 @@ async function seedE2E(pool: Pool): Promise<void> {
 			leagueId,
 		});
 		await applyMatchEvents(c, snap, { seasonYear: 2026, leagueId });
+		// Los 30 equipos participan de la temporada (el carrusel de /equipos lista los de season_teams).
+		await c.query(
+			`INSERT INTO season_teams (season_id, team_id)
+			 SELECT s.id, t.id
+			   FROM seasons s, teams t
+			  WHERE s.league_id = $1 AND s.is_current AND t.slug = ANY($2::text[])
+			 ON CONFLICT DO NOTHING`,
+			[leagueId, EQUIPOS_TODOS.map((e) => e.slug)],
+		);
 		await seedPlantel(c, leagueId);
+		await seedPromedios(c);
 		if (r.inserted !== PARTIDOS.length || r.skippedInvalid > 0)
 			throw new Error(`seed E2E incompleto: ${JSON.stringify(r)}`);
 	});
@@ -255,7 +302,7 @@ async function main() {
 	try {
 		await seedE2E(pool);
 		console.log(
-			`seed E2E ok: ${EQUIPOS.length} equipos, ${PARTIDOS.length} partidos`,
+			`seed E2E ok: ${EQUIPOS_TODOS.length} equipos (${EQUIPOS.length} con partidos), ${PARTIDOS.length} partidos`,
 		);
 	} finally {
 		await pool.end();

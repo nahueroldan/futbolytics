@@ -5,20 +5,39 @@ import type { PoolClient } from "pg";
 import { z } from "zod";
 import { getPool, withTransaction } from "./pipeline/lib/db";
 
+const teamEntrySchema = z.object({
+	slug: z.string().min(1),
+	name: z.string().min(1),
+	shortCode: z.string().min(1).max(10),
+	espnId: z.string().min(1),
+	promiedosId: z.string().min(1).nullable(),
+	/**
+	 * Pais del club (ISO 3166-1 alfa-2). Ausente = Argentina (los equipos de la
+	 * Liga Profesional); `null` = pais no verificado (queda NULL en la base).
+	 */
+	countryCode: z.string().length(2).nullable().optional(),
+});
+
 export const teamMappingsSchema = z.object({
-	teams: z
-		.array(
-			z.object({
-				slug: z.string().min(1),
-				name: z.string().min(1),
-				shortCode: z.string().min(1).max(10),
-				espnId: z.string().min(1),
-				promiedosId: z.string().min(1).nullable(),
-			}),
-		)
-		.min(1),
+	teams: z.array(teamEntrySchema).min(1),
+	/** Equipos fuera de la LPF vigente que cuentan en el historial de promedios. */
+	historical: z.array(teamEntrySchema).default([]),
+	/** Paises que deben existir en `countries` (FK de `teams.country_code`): codigo -> nombre. */
+	countries: z.record(z.string().length(2), z.string().min(1)).optional(),
 });
 export type TeamMappings = z.infer<typeof teamMappingsSchema>;
+
+/**
+ * Archivos de equipos que carga `npm run db:seed:mappings`. El primero es la Liga
+ * Profesional (el que usan los tests y las fixtures por defecto); el segundo suma
+ * los clubes no argentinos de la Copa Libertadores (los argentinos ya estan en el
+ * primero). Se mantienen separados para que `loadTeamMappings()` siga siendo "los
+ * 30 equipos de la LPF".
+ */
+export const TEAM_MAPPING_FILES = [
+	"db/seeds/team_mappings.json",
+	"db/seeds/team_mappings_conmebol.json",
+] as const;
 
 export function loadTeamMappings(
 	file = "db/seeds/team_mappings.json",
@@ -31,16 +50,28 @@ export function loadTeamMappings(
 /** Crea los equipos (por slug) y sus source_mappings. Idempotente. */
 export async function seedMappings(
 	client: PoolClient,
-	data: TeamMappings,
+	data: Pick<TeamMappings, "teams"> &
+		Partial<Pick<TeamMappings, "historical" | "countries">>,
 ): Promise<{ teams: number; mappings: number }> {
 	let mappings = 0;
-	for (const t of data.teams) {
+	for (const [code, name] of Object.entries(data.countries ?? {}))
+		await client.query(
+			`INSERT INTO countries (code, name) VALUES ($1, $2) ON CONFLICT (code) DO NOTHING`,
+			[code, name],
+		);
+	const all = [...data.teams, ...(data.historical ?? [])];
+	for (const t of all) {
+		// Sin `countryCode` el equipo es argentino (Liga Profesional); `null` = sin verificar.
+		const country = t.countryCode === undefined ? "AR" : t.countryCode;
+		// Un pais ya guardado no se pisa; solo se completa si estaba en NULL.
 		const { rows } = await client.query(
 			`INSERT INTO teams (slug, name, short_code, country_code)
-			 VALUES ($1, $2, $3, 'AR')
-			 ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, short_code = EXCLUDED.short_code
+			 VALUES ($1, $2, $3, $4)
+			 ON CONFLICT (slug) DO UPDATE
+			   SET name = EXCLUDED.name, short_code = EXCLUDED.short_code,
+			       country_code = COALESCE(teams.country_code, EXCLUDED.country_code)
 			 RETURNING id`,
-			[t.slug, t.name, t.shortCode],
+			[t.slug, t.name, t.shortCode, country],
 		);
 		const teamId = rows[0].id as string;
 		for (const [source, extId] of [
@@ -65,19 +96,21 @@ export async function seedMappings(
 			mappings += res.rowCount ?? 0;
 		}
 	}
-	return { teams: data.teams.length, mappings };
+	return { teams: all.length, mappings };
 }
 
 async function main() {
 	dotenv.config({ path: ".env.local", quiet: true });
 	const pool = getPool();
 	try {
-		const r = await withTransaction(pool, (c) =>
-			seedMappings(c, loadTeamMappings()),
-		);
-		console.log(
-			`seed mappings ok: ${r.teams} equipos, ${r.mappings} mappings nuevos/cambiados`,
-		);
+		for (const file of TEAM_MAPPING_FILES) {
+			const r = await withTransaction(pool, (c) =>
+				seedMappings(c, loadTeamMappings(file)),
+			);
+			console.log(
+				`seed mappings ok (${file}): ${r.teams} equipos, ${r.mappings} mappings nuevos/cambiados`,
+			);
+		}
 	} finally {
 		await pool.end();
 	}

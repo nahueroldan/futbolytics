@@ -159,11 +159,7 @@ export function ResultCard({
 							</>
 						}
 					/>
-					<FavoriteMatchMark
-						home={match.home.slug}
-						away={match.away.slug}
-						label={tm("favorite")}
-					/>
+					<FavoriteMatchMark home={match.home.slug} away={match.away.slug} />
 					<div className="mcard-plate mcard-plate-result">
 						<span className="mcard-tab">
 							<span className="mcard-tag">{strip.tag}</span>

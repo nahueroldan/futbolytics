@@ -88,7 +88,7 @@ function linesFromGroups(field: LineupSlot[]): LineupSlot[][] {
 /** Posiciones x de `n` jugadores en una fila (centradas, mas abiertas con mas gente). */
 function rowXs(n: number): number[] {
 	if (n <= 1) return [50];
-	const half = [0, 0, 18, 30, 36, 40, 42][Math.min(n, 6)];
+	const half = [0, 0, 18, 30, 36, 42, 43][Math.min(n, 6)];
 	return Array.from(
 		{ length: n },
 		(_, i) => Math.round((50 - half + (2 * half * i) / (n - 1)) * 100) / 100,
@@ -150,6 +150,76 @@ export function layoutFormation(
 		});
 	});
 	return out;
+}
+
+/**
+ * Perspectiva de la cancha (vista tipo transmision): un trapecio, mas angosto
+ * arriba (el arco rival) y del ancho completo abajo. Las coordenadas de
+ * `layoutFormation` son las de una cancha plana; estas dos funciones llevan una
+ * posicion a la cancha en perspectiva.
+ */
+/** Ancho relativo de la cancha arriba (0..1); abajo es 1. */
+export const PITCH_TOP_WIDTH = 0.64;
+/** Escala de la carta mas lejana (arriba) respecto de la mas cercana (abajo). */
+export const CARD_MIN_SCALE = 0.84;
+
+/** Factor de ancho (PITCH_TOP_WIDTH..1) de la cancha a la altura `y` (% del alto). */
+export function perspectiveWidth(y: number): number {
+	const t = Math.min(100, Math.max(0, y)) / 100;
+	return (
+		Math.round((PITCH_TOP_WIDTH + (1 - PITCH_TOP_WIDTH) * t) * 1000) / 1000
+	);
+}
+
+/** Escala de la carta a la altura `y`: las lejanas (arriba) son un poco mas chicas. */
+export function cardScale(y: number): number {
+	const t = Math.min(100, Math.max(0, y)) / 100;
+	return Math.round((CARD_MIN_SCALE + (1 - CARD_MIN_SCALE) * t) * 1000) / 1000;
+}
+
+/** Posicion horizontal en % tras la perspectiva (se angosta hacia el centro arriba). */
+export function perspectiveX(x: number, y: number): number {
+	return Math.round((50 + (x - 50) * perspectiveWidth(y)) * 100) / 100;
+}
+
+/** Ancho minimo (%) de la tipografia condensada de los nombres de la carta. */
+export const NAME_MIN_STRETCH = 58;
+
+/**
+ * `font-stretch` (%) para que un nombre entre en el ancho de la carta (~48px a
+ * 12px de alto) sin cortar palabras: Archivo tiene eje de ancho, asi que las
+ * palabras largas (Ascacibar, Breitenbruch) se condensan en vez de partirse o
+ * perder letras. `lines` es la cantidad de renglones disponibles; una palabra
+ * sola no se parte, por eso cuenta tambien la mas larga. Entre
+ * `NAME_MIN_STRETCH` y 100.
+ */
+export function nameStretch(name: string, lines = 2): number {
+	const words = name.trim().split(/\s+/).filter(Boolean);
+	const longest = Math.max(1, ...words.map((w) => w.length));
+	const total = Math.max(1, name.trim().length);
+	const byWord = Math.floor(640 / longest);
+	const byTotal = Math.floor((lines * 620) / total);
+	return Math.min(100, Math.max(NAME_MIN_STRETCH, Math.min(byWord, byTotal)));
+}
+
+/** Iniciales para el avatar: primera letra del nombre y de la ultima palabra. */
+export function playerInitials(name: string): string {
+	const words = name
+		.trim()
+		.split(/\s+/)
+		.filter((w) => /\p{L}/u.test(w));
+	if (words.length === 0) return "?";
+	const first = Array.from(words[0].replace(/^[^\p{L}]+/u, ""))[0] ?? "";
+	if (words.length === 1) {
+		return Array.from(words[0].replace(/[^\p{L}]/gu, ""))
+			.slice(0, 2)
+			.join("")
+			.toUpperCase();
+	}
+	const last = Array.from(
+		words[words.length - 1].replace(/^[^\p{L}]+/u, ""),
+	)[0];
+	return `${first}${last ?? ""}`.toUpperCase();
 }
 
 /** Etiquetas finas de posicion (cortas, para la cartita y el aria-label). */

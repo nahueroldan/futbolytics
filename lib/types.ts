@@ -21,7 +21,7 @@ export type FixtureStatus =
 export interface League {
 	id: UUID;
 	slug: string;
-	country_code: string;
+	country_code: string | null;
 	tier: number;
 	type: LeagueType;
 	logo_url: string | null;
@@ -34,7 +34,7 @@ export interface Team {
 	slug: string;
 	name: string | null;
 	short_code: string;
-	country_code: string;
+	country_code: string | null;
 	founded_year: number | null;
 	stadium_name: string | null;
 	stadium_capacity: number | null;

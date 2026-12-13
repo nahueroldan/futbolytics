@@ -3,7 +3,7 @@ import { getCrestHdSrc, getCrestSrc } from "@/lib/teams";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
-	sm: "size-8 text-[0.625rem]",
+	sm: "size-8 text-xs",
 	md: "size-11 text-xs",
 	lg: "size-26 text-3xl",
 	/** 48 px en movil y 64 px desde 640 px (tarjeta de resultado y de cruce). */

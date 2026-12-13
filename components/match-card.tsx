@@ -17,7 +17,14 @@ import { VersusZone } from "./versus-zone";
  * texto claro AA). Es un enlace al dia del partido (con todos los partidos de
  * esa jornada).
  */
-export function MatchCard({ match }: { match: Match }) {
+export function MatchCard({
+	match,
+	favoriteMark = true,
+}: {
+	match: Match;
+	/** Pill "Mi equipo" (solo en "Proximos partidos": inicio y ficha, no en el fixture). */
+	favoriteMark?: boolean;
+}) {
 	const t = useTranslations("MatchCard");
 	const tStage = useTranslations("Stage");
 	const tFix = useTranslations("Fixture");
@@ -44,7 +51,7 @@ export function MatchCard({ match }: { match: Match }) {
 				<FavoriteMatchMark
 					home={match.home.slug}
 					away={match.away.slug}
-					label={t("favorite")}
+					label={favoriteMark ? t("favorite") : undefined}
 				/>
 				<span className="mcard-plate">
 					<span className="mcard-tab">
@@ -74,10 +81,13 @@ export function MatchCardGrid({
 	matches,
 	columns = 3,
 	userColumns = false,
+	favoriteMark = false,
 }: {
 	matches: Match[];
 	columns?: 2 | 3;
 	userColumns?: boolean;
+	/** Con la pill "Mi equipo": solo el modulo "Proximos partidos" del inicio. */
+	favoriteMark?: boolean;
 }) {
 	const cols = gridColumns(matches.length, columns);
 	return (
@@ -98,7 +108,7 @@ export function MatchCardGrid({
 		>
 			{matches.map((m) => (
 				<li key={m.id} className="min-w-0">
-					<MatchCard match={m} />
+					<MatchCard match={m} favoriteMark={favoriteMark} />
 				</li>
 			))}
 		</ul>

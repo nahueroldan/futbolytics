@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Temas de equipo (generado: npm run themes:build). Pisan los tokens con html:root[data-team-theme]. */
+@import "./team-themes.css";
 
 @theme inline {
 	--color-paper: var(--paper);
@@ -13,6 +15,7 @@
 	--color-pitch-soft: var(--pitch-soft);
 	--color-chalk: var(--chalk);
 	--color-gold: var(--gold);
+	--color-bar-accent: var(--bar-accent);
 	--color-accent: var(--accent);
 	--color-zone-playoff: var(--zone-playoff);
 	--color-zone-playoff-bg: var(--zone-playoff-bg);
@@ -46,6 +49,7 @@
 	--pitch-soft: #11553a;
 	--chalk: #f4f7f1;
 	--gold: #f6b93b;
+	--bar-accent: #f6b93b;
 	--accent: #8a5600;
 	--zone-playoff: #0a7048;
 	--zone-playoff-bg: #d6efdf;
@@ -91,6 +95,7 @@
 		--pitch-soft: #0f4a33;
 		--chalk: #f4f7f1;
 		--gold: #f6b93b;
+		--bar-accent: #f6b93b;
 		--accent: #f6b93b;
 		--zone-playoff: #4fdc9d;
 		--zone-playoff-bg: #123a29;
@@ -122,6 +127,7 @@
 	--pitch-soft: #0f4a33;
 	--chalk: #f4f7f1;
 	--gold: #f6b93b;
+	--bar-accent: #f6b93b;
 	--accent: #f6b93b;
 	--zone-playoff: #4fdc9d;
 	--zone-playoff-bg: #123a29;
@@ -322,7 +328,7 @@
 			),
 			linear-gradient(180deg, var(--pitch-soft), var(--pitch-deep) 85%);
 		color: var(--chalk);
-		border-bottom: 3px solid var(--gold);
+		border-bottom: 3px solid var(--bar-accent);
 		padding-top: env(safe-area-inset-top);
 	}
 	.brand-link {
@@ -334,7 +340,7 @@
 	}
 	.brand-link:focus-visible,
 	.on-dark:focus-visible {
-		outline-color: var(--gold);
+		outline-color: var(--bar-accent);
 	}
 	/* Encabezado de pagina con degradado sutil y textura de cancha. */
 	.page-hero {
@@ -357,6 +363,30 @@
 	@media (min-width: 640px) {
 		.page-hero {
 			padding: 2rem 2.25rem;
+		}
+	}
+	/* Ficha de equipo, escritorio: franja baja (titulo + favorito a la izquierda, metricas en una fila a la derecha). */
+	@media (min-width: 1024px) {
+		.page-hero-compact {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: center;
+			gap: 1.5rem;
+			padding: 1rem 1.75rem;
+		}
+		.page-hero-compact .phc-main {
+			display: flex;
+			align-items: center;
+			gap: 1.25rem;
+			min-width: 0;
+		}
+		.page-hero-compact .phc-actions {
+			margin-top: 0;
+		}
+		.page-hero-compact .phc-stats {
+			margin-top: 0;
+			flex-wrap: nowrap;
+			column-gap: 2rem;
 		}
 	}
 	.page-hero::before {
@@ -516,6 +546,66 @@
 	.data-table thead :focus-visible {
 		outline-color: var(--gold);
 	}
+	/* Zona de descenso por promedio: casillero y fila en rojo (--loss) con la
+	   etiqueta de la linea de corte y la flecha: nunca solo color. */
+	.data-table tr.tone-relegation .pos-chip,
+	.legend-chip-relegation {
+		background: var(--loss);
+		color: var(--paper);
+	}
+	.data-table tr.tone-relegation td,
+	.data-table tr.tone-relegation th {
+		background: color-mix(in srgb, var(--loss) 12%, var(--surface));
+	}
+	.data-table tr.cutline.cut-relegation .cutline-label {
+		color: #ff8a80;
+	}
+	/* Promedios: desglose por temporada bajo el nombre (solo movil), marca de
+	   ascendido y la nota de reglamento. */
+	.avg-years {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.625rem;
+		margin-top: 0.125rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		line-height: 1.35;
+		white-space: normal;
+	}
+	.avg-years > span {
+		white-space: nowrap;
+	}
+	/* En 360px la estrella del favorito no entra sin scroll horizontal: la fila
+	   dorada y el texto para lectores ya lo marcan (la estrella vuelve desde 640px). */
+	@media (max-width: 639.98px) {
+		.avg-link > svg.fill-fav {
+			display: none;
+		}
+	}
+	.avg-tag {
+		display: inline-block;
+		flex: none;
+		padding: 0 0.25rem;
+		border: 1px solid currentColor;
+		border-radius: 4px;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		line-height: 1.3;
+	}
+	.avg-note {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 12px;
+		background: var(--surface);
+		color: var(--ink);
+		font-size: 0.875rem;
+		line-height: 1.45;
+	}
 	/* Linea de corte: tira oscura con etiqueta mono (verde claro #4fdc9d sobre #1a1a1a). */
 	.data-table tr.cutline td {
 		padding: 0;
@@ -541,6 +631,88 @@
 		box-shadow:
 			inset 0 2px 0 var(--fav),
 			inset 0 -2px 0 var(--fav);
+	}
+	/* Tema del equipo (Ajustes > "Usar colores de mi equipo"): las filas alternan
+	   en cebra el color primario y el secundario del club, planos, con texto
+	   blanco o negro por luminancia (--row-*-ink) y la posicion y los puntos en
+	   el otro color del equipo si da AA (--row-*-num). Sin favorito (o sin el
+	   tema) no hay data-team-theme y rige la cebra neutra de arriba. La fila
+	   del favorito conserva su resalte y la linea de corte no entra en la cuenta.
+	   El casillero de zona (verde) y su etiqueta siguen marcando a los clasificados. */
+	html:root[data-team-theme] .data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline))
+		> * {
+		background: var(--row-a);
+		color: var(--row-a-ink);
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline))
+		> *
+		.text-muted {
+		color: inherit;
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline))
+		a:focus-visible {
+		outline-color: var(--row-a-ink);
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline))
+		> .font-bold,
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(odd of :not(.cutline)):not(
+			.tone-playoff,
+			.tone-relegation
+		)
+		.pos-chip {
+		color: var(--row-a-num);
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline))
+		> * {
+		background: var(--row-b);
+		color: var(--row-b-ink);
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline))
+		> *
+		.text-muted {
+		color: inherit;
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline))
+		a:focus-visible {
+		outline-color: var(--row-b-ink);
+	}
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline))
+		> .font-bold,
+	html:root[data-team-theme]
+		.data-table
+		tbody
+		tr:not(.is-favorite, .cutline):nth-child(even of :not(.cutline)):not(
+			.tone-playoff,
+			.tone-relegation
+		)
+		.pos-chip {
+		color: var(--row-b-num);
 	}
 	/* Nombre del equipo: hasta 2 lineas (no se corta feo en movil). */
 	.team-name {
@@ -1522,7 +1694,7 @@
 	}
 	.bn-label {
 		margin: 0;
-		font-size: max(11px, 3.7cqw);
+		font-size: max(12px, 3.7cqw);
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		line-height: 1.3;
@@ -1569,16 +1741,128 @@
 		font-size: 22cqw;
 	}
 	.bn-unit {
-		font-size: max(11px, 3.8cqw);
+		font-size: max(12px, 3.8cqw);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: #a3a3a3;
 	}
 	.bn-detail {
 		margin: 0;
-		font-size: max(11px, 3.6cqw);
+		font-size: max(12px, 3.6cqw);
 		letter-spacing: 0.02em;
 		color: #a3a3a3;
+	}
+	/* ---- Carta "Mi equipo" del inicio ---------------------------------------
+	   El favorito vive en localStorage y la pagina es estatica: el <li> .bnr-fav
+	   siempre existe y su carta llega al hidratar (FavoriteBanner). El script del
+	   <head> deja data-fav en <html> antes de pintar, y con eso el CSS reserva el
+	   lugar de la carta (sin salto) y acomoda el inicio:
+	   - movil (<640px): la carta va arriba de la grilla de siempre (ocupa las 2
+	     columnas, como el campeon, que se queda en su lugar);
+	   - tablet (640-1023px): primera del carril, antes del campeon;
+	   - escritorio (>=1024px): dos columnas. Izquierda la carta grande; derecha los
+	     banners de siempre (campeon y lideres) en version chica, apilados. */
+	.bn-line {
+		display: block;
+	}
+	.bnr > .bnr-fav:empty {
+		display: none;
+	}
+	html[data-fav] .bnr > .bnr-fav:empty {
+		display: block;
+		aspect-ratio: 5 / 7;
+	}
+	@media (max-width: 639px) {
+		.bnr > .bnr-fav {
+			grid-column: 1 / -1;
+		}
+		html[data-fav] .bnr > .bnr-fav:empty {
+			aspect-ratio: auto;
+			height: 15rem;
+		}
+	}
+	@media (min-width: 1024px) {
+		html[data-fav] .bnr {
+			grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+			grid-template-rows: repeat(var(--bnr-rest, 3), minmax(0, 1fr));
+		}
+		html[data-fav] .bnr > .bnr-fav {
+			grid-column: 1;
+			grid-row: 1 / span var(--bnr-rest, 3);
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) {
+			grid-column: 2;
+		}
+		/* Version chica (horizontal): escudo a la izquierda, pestana y placa a la derecha.
+		   Los tamanos van en rem: los cqw del banner vertical serian enormes en una barra ancha. */
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn {
+			display: grid;
+			grid-template-columns: calc(8.5rem * var(--bnr-k, 1)) minmax(0, 1fr);
+			grid-template-rows: auto 1fr;
+			aspect-ratio: auto;
+			border-width: 3px;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-stage {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-crest-link,
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-hero .bn-crest-link {
+			width: calc(6.25rem * var(--bnr-k, 1));
+			border-radius: 0.5rem;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-badge {
+			top: 0.5rem;
+			left: 0.5rem;
+			width: calc(1.75rem * var(--bnr-k, 1));
+			height: calc(1.75rem * var(--bnr-k, 1));
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-head {
+			grid-column: 2;
+			grid-row: 1;
+			width: fit-content;
+			max-width: calc(100% - 1rem);
+			padding: 0.4rem calc(1rem * var(--bnr-k, 1)) 0.15rem;
+			border-radius: 0.75rem 0.75rem 0 0;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-head::after {
+			width: 0.75rem;
+			height: 0.75rem;
+			background: radial-gradient(
+				circle 0.75rem at 100% 0,
+				transparent 0.7rem,
+				var(--bn-ink) 0.75rem
+			);
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-label {
+			font-size: calc(0.75rem * var(--bnr-k, 1));
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-title {
+			font-size: calc(1.5rem * var(--bnr-k, 1));
+			letter-spacing: 0;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-plate {
+			grid-column: 2;
+			grid-row: 2;
+			grid-template-columns: auto minmax(0, 1fr);
+			align-content: center;
+			align-items: end;
+			gap: 0.25rem 1rem;
+			padding: 0.5rem calc(1rem * var(--bnr-k, 1)) 0.75rem;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-name {
+			grid-column: 1 / -1;
+			font-size: calc(1.375rem * var(--bnr-k, 1));
+			line-height: 1.1;
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-num,
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-hero .bn-num {
+			font-size: calc(2.25rem * var(--bnr-k, 1));
+		}
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-unit,
+		html[data-fav] .bnr > li:not(.bnr-fav) .bn-detail {
+			font-size: calc(0.75rem * var(--bnr-k, 1));
+		}
 	}
 	/* ---- Banners que giran (solo movil, <640px) ----------------------------
 	   Escritorio: las caras se aplanan (display: contents) y es el banner de
@@ -1677,6 +1961,27 @@
 		.bn-back {
 			transform: rotateY(180deg);
 		}
+		/* `backface-visibility` no alcanza en Safari/WebKit: un descendiente con su
+		   propia capa (el escudo flota con animation + filter) se sigue viendo del
+		   lado equivocado y el dorso mostraba el escudo grande del frente. Por eso la
+		   cara que queda atras tambien se oculta con `visibility`, a mitad del giro
+		   (la 3D sigue siendo solo estetica). */
+		.bn-face {
+			transition: visibility 0s linear 0.225s;
+		}
+		.bn-flip[data-flipped="true"] .bn-front,
+		.bn-flip[data-flipped="false"] .bn-back {
+			visibility: hidden;
+		}
+		.bn-flip[data-flipped="true"] .bn-back,
+		.bn-flip[data-flipped="false"] .bn-front {
+			visibility: visible;
+			transition-delay: 0s;
+		}
+		.bn-flip[data-flipped="true"] .bn-front .bn-crest,
+		.bn-flip[data-flipped="true"] .bn-front .bn-crest-link::before {
+			animation-play-state: paused;
+		}
 		.bn-flip-btn {
 			display: inline-flex;
 		}
@@ -1726,7 +2031,7 @@
 			);
 		}
 		.bn-flip .bn-label {
-			font-size: 11px;
+			font-size: 12px;
 		}
 		.bn-flip .bn-title {
 			font-size: 1.5rem;
@@ -1742,7 +2047,7 @@
 			-webkit-line-clamp: 2;
 			overflow: hidden;
 			text-overflow: ellipsis;
-			font-size: var(--bn-name-m, 9cqw);
+			font-size: max(12px, var(--bn-name-m, 9cqw));
 			line-height: 1.08;
 		}
 		/* Dorso: como el de las cartas de equipos. Arriba el mosaico de escudos en gris
@@ -1753,7 +2058,7 @@
 		}
 		.bn-back-title {
 			margin: 0;
-			font-size: 11px;
+			font-size: 12px;
 			letter-spacing: 0.06em;
 			line-height: 1.3;
 			text-transform: uppercase;
@@ -1786,13 +2091,13 @@
 		.bn-back .bn-unit {
 			grid-column: 2;
 			align-self: end;
-			font-size: 11px;
+			font-size: 12px;
 		}
 		.bn-back .bn-detail {
 			grid-column: 2;
 			grid-row: 2;
 			align-self: start;
-			font-size: 11px;
+			font-size: 12px;
 			line-height: 1.3;
 		}
 		.bn-back-link {
@@ -1801,7 +2106,7 @@
 			justify-self: start;
 			min-height: 44px;
 			max-width: calc(100% - 3.5rem);
-			font-size: 11px;
+			font-size: 12px;
 			letter-spacing: 0.04em;
 			text-transform: uppercase;
 			text-decoration: underline;
@@ -1833,11 +2138,13 @@
 	}
 	.tcar {
 		--tc-w: min(72vw, 19rem);
+		/* Margen lateral: carta centrada en movil; en escritorio, alineado con el contenido. */
+		--tc-inset: calc(50% - var(--tc-w) / 2);
 		position: relative;
 		display: flex;
 		gap: 1rem;
 		margin: 0;
-		padding: 1.75rem calc(50% - var(--tc-w) / 2);
+		padding: 1.75rem var(--tc-inset);
 		list-style: none;
 		overflow-x: auto;
 		overflow-y: hidden;
@@ -1851,7 +2158,28 @@
 	.tcar-item {
 		flex: none;
 		width: var(--tc-w);
+		/* El margen de snap lo escribe teams-grid (el foco se mueve con el scroll). */
 		scroll-snap-align: center;
+	}
+	/* Escritorio: carrusel a ancho de ventana (sangra fuera del max-w del layout), cartas mas grandes y controles centrados junto al carrusel. */
+	@media (min-width: 1024px) {
+		html:has(.tcar-section) {
+			overflow-x: clip;
+		}
+		.tcar-section {
+			width: 100vw;
+			margin-inline: calc(50% - 50vw);
+			display: flex;
+			flex-direction: column;
+			gap: 0.5rem;
+		}
+		.tcar {
+			--tc-w: clamp(19rem, 26vw, 28rem);
+			/* Alineado con el header y el contenido (max-w-6xl + 1rem de padding). */
+			--tc-inset: max(1rem, calc(50% - 36rem + 1rem));
+			gap: 1.25rem;
+			padding-block: 1.5rem 1rem;
+		}
 	}
 	.tc {
 		--tc-ink: #1a1a1a;
@@ -1956,14 +2284,14 @@
 		display: flex;
 		align-items: center;
 		height: 10cqw;
-		font-size: var(--tc-name, 6cqw);
+		font-size: max(12px, var(--tc-name, 6cqw));
 		line-height: 1;
 		white-space: nowrap;
 		color: #fff;
 	}
 	.tc-season {
 		margin: 0;
-		font-size: max(11px, 3.7cqw);
+		font-size: max(12px, 3.7cqw);
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		color: #a3a3a3;
@@ -1985,7 +2313,7 @@
 		border-left: 0;
 	}
 	.tc-stat dt {
-		font-size: max(11px, 3.6cqw);
+		font-size: max(12px, 3.6cqw);
 		color: #a3a3a3;
 	}
 	.tc-stat dd {
@@ -2011,7 +2339,7 @@
 		color: #fff;
 	}
 	.tc-pos {
-		font-size: max(11px, 3.9cqw);
+		font-size: max(12px, 3.9cqw);
 		letter-spacing: 0.04em;
 		color: #a3a3a3;
 	}
@@ -2058,7 +2386,7 @@
 		min-height: 44px;
 		padding: 0 0.5rem;
 		border-radius: 8px;
-		font-size: max(11px, 3.8cqw);
+		font-size: max(12px, 3.8cqw);
 		letter-spacing: 0.08em;
 		color: #fff;
 		text-decoration: underline;
@@ -2087,7 +2415,7 @@
 	.tc-name-back {
 		height: auto;
 		justify-content: center;
-		font-size: min(var(--tc-name, 6cqw), 6.6cqw);
+		font-size: max(12px, min(var(--tc-name, 6cqw), 6.6cqw));
 	}
 	.tc-rule {
 		width: 14cqw;
@@ -2192,6 +2520,9 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: 0 0.4rem;
+	}
+	.mcard-date.num {
+		white-space: nowrap;
 	}
 	.mcard-date {
 		color: #a3a3a3;
@@ -2475,7 +2806,7 @@
 		height: 3.5rem;
 		border-radius: 999px;
 		border: 2px solid var(--ink);
-		background: var(--gold);
+		background: var(--bar-accent);
 		color: var(--pitch-deep);
 		box-shadow: var(--shadow-2);
 		cursor: pointer;
@@ -2609,8 +2940,8 @@
 	}
 	.settings-chip[aria-checked="true"],
 	.settings-comp[aria-checked="true"] {
-		background: var(--gold);
-		border-color: var(--gold);
+		background: var(--bar-accent);
+		border-color: var(--bar-accent);
 		color: var(--pitch-deep);
 	}
 	/* Lista de competencias: crece a varias ligas con scroll interno acotado (4 filas y media). */
@@ -2636,6 +2967,35 @@
 		height: 2.25rem;
 		border-radius: 8px;
 		background: #ffffff;
+	}
+	/* Interruptor "Usar colores de mi equipo": pista y perilla; el estado tambien va en aria-checked. */
+	.settings-switch {
+		position: relative;
+		flex: none;
+		width: 2.5rem;
+		height: 1.5rem;
+		border: 2px solid currentColor;
+		border-radius: 999px;
+	}
+	.settings-switch::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 0.2rem;
+		width: 0.85rem;
+		height: 0.85rem;
+		border-radius: 50%;
+		background: currentColor;
+		transform: translateY(-50%);
+		transition: left 0.15s ease;
+	}
+	.settings-comp[aria-checked="true"] .settings-switch::after {
+		left: calc(100% - 0.2rem - 0.85rem);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.settings-switch::after {
+			transition: none;
+		}
 	}
 	.settings-note {
 		margin-top: 0.625rem;
@@ -2679,7 +3039,7 @@
 		bottom: max(0.75rem, env(safe-area-inset-bottom));
 		width: min(calc(100% - 1.5rem), 30rem);
 		padding: 0.25rem;
-		border: 2px solid var(--gold);
+		border: 2px solid var(--bar-accent);
 		border-radius: 999px;
 		background: var(--pitch-deep);
 		color: var(--chalk);
@@ -2717,7 +3077,7 @@
 		border-radius: 999px;
 		background: transparent;
 		color: color-mix(in srgb, var(--chalk) 80%, var(--pitch-deep));
-		font-size: 0.6875rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		line-height: 1.1;
 		text-decoration: none;
@@ -2733,16 +3093,16 @@
 	}
 	/* Activo: placa dorada rellena (no solo color). */
 	.bnav-item[aria-current="page"] {
-		background: var(--gold);
+		background: var(--bar-accent);
 		color: var(--pitch-deep);
 	}
 	/* "Mas" con una seccion suya activa: filete dorado (es un boton, no un enlace). */
 	.bnav-item-on {
-		box-shadow: inset 0 0 0 2px var(--gold);
+		box-shadow: inset 0 0 0 2px var(--bar-accent);
 		color: var(--chalk);
 	}
 	.bnav-item:focus-visible {
-		outline: 3px solid var(--gold);
+		outline: 3px solid var(--bar-accent);
 		outline-offset: 1px;
 	}
 	.bnav-item[aria-current="page"]:focus-visible {
@@ -2983,6 +3343,48 @@
 		width: 6px;
 		background: var(--squad-paint);
 	}
+	/* Plantel en escritorio: cada grupo es un <details> abierto por defecto; la
+	   cabecera (summary) es la placa con nombre, cantidad y el chevron de siempre. */
+	.sq-sec > .tbl {
+		margin-top: 0.5rem;
+	}
+	.sq-sec-sum {
+		cursor: pointer;
+		list-style: none;
+		align-items: center;
+		min-height: 3.5rem;
+		padding-block: 0.375rem;
+		padding-right: 0.5rem;
+	}
+	.sq-sec-sum::-webkit-details-marker {
+		display: none;
+	}
+	.sq-sec-sum:focus-visible {
+		outline: 3px solid var(--gold);
+		outline-offset: -3px;
+	}
+	.sq-sec-title {
+		margin-right: auto;
+	}
+	.sq-sec-chev {
+		flex: none;
+		pointer-events: none;
+	}
+	.sq-sec-chev svg {
+		transition: transform 0.2s ease-out;
+	}
+	.sq-sec[open] > .sq-sec-sum .sq-sec-chev {
+		background: var(--chalk);
+		color: var(--pitch-deep);
+	}
+	.sq-sec[open] > .sq-sec-sum .sq-sec-chev svg {
+		transform: rotate(180deg);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sq-sec-chev svg {
+			transition: none;
+		}
+	}
 	.squad-head-count {
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
@@ -3110,7 +3512,7 @@
 	}
 	.prow-sum {
 		display: grid;
-		grid-template-columns: 1.5rem 2.125rem minmax(0, 1fr) 2.75rem;
+		grid-template-columns: 1.75rem minmax(0, 1fr) 2.75rem;
 		column-gap: 0.5rem;
 		align-items: center;
 		min-height: 3.75rem;
@@ -3118,10 +3520,29 @@
 	}
 	.prow-shirt {
 		text-align: right;
-		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
-		font-size: 1.125rem;
+		font-size: 1.25rem;
 		line-height: 1;
 		color: var(--gold);
+	}
+	/* Dorsal del plantel: Anton (la de los numeros grandes del sitio) inclinada.
+	   Anton no trae italica y sintetizarla da un trazo pobre, asi que la
+	   inclinacion es una oblicua controlada: skewX(-10deg) sobre un inline-block
+	   (font-synthesis: none evita la falsa italica del navegador). Sin cambiar
+	   el ancho de la caja ni el alineado a la derecha de la columna. */
+	.sq-num {
+		display: inline-block;
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-synthesis: none;
+		font-style: normal;
+		font-weight: 400;
+		font-size: 1.375em;
+		line-height: 1;
+		letter-spacing: 0.02em;
+		transform: skewX(-10deg);
+		transform-origin: 50% 100%;
+	}
+	.data-table .sq-num {
+		font-size: 1.5rem;
 	}
 	.prow-main {
 		display: grid;
@@ -3195,6 +3616,7 @@
 	@media (prefers-reduced-motion: no-preference) {
 		@supports selector(::details-content) {
 			.sq-group::details-content,
+			.sq-sec::details-content,
 			.prow::details-content {
 				block-size: 0;
 				overflow: clip;
@@ -3203,6 +3625,7 @@
 					content-visibility 0.24s allow-discrete;
 			}
 			.sq-group[open]::details-content,
+			.sq-sec[open]::details-content,
 			.prow[open]::details-content {
 				block-size: auto;
 			}
@@ -3307,12 +3730,12 @@
 		color: var(--gold);
 	}
 
-	/* Cancha: vertical, cesped plano con franjas tenues y lineas blancas. */
+	/* Cancha en perspectiva: trapecio (angosto arriba, en el arco rival), cesped con franjas, lineas blancas. */
 	.pitch {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 100 / 150;
-		background: #26804a;
+		aspect-ratio: 100 / 165;
+		background: linear-gradient(180deg, #0c3320, #124a2c);
 	}
 	.pitch-svg {
 		position: absolute;
@@ -3324,7 +3747,7 @@
 		fill: #26804a;
 	}
 	.pitch-band-b {
-		fill: #2a8750;
+		fill: #2d8f55;
 	}
 	.pitch-line {
 		fill: none;
@@ -3346,65 +3769,194 @@
 		padding: 0;
 		list-style: none;
 	}
+	/* Carta de jugador: --x ya lleva la perspectiva y --s achica las filas lejanas.
+	   El li solo se posiciona y escala; el tilt y el giro van en hijos (.pc-tilt,
+	   .pc-inner), asi el layout no depende de ningun transform 3D. */
 	.pp {
+		--pc-w: 3.75rem;
+		--pc-h: calc(var(--pc-w) * 1.56);
+		--pc-shield: polygon(
+			0 7%,
+			11% 0,
+			89% 0,
+			100% 7%,
+			100% 86%,
+			50% 100%,
+			0 86%
+		);
 		position: absolute;
 		left: calc(var(--x) * 1%);
 		top: calc(var(--y) * 1%);
+		width: var(--pc-w);
+		transform: translate(-50%, -50%) scale(var(--s, 1));
+		/* Sombra proyectada sobre el cesped: da profundidad a la carta apoyada. */
+		filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.5));
+	}
+	@media (max-width: 379px) {
+		.pp {
+			--pc-w: 3.4375rem;
+		}
+	}
+	/* Escritorio: la columna de la formacion es mas ancha (30rem) y las cartas crecen con ella. */
+	@media (min-width: 1024px) {
+		.pp {
+			--pc-w: 4.375rem;
+		}
+	}
+	/* La carta es un <button> (zona tactil = toda la carta, >= 44px incluso a escala .84). */
+	.pc {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: var(--pc-h);
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--jc-ink, #fff);
+		font: inherit;
+		text-align: center;
+		cursor: pointer;
+		perspective: 22rem;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.pc:focus-visible {
+		outline: 3px solid #fff;
+		outline-offset: 3px;
+		border-radius: 0.5rem;
+	}
+	/* Tilt 3D sutil hacia atras (la parte de arriba se aleja) coherente con la cancha. */
+	.pc-tilt,
+	.pc-inner {
+		position: absolute;
+		inset: 0;
+		transform-style: preserve-3d;
+	}
+	.pc-tilt {
+		transform: rotateX(10deg);
+		transform-origin: 50% 100%;
+	}
+	.pc-edge,
+	.pc-face {
+		position: absolute;
+		inset: 0;
+		clip-path: var(--pc-shield);
+	}
+	/* Canto: una capa oscura detras, corrida y mas atras, que se ve como el grosor de la carta. */
+	.pc-edge {
+		background: var(--jc-edge, #1a1a1a);
+		transform: translate3d(1px, 0, -6px);
+	}
+	.pc-face {
+		background: var(--jc-paint);
+		color: var(--jc-ink, #fff);
+		backface-visibility: hidden;
+		-webkit-backface-visibility: hidden;
+	}
+	/* Sin movimiento (base y reduced-motion): el cambio de cara es instantaneo, sin giro. */
+	.pc-back,
+	.pc[data-flipped="true"] .pc-front {
+		visibility: hidden;
+	}
+	.pc[data-flipped="true"] .pc-back {
+		visibility: visible;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.pc-inner {
+			transition: transform 0.4s cubic-bezier(0.4, 0.1, 0.2, 1);
+		}
+		.pc[data-flipped="true"] .pc-inner {
+			transform: rotateY(180deg);
+		}
+		.pc-back {
+			transform: rotateY(180deg);
+		}
+		/* backface-visibility no alcanza en WebKit (ver #131): la cara que queda atras
+		   tambien se oculta con visibility, a mitad del giro. */
+		.pc-face {
+			transition: visibility 0s linear 0.2s;
+		}
+		.pc[data-flipped="true"] .pc-back,
+		.pc[data-flipped="false"] .pc-front {
+			visibility: visible;
+			transition-delay: 0s;
+		}
+	}
+	/* Cuerpo plano del color principal (todo el texto va aca); la camiseta queda como marco de 4px. */
+	.pc-body {
+		position: absolute;
+		inset: 4px;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		width: 3.75rem;
-		transform: translate(-50%, -50%);
+		justify-content: center;
+		/* El centro de masa queda sobre el eje vertical de la carta; el pie se
+		   recorta en punta, asi que el contenido sube un poco. */
+		padding: 0 0.0625rem 0.3125rem;
+		background: var(--jc-plate, #1a1a1a);
+		clip-path: var(--pc-shield);
+		text-align: center;
 	}
-	/* 360px: filas de 5 (3-5-2) sin que se toquen las etiquetas. */
-	.pp {
-		--pp-name: 3.75rem;
+	/* Frente: tres datos apilados y centrados. Jerarquia: dorsal enorme (Anton),
+	   apellido en Archivo 800 (con eje de ancho, condensa si es largo) y la
+	   posicion chica en JetBrains Mono. Los tamanos salen del ancho de la carta
+	   (--pc-w) para que escritorio y movil guarden la misma proporcion. */
+	.pc-num {
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-size: calc(var(--pc-w) * 0.52);
+		line-height: 1;
+		letter-spacing: 0.01em;
 	}
-	@media (min-width: 400px) {
-		.pp {
-			width: 4.75rem;
-			--pp-name: 4.75rem;
-		}
-	}
-	.pp-avatar {
-		position: relative;
-		display: inline-flex;
-	}
-	.pp-shirt {
-		position: absolute;
-		top: -0.25rem;
-		left: -0.5rem;
-		display: grid;
-		place-items: center;
-		min-width: 1.25rem;
-		height: 1.25rem;
-		padding: 0 0.25rem;
-		border-radius: 9999px;
-		border: 1px solid var(--gold);
-		background: var(--plate);
-		color: #fff;
-		font-size: 0.75rem;
+	.pc-pos {
+		margin-top: 0.125rem;
+		font-family: var(--font-mono);
+		font-size: max(0.75rem, calc(var(--pc-w) * 0.19));
 		font-weight: 700;
 		line-height: 1;
+		letter-spacing: 0.02em;
+		opacity: 0.92;
 	}
-	.pp-name {
-		max-width: var(--pp-name, 4.5rem);
-		margin-top: 0.1875rem;
-		padding: 0.0625rem 0.1875rem;
+	.pc-name {
+		display: -webkit-box;
+		max-width: 100%;
 		overflow: hidden;
-		border-radius: 4px;
-		background: var(--plate);
-		color: #fff;
-		font-size: 0.75rem;
-		font-weight: 700;
-		line-height: 1.25;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		margin-top: 0.1875rem;
+		font-size: max(0.75rem, calc(var(--pc-w) * 0.2));
+		font-weight: 800;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		overflow-wrap: anywhere;
+		text-align: center;
+		text-wrap: balance;
 	}
-	.pp .mstats {
-		position: absolute;
-		top: 100%;
-		margin-top: 0.125rem;
+	/* Carta mas angosta: el apellido en 700 (800 es ~4% mas ancho y ya no entra en una linea). */
+	@media (max-width: 379px) {
+		.pc-name {
+			font-weight: 700;
+		}
+	}
+	/* Dorso: solo el escudo del club al centro y, debajo, la posicion. */
+	.pc-crest {
+		width: calc(var(--pc-w) * 0.5);
+		height: calc(var(--pc-w) * 0.5);
+		object-fit: contain;
+	}
+	.pc-back-pos {
+		margin-top: 0.25rem;
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-size: calc(var(--pc-w) * 0.38);
+		line-height: 1;
+		letter-spacing: 0.04em;
+	}
+	.lineup-hint {
+		padding: 0.375rem 1rem 0.5rem;
+		background: var(--plate);
+		color: #d4d4d4;
+		font-size: 0.75rem;
+		text-align: center;
 	}
 
 	.lineup-subs {
@@ -3443,6 +3995,37 @@
 	.lineup-subs-none {
 		font-size: 0.875rem;
 		color: #d4d4d4;
+	}
+	/* Ficha, escritorio: la formacion ocupa la columna lateral de 30rem y se pega al scroll solo si la ventana es lo bastante alta para que entre entera. */
+	@media (min-width: 1024px) {
+		.lineup {
+			max-width: none;
+			margin-inline: 0;
+		}
+		.lineup .pitch {
+			aspect-ratio: 100 / 138;
+		}
+		.lineup-sublist {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 0.75rem;
+			row-gap: 0.375rem;
+		}
+		.lineup-sub {
+			gap: 0.375rem;
+			font-size: 0.8125rem;
+		}
+		.lineup-sub .pavatar {
+			display: none;
+		}
+		.lineup-sub-name {
+			overflow-wrap: normal;
+		}
+	}
+	@media (min-width: 1024px) and (min-height: 1000px) {
+		.lineup-aside {
+			position: sticky;
+			top: 5rem;
+		}
 	}
 }
 
@@ -3651,4 +4234,157 @@
 	::view-transition-new(*) {
 		animation: none;
 	}
+}
+
+/* ---- Tema plano del equipo favorito ---------------------------------------
+   Con data-team-theme (ver lib/ui/team-theme.ts y app/team-themes.css) la app
+   usa los colores del equipo tal cual: barra, pie y barra inferior en el color
+   primario PLANO (texto blanco o negro por luminancia), acentos y bordes en el
+   primario o el secundario, fondos neutros. Sin degradados, sin tintes y sin
+   sombras: aqui se aplanan los efectos del tema de siempre. Sin el atributo no
+   rige nada de esto. */
+html[data-team-theme] {
+	--shadow-1: 0 0 0 0 transparent;
+	--shadow-2: 0 0 0 0 transparent;
+}
+html[data-team-theme] .brand-bar {
+	background: var(--pitch);
+	border-bottom: 0;
+}
+/* Franja con el patron de la camiseta (rayas, franja, mitades) o una linea lisa. */
+html[data-team-theme] .brand-bar::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0 0;
+	height: 6px;
+	background: var(--team-stripe, var(--bar-accent));
+}
+html[data-team-theme] footer.bg-pitch-deep {
+	border-top-width: 6px;
+}
+html[data-team-theme] .page-hero {
+	background: var(--raised);
+}
+html[data-team-theme] .page-hero::before {
+	content: none;
+}
+html[data-team-theme] .t-h2::before {
+	background: var(--accent);
+}
+html[data-team-theme] .bn[data-champion="true"] .bn-crest-link::before {
+	content: none;
+}
+/* Texto atenuado de la barra: sin atenuar (un primario medio no deja margen de contraste). */
+html[data-team-theme] .text-chalk\/80,
+html[data-team-theme] .bnav-item {
+	color: var(--chalk);
+}
+html[data-team-theme] .bnav-item[aria-current="page"] {
+	color: var(--pitch-deep);
+}
+/* El boton de detalle de los resultados va sobre la placa oscura: claro fijo, no el chalk del equipo. */
+html[data-team-theme] .ibtn-dark {
+	color: #f4f7f1;
+}
+html[data-team-theme] .ibtn-dark[aria-expanded="true"] {
+	background: #f4f7f1;
+	color: #1a1a1a;
+}
+html[data-team-theme] .ibtn-dark:focus-visible {
+	outline-color: #f4f7f1;
+}
+html[data-team-theme] .bn {
+	box-shadow: none;
+}
+
+/* ---- Tipografia movil, fase 2 (tablas, llaves, jerarquia y zonas tactiles) ----
+   Sin capa: tiene que ganarle a las utilidades de Tailwind (font-bold del PTS).
+   Solo <640px salvo la hora de las cartas; escritorio no cambia. Medido con
+   build de produccion en 360, 390 y 430 (ver AGENTS.md > Diseno y GUI). */
+@media (max-width: 639.98px) {
+	/* Tablas y llaves a 14px. Archivo trae el eje wdth (62-125%): al 88% el
+	   nombre mide casi lo mismo que a 13px normal y no gana saltos de linea. */
+	.data-table td.num,
+	.data-table td.text-right,
+	.pos-chip,
+	.tbl-legend {
+		font-size: 0.875rem;
+	}
+	.team-name,
+	.tie-name {
+		font-size: 0.875rem;
+		font-stretch: 88%;
+	}
+	/* Puntos: Anton 18px (peso 400 propio, sin negrita falsa). El color lo
+	   siguen poniendo la cebra y el tema del equipo (--row-*-num, AA). */
+	.data-table td.font-bold.num {
+		font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+		font-synthesis: none;
+		font-weight: 400;
+		font-size: 1.125rem;
+		letter-spacing: 0.01em;
+	}
+	/* Etiquetas con aire libre medido: 12px a 13px. */
+	.sq-meta,
+	.lineup-hint,
+	.lineup-subs-title,
+	.cutline-label,
+	.pill-link {
+		font-size: 0.8125rem;
+	}
+	/* Zonas tactiles de 44px SIN crecer filas: el area extra es un ::after del enlace. */
+	.data-table a.team-link {
+		position: relative;
+	}
+	.data-table a.team-link::after {
+		content: "";
+		position: absolute;
+		inset: -6px 0;
+	}
+	.match-home > a,
+	.match-away > a {
+		position: relative;
+	}
+	/* Local arriba y visitante abajo: la extension va hacia afuera para no solaparse (hueco de 4px). */
+	.match-home > a::after {
+		content: "";
+		position: absolute;
+		inset: -10px 0 -2px;
+	}
+	.match-away > a::after {
+		content: "";
+		position: absolute;
+		inset: -2px 0 -10px;
+	}
+	.tie-link {
+		align-self: stretch;
+	}
+}
+/* Hora de las cartas en italica: JetBrains Mono se carga solo en normal, asi que la
+   inclinacion es una oblicua controlada (skewX) con font-synthesis: none, como el
+   dorsal del plantel; el ancho de la caja no cambia. */
+.mcard-time {
+	display: inline-block;
+	font-synthesis: none;
+	transform: skewX(-10deg);
+	transform-origin: 50% 100%;
+}
+.bnav-item[aria-current="page"] {
+	font-weight: 800;
+}
+/* Items del panel "Mas": fila de 44px (antes sin estilo, 41px). */
+.settings-opt {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 2.75rem;
+}
+/* Enlace del pie: 44px de area tactil sin agrandar la linea. */
+.site-footer-link {
+	position: relative;
+}
+.site-footer-link::after {
+	content: "";
+	position: absolute;
+	inset: -15px -4px;
 }

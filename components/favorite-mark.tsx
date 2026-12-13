@@ -48,7 +48,11 @@ export function FavoriteRow({
 	);
 }
 
-/** Resalta una tarjeta de partido si juega el favorito: anillo, estrella y texto (no solo color). */
+/**
+ * Resalta una tarjeta de partido si juega el favorito: el anillo y, solo con
+ * `label`, la pill con estrella y texto "Mi equipo". La pill va unicamente en
+ * "Proximos partidos" (MatchCard); en resultados, fixture y llaves no se pasa.
+ */
 export function FavoriteMatchMark({
 	home,
 	away,
@@ -56,7 +60,7 @@ export function FavoriteMatchMark({
 }: {
 	home: string;
 	away: string;
-	label: string;
+	label?: string;
 }) {
 	const [favorite] = useFavorite();
 	if (favorite === null || (favorite !== home && favorite !== away))
@@ -64,10 +68,12 @@ export function FavoriteMatchMark({
 	return (
 		<>
 			<span aria-hidden="true" className="mcard-fav-ring" />
-			<span className="mcard-fav">
-				<Star aria-hidden="true" className="size-3 fill-current" />
-				{label}
-			</span>
+			{label ? (
+				<span className="mcard-fav">
+					<Star aria-hidden="true" className="size-3 fill-current" />
+					{label}
+				</span>
+			) : null}
 		</>
 	);
 }

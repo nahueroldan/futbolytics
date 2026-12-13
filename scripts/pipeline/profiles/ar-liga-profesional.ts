@@ -38,4 +38,16 @@ export const AR_LIGA_PROFESIONAL: CompetitionProfile = {
 	roster: { minPlayers: 15, maxPlayers: 60 },
 	// Alineaciones: ~500 partidos de backfill inicial a 60 por corrida; 10 en `results`.
 	lineups: { maxPerRun: 60, resultsMaxPerRun: 10 },
+	// Promedios: solo las fases de zonas suman (los playoffs no). 2024 fue un unico
+	// torneo de 28 equipos (27 fechas); 2025 fue Apertura (type 1) + Clausura (type 6).
+	relegationTotals: {
+		2024: {
+			standingsTypes: [1],
+			scoreboardSlugs: ["2024-argentine-liga-profesional"],
+		},
+		2025: {
+			standingsTypes: [1, 6],
+			scoreboardSlugs: ["torneo-apertura", "torneo-clausura"],
+		},
+	},
 };

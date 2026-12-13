@@ -6,7 +6,14 @@ import { loadTeamMappings } from "../../scripts/seed-mappings";
  * 3, partidos terminados y programados, y un par de cruces de playoffs.
  * Lo usan el seed (seed.ts) y los tests (rutas y fechas).
  */
-export const EQUIPOS = loadTeamMappings().teams.slice(0, 6);
+const TODOS = loadTeamMappings().teams;
+export const EQUIPOS = TODOS.slice(0, 6);
+
+/**
+ * Los 30 equipos reales (como en produccion): se crean todos para que /equipos
+ * muestre el carrusel completo. Solo los 6 de EQUIPOS tienen partidos.
+ */
+export const EQUIPOS_TODOS = TODOS;
 
 /** Zona A: equipos 0-2. Zona B: equipos 3-5. */
 export const ZONA = (i: number) => (i < 3 ? "A" : "B");
@@ -40,6 +47,8 @@ export interface PartidoSeed {
 	resultado: [number, number] | null;
 	/** Goles y tarjetas (solo de partidos terminados). Sin la clave = sin detalle. */
 	eventos?: EventoSeed[];
+	/** Definicion por penales [local, visitante] (solo con resultado empatado). */
+	penales?: [number, number];
 }
 
 export interface EventoSeed {
@@ -99,6 +108,7 @@ export const PARTIDOS: PartidoSeed[] = [
 		ronda: 1,
 		kickoffUtc: "2026-01-20T20:00:00.000Z",
 		resultado: [0, 0],
+		penales: [3, 2],
 	},
 	// Zonas, fecha 2 (terminada).
 	{
@@ -191,6 +201,28 @@ export const PARTIDOS: PartidoSeed[] = [
 	},
 ];
 
+/**
+ * Totales de temporadas cerradas para /promedios (`relegation_season_totals`),
+ * [puntos, PJ] por anio. Con los resultados de 2026 de PARTIDOS dan, de mejor a
+ * peor promedio: boca 103/60, lanus 76/60, san-lorenzo 34/33 (ascendido: sin
+ * 2024), estudiantes 61/61 e independiente 60/60 (EMPATE exacto en 1,000) y
+ * newells 50/61 (zona de descenso con by_promedio = 1). Godoy Cruz y San Martin
+ * (SJ) ya no juegan en 2026: tienen totales pero no deben aparecer en la tabla.
+ */
+export const PROMEDIOS_TOTALES: Record<
+	string,
+	{ 2024?: [number, number]; 2025?: [number, number] }
+> = {
+	[EQUIPOS[0].slug]: { 2024: [45, 27], 2025: [55, 32] },
+	[EQUIPOS[1].slug]: { 2024: [25, 27], 2025: [36, 32] },
+	[EQUIPOS[2].slug]: { 2024: [24, 27], 2025: [33, 32] },
+	[EQUIPOS[3].slug]: { 2024: [35, 27], 2025: [40, 32] },
+	[EQUIPOS[4].slug]: { 2024: [20, 27], 2025: [28, 32] },
+	[EQUIPOS[5].slug]: { 2025: [33, 32] },
+	"godoy-cruz": { 2024: [30, 27], 2025: [20, 32] },
+	"san-martin-san-juan": { 2024: [28, 27], 2025: [22, 32] },
+};
+
 /** Rutas publicas que se prueban, con el status esperado. */
 export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 	{ nombre: "home", ruta: "/es", status: 200 },
@@ -243,6 +275,7 @@ export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 	},
 	{ nombre: "tablas-en", ruta: rutaComp("en", "tablas"), status: 200 },
 	{ nombre: "promedios", ruta: rutaComp("es", "promedios"), status: 200 },
+	{ nombre: "promedios-en", ruta: rutaComp("en", "promedios"), status: 200 },
 	{
 		nombre: "tablas-anual",
 		ruta: rutaComp("es", "tablas", "anual"),

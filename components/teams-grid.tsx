@@ -19,9 +19,15 @@ import {
 	useState,
 } from "react";
 import {
+	type CarouselGeometry,
 	cardDistance,
 	cardTransform,
+	DESKTOP_PARAMS,
+	focusX,
+	MOBILE_PARAMS,
 	nearestIndex,
+	scrollForIndex,
+	snapMargin,
 } from "@/lib/ui/team-carousel";
 import { IconButton } from "./icon-button";
 import { TeamCard, type TeamTile } from "./team-card";
@@ -71,6 +77,22 @@ function useReducedMotion(): boolean {
 	return reduced;
 }
 
+/** true desde 1024px: cartas mas grandes y laterales con menos giro. */
+function useDesktop(): boolean {
+	const [desktop, setDesktop] = useState(false);
+	useEffect(() => {
+		const mq = window.matchMedia("(min-width: 1024px)");
+		setDesktop(mq.matches);
+		const on = (e: MediaQueryListEvent) => setDesktop(e.matches);
+		mq.addEventListener("change", on);
+		return () => mq.removeEventListener("change", on);
+	}, []);
+	return desktop;
+}
+
+/** Cartas con `priority` (escudo eager): las ~5 visibles al cargar. */
+const PRIORITY_CARDS = 5;
+
 /**
  * Cartas de equipos en un carrusel horizontal con scroll-snap: la carta del
  * centro queda de frente y las laterales giran en Y (rotateY + escala +
@@ -96,10 +118,15 @@ export function TeamsGrid({
 	// El anuncio de aria-live solo arranca con la interaccion del usuario (no al cargar).
 	const touched = useRef(false);
 	const reduced = useReducedMotion();
+	const desktop = useDesktop();
+	const params = desktop ? DESKTOP_PARAMS : MOBILE_PARAMS;
 	const scroller = useRef<HTMLUListElement>(null);
 	const frame = useRef(0);
 	// Destino de un desplazamiento por flecha en curso: varias pulsaciones seguidas se acumulan.
 	const target = useRef<number | null>(null);
+	// Geometria vigente (ver CarouselGeometry) y huella de la ultima aplicada a los margenes de snap.
+	const geometry = useRef<CarouselGeometry | null>(null);
+	const geometryKey = useRef("");
 	const sorted = useMemo(
 		() => sortTiles(tiles, sort, locale),
 		[tiles, sort, locale],
@@ -111,28 +138,48 @@ export function TeamsGrid({
 		if (!el) return;
 		const items = Array.from(el.children) as HTMLElement[];
 		if (items.length === 0) return;
-		const viewCenter = el.scrollLeft + el.clientWidth / 2;
 		const pitch =
 			items.length > 1
 				? items[1].offsetLeft - items[0].offsetLeft
 				: items[0].offsetWidth;
+		const g: CarouselGeometry = {
+			count: items.length,
+			viewport: el.clientWidth,
+			inset: items[0].offsetLeft,
+			itemWidth: items[0].offsetWidth,
+			pitch,
+		};
+		geometry.current = g;
+		// Los puntos de snap siguen al foco: se reescriben solo si cambia la geometria.
+		const key = `${g.count}|${g.pitch}|${g.inset}|${g.itemWidth}|${g.viewport}`;
+		if (key !== geometryKey.current) {
+			geometryKey.current = key;
+			items.forEach((it, i) => {
+				it.style.scrollMarginRight = `${snapMargin(i, g)}px`;
+			});
+		}
+		const focus = el.scrollLeft + focusX(el.scrollLeft, g);
 		const distances = items.map((it) =>
-			cardDistance(it.offsetLeft + it.offsetWidth / 2, viewCenter, pitch),
+			cardDistance(it.offsetLeft + it.offsetWidth / 2, focus, pitch),
 		);
 		items.forEach((it, i) => {
+			// El giro va en la carta (hija), no en el <li>: el area de snap usa la caja
+			// transformada del <li>, y con perspectiva su centro se corria ~13px del
+			// punto que calcula snapMargin (el navegador "reajustaba" al dar vuelta una carta).
+			const card = it.firstElementChild as HTMLElement | null;
 			if (reduced) {
-				it.style.transform = "";
+				if (card) card.style.transform = "";
 				it.style.opacity = "";
 			} else {
-				const c = cardTransform(distances[i]);
-				it.style.transform = c.transform;
+				const c = cardTransform(distances[i], params);
+				if (card) card.style.transform = c.transform;
 				it.style.opacity = String(c.opacity);
 			}
 		});
 		const nearest = nearestIndex(distances);
 		if (target.current === nearest) target.current = null;
 		setActive(nearest);
-	}, [reduced]);
+	}, [reduced, params]);
 
 	const schedule = useCallback(() => {
 		if (!frame.current) frame.current = requestAnimationFrame(update);
@@ -158,10 +205,11 @@ export function TeamsGrid({
 		(index: number) => {
 			const el = scroller.current;
 			const item = el?.children[index] as HTMLElement | undefined;
-			if (!el || !item) return;
+			const g = geometry.current;
+			if (!el || !item || !g) return;
 			target.current = index;
 			el.scrollTo({
-				left: item.offsetLeft + item.offsetWidth / 2 - el.clientWidth / 2,
+				left: scrollForIndex(index, g),
 				behavior: reduced ? "auto" : "smooth",
 			});
 		},
@@ -254,11 +302,11 @@ export function TeamsGrid({
 
 	return (
 		<section
-			className="space-y-2"
+			className="tcar-section space-y-2"
 			aria-roledescription={t("carouselRole")}
 			aria-label={t("carouselLabel")}
 		>
-			<div className="flex items-center justify-between gap-2">
+			<div className="tcar-controls flex items-center justify-between gap-2 lg:justify-center lg:gap-8">
 				<fieldset className="flex gap-2" aria-label={t("sortLabel")}>
 					{SORTS.map((s) => (
 						<IconButton
@@ -302,9 +350,18 @@ export function TeamsGrid({
 				onFocus={onFocus}
 			>
 				{sorted.map((tile, i) => (
+					// biome-ignore lint/a11y/useKeyWithClickEvents: comodidad para mouse y tactil; con teclado se navega con flechas y Tab
 					<li
 						key={tile.team.id}
 						className="tcar-item"
+						onClick={(e) => {
+							// Tocar una carta lateral solo la centra; girarla es cosa de la carta activa.
+							if (
+								i !== active &&
+								!(e.target as HTMLElement).closest("a,button")
+							)
+								goTo(i);
+						}}
 						aria-label={t("cardLabel", {
 							n: i + 1,
 							total: sorted.length,
@@ -315,7 +372,8 @@ export function TeamsGrid({
 							tile={tile}
 							season={season}
 							onFlipChange={onFlipChange}
-							priority={i === 0}
+							priority={i < PRIORITY_CARDS}
+							active={i === active}
 						/>
 					</li>
 				))}

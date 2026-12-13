@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Monitor, Moon, Settings2, Sun, X } from "lucide-react";
+import { Check, Monitor, Moon, Settings2, StarOff, Sun, X } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -43,11 +43,13 @@ import {
 	OPEN_SETTINGS_EVENT,
 	visibleSections,
 } from "@/lib/ui/settings-menu";
+import { useFavorite } from "@/lib/use-favorite";
 import { useStored } from "@/lib/use-stored";
 import { useCompetition } from "./competition-provider";
 import { CountryFlag } from "./country-flag";
 import { HomeLayoutPicker } from "./home-layout-picker";
 import { IconButton } from "./icon-button";
+import { useTeamColors } from "./team-theme-sync";
 
 const THEME_ICON = { system: Monitor, light: Sun, dark: Moon } as const;
 const LANG_NAME = { es: "Español", en: "English" } as const;
@@ -130,7 +132,12 @@ export function SettingsMenu() {
 	};
 	const { selection, setCountry, setCompetition } = useCompetition();
 	const competitions = getCompetitions(selection.country);
-	const sections = visibleSections({ home: pathname === "/" && wide });
+	const [favorite, setFavorite] = useFavorite();
+	const [teamColors, setTeamColors] = useTeamColors();
+	const sections = visibleSections({
+		home: pathname === "/" && wide,
+		team: favorite !== null,
+	});
 	const moreSoon = hasMoreSoon(COUNTRIES.length, competitions.length);
 	const chooseCountry = (code: CountryCode) => {
 		if (code === selection.country) return;
@@ -242,6 +249,17 @@ export function SettingsMenu() {
 		applyThemeAnimated(next);
 		setTheme(next);
 		setAnnouncement(t("themeChanged", { theme: tTheme(next) }));
+	};
+
+	const toggleTeamColors = () => {
+		const next = !teamColors;
+		setTeamColors(next);
+		setAnnouncement(t(next ? "teamColorsOn" : "teamColorsOff"));
+	};
+
+	const removeFavorite = () => {
+		setFavorite(null);
+		setAnnouncement(t("favoriteRemoved"));
 	};
 
 	const chooseLocale = (next: string) => {
@@ -451,6 +469,37 @@ export function SettingsMenu() {
 												/>
 											))}
 										</div>
+									) : null}
+									{id === "team" ? (
+										<>
+											{/* biome-ignore lint/a11y/useSemanticElements: interruptor de boton (patron WAI-ARIA switch), sin <input type="checkbox"> */}
+											<button
+												type="button"
+												role="switch"
+												aria-checked={teamColors}
+												className="settings-comp"
+												onClick={toggleTeamColors}
+											>
+												<span className="min-w-0 flex-1 truncate">
+													{t("teamColors")}
+												</span>
+												<span className="settings-switch" aria-hidden="true" />
+											</button>
+											<p className="settings-note">{t("teamColorsNote")}</p>
+											<button
+												type="button"
+												className="settings-comp mt-3"
+												onClick={removeFavorite}
+											>
+												<StarOff
+													aria-hidden="true"
+													className="size-5 shrink-0"
+												/>
+												<span className="min-w-0 flex-1 truncate">
+													{t("removeFavorite")}
+												</span>
+											</button>
+										</>
 									) : null}
 								</section>
 							))}

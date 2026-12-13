@@ -3,10 +3,26 @@ name: CI
 # Corre en cada PR y en cada push a main.
 # push a develop sigue activo a proposito: develop es un playground/staging (no es parte
 # del flujo) y ahi se aplica la migracion al branch de Neon `develop` (job Migrate Neon).
+#
+# Ahorro de minutos de Actions (el repo es privado: 2.000 min/mes gratis):
+#   - Un push a main/develop NO repite lo pesado: E2E y Lighthouse ya corrieron en el PR
+#     (solo corren en `pull_request`); en el push quedan typecheck, lint, unit, build,
+#     migraciones y Migrate Neon.
+#   - Los push que solo tocan docs no disparan el CI (`paths-ignore`).
+#   - En un PR, el job `changes` decide que corre: si solo cambian docs se saltea todo, y
+#     Lighthouse solo corre si el PR toca la interfaz.
+#   - Playwright y la cache de Next se reutilizan entre corridas.
 on:
   pull_request:
   push:
     branches: [main, develop]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE*"
+      - "NOTICE"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/pull_request_template.md"
 
 # Un run por ref; solo se cancelan los runs de PRs (nunca un push a develop/main,
 # para no dejar una migracion a medias).
@@ -18,9 +34,74 @@ env:
   NODE_VERSION: 22
 
 jobs:
+  # Decide que corre en un PR. En push siempre vale `code = true` (el filtro de rutas del
+  # evento `push` ya descarto los cambios solo de docs). Es un job barato (~10 s).
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.code }}
+      ui: ${{ github.event_name != 'pull_request' && 'true' || steps.filter-ui.outputs.ui }}
+      e2e_full: ${{ github.event_name != 'pull_request' && 'true' || steps.filter-e2e.outputs.e2e_full }}
+    steps:
+      # Dos pasos porque `predicate-quantifier` vale para todos los filtros de un paso:
+      # `code` usa exclusiones (`every`) y `ui` solo inclusiones (`some`, el default).
+      - name: Filter code paths
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4.0.1
+        with:
+          # `every`: un archivo cuenta como "code" si no cae en ninguna exclusion.
+          predicate-quantifier: every
+          filters: |
+            code:
+              - "**"
+              - "!**/*.md"
+              - "!docs/**"
+              - "!LICENSE*"
+              - "!NOTICE"
+              - "!.github/ISSUE_TEMPLATE/**"
+              - "!.github/pull_request_template.md"
+
+      - name: Filter UI paths
+        id: filter-ui
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4.0.1
+        with:
+          filters: |
+            ui:
+              - "app/**"
+              - "components/**"
+              - "lib/ui/**"
+              - "lib/teams/**"
+              - "public/**"
+              - "messages/**"
+              - "lighthouserc.json"
+              - "next.config.ts"
+              - "package.json"
+              - "package-lock.json"
+              - ".github/workflows/ci.yml"
+
+      # Si el PR toca los tests E2E o su config, corre la suite completa (no solo core).
+      - name: Filter E2E paths
+        id: filter-e2e
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4.0.1
+        with:
+          filters: |
+            e2e_full:
+              - "tests/e2e/**"
+              - "playwright.config.ts"
+
   typecheck:
     name: Typecheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -39,7 +120,10 @@ jobs:
 
   lint:
     name: Lint
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -58,7 +142,10 @@ jobs:
 
   test:
     name: Tests (Vitest)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -78,7 +165,9 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    needs: [typecheck]
+    timeout-minutes: 15
+    needs: [changes, typecheck]
+    if: needs.changes.outputs.code == 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -89,6 +178,15 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
+      # Cache de compilacion de Next: acelera el build cuando casi nada cambio.
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
       - name: Install dependencies
         run: npm ci
 
@@ -97,11 +195,14 @@ jobs:
         run: npm run build
 
   # E2E (Playwright + axe-core) contra un Postgres de servicio, sembrado con
-  # tests/e2e/seed.ts. Nunca usa secrets ni toca Neon.
+  # tests/e2e/seed.ts. Nunca usa secrets ni toca Neon. Solo corre en PRs: el push a
+  # main no lo repite (ya paso en el PR).
   test-e2e:
     name: E2E Tests (Playwright)
     runs-on: ubuntu-24.04 # Playwright aun no soporta ubuntu-latest (26.04)
-    needs: [build]
+    timeout-minutes: 25
+    needs: [changes, build]
+    if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
     services:
       postgres:
         image: postgres:17
@@ -134,8 +235,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # El navegador de Playwright se cachea por version; las librerias del sistema
+      # (apt) se instalan siempre porque no viven en el cache.
+      - name: Get Playwright version
+        id: playwright-version
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+
       - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
 
       - name: Apply migrations
         run: >-
@@ -146,7 +265,11 @@ jobs:
       - name: Seed test data
         run: npx tsx tests/e2e/seed.ts
 
+      # PR: solo los specs core (E2E_SCOPE=core, ver playwright.config.ts); la suite
+      # completa corre cada noche (e2e-full.yml) y en PRs que tocan tests/e2e.
       - name: Run E2E tests
+        env:
+          E2E_SCOPE: ${{ needs.changes.outputs.e2e_full == 'true' && 'full' || 'core' }}
         run: npm run test:e2e
 
       - name: Upload Playwright report
@@ -162,10 +285,13 @@ jobs:
   # Lighthouse contra el build de produccion y la base sembrada del E2E. Los
   # resultados quedan como artifact (no se suben a servicios publicos). Hoy
   # informa (el paso tolera fallas): el job no bloquea hasta tener linea base.
+  # Solo corre en PRs que tocan la interfaz (filtro `ui` del job `changes`).
   lighthouse:
     name: Lighthouse
     runs-on: ubuntu-24.04
-    needs: [build]
+    timeout-minutes: 15
+    needs: [changes, build]
+    if: github.event_name == 'pull_request' && needs.changes.outputs.ui == 'true'
     services:
       postgres:
         image: postgres:17
@@ -221,7 +347,10 @@ jobs:
   # No usa secrets, asi que tambien corre en PRs de forks.
   db-migrations:
     name: Database Migration
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:17
@@ -283,6 +412,7 @@ jobs:
     needs: [typecheck, lint, test, build, db-migrations]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v5

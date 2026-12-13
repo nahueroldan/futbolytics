@@ -1,14 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { contrastRatio, parseHex } from "@/lib/contrast";
 import {
+	type CarouselGeometry,
 	cardDistance,
 	cardTransform,
+	carouselName,
+	DESKTOP_PARAMS,
+	focusForIndex,
+	focusX,
 	MAX_ROTATE,
 	MIN_OPACITY,
 	MIN_SCALE,
+	MOBILE_PARAMS,
 	nameSize,
 	nearestIndex,
 	padPosition,
+	scrollForIndex,
+	snapMargin,
 } from "@/lib/ui/team-carousel";
 
 describe("cardTransform", () => {
@@ -49,6 +57,31 @@ describe("cardTransform", () => {
 
 	it("distancia no finita: como centrada", () => {
 		expect(cardTransform(Number.NaN).rotate).toBe(0);
+	});
+});
+
+describe("cardTransform: parametros de escritorio", () => {
+	it("movil por defecto: sin parametros usa el giro de siempre", () => {
+		expect(MOBILE_PARAMS).toEqual({
+			maxRotate: MAX_ROTATE,
+			minScale: MIN_SCALE,
+		});
+		expect(cardTransform(1)).toEqual(cardTransform(1, MOBILE_PARAMS));
+	});
+	it("escritorio: las laterales giran menos y se achican menos", () => {
+		expect(DESKTOP_PARAMS.maxRotate).toBeLessThan(MAX_ROTATE);
+		expect(DESKTOP_PARAMS.minScale).toBeGreaterThan(MIN_SCALE);
+		const c = cardTransform(1, DESKTOP_PARAMS);
+		expect(c.rotate).toBe(-DESKTOP_PARAMS.maxRotate);
+		expect(c.scale).toBe(DESKTOP_PARAMS.minScale);
+		expect(cardTransform(-3, DESKTOP_PARAMS).rotate).toBe(
+			DESKTOP_PARAMS.maxRotate,
+		);
+	});
+	it("centrada sigue de frente con cualquier parametro", () => {
+		const c = cardTransform(0, DESKTOP_PARAMS);
+		expect(c.rotate).toBe(0);
+		expect(c.scale).toBe(1);
 	});
 });
 
@@ -95,5 +128,96 @@ describe("contraste de la placa", () => {
 		expect(
 			contrastRatio(parseHex("#ffffff"), parseHex("#1a1a1a")),
 		).toBeGreaterThanOrEqual(4.5);
+	});
+});
+
+describe("foco del carrusel (extremos al margen, el resto centrado)", () => {
+	const geo = (
+		n: number,
+		W: number,
+		inset: number,
+		w: number,
+	): CarouselGeometry => ({
+		count: n,
+		viewport: W,
+		inset,
+		itemWidth: w,
+		pitch: w + 20,
+	});
+	const scrollMax = (g: CarouselGeometry) =>
+		g.inset * 2 + g.count * g.itemWidth + (g.count - 1) * 20 - g.viewport;
+	// Centro de la carta i en pantalla cuando es la activa.
+	const screenCenter = (i: number, g: CarouselGeometry) =>
+		g.inset + i * g.pitch + g.itemWidth / 2 - scrollForIndex(i, g);
+
+	for (const [W, inset, w] of [
+		[1440, 160, 374],
+		[1920, 448, 499],
+		[1024, 16, 304],
+	] as const) {
+		for (const n of [30, 6, 3]) {
+			it(`n=${n} a ${W}: medios centrados, extremos al margen`, () => {
+				const g = geo(n, W, inset, w);
+				for (let i = 2; i <= n - 3; i++) {
+					expect(screenCenter(i, g)).toBeCloseTo(W / 2, 6);
+				}
+				expect(screenCenter(0, g)).toBeCloseTo(inset + w / 2, 6);
+				expect(screenCenter(n - 1, g)).toBeCloseTo(W - inset - w / 2, 6);
+				expect(scrollForIndex(0, g)).toBeCloseTo(0, 6);
+				if (n > 1) {
+					expect(scrollForIndex(n - 1, g)).toBeCloseTo(scrollMax(g), 6);
+				}
+			});
+		}
+	}
+
+	it("la segunda y la anteultima interpolan entre margen y centro", () => {
+		const g = geo(30, 1440, 160, 374);
+		const edge = 160 + 187;
+		expect(focusForIndex(1, g)).toBeCloseTo((edge + 720) / 2, 6);
+		expect(focusForIndex(28, g)).toBeCloseTo((1440 - edge + 720) / 2, 6);
+	});
+
+	it("focusX interpola entre focos y coincide con el foco de cada carta", () => {
+		const g = geo(30, 1440, 160, 374);
+		for (const i of [0, 1, 2, 15, 28, 29]) {
+			expect(focusX(scrollForIndex(i, g), g)).toBeCloseTo(
+				focusForIndex(i, g),
+				6,
+			);
+		}
+		const mid = (scrollForIndex(0, g) + scrollForIndex(1, g)) / 2;
+		expect(focusX(mid, g)).toBeCloseTo(
+			(focusForIndex(0, g) + focusForIndex(1, g)) / 2,
+			6,
+		);
+		expect(focusX(-50, g)).toBe(focusForIndex(0, g));
+		expect(focusX(1e6, g)).toBe(focusForIndex(29, g));
+	});
+
+	it("snapMargin deja el centro del area de snap en scrollForIndex + mitad del ancho", () => {
+		const g = geo(30, 1440, 160, 374);
+		for (const i of [0, 1, 3, 29]) {
+			const center = g.inset + i * g.pitch + g.itemWidth / 2;
+			const mr = snapMargin(i, g);
+			expect(center + mr / 2 - 720).toBeCloseTo(scrollForIndex(i, g), 6);
+		}
+	});
+
+	it("movil (carta centrada): todas centradas y margenes de snap 0", () => {
+		const g = geo(30, 390, (390 - 280) / 2, 280);
+		for (let i = 0; i < 30; i++) {
+			expect(screenCenter(i, g)).toBeCloseTo(195, 6);
+			expect(snapMargin(i, g)).toBeCloseTo(0, 6);
+		}
+	});
+});
+
+describe("carouselName", () => {
+	it("abrevia solo el nombre que no entra a 12px y deja el resto igual", () => {
+		expect(carouselName("Central Córdoba (Santiago del Estero)")).toBe(
+			"Central Córdoba (SdE)",
+		);
+		expect(carouselName("Boca Juniors")).toBe("Boca Juniors");
 	});
 });

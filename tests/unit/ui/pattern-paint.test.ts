@@ -46,10 +46,19 @@ describe("patternPaint", () => {
 		);
 	});
 
-	it("sash: banda diagonal del principal sobre el secundario (River)", () => {
-		expect(patternPaint([RED, WHITE], "sash")).toBe(
-			`linear-gradient(to top right, ${WHITE} 0 34%, ${RED} 34% 66%, ${WHITE} 66% 100%)`,
+	it('sash: banda diagonal "/" del secundario sobre el fondo del principal (River: banda roja sobre blanco)', () => {
+		expect(patternPaint([WHITE, RED], "sash")).toBe(
+			`linear-gradient(to bottom right, ${WHITE} 0 34%, ${RED} 34% 66%, ${WHITE} 66% 100%)`,
 		);
+	});
+
+	it('sash: la diagonal sube hacia la derecha ("to bottom right", no "to top right") y el fondo ocupa los extremos', () => {
+		const css = patternPaint([WHITE, RED], "sash");
+		expect(css).toMatch(/^linear-gradient\(to bottom right, /);
+		expect(css).not.toContain("to top right");
+		// Extremos del principal (fondo), centro del secundario (banda).
+		expect(css.indexOf(WHITE)).toBeLessThan(css.indexOf(RED));
+		expect(css.lastIndexOf(WHITE)).toBeGreaterThan(css.indexOf(RED));
 	});
 
 	it("halves: mitades verticales", () => {
@@ -105,8 +114,8 @@ describe("accentOnPlate", () => {
 describe("patron por club (colors.json)", () => {
 	const entries = Object.entries(colors) as [string, { pattern?: string }][];
 
-	it("los 30 clubes tienen un patron valido", () => {
-		expect(entries).toHaveLength(30);
+	it("los 70 clubes tienen un patron valido", () => {
+		expect(entries).toHaveLength(70);
 		for (const [slug, c] of entries) {
 			expect(KIT_PATTERNS as readonly string[], slug).toContain(c.pattern);
 		}

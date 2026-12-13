@@ -3,17 +3,16 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChampionCard } from "@/components/champion-card";
 import { CompetitionHeading } from "@/components/competition-heading";
 import { EmptyState } from "@/components/empty-state";
+import { FavoriteBanner } from "@/components/favorite-banner";
 import { HomeBracket } from "@/components/home-bracket";
 import { LeaderCard } from "@/components/leader-card";
 import { MatchCardGrid } from "@/components/match-card";
 import { MatchRow } from "@/components/match-row";
-import { MyTeamCard } from "@/components/my-team-card";
 import { ResultCard } from "@/components/result-card";
 import { ResultsGrid } from "@/components/results-grid";
 import { StandingsTable } from "@/components/standings-table";
 import { buildBracket } from "@/lib/analytics/bracket";
 import { playoffProgress } from "@/lib/analytics/playoff-progress";
-import { buildTeamSummaries } from "@/lib/analytics/summaries";
 import {
 	compHref,
 	DEFAULT_COMPETITION_KEY,
@@ -27,8 +26,6 @@ import {
 	getPlayoffMatches,
 	getRecentResults,
 	getSeasonContext,
-	getSeasonMatches,
-	getTeams,
 	getUpcomingMatches,
 	getZonePhaseProgress,
 	getZoneStandings,
@@ -37,7 +34,14 @@ import {
 import { Link } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
 import { seoAlternates } from "@/lib/seo";
-import { heroBanner, zoneLeaders } from "@/lib/ui/home-banners";
+import {
+	bannerRefs,
+	favoriteBannerCss,
+	favoriteStats,
+	heroBanner,
+	visibleLeaders,
+	zoneLeaders,
+} from "@/lib/ui/home-banners";
 
 export const revalidate = 21600;
 
@@ -63,35 +67,24 @@ export default async function HomePage({ params }: Props) {
 			locale === "en" ? "en" : "es"
 		] ?? "";
 
-	const [
-		ctx,
-		zones,
-		annual,
-		recent,
-		upcoming,
-		teams,
-		seasonMatches,
-		zoneProgress,
-	] = await Promise.all([
-		getSeasonContext(),
-		getZoneStandings(),
-		getAnnualStandings(),
-		// Ultimos resultados y sus goles/tarjetas: un solo query agrupado (sin N+1).
-		getRecentResults(6).then(async (matches) => ({
-			matches,
-			events: await getMatchEvents(matches.map((m) => m.id)),
-		})),
-		getUpcomingMatches(6),
-		getTeams(),
-		getSeasonMatches(),
-		getZonePhaseProgress(),
-	]);
+	const [ctx, zones, annual, recent, upcoming, zoneProgress] =
+		await Promise.all([
+			getSeasonContext(),
+			getZoneStandings(),
+			getAnnualStandings(),
+			// Ultimos resultados y sus goles/tarjetas: un solo query agrupado (sin N+1).
+			getRecentResults(6).then(async (matches) => ({
+				matches,
+				events: await getMatchEvents(matches.map((m) => m.id)),
+			})),
+			getUpcomingMatches(6),
+			getZonePhaseProgress(),
+		]);
 	const currentTournament = await getCurrentTournament();
 	// Llaves: solo mientras haya playoffs en curso (funcion pura sobre el cuadro).
 	const progress = playoffProgress(
 		buildBracket(await getPlayoffMatches(currentTournament)),
 	);
-	const summaries = buildTeamSummaries(teams, zones, annual, seasonMatches);
 
 	if (!ctx || (zones.length === 0 && annual.length === 0)) {
 		return (
@@ -114,7 +107,12 @@ export default async function HomePage({ params }: Props) {
 	// "Clausura · playoffs · 2026": torneo en curso y temporada, de los datos.
 	const tournament = [...phaseName.split(/,\s*/), ctx.season.name].join(" · ");
 	const zoneList = zoneNames(zones);
-	const leaders = zoneLeaders(zones, zoneList);
+	// Con campeon de liga el inicio muestra solo al campeon (sin lideres de zona).
+	const leaders = visibleLeaders(hero, zoneLeaders(zones, zoneList));
+	// Carta del favorito: vive en el navegador, asi que van los datos de todos los equipos.
+	const favorites = favoriteStats(zones, annual);
+	// Banners de otros equipos: el que ya es el favorito no se repite (regla CSS por equipo, ver favoriteBannerCss).
+	const bannerCss = favoriteBannerCss(bannerRefs(hero, leaders));
 	const upcomingCards = upcoming.filter((m) => m.status === "scheduled");
 	const upcomingRows = upcoming.filter((m) => m.status !== "scheduled");
 
@@ -127,15 +125,21 @@ export default async function HomePage({ params }: Props) {
 				</p>
 			</header>
 
-			<MyTeamCard summaries={summaries} />
-
 			<section aria-labelledby="kpis" className="space-y-4">
 				<h2 id="kpis" className="sr-only">
 					{t("kpiHeading")}
 				</h2>
+				{/* Contenido fijo del servidor (slugs y claves validados), no del usuario. */}
+				<style
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: CSS generado por favoriteBannerCss con slugs y claves validados
+					dangerouslySetInnerHTML={{ __html: bannerCss }}
+				/>
 				<ul className="bnr">
+					<li className="bnr-fav">
+						<FavoriteBanner stats={favorites} />
+					</li>
 					{hero ? (
-						<li>
+						<li data-banner="hero" data-team={hero.team.slug}>
 							<ChampionCard
 								champion={hero.kind === "champion"}
 								label={
@@ -151,7 +155,11 @@ export default async function HomePage({ params }: Props) {
 						</li>
 					) : null}
 					{leaders.map((l) => (
-						<li key={l.zone}>
+						<li
+							key={l.zone}
+							data-banner={`zone-${l.zone}`}
+							data-team={l.team.slug}
+						>
 							<LeaderCard
 								label={t("zoneLeader", { zone: l.zone })}
 								zone={l.zone}
@@ -177,7 +185,7 @@ export default async function HomePage({ params }: Props) {
 						</h2>
 						<Link
 							href={compHref(DEFAULT_COMPETITION_KEY, "tablas")}
-							className="text-sm font-semibold underline"
+							className="inline-flex min-h-11 items-center text-sm font-semibold underline"
 						>
 							{t("fullTables")}
 						</Link>
@@ -207,13 +215,13 @@ export default async function HomePage({ params }: Props) {
 					</h2>
 					<Link
 						href={compHref(DEFAULT_COMPETITION_KEY, "fixture")}
-						className="text-sm font-semibold underline"
+						className="inline-flex min-h-11 items-center text-sm font-semibold underline"
 					>
 						{t("fullFixture")}
 					</Link>
 				</div>
 				{upcomingCards.length ? (
-					<MatchCardGrid matches={upcomingCards} userColumns />
+					<MatchCardGrid matches={upcomingCards} userColumns favoriteMark />
 				) : null}
 				{upcomingRows.length ? (
 					<ul className="match-list">
