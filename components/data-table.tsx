@@ -24,7 +24,7 @@ export interface Column<T> {
 	cell: (row: T, index: number) => ReactNode;
 }
 
-export type RowTone = "playoff" | null;
+export type RowTone = "playoff" | "relegation" | null;
 
 const ALIGN = {
 	left: "text-left",
@@ -45,6 +45,7 @@ export function DataTable<T>({
 	rowTone,
 	toneLabel,
 	separatorAfter,
+	separatorClass,
 	rowTeam,
 	rowPaint,
 	footer,
@@ -58,6 +59,8 @@ export function DataTable<T>({
 	toneLabel?: (tone: Exclude<RowTone, null>) => string;
 	/** Fila separadora con etiqueta visible despues de la fila indicada. */
 	separatorAfter?: (row: T, index: number) => string | null;
+	/** Clase extra de esa fila separadora (p. ej. `cut-relegation` para el descenso). */
+	separatorClass?: (row: T, index: number) => string | undefined;
 	/** Slug del equipo de la fila: si es el favorito, la fila se destaca. */
 	rowTeam?: (row: T) => string | null;
 	/** Barra lateral de 4px con el color del club (`background` CSS plano). */
@@ -99,13 +102,19 @@ export function DataTable<T>({
 					{rows.map((row, i) => {
 						const tone = rowTone?.(row, i) ?? null;
 						const sep = separatorAfter?.(row, i) ?? null;
+						const sepClass = sep ? separatorClass?.(row, i) : undefined;
 						const teamSlug = rowTeam?.(row) ?? null;
 						const paint = rowPaint?.(row) ?? null;
 						const rowStyle: CSSProperties | undefined = paint
 							? ({ "--row-paint": paint } as CSSProperties)
 							: undefined;
 						return (
-							<RowGroup key={rowKey(row)} sep={sep} span={columns.length}>
+							<RowGroup
+								key={rowKey(row)}
+								sep={sep}
+								sepClass={sepClass}
+								span={columns.length}
+							>
 								<FavoriteRow
 									slug={teamSlug}
 									className={tone ? `tone-${tone}` : undefined}
@@ -150,17 +159,19 @@ export function DataTable<T>({
 function RowGroup({
 	children,
 	sep,
+	sepClass,
 	span,
 }: {
 	children: ReactNode;
 	sep: string | null;
+	sepClass?: string;
 	span: number;
 }) {
 	return (
 		<>
 			{children}
 			{sep ? (
-				<tr className="cutline">
+				<tr className={cn("cutline", sepClass)}>
 					<td colSpan={span}>
 						<span className="cutline-label">{sep}</span>
 					</td>
