@@ -1,4 +1,6 @@
 import type { StandingRow, TeamRef } from "@/lib/data/types";
+import type { Bracket, BracketMatch } from "./bracket";
+import { isPlayed } from "./matches";
 
 /**
  * Reglamento de Torneos 2026, art. 24.2: el primero de la Tabla General (puntos
@@ -66,4 +68,59 @@ export function marginOverSecond(
 	return second
 		? { diff: own.points - second.points, rival: second.team }
 		: null;
+}
+
+/** Campeon de un torneo (Apertura o Clausura): el ganador de la final de playoffs. */
+export interface TournamentChampion {
+	team: TeamRef;
+	/** El finalista que perdio. */
+	rival: TeamRef;
+	/** Goles de la final (el global si fue ida y vuelta) del campeon y del rival. */
+	goalsFor: number;
+	goalsAgainst: number;
+	/** Tanda de penales (campeon, rival); null si la final no se definio asi. */
+	penalties: { for: number; against: number } | null;
+}
+
+/**
+ * Campeon del torneo: el ganador de la final del cuadro, solo si la final ya se
+ * jugo (`finished` con marcador) y quedo decidida por goles, global o penales.
+ * Sin final cargada, final por jugar, o empate sin tanda guardada (el cruce
+ * queda `unconfirmed`), devuelve null: no se corona a nadie sin certeza. Pura:
+ * usa la misma decision de avance que las llaves (`decideAdvance`).
+ */
+export function tournamentChampion<
+	M extends BracketMatch & { home: TeamRef; away: TeamRef },
+>(bracket: Bracket<M>): TournamentChampion | null {
+	const last = bracket.rounds.at(-1);
+	if (last?.stage !== "final") return null;
+	const node = last.nodes[0];
+	const m = node?.match;
+	if (!m || !isPlayed(m)) return null;
+	const { teamId, basis } = node.advance;
+	if (!teamId || !["score", "aggregate", "penalties"].includes(basis))
+		return null;
+	const homeWon = teamId === m.homeId;
+	const team = homeWon ? m.home : m.away;
+	const rival = homeWon ? m.away : m.home;
+	const total = node.tie?.aggregate;
+	const rivalId = homeWon ? m.awayId : m.homeId;
+	const [goalsFor, goalsAgainst] = total
+		? [total[teamId] ?? 0, total[rivalId] ?? 0]
+		: homeWon
+			? [m.homeScore as number, m.awayScore as number]
+			: [m.awayScore as number, m.homeScore as number];
+	const [pf, pa] = homeWon
+		? [m.homePenalties, m.awayPenalties]
+		: [m.awayPenalties, m.homePenalties];
+	return {
+		team,
+		rival,
+		goalsFor,
+		goalsAgainst,
+		penalties:
+			basis === "penalties" && pf != null && pa != null
+				? { for: pf, against: pa }
+				: null,
+	};
 }

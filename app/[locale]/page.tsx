@@ -11,6 +11,7 @@ import { MatchRow } from "@/components/match-row";
 import { ResultCard } from "@/components/result-card";
 import { ResultsGrid } from "@/components/results-grid";
 import { StandingsTable } from "@/components/standings-table";
+import { TournamentChampionCard } from "@/components/tournament-champion-card";
 import { buildBracket } from "@/lib/analytics/bracket";
 import { playoffProgress } from "@/lib/analytics/playoff-progress";
 import {
@@ -34,11 +35,13 @@ import {
 import { Link } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
 import { seoAlternates } from "@/lib/seo";
+import { TOURNAMENTS } from "@/lib/tournaments";
 import {
 	bannerRefs,
 	favoriteBannerCss,
 	favoriteStats,
 	heroBanner,
+	tournamentBanners,
 	visibleLeaders,
 	zoneLeaders,
 } from "@/lib/ui/home-banners";
@@ -81,10 +84,21 @@ export default async function HomePage({ params }: Props) {
 			getZonePhaseProgress(),
 		]);
 	const currentTournament = await getCurrentTournament();
+	// Cuadro de cada torneo: salen de los mismos partidos de la temporada (una lectura cacheada).
+	const brackets = await Promise.all(
+		TOURNAMENTS.map(async (tournament) => ({
+			tournament,
+			bracket: buildBracket(await getPlayoffMatches(tournament)),
+		})),
+	);
 	// Llaves: solo mientras haya playoffs en curso (funcion pura sobre el cuadro).
 	const progress = playoffProgress(
-		buildBracket(await getPlayoffMatches(currentTournament)),
+		brackets.find((b) => b.tournament === currentTournament)?.bracket ?? {
+			rounds: [],
+		},
 	);
+	// Campeones de torneo (final de playoffs decidida): van primero, antes del campeon de liga.
+	const champions = tournamentBanners(brackets);
 
 	if (!ctx || (zones.length === 0 && annual.length === 0)) {
 		return (
@@ -112,7 +126,7 @@ export default async function HomePage({ params }: Props) {
 	// Carta del favorito: vive en el navegador, asi que van los datos de todos los equipos.
 	const favorites = favoriteStats(zones, annual);
 	// Banners de otros equipos: el que ya es el favorito no se repite (regla CSS por equipo, ver favoriteBannerCss).
-	const bannerCss = favoriteBannerCss(bannerRefs(hero, leaders));
+	const bannerCss = favoriteBannerCss(bannerRefs(hero, leaders, champions));
 	const upcomingCards = upcoming.filter((m) => m.status === "scheduled");
 	const upcomingRows = upcoming.filter((m) => m.status !== "scheduled");
 
@@ -138,6 +152,19 @@ export default async function HomePage({ params }: Props) {
 					<li className="bnr-fav">
 						<FavoriteBanner stats={favorites} />
 					</li>
+					{champions.map((c) => (
+						<li
+							key={c.tournament}
+							data-banner={`torneo-${c.tournament}`}
+							data-team={c.champion.team.slug}
+						>
+							<TournamentChampionCard
+								tournament={c.tournament}
+								season={ctx.season.name}
+								champion={c.champion}
+							/>
+						</li>
+					))}
 					{hero ? (
 						<li data-banner="hero" data-team={hero.team.slug}>
 							<ChampionCard

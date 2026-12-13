@@ -63,8 +63,8 @@ export function BannerCard({
 	/** Insignia ya armada (`<Trophy />`): un componente servidor no puede pasar funciones. */
 	icon: ReactNode;
 	team: TeamRef;
-	/** Sin puntos (p. ej. campeon del cuadro de llaves) no se dibuja el numero. */
-	points?: number;
+	/** Cifra grande de la placa: puntos, o un texto como el marcador de la final ("2-1"). Sin ella (p. ej. campeon del cuadro de llaves) no se dibuja. */
+	points?: number | string;
 	unit?: string;
 	detail?: ReactNode;
 	champion?: boolean;

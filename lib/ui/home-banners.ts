@@ -1,10 +1,14 @@
+import type { Bracket } from "@/lib/analytics/bracket";
 import {
 	leagueChampion,
 	type Margin,
 	marginOverSecond,
+	type TournamentChampion,
+	tournamentChampion,
 	type ZonePhaseProgress,
 } from "@/lib/analytics/champion";
-import type { StandingRow, TeamRef } from "@/lib/data/types";
+import type { Match, StandingRow, TeamRef } from "@/lib/data/types";
+import type { Tournament } from "@/lib/tournaments";
 
 /** Banner protagonista del inicio: el campeon de liga o, sin campeon, el lider anual. */
 export interface HeroBanner {
@@ -71,21 +75,51 @@ export function visibleLeaders(
 	return hero?.kind === "champion" ? [] : [...leaders];
 }
 
+/** Campeon de un torneo ya terminado (final de playoffs decidida). */
+export interface TournamentBanner {
+	tournament: Tournament;
+	champion: TournamentChampion;
+}
+
+/**
+ * Banners de campeon de torneo, en el orden recibido (el de `TOURNAMENTS`:
+ * Apertura y despues Clausura). Un torneo sin final decidida (en curso, sin
+ * playoffs cargados, empate sin definir) no tiene banner.
+ */
+export function tournamentBanners(
+	brackets: readonly { tournament: Tournament; bracket: Bracket<Match> }[],
+): TournamentBanner[] {
+	return brackets.flatMap(({ tournament, bracket }) => {
+		const champion = tournamentChampion(bracket);
+		return champion ? [{ tournament, champion }] : [];
+	});
+}
+
 /** Un banner del inicio que muestra a un equipo (para decidir si se repite con el favorito). */
 export interface BannerRef {
-	/** `hero` (campeon o lider anual) o `zone-<zona>`: va en `data-banner` del `<li>`. */
+	/** `torneo-<torneo>`, `hero` (campeon o lider anual) o `zone-<zona>`: va en `data-banner` del `<li>`. */
 	key: string;
-	kind: "hero" | "leader";
+	kind: "tournament" | "hero" | "leader";
 	/** Slug del equipo: va en `data-team` del `<li>`. */
 	slug: string;
 }
 
-/** Los banners "de siempre" del inicio, en orden: el principal y los lideres de zona. */
+/**
+ * Los banners del inicio, en el orden en que se ven: campeones de torneo
+ * (Apertura, Clausura), el principal (campeon de liga o lider anual) y los
+ * lideres de zona.
+ */
 export function bannerRefs(
 	hero: HeroBanner | null,
 	leaders: readonly ZoneLeader[],
+	tournaments: readonly TournamentBanner[] = [],
 ): BannerRef[] {
 	return [
+		...tournaments.map((b) => ({
+			key: `torneo-${b.tournament}`,
+			kind: "tournament" as const,
+			slug: b.champion.team.slug,
+		})),
 		...(hero
 			? [{ key: "hero", kind: "hero" as const, slug: hero.team.slug }]
 			: []),
@@ -125,32 +159,79 @@ export function bannerScale(count: number): number {
 }
 
 /**
+ * Columnas de escritorio (>=1024px, sin favorito) en el orden de los banners:
+ * el principal es un poco mas ancho (1,2fr) y hay al menos tres columnas (el
+ * principal solo no se estira a todo el ancho) y como mucho cuatro (de ahi
+ * wrapea). Sin campeones de torneo da `1.2fr 1fr 1fr`, la grilla de siempre.
+ */
+export function bannerColumns(refs: readonly BannerRef[]): string {
+	const cols = refs
+		.slice(0, 4)
+		.map((r) => (r.kind === "hero" ? "1.2fr" : "1fr"));
+	while (cols.length < 3) cols.push("1fr");
+	return cols.join(" ");
+}
+
+/**
+ * En movil (<640px) la grilla es de 2 columnas: el principal ocupa las dos y
+ * los demas van de a dos. Una tira de banners sin principal (campeones de
+ * torneo, lideres) con cantidad impar deja un hueco: el ultimo ocupa las dos.
+ * Devuelve el ultimo de cada tira impar; con `onlyWithTournament` solo las
+ * tiras que traen un campeon de torneo (sin favorito, las dos zonas ya eran par).
+ */
+function oddRunEnds(
+	refs: readonly BannerRef[],
+	onlyWithTournament: boolean,
+): BannerRef[] {
+	const ends: BannerRef[] = [];
+	let run: BannerRef[] = [];
+	const close = () => {
+		const last = run[run.length - 1];
+		if (
+			last &&
+			run.length % 2 === 1 &&
+			(!onlyWithTournament || run.some((r) => r.kind === "tournament"))
+		)
+			ends.push(last);
+		run = [];
+	};
+	for (const r of refs) {
+		if (r.kind === "hero") close();
+		else run.push(r);
+	}
+	close();
+	return ends;
+}
+
+/**
  * CSS del inicio (una `<style>` en la pagina, que es estatica) para no repetir
  * al favorito en los banners de los demas. El favorito vive en el navegador
  * (`data-fav-team` en <html>, lo deja el script del <head> antes de pintar y lo
  * mantiene `FavoriteBanner`), asi que el servidor deja una regla por cada equipo
- * que figura en algun banner: oculta sus banners y fija `--bnr-rest` (cuantos
- * quedan en la columna derecha, escritorio). En movil, si queda un lider suelto
- * (cantidad impar) ocupa las dos columnas para no dejar un hueco. Sin favorito,
- * o con uno que no figura en los banners, no rige ninguna regla de ocultar.
+ * que figura en algun banner (campeon de torneo, de liga o lider de zona): oculta
+ * sus banners y fija `--bnr-rest` (cuantos quedan en la columna derecha,
+ * escritorio). En movil, si queda una tira impar de banners chicos, el ultimo
+ * ocupa las dos columnas para no dejar un hueco. Sin favorito, o con uno que no
+ * figura en los banners, no rige ninguna regla de ocultar.
  */
 export function favoriteBannerCss(refs: readonly BannerRef[]): string {
 	const safe = refs.filter((r) => SAFE.test(r.key) && SAFE.test(r.slug));
 	const total = Math.max(1, safe.length);
-	const rules = [`.bnr{--bnr-rest:${total};--bnr-k:${bannerScale(total)};}`];
+	const span = (scope: string, key: string) =>
+		`@media (max-width:639px){${scope}.bnr>li[data-banner="${key}"]{grid-column:1/-1;}}`;
+	const rules = [
+		`.bnr{--bnr-rest:${total};--bnr-k:${bannerScale(total)};}`,
+		...(safe.length ? [`.bnr{--bnr-cols:${bannerColumns(safe)};}`] : []),
+		...oddRunEnds(safe, true).map((r) => span("", r.key)),
+	];
 	for (const slug of new Set(safe.map((r) => r.slug))) {
 		const rest = visibleBanners(safe, slug);
 		const fav = `html[data-fav-team="${slug}"]`;
 		rules.push(
 			`${fav} .bnr>li[data-team="${slug}"]:not(.bnr-fav){display:none;}`,
 			`${fav} .bnr{--bnr-rest:${Math.max(1, rest.length)};--bnr-k:${bannerScale(rest.length)};}`,
+			...oddRunEnds(rest, false).map((r) => span(`${fav} `, r.key)),
 		);
-		const leaders = rest.filter((r) => r.kind === "leader");
-		const last = leaders[leaders.length - 1];
-		if (last && leaders.length % 2 === 1)
-			rules.push(
-				`@media (max-width:639px){${fav} .bnr>li[data-banner="${last.key}"]{grid-column:1/-1;}}`,
-			);
 	}
 	return rules.join("");
 }

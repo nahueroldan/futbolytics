@@ -729,6 +729,12 @@ export const PAIRS: Pair[] = [
 		bg: () => parseHex("#1a1a1a"),
 	},
 	{
+		name: "inicio: etiqueta gold del campeon de torneo / placa #1a1a1a",
+		min: 4.5,
+		fg: (t) => parseHex(t.gold),
+		bg: () => parseHex("#1a1a1a"),
+	},
+	{
 		name: "tablas y llaves: dorado / placa #1a1a1a (terminos, ronda, vivo)",
 		min: 4.5,
 		fg: () => parseHex("#f6b93b"),

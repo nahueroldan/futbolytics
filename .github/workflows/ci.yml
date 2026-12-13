@@ -220,6 +220,7 @@ jobs:
     env:
       # La base de prueba la usan el seed y el servidor que levanta playwright.config.ts.
       E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/futbolytics_e2e?sslmode=disable
+      E2E_CAMPEONES_DATABASE_URL: postgres://postgres:postgres@localhost:5432/futbolytics_e2e_campeones?sslmode=disable
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/futbolytics_e2e?sslmode=disable
       SITE_URL: http://localhost:3000
     steps:
@@ -263,6 +264,20 @@ jobs:
           --migrations-dir db/migrations --no-dump-schema up
 
       - name: Seed test data
+        run: npx tsx tests/e2e/seed.ts
+
+      # Segundo estado (temporada terminada con campeones): otra base en el mismo Postgres,
+      # que dbmate crea al migrar. La usa solo tests/e2e/inicio-campeones.spec.ts.
+      - name: Apply migrations (estado campeones)
+        run: >-
+          npx dbmate
+          --url "$E2E_CAMPEONES_DATABASE_URL"
+          --migrations-dir db/migrations --no-dump-schema up
+
+      - name: Seed test data (estado campeones)
+        env:
+          DATABASE_URL: ${{ env.E2E_CAMPEONES_DATABASE_URL }}
+          E2E_ESTADO: campeones
         run: npx tsx tests/e2e/seed.ts
 
       # PR: solo los specs core (E2E_SCOPE=core, ver playwright.config.ts); la suite
