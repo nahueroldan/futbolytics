@@ -20,6 +20,7 @@ on:
       - "**.md"
       - "docs/**"
       - "LICENSE*"
+      - "NOTICE"
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/pull_request_template.md"
 
@@ -43,9 +44,11 @@ jobs:
       pull-requests: read
     outputs:
       code: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.code }}
-      ui: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.ui }}
+      ui: ${{ github.event_name != 'pull_request' && 'true' || steps.filter-ui.outputs.ui }}
     steps:
-      - name: Filter paths
+      # Dos pasos porque `predicate-quantifier` vale para todos los filtros de un paso:
+      # `code` usa exclusiones (`every`) y `ui` solo inclusiones (`some`, el default).
+      - name: Filter code paths
         id: filter
         if: github.event_name == 'pull_request'
         uses: dorny/paths-filter@v4.0.1
@@ -58,8 +61,16 @@ jobs:
               - "!**/*.md"
               - "!docs/**"
               - "!LICENSE*"
+              - "!NOTICE"
               - "!.github/ISSUE_TEMPLATE/**"
               - "!.github/pull_request_template.md"
+
+      - name: Filter UI paths
+        id: filter-ui
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4.0.1
+        with:
+          filters: |
             ui:
               - "app/**"
               - "components/**"
