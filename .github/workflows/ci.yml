@@ -45,6 +45,7 @@ jobs:
     outputs:
       code: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.code }}
       ui: ${{ github.event_name != 'pull_request' && 'true' || steps.filter-ui.outputs.ui }}
+      e2e_full: ${{ github.event_name != 'pull_request' && 'true' || steps.filter-e2e.outputs.e2e_full }}
     steps:
       # Dos pasos porque `predicate-quantifier` vale para todos los filtros de un paso:
       # `code` usa exclusiones (`every`) y `ui` solo inclusiones (`some`, el default).
@@ -83,6 +84,17 @@ jobs:
               - "package.json"
               - "package-lock.json"
               - ".github/workflows/ci.yml"
+
+      # Si el PR toca los tests E2E o su config, corre la suite completa (no solo core).
+      - name: Filter E2E paths
+        id: filter-e2e
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4.0.1
+        with:
+          filters: |
+            e2e_full:
+              - "tests/e2e/**"
+              - "playwright.config.ts"
 
   typecheck:
     name: Typecheck
@@ -253,7 +265,11 @@ jobs:
       - name: Seed test data
         run: npx tsx tests/e2e/seed.ts
 
+      # PR: solo los specs core (E2E_SCOPE=core, ver playwright.config.ts); la suite
+      # completa corre cada noche (e2e-full.yml) y en PRs que tocan tests/e2e.
       - name: Run E2E tests
+        env:
+          E2E_SCOPE: ${{ needs.changes.outputs.e2e_full == 'true' && 'full' || 'core' }}
         run: npm run test:e2e
 
       - name: Upload Playwright report
