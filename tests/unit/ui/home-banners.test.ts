@@ -10,6 +10,7 @@ import {
 	favoriteStats,
 	heroBanner,
 	visibleBanners,
+	visibleLeaders,
 	zoneLeaders,
 } from "@/lib/ui/home-banners";
 
@@ -102,6 +103,45 @@ describe("zoneLeaders", () => {
 
 	it("sin zonas: vacio", () => {
 		expect(zoneLeaders([], [])).toEqual([]);
+	});
+});
+
+describe("visibleLeaders", () => {
+	const leaders = zoneLeaders(
+		[row("a", 1, 30, "A"), row("c", 1, 28, "B")],
+		["A", "B"],
+	);
+
+	it("con campeon de liga: solo el campeon, sin lideres de zona", () => {
+		const hero = heroBanner(done, annual);
+		expect(hero?.kind).toBe("champion");
+		expect(visibleLeaders(hero, leaders)).toEqual([]);
+	});
+
+	it("sin campeon (fase en curso): se muestran todos los lideres", () => {
+		const hero = heroBanner(open, annual);
+		expect(visibleLeaders(hero, leaders)).toHaveLength(2);
+	});
+
+	it("empate sin resolver en la cima: no hay campeon, se muestran los lideres", () => {
+		const tied = [
+			row("a", 1, 60, null, { tieUnresolved: true }),
+			row("b", 2, 55),
+		];
+		const hero = heroBanner(done, tied);
+		expect(hero?.kind).toBe("annual");
+		expect(visibleLeaders(hero, leaders)).toHaveLength(2);
+	});
+
+	it("sin banner principal: se muestran los lideres", () => {
+		expect(visibleLeaders(null, leaders)).toHaveLength(2);
+	});
+
+	it("con el campeon, bannerRefs deja solo el principal (el CSS del favorito no cuenta lideres)", () => {
+		const hero = heroBanner(done, annual);
+		expect(
+			bannerRefs(hero, visibleLeaders(hero, leaders)).map((r) => r.key),
+		).toEqual(["hero"]);
 	});
 });
 
