@@ -15,7 +15,7 @@
 		"h2hTitle": "{a} vs {b}: historial 2026",
 		"h2hDescription": "Balance de victorias, empates y goles entre {a} y {b} en la temporada 2026 de la Liga Profesional.",
 		"promediosTitle": "Promedios del descenso",
-		"promediosDescription": "Los promedios todavía están en construcción: estamos verificando el reglamento oficial.",
+		"promediosDescription": "Tabla de promedios de la Liga Profesional: puntos y partidos de las últimas temporadas, zona de descenso y equipos ascendidos.",
 		"fixtureDayTitle": "Fixture por día",
 		"fixtureDayDescription": "Todos los partidos de la Liga Profesional de un día, agrupados por fase, con navegación al día anterior y siguiente.",
 		"fixtureDayPageTitle": "Fixture del {day}",
@@ -354,9 +354,36 @@
 	},
 	"Averages": {
 		"title": "Promedios",
-		"status": "En construcción",
-		"body": "Estamos verificando el reglamento oficial para calcular los promedios del descenso.",
-		"promise": "No mostramos números hasta confirmar cómo se calculan. Preferimos esperar antes que publicar un dato que puede estar mal."
+		"lead": "Promedio = puntos ÷ partidos jugados en las últimas {n} temporadas ({from} a {to}).",
+		"caption": "Tabla de promedios {from}-{to}",
+		"avg": "PROM",
+		"avgLong": "Promedio: puntos dividido partidos",
+		"totalPointsLong": "Puntos de las temporadas de la ventana",
+		"totalPlayedLong": "Partidos jugados en las temporadas de la ventana",
+		"seasonLong": "Puntos y partidos de {year}",
+		"tie": "empatado en promedio",
+		"promoted": "Ascendido: solo cuenta lo jugado",
+		"promotedShort": "ASC",
+		"relegationRow": "zona de descenso por promedio",
+		"cutline": "Descenso por promedio: últimos {n}",
+		"cutlineUndecided": "Descenso por promedio: últimos {n} (empate en el corte)",
+		"legendAvgTerm": "Promedio",
+		"legendAvg": "Puntos ÷ partidos jugados en las últimas {n} temporadas. En cada celda, puntos/partidos de la temporada.",
+		"legendRelegationTerm": "Descenso por promedio",
+		"legendRelegation": "Los últimos {n} de esta tabla (casillero rojo, flecha y línea de corte).",
+		"legendTie": "Empate en promedio: los equipos comparten posición.",
+		"legendPromotedTerm": "ASC",
+		"legendPromoted": "Ascendido: solo cuenta lo que jugó en la ventana.",
+		"rulesLine": "Reglamento: {promedio, plural, one {# descenso} other {# descensos}} por promedio y {annual} por tabla anual.",
+		"rulesSource": "Fuente",
+		"rulesUnverifiedTitle": "Reglas en verificación",
+		"rulesUnverifiedBody": "Todavía no confirmamos el texto oficial del reglamento: puede haber cambios.",
+		"dataNote": "Datos: resultados de ESPN (fuente no oficial) y cálculos propios.",
+		"emptyTitle": "Sin promedios por ahora",
+		"emptyBody": "No hay equipos ni partidos cargados, o la base de datos no responde. Volvé a intentar más tarde.",
+		"incompleteTitle": "Promedios incompletos",
+		"incompleteBody": "Todavía faltan los totales de {years}, así que no mostramos una tabla que pueda estar mal. Volvé a intentar más tarde.",
+		"incompleteBodyData": "Los totales cargados no son coherentes entre temporadas, así que no mostramos una tabla que pueda estar mal. Volvé a intentar más tarde."
 	},
 	"Favorite": {
 		"toggle": "Marcar {team} como mi equipo",
@@ -475,6 +502,8 @@
 		"perspectiveLabel": "Cómo leer el resultado",
 		"perspectiveSummary": "Resultado desde {team}.",
 		"squadLabel": "Cómo se calculan las estadísticas",
-		"squadSummary": "Salen de las alineaciones cargadas."
+		"squadSummary": "Salen de las alineaciones cargadas.",
+		"averagesLabel": "Cómo leer los promedios",
+		"averagesSummary": "Rojo: descenso por promedio. =: empate. ASC: ascendido."
 	}
 }

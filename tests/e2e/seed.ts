@@ -9,7 +9,13 @@ import type {
 } from "../../scripts/pipeline/sources/types";
 import { applyMatchEvents, applySnapshot } from "../../scripts/pipeline/write";
 import { seedMappings } from "../../scripts/seed-mappings";
-import { EQUIPOS, EQUIPOS_TODOS, PARTIDOS, ZONA } from "./datos";
+import {
+	EQUIPOS,
+	EQUIPOS_TODOS,
+	PARTIDOS,
+	PROMEDIOS_TOTALES,
+	ZONA,
+} from "./datos";
 import { ALINEACIONES, PLANTELES } from "./plantel-datos";
 
 /**
@@ -230,6 +236,34 @@ async function seedPlantel(c: PoolClient, leagueId: string): Promise<void> {
 	}
 }
 
+/**
+ * Datos de /promedios: equipos historicos, temporadas 2024/2027 y reglamento
+ * (db/seeds/lpf-promedios.sql, misma sentencia que la migracion de produccion) y
+ * los totales de 2024 y 2025 de PROMEDIOS_TOTALES en `relegation_season_totals`.
+ */
+async function seedPromedios(c: PoolClient): Promise<void> {
+	await c.query(
+		readFileSync(path.resolve("db/seeds/lpf-promedios.sql"), "utf8"),
+	);
+	for (const [slug, porAnio] of Object.entries(PROMEDIOS_TOTALES)) {
+		for (const [anio, [puntos, pj]] of Object.entries(porAnio)) {
+			const r = await c.query(
+				`INSERT INTO relegation_season_totals (team_id, season_id, points, played, source)
+				 SELECT t.id, s.id, $3, $4, 'e2e-seed'
+				   FROM teams t, seasons s
+				   JOIN leagues l ON l.id = s.league_id AND l.slug = 'liga-profesional'
+				  WHERE t.slug = $1 AND s.name = $2
+				 ON CONFLICT (team_id, season_id) DO UPDATE SET points = $3, played = $4`,
+				[slug, anio, puntos, pj],
+			);
+			if (r.rowCount !== 1)
+				throw new Error(
+					`totales de promedios sin equipo/temporada: ${slug} ${anio}`,
+				);
+		}
+	}
+}
+
 async function seedE2E(pool: Pool): Promise<void> {
 	await withTransaction(pool, async (c) => {
 		await c.query(
@@ -257,6 +291,7 @@ async function seedE2E(pool: Pool): Promise<void> {
 			[leagueId, EQUIPOS_TODOS.map((e) => e.slug)],
 		);
 		await seedPlantel(c, leagueId);
+		await seedPromedios(c);
 		if (r.inserted !== PARTIDOS.length || r.skippedInvalid > 0)
 			throw new Error(`seed E2E incompleto: ${JSON.stringify(r)}`);
 	});

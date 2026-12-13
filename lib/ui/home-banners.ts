@@ -58,6 +58,19 @@ export function zoneLeaders(
 	});
 }
 
+/**
+ * Lideres de zona que se muestran junto al banner principal. Con campeon de
+ * liga (la liga termino) el inicio muestra solo al campeon: los lideres de las
+ * zonas de Apertura y Clausura ya no aportan y se omiten. Mientras no haya
+ * campeon (fase en curso o empate sin resolver) se muestran todos.
+ */
+export function visibleLeaders(
+	hero: HeroBanner | null,
+	leaders: readonly ZoneLeader[],
+): ZoneLeader[] {
+	return hero?.kind === "champion" ? [] : [...leaders];
+}
+
 /** Un banner del inicio que muestra a un equipo (para decidir si se repite con el favorito). */
 export interface BannerRef {
 	/** `hero` (campeon o lider anual) o `zone-<zona>`: va en `data-banner` del `<li>`. */

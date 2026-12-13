@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Cabecera con titulo grande; hoy la usan las fichas de equipo, H2H y las secciones en construccion.
+ * Cabecera con titulo grande; hoy la usan las fichas de equipo, H2H y la pagina de promedios.
  * `compact` (solo la ficha de equipo): desde 1024px queda en una franja baja con el titulo y las
  * `actions` (favorito) juntos a la izquierda y las metricas (`children`) en una fila a la derecha;
  * por debajo de 1024px se apila igual que la cabecera comun.
