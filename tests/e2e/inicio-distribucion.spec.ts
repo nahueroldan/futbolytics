@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { rutaComp } from "./datos";
 
 const CLAVE = "futbolytics:home-layout";
 
@@ -217,7 +218,7 @@ test.describe("distribucion del inicio (Ajustes > Inicio)", () => {
 
 	test("la seccion Inicio solo aparece en el inicio", async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto("/es/tablas");
+		await page.goto(rutaComp("es", "tablas"));
 		const dialogo = await abrirAjustes(page);
 		await expect(dialogo.getByRole("heading", { name: "Inicio" })).toHaveCount(
 			0,

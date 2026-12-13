@@ -18,7 +18,19 @@ export const EQUIPOS_TODOS = TODOS;
 /** Zona A: equipos 0-2. Zona B: equipos 3-5. */
 export const ZONA = (i: number) => (i < 3 ? "A" : "B");
 
-/** Dias (hora de Argentina) con partidos: sirven para /fixture/dia/<fecha>. */
+/** Competencia de los datos sembrados (la LPF): sus rutas cuelgan de /{locale}/ar/liga-profesional. */
+export const COMP_SCOPE = "ar";
+export const COMP_SLUG = "liga-profesional";
+
+/** Ruta de una seccion de la LPF: `rutaComp("es", "tablas", "anual")`. */
+export function rutaComp(
+	locale: "es" | "en",
+	...partes: (string | number)[]
+): string {
+	return [`/${locale}`, COMP_SCOPE, COMP_SLUG, ...partes].join("/");
+}
+
+/** Dias (hora de Argentina) con partidos: sirven para fixture/dia/<fecha>. */
 export const DIA_TERMINADO = "2026-01-20";
 export const DIA_SIGUIENTE = "2026-01-27";
 /** Dia programado a futuro, para que siga "programado" cuando corra el CI. */
@@ -214,14 +226,14 @@ export const PROMEDIOS_TOTALES: Record<
 /** Rutas publicas que se prueban, con el status esperado. */
 export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 	{ nombre: "home", ruta: "/es", status: 200 },
-	{ nombre: "tablas", ruta: "/es/tablas", status: 200 },
-	{ nombre: "fixture", ruta: "/es/fixture", status: 200 },
+	{ nombre: "tablas", ruta: rutaComp("es", "tablas"), status: 200 },
+	{ nombre: "fixture", ruta: rutaComp("es", "fixture"), status: 200 },
 	{
 		nombre: "fixture-dia",
-		ruta: `/es/fixture/dia/${DIA_TERMINADO}`,
+		ruta: rutaComp("es", "fixture", "dia", DIA_TERMINADO),
 		status: 200,
 	},
-	{ nombre: "llaves", ruta: "/es/llaves", status: 200 },
+	{ nombre: "llaves", ruta: rutaComp("es", "llaves"), status: 200 },
 	{ nombre: "equipos", ruta: "/es/equipos", status: 200 },
 	{
 		nombre: "equipo",
@@ -261,8 +273,14 @@ export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 		ruta: `/es/equipos/${EQUIPOS[0].slug}/vs/${EQUIPOS[3].slug}`,
 		status: 200,
 	},
-	{ nombre: "tablas-en", ruta: "/en/tablas", status: 200 },
-	{ nombre: "promedios", ruta: "/es/promedios", status: 200 },
-	{ nombre: "promedios-en", ruta: "/en/promedios", status: 200 },
+	{ nombre: "tablas-en", ruta: rutaComp("en", "tablas"), status: 200 },
+	{ nombre: "promedios", ruta: rutaComp("es", "promedios"), status: 200 },
+	{ nombre: "promedios-en", ruta: rutaComp("en", "promedios"), status: 200 },
+	{
+		nombre: "tablas-anual",
+		ruta: rutaComp("es", "tablas", "anual"),
+		status: 200,
+	},
 	{ nombre: "404", ruta: "/es/no-existe", status: 404 },
+	{ nombre: "404-competencia", ruta: "/es/ar/nada/tablas", status: 404 },
 ];

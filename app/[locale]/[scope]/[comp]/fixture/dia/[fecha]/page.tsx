@@ -6,6 +6,7 @@ import { FixtureList } from "@/components/fixture-list";
 import { MatchCardGrid } from "@/components/match-card";
 import { PillNav } from "@/components/pill-nav";
 import { playoffStage } from "@/lib/analytics/matches";
+import { competitionKey, compHref, routeCompetition } from "@/lib/competitions";
 import {
 	getDayMatches,
 	getFixtureDays,
@@ -16,50 +17,67 @@ import {
 import { adjacentDays, isDayKey } from "@/lib/fixture/days";
 import { fixtureViewItems } from "@/lib/fixture/views";
 import { formatDayKeyLong } from "@/lib/format";
-import { routing } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
 import { seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
 
-type Props = { params: Promise<{ locale: string; fecha: string }> };
+type Props = {
+	params: Promise<{
+		locale: string;
+		scope: string;
+		comp: string;
+		fecha: string;
+	}>;
+};
 
-export async function generateStaticParams() {
-	const days = await getFixtureDays();
-	return routing.locales.flatMap((locale) =>
-		days.map((fecha) => ({ locale, fecha })),
-	);
+export async function generateStaticParams({
+	params,
+}: {
+	params: { scope: string; comp: string };
+}) {
+	const days = await getFixtureDays(`${params.scope}/${params.comp}`);
+	return days.map((fecha) => ({ fecha }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale, fecha } = await params;
+	const { locale, scope, comp, fecha } = await params;
+	const found = routeCompetition(scope, comp, "fixture");
+	if (!found) return {};
 	const t = await getTranslations({ locale, namespace: "Meta" });
 	if (!isDayKey(fecha)) return { title: t("fixtureDayTitle") };
 	return {
 		title: t("fixtureDayPageTitle", { day: formatDayKeyLong(fecha, locale) }),
 		description: t("fixtureDayDescription"),
-		alternates: seoAlternates(locale, `/fixture/dia/${fecha}`),
+		alternates: seoAlternates(
+			locale,
+			compHref(competitionKey(found), "fixture", "dia", fecha),
+		),
 	};
 }
 
 export default async function FixtureDayPage({ params }: Props) {
-	const { locale, fecha } = await params;
+	const { locale, scope, comp, fecha } = await params;
 	setRequestLocale(locale);
+	const found = routeCompetition(scope, comp, "fixture");
+	if (!found) notFound();
+	const compKey = competitionKey(found);
 	if (!isDayKey(fecha)) notFound();
 
-	const days = await getFixtureDays();
+	const days = await getFixtureDays(compKey);
 	if (!days.includes(fecha)) notFound();
 
 	const t = await getTranslations("Fixture");
 	const tPhase = await getTranslations("Phase");
 	const tStage = await getTranslations("Stage");
 	const [ctx, matches] = await Promise.all([
-		getSeasonContext(),
-		getDayMatches(fecha),
+		getSeasonContext(compKey),
+		getDayMatches(fecha, compKey),
 	]);
 	if (!ctx || matches.length === 0) notFound();
 	const events = await getMatchEvents(
 		matches.filter((m) => m.status === "finished").map((m) => m.id),
+		compKey,
 	);
 
 	const stageOf = (m: Match) => {
@@ -95,9 +113,15 @@ export default async function FixtureDayPage({ params }: Props) {
 			<div className="space-y-5">
 				<PillNav
 					label={t("viewLabel")}
-					items={fixtureViewItems("day", t("viewRound"), t("viewDay"))}
+					items={fixtureViewItems(compKey, "day", t("viewRound"), t("viewDay"))}
 				/>
-				<DayNav days={days} current={fecha} prev={prev} next={next} />
+				<DayNav
+					compKey={compKey}
+					days={days}
+					current={fecha}
+					prev={prev}
+					next={next}
+				/>
 				<FixtureList
 					events={events}
 					groups={groups}

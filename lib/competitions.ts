@@ -216,3 +216,134 @@ export function readCompetitionCookie(
 	}
 	return null;
 }
+
+// --- Rutas por competencia: /{locale}/{scope}/{comp}/{seccion}/... ---
+
+/** Todas las secciones que existen como carpeta bajo `/{scope}/{comp}`. */
+export const COMPETITION_SECTIONS: readonly CompetitionSection[] = [
+	"tablas",
+	"fixture",
+	"llaves",
+	"promedios",
+];
+
+/** Competencias publicas (`live`): las unicas que se sirven y se listan. */
+export function getLiveCompetitions(
+	catalog: readonly Competition[] = COMPETITIONS,
+): Competition[] {
+	return catalog.filter((c) => c.status === "live");
+}
+
+/**
+ * Competencia de la URL (`/{scope}/{comp}`) o null si no se debe servir:
+ * inexistente o no `live`. Hook de previews: hoy una competencia en `preview`
+ * da 404 en todas las rutas; si algun dia se quiere previsualizarla (p. ej. con
+ * un token), el unico lugar a tocar es este (y `getLiveCompetitions`).
+ * Con `section`, tambien exige que la competencia la habilite.
+ */
+export function routeCompetition(
+	scope: string | null | undefined,
+	comp: string | null | undefined,
+	section?: CompetitionSection,
+	catalog: readonly Competition[] = COMPETITIONS,
+): Competition | null {
+	if (!scope || !comp) return null;
+	const found = catalog.find((c) => c.scope === scope && c.slug === comp);
+	if (!found || found.status !== "live") return null;
+	if (section && !found.sections.includes(section)) return null;
+	return found;
+}
+
+/**
+ * Ruta (sin idioma) de una seccion de la competencia, con segmentos extra:
+ * `compHref("ar/liga-profesional", "tablas", "apertura")` ->
+ * `/ar/liga-profesional/tablas/apertura`. Ignora segmentos vacios.
+ */
+export function compHref(
+	compKey: string,
+	section: CompetitionSection,
+	...rest: (string | number | null | undefined)[]
+): string {
+	const segs = rest
+		.filter((s) => s !== null && s !== undefined && s !== "")
+		.map(String);
+	return ["", compKey, section, ...segs].join("/");
+}
+
+/**
+ * Quita el prefijo `/{scope}/{comp}` de una ruta sin idioma si es de una
+ * competencia del catalogo ("/ar/liga-profesional/tablas/x" -> "/tablas/x");
+ * cualquier otra ruta vuelve igual.
+ */
+export function stripCompetitionPrefix(
+	pathname: string,
+	catalog: readonly Competition[] = COMPETITIONS,
+): string {
+	const m = /^\/([^/]+)\/([^/]+)(\/.*)?$/.exec(pathname);
+	if (!m) return pathname;
+	const known = catalog.some((c) => c.scope === m[1] && c.slug === m[2]);
+	return known ? m[3] || "/" : pathname;
+}
+
+/** Competencia que corresponde a una ruta sin idioma, o null fuera de competencias. */
+export function competitionFromPathname(
+	pathname: string,
+	catalog: readonly Competition[] = COMPETITIONS,
+): Competition | null {
+	const m = /^\/([^/]+)\/([^/]+)(?:\/|$)/.exec(pathname);
+	if (!m) return null;
+	return catalog.find((c) => c.scope === m[1] && c.slug === m[2]) ?? null;
+}
+
+/**
+ * Codigo HTTP de las redirecciones de las URLs viejas (`/{locale}/tablas`...).
+ * Es 307 (temporal) durante las primeras 72 h para poder deshacer el cambio sin
+ * que los navegadores ni los buscadores guarden el destino. CAMBIO SUGERIDO A
+ * 301 (permanente): 72 h despues del deploy (el merge se hace tras la final del
+ * Clausura), en un PR de una sola linea: `LEGACY_REDIRECT_STATUS = 301`.
+ * Un test fija el valor vigente; actualizarlo en el mismo PR.
+ */
+export const LEGACY_REDIRECT_STATUS: 301 | 307 = 307;
+
+export type RedirectRule = {
+	source: string;
+	destination: string;
+	statusCode: 301 | 307;
+};
+
+/**
+ * Redirecciones de las URLs anteriores a las rutas por competencia, a la LPF
+ * (la unica competencia que existia): `/{es|en}/<sec>` y `/{es|en}/<sec>/...`.
+ * Pura: la usa `next.config.ts` y se testea sin levantar nada.
+ */
+export function legacyRedirects(): RedirectRule[] {
+	return COMPETITION_SECTIONS.flatMap((sec) => [
+		{
+			source: `/:locale(es|en)/${sec}`,
+			destination: `/:locale/${DEFAULT_COMPETITION_KEY}/${sec}`,
+			statusCode: LEGACY_REDIRECT_STATUS,
+		},
+		{
+			source: `/:locale(es|en)/${sec}/:path*`,
+			destination: `/:locale/${DEFAULT_COMPETITION_KEY}/${sec}/:path*`,
+			statusCode: LEGACY_REDIRECT_STATUS,
+		},
+	]);
+}
+
+/**
+ * Raiz de una competencia (`/{locale}/{scope}/{comp}`) -> sus tablas. El scope
+ * excluye los segmentos globales (`/equipos/<slug>` tiene la misma forma) y las
+ * secciones viejas. Una raiz inexistente redirige igual y la ruta destino
+ * responde 404 (el layout de competencia valida el catalogo).
+ */
+export function competitionRootRedirect(): RedirectRule {
+	const reserved = ["equipos", "estadisticas", ...COMPETITION_SECTIONS].join(
+		"|",
+	);
+	return {
+		source: `/:locale(es|en)/:scope((?!(?:${reserved})(?:/|$))[a-z0-9-]+)/:comp`,
+		destination: "/:locale/:scope/:comp/tablas",
+		statusCode: 307,
+	};
+}

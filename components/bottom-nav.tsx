@@ -14,12 +14,15 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { competitionKey } from "@/lib/competitions";
 import { Link, usePathname } from "@/lib/i18n";
 import {
 	BAR_ITEMS,
 	isActivePath,
 	MORE_ITEMS,
 	type NavKey,
+	navHref,
+	visibleNavItems,
 } from "@/lib/ui/nav-items";
 import {
 	nextFabVisible,
@@ -27,6 +30,7 @@ import {
 	OPEN_SETTINGS_EVENT,
 } from "@/lib/ui/settings-menu";
 import { cn } from "@/lib/utils";
+import { useCompetition } from "./competition-provider";
 import { IconButton } from "./icon-button";
 
 const ICONS: Record<NavKey, LucideIcon> = {
@@ -60,7 +64,13 @@ export function BottomNav() {
 	const moreOpenRef = useRef(moreOpen);
 	moreOpenRef.current = moreOpen;
 
-	const moreActive = MORE_ITEMS.some((i) => isActivePath(pathname, i.href));
+	// En rutas de competencia es la de la URL; fuera de ellas, la elegida/guardada.
+	const { competition } = useCompetition();
+	const compKey = competition ? competitionKey(competition) : "";
+	const barItems = visibleNavItems(BAR_ITEMS, competition);
+	const moreItems = visibleNavItems(MORE_ITEMS, competition);
+
+	const moreActive = moreItems.some((i) => isActivePath(pathname, i.href));
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: cerrar el panel al navegar
 	useEffect(() => {
@@ -144,13 +154,13 @@ export function BottomNav() {
 				onFocus={() => setVisible(true)}
 			>
 				<ul className="bnav-list">
-					{BAR_ITEMS.map((item) => {
+					{barItems.map((item) => {
 						const Icon = ICONS[item.key];
 						const active = isActivePath(pathname, item.href);
 						return (
 							<li key={item.href}>
 								<Link
-									href={item.href}
+									href={navHref(item, compKey)}
 									aria-current={active ? "page" : undefined}
 									className="bnav-item"
 								>
@@ -204,12 +214,12 @@ export function BottomNav() {
 							/>
 						</div>
 						<ul className="settings-body space-y-2">
-							{MORE_ITEMS.map((item) => {
+							{moreItems.map((item) => {
 								const Icon = ICONS[item.key];
 								return (
 									<li key={item.href}>
 										<Link
-											href={item.href}
+											href={navHref(item, compKey)}
 											aria-current={
 												isActivePath(pathname, item.href) ? "page" : undefined
 											}

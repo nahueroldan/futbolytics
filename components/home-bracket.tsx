@@ -2,6 +2,7 @@
 import { ArrowRight, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { PlayoffProgress } from "@/lib/analytics/playoff-progress";
+import { compHref, DEFAULT_COMPETITION_KEY } from "@/lib/competitions";
 import type { Match } from "@/lib/data/types";
 import { Link } from "@/lib/i18n";
 import { stageLabel } from "@/lib/labels";
@@ -17,9 +18,11 @@ import { BracketTie } from "./bracket-tie";
 export function HomeBracket({
 	progress,
 	tournament,
+	compKey = DEFAULT_COMPETITION_KEY,
 }: {
 	progress: PlayoffProgress<Match>;
 	tournament: Tournament;
+	compKey?: string;
 }) {
 	const t = useTranslations("Home");
 	const tb = useTranslations("Bracket");
@@ -37,7 +40,7 @@ export function HomeBracket({
 					{title}
 				</h2>
 				<Link
-					href={`/llaves/${tournament}`}
+					href={compHref(compKey, "llaves", tournament)}
 					className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline"
 				>
 					{t("fullBracket")}

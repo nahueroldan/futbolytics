@@ -1,10 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, test } from "@playwright/test";
-import { DIA_TERMINADO } from "./datos";
+import { DIA_TERMINADO, rutaComp } from "./datos";
 
 const RUTAS_CON_RESULTADOS = [
 	{ nombre: "inicio", ruta: "/es" },
-	{ nombre: "dia", ruta: `/es/fixture/dia/${DIA_TERMINADO}` },
+	{ nombre: "dia", ruta: rutaComp("es", "fixture", "dia", DIA_TERMINADO) },
 ];
 
 /** Espera la hidratacion de React: antes de ella el boton no responde. */
@@ -82,7 +82,7 @@ test.describe("resultados integrados en la mcard", () => {
 	test("el resultado conserva marcador accesible, 'Final' visible y enlaces a los equipos", async ({
 		page,
 	}) => {
-		await page.goto(`/es/fixture/dia/${DIA_TERMINADO}`);
+		await page.goto(rutaComp("es", "fixture", "dia", DIA_TERMINADO));
 		const tarjeta = page.locator(".mcard-result").first();
 		await expect(tarjeta.getByText("Final", { exact: true })).toBeVisible();
 		await expect(tarjeta.locator(".mcard-vs .sr-only")).toContainText(/\d/);
@@ -97,7 +97,7 @@ test.describe("resultados integrados en la mcard", () => {
 					localStorage.setItem("futbolytics:theme", t);
 				} catch {}
 			}, tema);
-			await page.goto(`/es/fixture/dia/${DIA_TERMINADO}`);
+			await page.goto(rutaComp("es", "fixture", "dia", DIA_TERMINADO));
 			const boton = page
 				.getByRole("button", { name: "Ver detalle del partido" })
 				.first();

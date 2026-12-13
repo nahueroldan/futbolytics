@@ -6,6 +6,7 @@ import { FixtureList } from "@/components/fixture-list";
 import { MatchCardGrid } from "@/components/match-card";
 import { PillNav } from "@/components/pill-nav";
 import { playoffStage } from "@/lib/analytics/matches";
+import { competitionKey, compHref, routeCompetition } from "@/lib/competitions";
 import {
 	getFixtureIndex,
 	getMatchEvents,
@@ -14,45 +15,61 @@ import {
 } from "@/lib/data";
 import { fixtureViewItems } from "@/lib/fixture/views";
 import { dayKey, formatLongDay } from "@/lib/format";
-import { routing } from "@/lib/i18n";
 import { phaseLabel } from "@/lib/labels";
-import { joinPath, seoAlternates } from "@/lib/seo";
+import { seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
 
-type Props = { params: Promise<{ locale: string; sel?: string[] }> };
+type Props = {
+	params: Promise<{
+		locale: string;
+		scope: string;
+		comp: string;
+		sel?: string[];
+	}>;
+};
 
-export async function generateStaticParams() {
-	const index = await getFixtureIndex();
+export async function generateStaticParams({
+	params,
+}: {
+	params: { scope: string; comp: string };
+}) {
+	const index = await getFixtureIndex(`${params.scope}/${params.comp}`);
 	const sels = [
 		[],
 		...index.flatMap((p) => p.rounds.map((r) => [p.slug, String(r)])),
 	];
-	return routing.locales.flatMap((locale) =>
-		sels.map((sel) => ({ locale, sel })),
-	);
+	return sels.map((sel) => ({ sel }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale, sel } = await params;
+	const { locale, scope, comp, sel } = await params;
+	const found = routeCompetition(scope, comp, "fixture");
+	if (!found) return {};
 	const t = await getTranslations({ locale, namespace: "Meta" });
 	return {
 		title: t("fixtureTitle"),
 		description: t("fixtureDescription"),
-		alternates: seoAlternates(locale, `/fixture${joinPath(sel)}`),
+		alternates: seoAlternates(
+			locale,
+			compHref(competitionKey(found), "fixture", ...(sel ?? [])),
+		),
 	};
 }
 
 export default async function FixturePage({ params }: Props) {
-	const { locale, sel } = await params;
+	const { locale, scope, comp, sel } = await params;
 	setRequestLocale(locale);
+	const found = routeCompetition(scope, comp, "fixture");
+	if (!found) notFound();
+	const compKey = competitionKey(found);
 	const t = await getTranslations("Fixture");
 	const tPhase = await getTranslations("Phase");
 	const tStage = await getTranslations("Stage");
 
 	const [ctx, index] = await Promise.all([
-		getSeasonContext(),
-		getFixtureIndex(),
+		getSeasonContext(compKey),
+		getFixtureIndex(compKey),
 	]);
 
 	if (!ctx || index.length === 0) {
@@ -72,9 +89,10 @@ export default async function FixturePage({ params }: Props) {
 
 	const phase = ctx.phases.find((p) => p.slug === phaseSlug);
 	const isPlayoff = phase?.kind === "playoff";
-	const matches = await getRoundMatches(phaseSlug, round);
+	const matches = await getRoundMatches(phaseSlug, round, compKey);
 	const events = await getMatchEvents(
 		matches.filter((m) => m.status === "finished").map((m) => m.id),
+		compKey,
 	);
 
 	const stageName = (r: number) =>
@@ -85,12 +103,12 @@ export default async function FixturePage({ params }: Props) {
 			: t("round", { n: r });
 
 	const phaseItems = ctx.phases.map((p) => ({
-		href: `/fixture/${p.slug}`,
+		href: compHref(compKey, "fixture", p.slug),
 		label: phaseLabel(tPhase, p.slug, p.name),
 		current: p.slug === phaseSlug,
 	}));
 	const roundItems = phaseIdx.rounds.map((r) => ({
-		href: `/fixture/${phaseSlug}/${r}`,
+		href: compHref(compKey, "fixture", phaseSlug, r),
 		label: isPlayoff ? stageName(r) : String(r),
 		current: r === round,
 	}));
@@ -109,7 +127,12 @@ export default async function FixturePage({ params }: Props) {
 			<div className="space-y-5">
 				<PillNav
 					label={t("viewLabel")}
-					items={fixtureViewItems("round", t("viewRound"), t("viewDay"))}
+					items={fixtureViewItems(
+						compKey,
+						"round",
+						t("viewRound"),
+						t("viewDay"),
+					)}
 				/>
 				<PillNav label={t("phasesLabel")} items={phaseItems} />
 				<PillNav

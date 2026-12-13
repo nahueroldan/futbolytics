@@ -1,4 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
+import { rutaComp } from "./datos";
 
 /** Espera la hidratacion de React: antes de ella el boton no responde. */
 async function hidratado(el: Locator) {
@@ -20,7 +21,7 @@ test.describe("barra inferior movil (390px)", () => {
 	test("existe, con 5 destinos y Mas; el activo lleva aria-current", async ({
 		page,
 	}) => {
-		await page.goto("/es/tablas");
+		await page.goto(rutaComp("es", "tablas"));
 		const nav = barra(page);
 		await expect(nav).toBeVisible();
 		await expect(nav.getByRole("link")).toHaveCount(5);
@@ -45,6 +46,28 @@ test.describe("barra inferior movil (390px)", () => {
 		await expect(nav.getByText("Fixture", { exact: true })).toBeVisible();
 	});
 
+	// Los destinos de competencia llevan /ar/liga-profesional tambien desde las
+	// rutas globales (inicio, equipos) y el activo se ve igual con el prefijo.
+	for (const [nombre, ruta] of [
+		["inicio", "/es"],
+		["equipos", "/es/equipos"],
+		["una ruta de competencia", rutaComp("es", "tablas", "anual")],
+	] as const) {
+		test(`los enlaces de la barra apuntan a la competencia (${nombre})`, async ({
+			page,
+		}) => {
+			await page.goto(ruta);
+			const nav = barra(page);
+			const href = (n: string) =>
+				nav.getByRole("link", { name: n, exact: true }).getAttribute("href");
+			expect(await href("Tablas")).toBe("/es/ar/liga-profesional/tablas");
+			expect(await href("Fixture")).toBe("/es/ar/liga-profesional/fixture");
+			expect(await href("Llaves")).toBe("/es/ar/liga-profesional/llaves");
+			expect(await href("Equipos")).toBe("/es/equipos");
+			expect(await href("Inicio")).toBe("/es");
+		});
+	}
+
 	test("no hay hamburguesa ni menu superior, y no hay enlaces duplicados en el arbol", async ({
 		page,
 	}) => {
@@ -67,7 +90,7 @@ test.describe("barra inferior movil (390px)", () => {
 		).toHaveAttribute("aria-current", "page");
 		await hidratado(nav.getByRole("link", { name: "Fixture", exact: true }));
 		await nav.getByRole("link", { name: "Fixture", exact: true }).click();
-		await expect(page).toHaveURL(/\/es\/fixture/);
+		await expect(page).toHaveURL(/\/es\/ar\/liga-profesional\/fixture/);
 		await expect(
 			nav.getByRole("link", { name: "Fixture", exact: true }),
 		).toHaveAttribute("aria-current", "page");
@@ -120,7 +143,7 @@ test.describe("barra inferior movil (390px)", () => {
 		await hidratado(mas);
 		await mas.click();
 		await page.getByRole("link", { name: "Promedios" }).click();
-		await expect(page).toHaveURL(/\/es\/promedios/);
+		await expect(page).toHaveURL(/\/es\/ar\/liga-profesional\/promedios/);
 		await expect(page.getByRole("dialog")).toHaveCount(0);
 		await expect(mas).toHaveClass(/bnav-item-on/);
 	});

@@ -13,7 +13,12 @@ import { ResultsGrid } from "@/components/results-grid";
 import { StandingsTable } from "@/components/standings-table";
 import { buildBracket } from "@/lib/analytics/bracket";
 import { playoffProgress } from "@/lib/analytics/playoff-progress";
-import { DEFAULT_COUNTRY, getDefaultCompetition } from "@/lib/competitions";
+import {
+	compHref,
+	DEFAULT_COMPETITION_KEY,
+	DEFAULT_COUNTRY,
+	getDefaultCompetition,
+} from "@/lib/competitions";
 import {
 	getAnnualStandings,
 	getCurrentTournament,
@@ -179,7 +184,7 @@ export default async function HomePage({ params }: Props) {
 							{t("zonesHeading")}
 						</h2>
 						<Link
-							href="/tablas"
+							href={compHref(DEFAULT_COMPETITION_KEY, "tablas")}
 							className="inline-flex min-h-11 items-center text-sm font-semibold underline"
 						>
 							{t("fullTables")}
@@ -209,7 +214,7 @@ export default async function HomePage({ params }: Props) {
 						{t("upcoming")}
 					</h2>
 					<Link
-						href="/fixture"
+						href={compHref(DEFAULT_COMPETITION_KEY, "fixture")}
 						className="inline-flex min-h-11 items-center text-sm font-semibold underline"
 					>
 						{t("fullFixture")}

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { compHref } from "@/lib/competitions";
 import { argentinaDayKey, resolveToday } from "@/lib/fixture/days";
 import { Link, useRouter } from "@/lib/i18n";
 
@@ -12,21 +13,23 @@ import { Link, useRouter } from "@/lib/i18n";
 export function TodayRedirect({
 	days,
 	fallback,
+	compKey,
 }: {
 	days: string[];
 	fallback: string;
+	compKey: string;
 }) {
 	const t = useTranslations("Fixture");
 	const router = useRouter();
 	useEffect(() => {
 		const target = resolveToday(days, argentinaDayKey()) ?? fallback;
-		router.replace(`/fixture/dia/${target}`);
-	}, [days, fallback, router]);
+		router.replace(compHref(compKey, "fixture", "dia", target));
+	}, [days, fallback, router, compKey]);
 	return (
 		<p role="status" className="text-muted">
 			{t("redirecting")}{" "}
 			<Link
-				href={`/fixture/dia/${fallback}`}
+				href={compHref(compKey, "fixture", "dia", fallback)}
 				className="font-semibold underline"
 			>
 				{t("redirectFallback")}

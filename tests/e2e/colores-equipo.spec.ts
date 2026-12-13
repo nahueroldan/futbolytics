@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { contrastRatio, parseHex } from "../../lib/contrast";
 import { getTeamColors } from "../../lib/teams";
 import { deriveTeamTheme, type ThemeMode } from "../../lib/ui/team-theme";
-import { EQUIPOS } from "./datos";
+import { EQUIPOS, rutaComp } from "./datos";
 
 /**
  * Tema del favorito en tablas y cartas: sin borde de color, filas alternadas con
@@ -48,7 +48,7 @@ test.describe("tablas y cartas sin borde de color con el tema del favorito", () 
 		}) => {
 			await page.setViewportSize({ width: 1440, height: 900 });
 			await favorito(page, "boca-juniors", tema);
-			await page.goto("/es/tablas");
+			await page.goto(rutaComp("es", "tablas"));
 			await expect(page.locator("html")).toHaveAttribute(
 				"data-team-theme",
 				"boca-juniors",
@@ -95,7 +95,7 @@ test.describe("tablas: filas alternadas con los dos colores del equipo", () => {
 			}) => {
 				await page.setViewportSize({ width: 1440, height: 900 });
 				await favorito(page, slug, tema);
-				await page.goto("/es/tablas");
+				await page.goto(rutaComp("es", "tablas"));
 				const t = deriveTeamTheme(getTeamColors(slug), tema);
 				await expect(page.locator("html")).toHaveAttribute(
 					"data-team-theme",
@@ -149,7 +149,7 @@ test.describe("tablas: filas alternadas con los dos colores del equipo", () => {
 	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await favorito(page, null, "light");
-		await page.goto("/es/tablas");
+		await page.goto(rutaComp("es", "tablas"));
 		await expect(page.locator("html")).not.toHaveAttribute(
 			"data-team-theme",
 			/.*/,
@@ -174,7 +174,7 @@ test.describe("tablas: filas alternadas con los dos colores del equipo", () => {
 	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await favorito(page, "boca-juniors", "dark");
-		await page.goto("/es/tablas");
+		await page.goto(rutaComp("es", "tablas"));
 		const t = deriveTeamTheme(getTeamColors("boca-juniors"), "dark");
 		const fondo = await page
 			.locator(".data-table tbody tr:not(.cutline):not(.is-favorite) > td")
@@ -212,7 +212,7 @@ test.describe('la pill "Mi equipo" solo va en Proximos partidos', () => {
 		page,
 	}) => {
 		await favorito(page, FAVORITO, "light");
-		await page.goto("/es/fixture");
+		await page.goto(rutaComp("es", "fixture"));
 		await expect(page.locator("h1").first()).toBeAttached();
 		await expect(page.locator(".mcard-fav")).toHaveCount(0);
 		// Las cartas de programados y de resultados existen (el favorito juega), sin la pill.
@@ -224,7 +224,7 @@ test.describe('la pill "Mi equipo" solo va en Proximos partidos', () => {
 		page,
 	}) => {
 		await favorito(page, FAVORITO, "light");
-		await page.goto("/es/llaves");
+		await page.goto(rutaComp("es", "llaves"));
 		await expect(page.locator(".tie").first()).toBeVisible();
 		await expect(
 			page.locator('.tie[data-favorite="true"]').first(),
@@ -236,7 +236,7 @@ test.describe('la pill "Mi equipo" solo va en Proximos partidos', () => {
 		page,
 	}) => {
 		await favorito(page, FAVORITO, "light");
-		await page.goto("/es/tablas");
+		await page.goto(rutaComp("es", "tablas"));
 		await expect(page.locator(".mcard-fav")).toHaveCount(0);
 		await expect(
 			page.locator('tr[data-favorite="true"] svg').first(),

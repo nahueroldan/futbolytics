@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { playoffStage } from "@/lib/analytics/matches";
+import { compHref, DEFAULT_COMPETITION_KEY } from "@/lib/competitions";
 import type { Match } from "@/lib/data/types";
 import { dayKey, formatShortDay, formatTime } from "@/lib/format";
 import { Link } from "@/lib/i18n";
@@ -37,7 +38,15 @@ export function MatchCard({
 	});
 	return (
 		<div className="lift rounded-xl">
-			<Link href={`/fixture/dia/${dayKey(match.date)}`} className="mcard">
+			<Link
+				href={compHref(
+					match.competitionKey ?? DEFAULT_COMPETITION_KEY,
+					"fixture",
+					"dia",
+					dayKey(match.date),
+				)}
+				className="mcard"
+			>
 				<VersusZone home={match.home} away={match.away} />
 				<FavoriteMatchMark
 					home={match.home.slug}

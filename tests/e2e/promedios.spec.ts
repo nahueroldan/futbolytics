@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { EQUIPOS } from "./datos";
+import { EQUIPOS, rutaComp } from "./datos";
 
 /**
  * /promedios con la base E2E (ver PROMEDIOS_TOTALES en datos.ts). De mejor a
@@ -18,7 +18,7 @@ test.describe("promedios", () => {
 	test("carga, ordena por promedio y formatea con 3 decimales", async ({
 		page,
 	}) => {
-		await page.goto("/es/promedios");
+		await page.goto(rutaComp("es", "promedios"));
 		await expect(page.locator("h1")).toHaveText("Promedios");
 		await expect(page.locator("main")).toContainText(
 			"Promedio = puntos ÷ partidos jugados en las últimas 3 temporadas (2024 a 2026)",
@@ -44,7 +44,7 @@ test.describe("promedios", () => {
 	test("zona de descenso: casillero, flecha, etiqueta en la linea de corte y texto para lectores", async ({
 		page,
 	}) => {
-		await page.goto("/es/promedios");
+		await page.goto(rutaComp("es", "promedios"));
 		const zona = fila(page, NEWELLS);
 		await expect(zona).toHaveClass(/tone-relegation/);
 		await expect(zona.locator(".pos-chip")).toBeVisible();
@@ -60,7 +60,7 @@ test.describe("promedios", () => {
 	test("empate exacto: misma posicion con '=' y ascendido marcado", async ({
 		page,
 	}) => {
-		await page.goto("/es/promedios");
+		await page.goto(rutaComp("es", "promedios"));
 		for (const s of [ESTUDIANTES, INDEPENDIENTE]) {
 			const f = fila(page, s);
 			await expect(f.locator(".pos-chip")).toContainText("4");
@@ -79,7 +79,7 @@ test.describe("promedios", () => {
 	test("reglamento con fuente y aviso de reglas en verificacion; atribucion de datos", async ({
 		page,
 	}) => {
-		await page.goto("/es/promedios");
+		await page.goto(rutaComp("es", "promedios"));
 		const nota = page.getByRole("note");
 		await expect(nota).toContainText(
 			"Reglamento: 1 descenso por promedio y 1 por tabla anual.",
@@ -99,7 +99,7 @@ test.describe("promedios", () => {
 	});
 
 	test("en ingles: textos y decimal con punto", async ({ page }) => {
-		await page.goto("/en/promedios");
+		await page.goto(rutaComp("en", "promedios"));
 		await expect(page.locator("h1")).toHaveText("Averages");
 		await expect(page.getByRole("note")).toContainText(
 			"Rules under verification",
@@ -110,16 +110,16 @@ test.describe("promedios", () => {
 		);
 		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
 			"href",
-			/\/en\/promedios$/,
+			/\/en\/ar\/liga-profesional\/promedios$/,
 		);
 	});
 
 	test("hreflang y titulo en es", async ({ page }) => {
-		await page.goto("/es/promedios");
+		await page.goto(rutaComp("es", "promedios"));
 		await expect(page).toHaveTitle(/Promedios del descenso/);
 		await expect(
 			page.locator("link[rel=alternate][hreflang=en]"),
-		).toHaveAttribute("href", /\/en\/promedios$/);
+		).toHaveAttribute("href", /\/en\/ar\/liga-profesional\/promedios$/);
 		await expect(
 			page.locator("link[rel=alternate][hreflang=x-default]"),
 		).toHaveCount(1);
@@ -135,7 +135,7 @@ test.describe("promedios", () => {
 				localStorage.setItem("futbolytics:theme", "light");
 			} catch {}
 		}, INDEPENDIENTE);
-		await page.goto("/es/promedios");
+		await page.goto(rutaComp("es", "promedios"));
 		await expect(page.locator("html")).toHaveAttribute(
 			"data-team-theme",
 			INDEPENDIENTE,
@@ -159,7 +159,7 @@ test.describe("promedios", () => {
 			page,
 		}) => {
 			await page.setViewportSize({ width: ancho, height: 900 });
-			await page.goto("/es/promedios");
+			await page.goto(rutaComp("es", "promedios"));
 			await page.evaluate(() => document.fonts.ready);
 			const m = await page.evaluate(() => {
 				const sc = document.querySelector(".tbl-scroll") as HTMLElement;
@@ -214,7 +214,7 @@ test.describe("promedios", () => {
 				localStorage.setItem("futbolytics:favorite-team", s);
 			} catch {}
 		}, INDEPENDIENTE);
-		await page.goto("/es/promedios");
+		await page.goto(rutaComp("es", "promedios"));
 		await expect(fila(page, INDEPENDIENTE)).toHaveClass(/is-favorite/);
 		await page.evaluate(() => document.fonts.ready);
 		const sobra = await page.evaluate(() => {
@@ -226,7 +226,7 @@ test.describe("promedios", () => {
 
 	test("teclado: Tab llega a los equipos sin trampas", async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto("/es/promedios");
+		await page.goto(rutaComp("es", "promedios"));
 		const vistos = new Set<string>();
 		for (let i = 0; i < 60 && vistos.size < 6; i++) {
 			await page.keyboard.press("Tab");
@@ -243,7 +243,7 @@ test.describe("promedios", () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 390, height: 900 });
-		await page.goto("/es/promedios");
+		await page.goto(rutaComp("es", "promedios"));
 		await page.getByRole("button", { name: "Cómo leer los promedios" }).click();
 		const dialogo = page.getByRole("dialog");
 		await expect(dialogo).toContainText("Descenso por promedio");
