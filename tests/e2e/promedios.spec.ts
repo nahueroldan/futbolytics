@@ -110,7 +110,7 @@ test.describe("promedios", () => {
 		);
 		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
 			"href",
-			/\/en\/promedios$/,
+			/\/en\/ar\/liga-profesional\/promedios$/,
 		);
 	});
 
@@ -119,7 +119,7 @@ test.describe("promedios", () => {
 		await expect(page).toHaveTitle(/Promedios del descenso/);
 		await expect(
 			page.locator("link[rel=alternate][hreflang=en]"),
-		).toHaveAttribute("href", /\/en\/promedios$/);
+		).toHaveAttribute("href", /\/en\/ar\/liga-profesional\/promedios$/);
 		await expect(
 			page.locator("link[rel=alternate][hreflang=x-default]"),
 		).toHaveCount(1);
