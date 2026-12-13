@@ -125,6 +125,12 @@ No hacemos: no enviamos `Origin`, `Referer` ni otros headers que simulen ser el 
 
 El pie del sitio muestra solo la hora de los datos ("Datos al ...", del último sync exitoso) y el copyright "© año Futbolytics · nahuroldan.dev". La atribución de fuentes, el aviso de no afiliación y el enlace de contacto fueron retirados del footer por decisión del dueño. Futbolytics Argentina no está afiliado a la Liga Profesional de Fútbol, la AFA ni a los clubes.
 
+## Licencia
+
+El código es **source-available**, no open source: se publica bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md) (texto oficial, sin cambios). Podés leerlo, estudiarlo y usarlo para fines **no comerciales** (personales, educativos, de investigación y similares) según esa licencia. **Cualquier uso comercial** (venderlo, ofrecerlo como servicio, monetizar un sitio derivado, publicidad, afiliados, etc.) requiere un acuerdo aparte con el titular: abrí un issue en https://github.com/nahueroldan/futbolytics/issues para pedirlo. Los avisos obligatorios están en [NOTICE](NOTICE).
+
+La licencia cubre solo el código de este repositorio. **No cubre** los escudos, nombres y marcas de los clubes y las competencias, ni los datos de las fuentes (ESPN, Promiedos, etc.), que pertenecen a sus titulares (ver [Escudos](#escudos) y [Política de fuentes](#política-de-fuentes-y-atribución)).
+
 ## Escudos
 
 - **Procedencia** (por club en `db/seeds/crest_sources.json`: campos `source`, `date` y, si hay respaldo, `note`): 29 de los 30 escudos salen del CDN de ESPN, el PNG de 500x500 con transparencia de cada club por su `espnId` (`https://a.espncdn.com/i/teamlogos/soccer/500/<espnId>.png`), descargados el 2026-11-26 con el `robots.txt` de `a.espncdn.com` respetado, de a una request y con pausa de 2 s. Cada id se verificó a ojo contra su club (homónimos incluidos) con una hoja de contactos. Central Córdoba (SdE) sale del SVG vectorial de Wikimedia Commons (`Central_Cordoba_SdE_crest_(2025).svg`, dominio público, marca del club) rasterizado a 1024 px, porque el PNG de ESPN mide 362 px y el de ligaprofesional.ar 142 px. Los escudos anteriores salían de https://www.ligaprofesional.ar/ (142 px, borrosos en tarjetas grandes). **Aviso**: el CDN de ESPN no publica términos de uso ni garantiza una URL estable; si cambia o desaparece, usar el respaldo (ligaprofesional.ar si mide >= 400 px, o un SVG real de Commons) y documentarlo en `note`.
