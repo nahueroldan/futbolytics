@@ -51,13 +51,11 @@ const open: ZonePhaseProgress[] = [
 const annual = [row("a", 1, 60), row("b", 2, 55), row("c", 3, 50)];
 
 describe("heroBanner", () => {
-	it("con ambas fases terminadas y un unico primero: campeon con su ventaja", () => {
+	it("con ambas fases terminadas y un unico primero: campeon, sin ventaja (no lleva cifras)", () => {
 		const h = heroBanner(done, annual);
 		expect(h?.kind).toBe("champion");
 		expect(h?.team.slug).toBe("a");
-		expect(h?.points).toBe(60);
-		expect(h?.margin?.diff).toBe(5);
-		expect(h?.margin?.rival.slug).toBe("b");
+		expect(h?.margin).toBeNull();
 	});
 
 	it("con la fase en curso: lider anual, sin campeon", () => {
@@ -141,7 +139,7 @@ describe("visibleLeaders", () => {
 		const hero = heroBanner(done, annual);
 		expect(
 			bannerRefs(hero, visibleLeaders(hero, leaders)).map((r) => r.key),
-		).toEqual(["hero"]);
+		).toEqual(["liga"]);
 	});
 });
 
@@ -234,7 +232,7 @@ describe("favoriteStats", () => {
 
 describe("banners sin repetir al favorito", () => {
 	const hero = {
-		kind: "champion" as const,
+		kind: "annual" as const,
 		team: team("boca"),
 		points: 40,
 		played: 20,

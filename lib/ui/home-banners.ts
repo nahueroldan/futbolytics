@@ -45,7 +45,8 @@ export function heroBanner(
 		team: row.team,
 		points: row.points,
 		played: row.played,
-		margin: marginOverSecond(annual, row.team.slug),
+		// El campeon de Liga no lleva cifras: la ventaja es solo del lider anual.
+		margin: champion ? null : marginOverSecond(annual, row.team.slug),
 	};
 }
 
@@ -97,17 +98,18 @@ export function tournamentBanners(
 
 /** Un banner del inicio que muestra a un equipo (para decidir si se repite con el favorito). */
 export interface BannerRef {
-	/** `torneo-<torneo>`, `hero` (campeon o lider anual) o `zone-<zona>`: va en `data-banner` del `<li>`. */
+	/** `torneo-<torneo>`, `liga` (campeon de Liga), `hero` (lider anual) o `zone-<zona>`: va en `data-banner` del `<li>`. */
 	key: string;
-	kind: "tournament" | "hero" | "leader";
+	kind: "champion" | "hero" | "leader";
 	/** Slug del equipo: va en `data-team` del `<li>`. */
 	slug: string;
 }
 
 /**
  * Los banners del inicio, en el orden en que se ven: campeones de torneo
- * (Apertura, Clausura), el principal (campeon de liga o lider anual) y los
- * lideres de zona.
+ * (Apertura, Clausura), el campeon de Liga o, sin campeon, el lider anual
+ * (`hero`) y los lideres de zona. Los tres campeones son banners iguales
+ * (`kind: "champion"`); solo el lider anual es el banner grande.
  */
 export function bannerRefs(
 	hero: HeroBanner | null,
@@ -117,11 +119,15 @@ export function bannerRefs(
 	return [
 		...tournaments.map((b) => ({
 			key: `torneo-${b.tournament}`,
-			kind: "tournament" as const,
+			kind: "champion" as const,
 			slug: b.champion.team.slug,
 		})),
 		...(hero
-			? [{ key: "hero", kind: "hero" as const, slug: hero.team.slug }]
+			? [
+					hero.kind === "champion"
+						? { key: "liga", kind: "champion" as const, slug: hero.team.slug }
+						: { key: "hero", kind: "hero" as const, slug: hero.team.slug },
+				]
 			: []),
 		...leaders.map((l) => ({
 			key: `zone-${l.zone}`,
@@ -160,9 +166,10 @@ export function bannerScale(count: number): number {
 
 /**
  * Columnas de escritorio (>=1024px, sin favorito) en el orden de los banners:
- * el principal es un poco mas ancho (1,2fr) y hay al menos tres columnas (el
- * principal solo no se estira a todo el ancho) y como mucho cuatro (de ahi
- * wrapea). Sin campeones de torneo da `1.2fr 1fr 1fr`, la grilla de siempre.
+ * solo el lider anual (`hero`) es un poco mas ancho (1,2fr); los campeones y los
+ * lideres de zona son 1fr, asi que los tres campeones miden lo mismo. Hay al
+ * menos tres columnas (un banner solo no se estira a todo el ancho) y como mucho
+ * cuatro (de ahi wrapea). Sin campeones da `1.2fr 1fr 1fr`, la grilla de siempre.
  */
 export function bannerColumns(refs: readonly BannerRef[]): string {
 	const cols = refs
@@ -173,15 +180,17 @@ export function bannerColumns(refs: readonly BannerRef[]): string {
 }
 
 /**
- * En movil (<640px) la grilla es de 2 columnas: el principal ocupa las dos y
- * los demas van de a dos. Una tira de banners sin principal (campeones de
- * torneo, lideres) con cantidad impar deja un hueco: el ultimo ocupa las dos.
- * Devuelve el ultimo de cada tira impar; con `onlyWithTournament` solo las
- * tiras que traen un campeon de torneo (sin favorito, las dos zonas ya eran par).
+ * En movil (<640px) la grilla es de 2 columnas: el principal (lider anual)
+ * ocupa las dos y los demas van de a dos. Una tira de banners sin principal
+ * (campeones, lideres) con cantidad impar deja un hueco: el ultimo lo ocupa.
+ * Un lider de zona se estira a las dos columnas; un campeon NO (los tres
+ * campeones son iguales): queda centrado, del mismo ancho y alto que los demas.
+ * Devuelve el ultimo de cada tira impar; con `onlyWithChampion` solo las tiras
+ * que traen un campeon (sin favorito, las dos zonas ya eran par).
  */
 function oddRunEnds(
 	refs: readonly BannerRef[],
-	onlyWithTournament: boolean,
+	onlyWithChampion: boolean,
 ): BannerRef[] {
 	const ends: BannerRef[] = [];
 	let run: BannerRef[] = [];
@@ -190,7 +199,7 @@ function oddRunEnds(
 		if (
 			last &&
 			run.length % 2 === 1 &&
-			(!onlyWithTournament || run.some((r) => r.kind === "tournament"))
+			(!onlyWithChampion || run.some((r) => r.kind === "champion"))
 		)
 			ends.push(last);
 		run = [];
@@ -211,26 +220,46 @@ function oddRunEnds(
  * que figura en algun banner (campeon de torneo, de liga o lider de zona): oculta
  * sus banners y fija `--bnr-rest` (cuantos quedan en la columna derecha,
  * escritorio). En movil, si queda una tira impar de banners chicos, el ultimo
- * ocupa las dos columnas para no dejar un hueco. Sin favorito, o con uno que no
+ * ocupa su fila para no dejar un hueco (los campeones, centrados y del mismo
+ * ancho; ver `oddRunEnds`) y, con favorito, se anula esa regla en los banners
+ * que dejaron de ser el ultimo de una tira impar. Sin favorito, o con uno que no
  * figura en los banners, no rige ninguna regla de ocultar.
  */
 export function favoriteBannerCss(refs: readonly BannerRef[]): string {
 	const safe = refs.filter((r) => SAFE.test(r.key) && SAFE.test(r.slug));
 	const total = Math.max(1, safe.length);
-	const span = (scope: string, key: string) =>
-		`@media (max-width:639px){${scope}.bnr>li[data-banner="${key}"]{grid-column:1/-1;}}`;
+	// Un campeon suelto no se estira: centrado a ancho de una columna (el mismo de los otros dos).
+	const span = (scope: string, r: BannerRef) =>
+		`@media (max-width:639px){${scope}.bnr>li[data-banner="${r.key}"]{grid-column:1/-1;${
+			r.kind === "champion"
+				? "justify-self:center;width:calc(50% - 0.375rem);"
+				: ""
+		}}}`;
+	// Sin favorito, el ultimo de una tira impar ocupa su fila; con favorito la tira cambia
+	// y esa regla base se anula (si no, un banner par quedaria suelto en su propia fila).
+	const baseEnds = oddRunEnds(safe, true);
+	const reset = (scope: string, r: BannerRef) =>
+		`@media (max-width:639px){${scope}.bnr>li[data-banner="${r.key}"]{grid-column:auto;justify-self:auto;width:auto;}}`;
 	const rules = [
 		`.bnr{--bnr-rest:${total};--bnr-k:${bannerScale(total)};}`,
 		...(safe.length ? [`.bnr{--bnr-cols:${bannerColumns(safe)};}`] : []),
-		...oddRunEnds(safe, true).map((r) => span("", r.key)),
+		...baseEnds.map((r) => span("", r)),
 	];
 	for (const slug of new Set(safe.map((r) => r.slug))) {
 		const rest = visibleBanners(safe, slug);
 		const fav = `html[data-fav-team="${slug}"]`;
+		const ends = oddRunEnds(rest, false);
 		rules.push(
 			`${fav} .bnr>li[data-team="${slug}"]:not(.bnr-fav){display:none;}`,
 			`${fav} .bnr{--bnr-rest:${Math.max(1, rest.length)};--bnr-k:${bannerScale(rest.length)};}`,
-			...oddRunEnds(rest, false).map((r) => span(`${fav} `, r.key)),
+			...baseEnds
+				.filter(
+					(b) =>
+						rest.some((r) => r.key === b.key) &&
+						!ends.some((e) => e.key === b.key),
+				)
+				.map((b) => reset(`${fav} `, b)),
+			...ends.map((r) => span(`${fav} `, r)),
 		);
 	}
 	return rules.join("");
