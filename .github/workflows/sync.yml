@@ -9,7 +9,7 @@ on:
       mode:
         description: Modo de sincronizacion
         type: choice
-        options: [results, full, backfill, backfill-totals, seed-mappings]
+        options: [results, full, backfill, backfill-totals, seed-mappings, revalidate]
         default: results
       competition:
         description: "Competencia (clave de catalogo). Con results/full/backfill corre solo esa (aunque su perfil este deshabilitado); con seed-mappings carga solo sus equipos y mappings; con backfill-totals no aplica"
@@ -70,7 +70,7 @@ jobs:
         run: npm ci
 
       - name: Sync
-        if: env.SYNC_MODE != 'backfill-totals' && env.SYNC_MODE != 'seed-mappings'
+        if: env.SYNC_MODE != 'backfill-totals' && env.SYNC_MODE != 'seed-mappings' && env.SYNC_MODE != 'revalidate'
         run: npm run sync -- --mode="$SYNC_MODE" ${SYNC_COMPETITION:+--competition="$SYNC_COMPETITION"} ${SYNC_BOOTSTRAP:+--espn-bootstrap}
         env:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_MAIN_UNPOOLED }}
@@ -94,6 +94,20 @@ jobs:
         run: npm run db:seed:mappings -- --competition="$SYNC_COMPETITION"
         env:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_MAIN_UNPOOLED }}
+
+      # Solo manual (workflow_dispatch, modo revalidate): el cron nunca lo dispara. Invalida el
+      # cache de datos y las paginas del sitio (POST /api/revalidate sin body = invalidacion
+      # global). Hace falta despues de un cambio de datos que no pasa por el sync (una
+      # migracion de datos, la carga de una competencia nueva o su publicacion): el cache
+      # de datos dura 24 h y no se entera. No escribe en la base.
+      - name: Invalidar el cache del sitio
+        if: env.SYNC_MODE == 'revalidate'
+        run: |
+          test -n "$REVALIDATE_SECRET" && test -n "$SITE_URL" || { echo "::error::faltan REVALIDATE_SECRET o SITE_URL"; exit 1; }
+          curl --fail --silent --show-error -X POST -H "x-revalidate-secret: $REVALIDATE_SECRET" "${SITE_URL%/}/api/revalidate"
+        env:
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
 
       - name: Upload payload artifact
         if: failure()
