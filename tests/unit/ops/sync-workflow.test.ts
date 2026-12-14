@@ -60,3 +60,24 @@ describe("sync.yml: modo manual seed-mappings", () => {
 		);
 	});
 });
+
+describe("sync.yml: modo manual revalidate", () => {
+	it("es una opcion de workflow_dispatch y el paso Sync no corre en ese modo", () => {
+		expect(yml).toMatch(/options: \[[^\]]*revalidate[^\]]*\]/);
+		expect(step("Sync")).toContain("env.SYNC_MODE != 'revalidate'");
+	});
+
+	it("invalida el sitio con el secreto del repo, solo en ese modo y sin tocar la base", () => {
+		const s = step("Invalidar el cache del sitio");
+		expect(s).toContain("if: env.SYNC_MODE == 'revalidate'");
+		expect(s).toContain("/api/revalidate");
+		expect(s).toContain("REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}");
+		expect(s).not.toContain("DATABASE_URL");
+	});
+
+	it("el cron sigue sin poder disparar revalidate (el modo del cron es results o full)", () => {
+		expect(yml).toContain(
+			"SYNC_MODE: ${{ github.event.schedule == '40 9 * * *' && 'full' || github.event.inputs.mode || 'results' }}",
+		);
+	});
+});
