@@ -1,3 +1,4 @@
+import { getCompetitionByKey } from "../../lib/competitions";
 import { loadTeamMappings } from "../../scripts/seed-mappings";
 
 /**
@@ -14,6 +15,35 @@ export const EQUIPOS = TODOS.slice(0, 6);
  * muestre el carrusel completo. Solo los 6 de EQUIPOS tienen partidos.
  */
 export const EQUIPOS_TODOS = TODOS;
+
+/**
+ * Copa Libertadores (capturas reales de ESPN, ver `seedLibertadores` en seed.ts): los 40
+ * clubes no argentinos. Solo aparecen en /equipos (y en el sitemap) cuando la competencia
+ * esta `live` en el catalogo; en `preview` el sitio no los muestra.
+ */
+export const EQUIPOS_LIBERTADORES = loadTeamMappings(
+	"db/seeds/team_mappings_conmebol.json",
+).teams;
+export const LIBERTADORES_LIVE =
+	getCompetitionByKey("conmebol/libertadores")?.status === "live";
+export const LIB_SCOPE = "conmebol";
+export const LIB_SLUG = "libertadores";
+
+/** Ruta de una seccion de la Libertadores: `rutaLib("es", "tablas", "grupo-a")`. */
+export function rutaLib(
+	locale: "es" | "en",
+	...partes: (string | number)[]
+): string {
+	return [`/${locale}`, LIB_SCOPE, LIB_SLUG, ...partes].join("/");
+}
+
+/**
+ * Equipos que lista el carrusel de /equipos: los 30 de la LPF y, con la Libertadores
+ * `live`, los 40 clubes extranjeros (70 cartas, como en produccion).
+ */
+export const EQUIPOS_LISTADOS = LIBERTADORES_LIVE
+	? [...EQUIPOS_TODOS, ...EQUIPOS_LIBERTADORES]
+	: EQUIPOS_TODOS;
 
 /** Zona A: equipos 0-2. Zona B: equipos 3-5. */
 export const ZONA = (i: number) => (i < 3 ? "A" : "B");

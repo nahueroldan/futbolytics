@@ -2,6 +2,7 @@ import { cache } from "react";
 import {
 	COMPETITIONS,
 	type Competition,
+	competitionKeyOfLeague,
 	DEFAULT_COMPETITION_KEY,
 	getCompetitionByKey,
 } from "@/lib/competitions";
@@ -65,7 +66,7 @@ function map(r: Raw): Match {
 		awayId: r.aid,
 		phaseSlug: r.phase_slug,
 		phaseKind: r.phase_kind,
-		competitionKey: `${r.comp_scope}/${r.comp_slug}`,
+		competitionKey: competitionKeyOfLeague(r.comp_scope, r.comp_slug),
 		home: { id: r.hid, name: r.hname, slug: r.hslug, shortCode: r.hcode },
 		away: { id: r.aid, name: r.aname, slug: r.aslug, shortCode: r.acode },
 	};

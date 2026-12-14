@@ -20,7 +20,13 @@
 		"fixtureDayDescription": "Every Liga Profesional match on a given day, grouped by phase, with previous and next day navigation.",
 		"fixtureDayPageTitle": "Fixtures for {day}",
 		"bracketTitle": "{torneo} playoff bracket",
-		"bracketDescription": "Knockout bracket of the {torneo} in Argentina's Liga Profesional: round of 16, quarter-finals, semi-finals and final, showing who advanced in each tie."
+		"bracketDescription": "Knockout bracket of the {torneo} in Argentina's Liga Profesional: round of 16, quarter-finals, semi-finals and final, showing who advanced in each tie.",
+		"cupTablesTitle": "{competition} standings: group stage",
+		"cupTablesDescription": "Standings of the 8 {competition} groups, with the top two of each group going through to the round of 16.",
+		"cupFixtureTitle": "{competition} fixtures and results",
+		"cupFixtureDescription": "{competition} results and upcoming matches by phase and round: qualifying rounds, group stage, round of 16, quarter-finals, semi-finals and final.",
+		"cupBracketTitle": "{competition} bracket",
+		"cupBracketDescription": "{competition} knockout bracket: two-legged round of 16, quarter-finals and semi-finals plus the final, showing who advanced in each tie."
 	},
 	"Nav": {
 		"label": "Main",
@@ -154,6 +160,8 @@
 		"formLong": "Form, last 5 matches",
 		"tie": "level with another team, no tiebreaker applied",
 		"qualifies": "qualifies for the playoffs",
+		"qualifiesCup": "advances to the round of 16",
+		"cutlineCup": "Round of 16 qualification: top {n}",
 		"cutline": "Playoff qualification: top {n}",
 		"tournamentLabel": "Choose tournament",
 		"zonesLabel": "Choose zone",
@@ -162,7 +170,11 @@
 			"clausura": "Clausura"
 		},
 		"tiebreakTerm": "Tiebreak",
-		"tiebreakNote": "Order uses points, goal difference and goals scored. The full tiebreak criteria of the rulebook are not applied yet, so teams level on those three figures may differ from the official table."
+		"tiebreakNote": "Order uses points, goal difference and goals scored. The full tiebreak criteria of the rulebook are not applied yet, so teams level on those three figures may differ from the official table.",
+		"group": "Group {zone}",
+		"groupsLabel": "Choose group",
+		"captionGroup": "Group {zone} standings, group stage",
+		"legendQualifiesCup": "Advances to the round of 16 (top {n} of each group)."
 	},
 	"Fixture": {
 		"title": "Fixtures",
@@ -199,13 +211,20 @@
 		"apertura": "Apertura, zone stage",
 		"apertura-playoffs": "Apertura, playoffs",
 		"clausura": "Clausura, zone stage",
-		"clausura-playoffs": "Clausura, playoffs"
+		"clausura-playoffs": "Clausura, playoffs",
+		"previa": "Qualifying rounds",
+		"grupos": "Group stage",
+		"eliminatorias": "Knockout stage",
+		"final": "Final"
 	},
 	"Stage": {
 		"octavos": "Round of 16",
 		"cuartos": "Quarter-finals",
 		"semifinal": "Semi-finals",
-		"final": "Final"
+		"final": "Final",
+		"previa": "Qualifying round {n}",
+		"leg1": "1st leg",
+		"leg2": "2nd leg"
 	},
 	"Teams": {
 		"title": "Teams",
@@ -428,7 +447,10 @@
 		"legendWinner": "The team that advances is in bold, with a tick and the word “Advanced”; the eliminated team is dimmed and struck through.",
 		"legendPenalties": "We do not store penalty shoot-outs. If a tie ended level, the team that shows up in the next round advanced and we show the draw as played. If the next round is not loaded yet, the winner is shown as to be confirmed.",
 		"legendTbc": "Ties without defined teams are shown as to be confirmed. We do not link ties when the data cannot tell which one feeds which.",
-		"legendTz": "Dates and times are Argentina time."
+		"legendTz": "Dates and times are Argentina time.",
+		"cupEmptyTitle": "No {competition} bracket yet",
+		"cupEmptyBody": "The knockout stage has no matches loaded. The round of 16 ties will show up here once they are set.",
+		"legendLegs": "Round of 16, quarter-finals and semi-finals are two-legged: the aggregate is shown and, if still level, the penalty shoot-out winner advances. The final is a single match."
 	},
 	"MatchCard": {
 		"favorite": "Your team plays",
@@ -510,6 +532,7 @@
 		"squadLabel": "How the stats are calculated",
 		"squadSummary": "Derived from the loaded line-ups.",
 		"averagesLabel": "How to read the averages",
-		"averagesSummary": "Red: relegation by average. =: level. PRO: promoted."
+		"averagesSummary": "Red: relegation by average. =: level. PRO: promoted.",
+		"tablesSummaryCup": "Green: the top {n} of each group advance to the round of 16."
 	}
 }

@@ -6,10 +6,16 @@ import { EmptyState } from "@/components/empty-state";
 import { InfoDialog } from "@/components/info-dialog";
 import { PillNav } from "@/components/pill-nav";
 import { buildBracket } from "@/lib/analytics/bracket";
-import { competitionKey, compHref, routeCompetition } from "@/lib/competitions";
+import {
+	competitionKey,
+	compHref,
+	getCompetitionByKey,
+	routeCompetition,
+} from "@/lib/competitions";
 import { getCurrentTournament, getPlayoffMatches } from "@/lib/data";
 import { seoAlternates } from "@/lib/seo";
 import { parseTournament, TOURNAMENTS } from "@/lib/tournaments";
+import { CupBracket } from "./cup-bracket";
 
 export const revalidate = 21600;
 
@@ -29,7 +35,14 @@ function parseParam(torneo: string[] | undefined) {
 	return id ? { ok: true as const, id } : { ok: false as const, id: null };
 }
 
-export function generateStaticParams() {
+export function generateStaticParams({
+	params,
+}: {
+	params: { scope: string; comp: string };
+}) {
+	// Una copa tiene un solo cuadro (sin Apertura/Clausura): solo `/llaves`.
+	if (getCompetitionByKey(`${params.scope}/${params.comp}`)?.format === "cup")
+		return [{ torneo: [] as string[] }];
 	const views: string[][] = [[], ...TOURNAMENTS.map((t) => [t])];
 	return views.map((torneo) => ({ torneo }));
 }
@@ -39,6 +52,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const found = routeCompetition(scope, comp, "llaves");
 	if (!found) return {};
 	const compKey = competitionKey(found);
+	if (found.format === "cup") {
+		if (torneo && torneo.length > 0) return {};
+		const tc = await getTranslations({ locale, namespace: "Meta" });
+		const values = { competition: found.name[locale === "en" ? "en" : "es"] };
+		return {
+			title: tc("cupBracketTitle", values),
+			description: tc("cupBracketDescription", values),
+			alternates: seoAlternates(locale, compHref(compKey, "llaves")),
+		};
+	}
 	const parsed = parseParam(torneo);
 	if (!parsed.ok) return {};
 	const id = parsed.id ?? (await getCurrentTournament(compKey));
@@ -61,6 +84,10 @@ export default async function BracketPage({ params }: Props) {
 	const found = routeCompetition(scope, comp, "llaves");
 	if (!found) notFound();
 	const compKey = competitionKey(found);
+	if (found.format === "cup") {
+		if (torneo && torneo.length > 0) notFound();
+		return <CupBracket competition={found} />;
+	}
 	const parsed = parseParam(torneo);
 	if (!parsed.ok) notFound();
 

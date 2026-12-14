@@ -1,10 +1,10 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
-import { playoffStage } from "@/lib/analytics/matches";
 import { compHref, DEFAULT_COMPETITION_KEY } from "@/lib/competitions";
 import type { Match } from "@/lib/data/types";
 import { dayKey, formatShortDay, formatTime } from "@/lib/format";
 import { Link } from "@/lib/i18n";
+import { matchTag } from "@/lib/labels";
 import { gridColumns, stripParts } from "@/lib/ui/match-card";
 import { FavoriteMatchMark } from "./favorite-mark";
 import { VersusZone } from "./versus-zone";
@@ -29,12 +29,10 @@ export function MatchCard({
 	const tStage = useTranslations("Stage");
 	const tFix = useTranslations("Fixture");
 	const locale = useLocale();
-	const stageKey =
-		match.phaseKind === "playoff" ? playoffStage(match.round) : null;
 	const strip = stripParts({
 		day: formatShortDay(match.date, locale),
 		time: formatTime(match.date, locale),
-		tag: stageKey ? tStage(stageKey) : tFix("round", { n: match.round }),
+		tag: matchTag(tStage, tFix, match),
 	});
 	return (
 		<div className="lift rounded-xl">

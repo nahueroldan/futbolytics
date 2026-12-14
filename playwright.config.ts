@@ -39,6 +39,7 @@ export const CORE_SPECS = [
 	"teclado",
 	"resultados",
 	"ajustes-pais-competencia",
+	"libertadores",
 	"equipos-centrado",
 	"equipos",
 	"bottom-nav",

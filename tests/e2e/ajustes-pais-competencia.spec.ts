@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { LIBERTADORES_LIVE } from "./datos";
 
 async function hidratado(boton: Locator) {
 	await expect
@@ -47,7 +48,8 @@ for (const ancho of [390, 1280] as const) {
 			const inicio = ancho >= 640 ? ["Inicio"] : [];
 			expect(titulos.slice(1)).toEqual([...inicio, "Idioma", "Tema"]);
 
-			// Con una sola opcion el bloque no se oculta: muestra pais y competencia elegidos.
+			// El bloque nunca se oculta: muestra pais y competencia elegidos (con una sola
+			// opcion, como antes de la Libertadores, ademas la nota de "mas proximamente").
 			const pais = dialogo.getByRole("radiogroup", { name: "Países" });
 			const argentina = pais.getByRole("radio", { name: "Argentina" });
 			await expect(argentina).toHaveAttribute("aria-checked", "true");
@@ -56,7 +58,10 @@ for (const ancho of [390, 1280] as const) {
 			).toHaveAttribute("aria-checked", "true");
 			await expect(
 				dialogo.getByText("Más competencias próximamente"),
-			).toBeVisible();
+			).toHaveCount(LIBERTADORES_LIVE ? 0 : 1);
+			await expect(pais.getByRole("radio")).toHaveCount(
+				LIBERTADORES_LIVE ? 2 : 1,
+			);
 
 			// El primer foco cae en el bloque, que queda por encima del resto.
 			await expect(argentina).toBeFocused();
@@ -78,7 +83,7 @@ for (const ancho of [390, 1280] as const) {
 			await page.keyboard.press("Space");
 			await expect(liga).toHaveAttribute("aria-checked", "true");
 			await expect(liga).toBeFocused();
-			// Con una sola opcion las flechas no quitan la seleccion.
+			// Argentina tiene una sola competencia: las flechas no quitan la seleccion.
 			await page.keyboard.press("ArrowDown");
 			await expect(liga).toHaveAttribute("aria-checked", "true");
 			// Objetivo de al menos 44px.

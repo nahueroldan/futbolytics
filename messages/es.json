@@ -20,7 +20,13 @@
 		"fixtureDayDescription": "Todos los partidos de la Liga Profesional de un día, agrupados por fase, con navegación al día anterior y siguiente.",
 		"fixtureDayPageTitle": "Fixture del {day}",
 		"bracketTitle": "Llaves de playoffs del {torneo}",
-		"bracketDescription": "Cuadro de eliminatorias del {torneo} de la Liga Profesional: octavos, cuartos, semifinal y final, con quién avanzó en cada cruce."
+		"bracketDescription": "Cuadro de eliminatorias del {torneo} de la Liga Profesional: octavos, cuartos, semifinal y final, con quién avanzó en cada cruce.",
+		"cupTablesTitle": "Tablas de posiciones de la {competition}: fase de grupos",
+		"cupTablesDescription": "Posiciones de los 8 grupos de la {competition}, con los dos primeros de cada grupo clasificados a octavos de final.",
+		"cupFixtureTitle": "Fixture y resultados de la {competition}",
+		"cupFixtureDescription": "Resultados y próximos partidos de la {competition} por fase y fecha: fases previas, grupos, octavos, cuartos, semifinales y final.",
+		"cupBracketTitle": "Llaves de la {competition}",
+		"cupBracketDescription": "Cuadro de eliminatorias de la {competition}: octavos, cuartos y semifinales de ida y vuelta y final, con quién avanzó en cada cruce."
 	},
 	"Nav": {
 		"label": "Principal",
@@ -154,6 +160,8 @@
 		"formLong": "Forma, últimos 5 partidos",
 		"tie": "empatado con otro equipo sin criterio de desempate",
 		"qualifies": "clasifica a playoffs",
+		"qualifiesCup": "clasifica a octavos de final",
+		"cutlineCup": "Clasifican a octavos de final: primeros {n}",
 		"cutline": "Clasifican a playoffs: primeros {n}",
 		"tournamentLabel": "Elegir torneo",
 		"zonesLabel": "Elegir zona",
@@ -162,7 +170,11 @@
 			"clausura": "Clausura"
 		},
 		"tiebreakTerm": "Desempate",
-		"tiebreakNote": "El orden usa puntos, diferencia de gol y goles a favor. El criterio de desempate completo del reglamento todavía no está aplicado, así que equipos igualados en esos tres datos pueden no coincidir con la tabla oficial."
+		"tiebreakNote": "El orden usa puntos, diferencia de gol y goles a favor. El criterio de desempate completo del reglamento todavía no está aplicado, así que equipos igualados en esos tres datos pueden no coincidir con la tabla oficial.",
+		"group": "Grupo {zone}",
+		"groupsLabel": "Elegir grupo",
+		"captionGroup": "Tabla del Grupo {zone}, fase de grupos",
+		"legendQualifiesCup": "Clasifica a octavos de final (primeros {n} de cada grupo)."
 	},
 	"Fixture": {
 		"title": "Fixture",
@@ -199,13 +211,20 @@
 		"apertura": "Apertura, fase de zonas",
 		"apertura-playoffs": "Apertura, playoffs",
 		"clausura": "Clausura, fase de zonas",
-		"clausura-playoffs": "Clausura, playoffs"
+		"clausura-playoffs": "Clausura, playoffs",
+		"previa": "Fases previas",
+		"grupos": "Fase de grupos",
+		"eliminatorias": "Fase final",
+		"final": "Final"
 	},
 	"Stage": {
 		"octavos": "Octavos",
 		"cuartos": "Cuartos",
 		"semifinal": "Semifinal",
-		"final": "Final"
+		"final": "Final",
+		"previa": "Fase previa {n}",
+		"leg1": "Ida",
+		"leg2": "Vuelta"
 	},
 	"Teams": {
 		"title": "Equipos",
@@ -428,7 +447,10 @@
 		"legendWinner": "El equipo que avanza va en negrita, con una tilde y la palabra “Avanzó”; el eliminado va atenuado y tachado.",
 		"legendPenalties": "No guardamos los penales. Si un cruce terminó empatado, avanzó el equipo que aparece en la ronda siguiente y mostramos el empate tal cual. Si la ronda siguiente todavía no está cargada, el avance figura por confirmar.",
 		"legendTbc": "Los cruces sin equipos definidos figuran como a confirmar. No unimos cruces cuando los datos no alcanzan para saber cuál alimenta a cuál.",
-		"legendTz": "Fechas y horarios en hora de Argentina."
+		"legendTz": "Fechas y horarios en hora de Argentina.",
+		"cupEmptyTitle": "Todavía no hay llaves de la {competition}",
+		"cupEmptyBody": "Las eliminatorias no tienen partidos cargados. Cuando se definan los cruces de octavos aparecen acá.",
+		"legendLegs": "Los cruces de octavos, cuartos y semifinales son de ida y vuelta: se muestra el global y, si sigue igualado, avanza quien gana la serie de penales. La final es un partido único."
 	},
 	"MatchCard": {
 		"favorite": "Juega tu equipo",
@@ -510,6 +532,7 @@
 		"squadLabel": "Cómo se calculan las estadísticas",
 		"squadSummary": "Salen de las alineaciones cargadas.",
 		"averagesLabel": "Cómo leer los promedios",
-		"averagesSummary": "Rojo: descenso por promedio. =: empate. ASC: ascendido."
+		"averagesSummary": "Rojo: descenso por promedio. =: empate. ASC: ascendido.",
+		"tablesSummaryCup": "Verde: los primeros {n} de cada grupo clasifican a octavos de final."
 	}
 }

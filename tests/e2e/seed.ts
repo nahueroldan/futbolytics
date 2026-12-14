@@ -2,13 +2,22 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Pool, type PoolClient } from "pg";
 import { withTransaction } from "../../scripts/pipeline/lib/db";
+import { CONMEBOL_LIBERTADORES } from "../../scripts/pipeline/profiles";
+import {
+	normalizeScoreboard,
+	normalizeStandings,
+} from "../../scripts/pipeline/sources/espn";
+import {
+	espnScoreboardSchema,
+	espnStandingsSchema,
+} from "../../scripts/pipeline/sources/espn.schema";
 import type {
 	NormalizedFixture,
 	NormalizedStanding,
 	SourceSnapshot,
 } from "../../scripts/pipeline/sources/types";
 import { applyMatchEvents, applySnapshot } from "../../scripts/pipeline/write";
-import { seedMappings } from "../../scripts/seed-mappings";
+import { loadTeamMappings, seedMappings } from "../../scripts/seed-mappings";
 import {
 	EQUIPOS,
 	EQUIPOS_TODOS,
@@ -277,6 +286,59 @@ async function seedPromedios(c: PoolClient): Promise<void> {
 }
 
 /**
+ * Copa Libertadores 2026 con las capturas REALES de ESPN (tests/fixtures/sources):
+ * los 40 clubes no argentinos (los 7 argentinos ya estan en la LPF), 155 partidos
+ * (previas, 96 de grupos, ida y vuelta con penales y la final) y las tablas de los
+ * 8 grupos. Mismo camino que el pipeline real (`normalizeScoreboard` + `applySnapshot`).
+ * La liga, la temporada y las fases salen de la migracion de datos de referencia.
+ */
+async function seedLibertadores(c: PoolClient): Promise<void> {
+	await seedMappings(
+		c,
+		loadTeamMappings("db/seeds/team_mappings_conmebol.json"),
+	);
+	const leer = (archivo: string) =>
+		JSON.parse(
+			readFileSync(path.resolve("tests/fixtures/sources", archivo), "utf8"),
+		);
+	const warnings: string[] = [];
+	const snap: SourceSnapshot = {
+		source: "espn",
+		fetchedAt: new Date().toISOString(),
+		fixtures: normalizeScoreboard(
+			espnScoreboardSchema.parse(
+				leer("espn-libertadores-scoreboard-2026.json"),
+			),
+			warnings,
+			CONMEBOL_LIBERTADORES,
+		),
+		standings: normalizeStandings(
+			espnStandingsSchema.parse(leer("espn-libertadores-standings-2026.json")),
+			"grupos",
+		),
+		relegation: [],
+		warnings,
+		raw: [{ synthetic: true, e2e: true }],
+	};
+	const { rows } = await c.query(
+		`SELECT id FROM leagues WHERE scope = 'conmebol' AND slug = 'conmebol-libertadores'`,
+	);
+	if (rows.length !== 1)
+		throw new Error(
+			"falta la liga conmebol-libertadores (correr las migraciones)",
+		);
+	const leagueId = rows[0].id as string;
+	const r = await applySnapshot(c, snap, {
+		policy: "primary",
+		seasonYear: 2026,
+		leagueId,
+	});
+	await applyMatchEvents(c, snap, { seasonYear: 2026, leagueId });
+	if (r.inserted !== snap.fixtures.length || r.skippedInvalid > 0)
+		throw new Error(`seed Libertadores incompleto: ${JSON.stringify(r)}`);
+}
+
+/**
  * Estados de la base de prueba. `curso` (el de siempre): Apertura en fase de zonas,
  * con plantel y promedios. `campeones`: temporada terminada (ambas fases de zonas y
  * ambos playoffs con final decidida); lo usa tests/e2e/inicio-campeones.spec.ts en
@@ -315,6 +377,7 @@ async function seedE2E(pool: Pool, estado: Estado): Promise<void> {
 		if (estado === "curso") {
 			await seedPlantel(c, leagueId);
 			await seedPromedios(c);
+			await seedLibertadores(c);
 		}
 		if (r.inserted !== partidos.length || r.skippedInvalid > 0)
 			throw new Error(`seed E2E incompleto: ${JSON.stringify(r)}`);

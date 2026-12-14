@@ -1,11 +1,15 @@
 /**
- * Paises y competencias. Hoy solo existe la Liga Profesional Argentina; el
- * resto de la app todavia asume esa unica competencia (ver AGENTS.md,
- * "Competencias y paises"). Todo aca es puro: se usa en el middleware, en
- * componentes cliente y en tests.
+ * Paises y competencias: la Liga Profesional Argentina y la Copa Libertadores
+ * (ver AGENTS.md, "Competencias y paises"). Todo aca es puro: se usa en el
+ * middleware, en componentes cliente y en tests.
  */
 
-export type CountryCode = "AR";
+/**
+ * Ambito del selector de Ajustes: un pais (ISO 3166-1 alfa-2) o `CONMEBOL`, la
+ * entrada "internacional" de las copas sudamericanas (no es un pais: la deteccion
+ * por idioma/IP solo mira codigos de 2 letras y nunca la elige por defecto).
+ */
+export type CountryCode = "AR" | "CONMEBOL";
 
 export type Country = {
 	code: CountryCode;
@@ -16,6 +20,12 @@ export type Country = {
 export type CompetitionSection = "tablas" | "fixture" | "llaves" | "promedios";
 
 export type CompetitionStatus = "live" | "preview";
+
+/**
+ * Formato: `league` = torneos con zonas, tabla anual y playoffs (Apertura/Clausura
+ * de la LPF); `cup` = fase de grupos y eliminatorias (Copa Libertadores).
+ */
+export type CompetitionFormat = "league" | "cup";
 
 export type Competition = {
 	slug: string;
@@ -28,6 +38,9 @@ export type Competition = {
 	timeZone: string;
 	timeZoneLabel: { es: string; en: string };
 	status: CompetitionStatus;
+	format: CompetitionFormat;
+	/** Solo `cup`: clasificados por grupo a las eliminatorias (reglamento). */
+	groupQualifiers?: number;
 	sections: readonly CompetitionSection[];
 	name: { es: string; en: string };
 	/** Logo en /public; `logoWidth`/`logoHeight` evitan layout shift. */
@@ -40,6 +53,7 @@ export type Selection = { country: CountryCode; competition: string };
 
 export const COUNTRIES: readonly Country[] = [
 	{ code: "AR", name: { es: "Argentina", en: "Argentina" } },
+	{ code: "CONMEBOL", name: { es: "CONMEBOL", en: "CONMEBOL" } },
 ];
 
 export const COMPETITIONS: readonly Competition[] = [
@@ -51,10 +65,32 @@ export const COMPETITIONS: readonly Competition[] = [
 		timeZone: "America/Argentina/Buenos_Aires",
 		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
 		status: "live",
+		format: "league",
 		sections: ["tablas", "fixture", "llaves", "promedios"],
 		name: { es: "Liga Profesional", en: "Liga Profesional" },
 		logo: "/competitions/ar-liga-profesional.webp",
 		logoWidth: 94,
+		logoHeight: 160,
+	},
+	{
+		slug: "libertadores",
+		country: "CONMEBOL",
+		scope: "conmebol",
+		leagueSlug: "conmebol-libertadores",
+		// Decision por defecto (a confirmar con el dueño): hora de Argentina, como la LPF.
+		timeZone: "America/Argentina/Buenos_Aires",
+		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
+		// `preview` hasta que los datos esten cargados en produccion (ver AGENTS.md).
+		status: "preview",
+		format: "cup",
+		// 8 grupos de 4: pasan los 2 primeros a octavos de final.
+		groupQualifiers: 2,
+		// Sin promedios (no hay descenso).
+		sections: ["tablas", "fixture", "llaves"],
+		name: { es: "Copa Libertadores", en: "Copa Libertadores" },
+		// Emblema generico propio (copa); no se usa el logo oficial de CONMEBOL.
+		logo: "/competitions/conmebol-libertadores.svg",
+		logoWidth: 128,
 		logoHeight: 160,
 	},
 ];
@@ -71,6 +107,23 @@ export const DEFAULT_COMPETITION_KEY = "ar/liga-profesional";
 /** Clave estable "{scope}/{slug}" (p. ej. "ar/liga-profesional"). */
 export function competitionKey(c: Pick<Competition, "scope" | "slug">): string {
 	return `${c.scope}/${c.slug}`;
+}
+
+/**
+ * Clave de catalogo de la competencia de una liga de la base (`leagues.scope`,
+ * `leagues.slug`). El slug de la liga no siempre es el del catalogo (la
+ * Libertadores es `conmebol-libertadores` en la base y `libertadores` en la URL).
+ * Una liga fuera del catalogo conserva "{scope}/{slug}".
+ */
+export function competitionKeyOfLeague(
+	scope: string,
+	leagueSlug: string,
+	catalog: readonly Competition[] = COMPETITIONS,
+): string {
+	const found = catalog.find(
+		(c) => c.scope === scope && c.leagueSlug === leagueSlug,
+	);
+	return found ? competitionKey(found) : `${scope}/${leagueSlug}`;
 }
 
 /** Competencia por clave "{scope}/{slug}", o null si no existe. */
@@ -94,8 +147,19 @@ export function getCountry(code: string | null | undefined): Country | null {
 	return COUNTRIES.find((c) => c.code === up) ?? null;
 }
 
+/**
+ * Competencias PUBLICAS (`live`) de un pais o ambito. Una `preview` no aparece en
+ * el selector de Ajustes ni se acepta desde la cookie: no se puede elegir.
+ */
 export function getCompetitions(country: string): Competition[] {
-	return COMPETITIONS.filter((c) => c.country === country.toUpperCase());
+	return COMPETITIONS.filter(
+		(c) => c.status === "live" && c.country === country.toUpperCase(),
+	);
+}
+
+/** Paises/ambitos con al menos una competencia publica (los que lista Ajustes). */
+export function getLiveCountries(): Country[] {
+	return COUNTRIES.filter((c) => getCompetitions(c.code).length > 0);
 }
 
 export function getCompetition(
@@ -153,6 +217,8 @@ export function getDefaultCountry({
 		ipCountry?.trim().toUpperCase(),
 	];
 	for (const code of candidates) {
+		// Solo paises (ISO alfa-2): `CONMEBOL` es un ambito, nunca un pais detectado.
+		if (!code || !/^[A-Z]{2}$/.test(code)) continue;
 		const country = getCountry(code);
 		if (country && getCompetitions(country.code).length > 0) {
 			return country.code;
