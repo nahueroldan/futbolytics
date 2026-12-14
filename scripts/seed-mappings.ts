@@ -39,6 +39,29 @@ export const TEAM_MAPPING_FILES = [
 	"db/seeds/team_mappings_conmebol.json",
 ] as const;
 
+/**
+ * Archivo de equipos por competencia (`--competition=<clave de catalogo>`): permite
+ * cargar solo los clubes de una competencia sin volver a tocar los de las demas
+ * (p. ej. la Libertadores en produccion sin re-escribir los 30 de la LPF).
+ */
+export const COMPETITION_MAPPING_FILES: Record<string, readonly string[]> = {
+	"ar/liga-profesional": ["db/seeds/team_mappings.json"],
+	"conmebol/libertadores": ["db/seeds/team_mappings_conmebol.json"],
+};
+
+/** Archivos a cargar segun `--competition=...`; sin el flag, todos (`db:seed`). */
+export function selectMappingFiles(argv: string[]): readonly string[] {
+	const arg = argv.find((a) => a.startsWith("--competition="));
+	if (arg === undefined) return TEAM_MAPPING_FILES;
+	const key = arg.slice("--competition=".length);
+	const files = COMPETITION_MAPPING_FILES[key];
+	if (!files)
+		throw new Error(
+			`--competition invalida: ${key} (${Object.keys(COMPETITION_MAPPING_FILES).join("|")})`,
+		);
+	return files;
+}
+
 export function loadTeamMappings(
 	file = "db/seeds/team_mappings.json",
 ): TeamMappings {
@@ -103,7 +126,7 @@ async function main() {
 	dotenv.config({ path: ".env.local", quiet: true });
 	const pool = getPool();
 	try {
-		for (const file of TEAM_MAPPING_FILES) {
+		for (const file of selectMappingFiles(process.argv.slice(2))) {
 			const r = await withTransaction(pool, (c) =>
 				seedMappings(c, loadTeamMappings(file)),
 			);
