@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import { FixtureList } from "@/components/fixture-list";
 import { MatchCardGrid } from "@/components/match-card";
 import { PillNav } from "@/components/pill-nav";
-import { playoffStage } from "@/lib/analytics/matches";
+import { matchStage } from "@/lib/analytics/matches";
 import { competitionKey, compHref, routeCompetition } from "@/lib/competitions";
 import {
 	getFixtureIndex,
@@ -47,9 +47,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const found = routeCompetition(scope, comp, "fixture");
 	if (!found) return {};
 	const t = await getTranslations({ locale, namespace: "Meta" });
+	const cup = found.format === "cup";
+	const values = { competition: found.name[locale === "en" ? "en" : "es"] };
 	return {
-		title: t("fixtureTitle"),
-		description: t("fixtureDescription"),
+		title: cup ? t("cupFixtureTitle", values) : t("fixtureTitle"),
+		description: cup
+			? t("cupFixtureDescription", values)
+			: t("fixtureDescription"),
 		alternates: seoAlternates(
 			locale,
 			compHref(competitionKey(found), "fixture", ...(sel ?? [])),
@@ -95,12 +99,12 @@ export default async function FixturePage({ params }: Props) {
 		compKey,
 	);
 
-	const stageName = (r: number) =>
-		isPlayoff
-			? playoffStage(r)
-				? tStage(playoffStage(r) as string)
-				: t("round", { n: r })
+	const stageName = (r: number) => {
+		const stage = isPlayoff ? matchStage(phaseSlug, "playoff", r) : null;
+		return stage
+			? tStage(stage.key, "n" in stage ? { n: stage.n } : undefined)
 			: t("round", { n: r });
+	};
 
 	const phaseItems = ctx.phases.map((p) => ({
 		href: compHref(compKey, "fixture", p.slug),

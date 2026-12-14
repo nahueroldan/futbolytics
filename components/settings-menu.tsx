@@ -13,9 +13,9 @@ import {
 	useSyncExternalStore,
 } from "react";
 import {
-	COUNTRIES,
 	type CountryCode,
 	getCompetitions,
+	getLiveCountries,
 } from "@/lib/competitions";
 import { usePathname, useRouter } from "@/lib/i18n";
 import { browserStorage } from "@/lib/storage";
@@ -138,13 +138,14 @@ export function SettingsMenu() {
 		home: pathname === "/" && wide,
 		team: favorite !== null,
 	});
-	const moreSoon = hasMoreSoon(COUNTRIES.length, competitions.length);
+	const countries = getLiveCountries();
+	const moreSoon = hasMoreSoon(countries.length, competitions.length);
 	const chooseCountry = (code: CountryCode) => {
 		if (code === selection.country) return;
 		setCountry(code);
 		setAnnouncement(
 			t("countryChanged", {
-				country: COUNTRIES.find((c) => c.code === code)?.name[locale] ?? code,
+				country: countries.find((c) => c.code === code)?.name[locale] ?? code,
 			}),
 		);
 	};
@@ -346,13 +347,13 @@ export function SettingsMenu() {
 												onKeyDown={(e) =>
 													arrowSelect(
 														e,
-														COUNTRIES.map((c) => c.code),
+														countries.map((c) => c.code),
 														selection.country,
 														chooseCountry,
 													)
 												}
 											>
-												{COUNTRIES.map((c) => {
+												{countries.map((c) => {
 													const on = selection.country === c.code;
 													return (
 														// biome-ignore lint/a11y/useSemanticElements: radio de botones (patron WAI-ARIA), sin <input type="radio">

@@ -3,9 +3,9 @@
 import { ChevronDown, CircleDot, Goal, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { playoffStage } from "@/lib/analytics/matches";
 import type { Match, MatchEvent } from "@/lib/data/types";
 import { formatShortDay, formatTime } from "@/lib/format";
+import { matchTag } from "@/lib/labels";
 import { stripParts } from "@/lib/ui/match-card";
 import {
 	detailRows,
@@ -103,14 +103,10 @@ export function ResultCard({
 		match.homePenalties != null && match.awayPenalties != null
 			? { hp: match.homePenalties, ap: match.awayPenalties }
 			: null;
-	const stageKey =
-		match.phaseKind === "playoff" ? playoffStage(match.round) : null;
 	const strip = stripParts({
 		day: formatShortDay(match.date, locale),
 		time: formatTime(match.date, locale),
-		tag:
-			showStage ??
-			(stageKey ? tStage(stageKey) : tFix("round", { n: match.round })),
+		tag: showStage ?? matchTag(tStage, tFix, match),
 	});
 
 	return (

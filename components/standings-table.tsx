@@ -20,6 +20,7 @@ export function StandingsTable({
 	qualifiers,
 	variant = "full",
 	footer,
+	qualifiesTo = "playoffs",
 }: {
 	caption: string;
 	rows: StandingRow[];
@@ -27,6 +28,8 @@ export function StandingsTable({
 	variant?: "full" | "compact";
 	/** Placa inferior dentro del marco (leyenda). */
 	footer?: ReactNode;
+	/** A donde clasifican los marcados: playoffs (liga) u octavos de final (copa). */
+	qualifiesTo?: "playoffs" | "octavos";
 }) {
 	const t = useTranslations("Tables");
 	const compact = variant === "compact";
@@ -158,10 +161,14 @@ export function StandingsTable({
 			rowTone={(r) =>
 				qualifiers !== null && r.position <= qualifiers ? "playoff" : null
 			}
-			toneLabel={() => t("qualifies")}
+			toneLabel={() =>
+				t(qualifiesTo === "octavos" ? "qualifiesCup" : "qualifies")
+			}
 			separatorAfter={(_r, i) =>
 				qualifiers !== null && i === qualifiers - 1 && i < rows.length - 1
-					? t("cutline", { n: qualifiers })
+					? t(qualifiesTo === "octavos" ? "cutlineCup" : "cutline", {
+							n: qualifiers,
+						})
 					: null
 			}
 		/>

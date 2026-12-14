@@ -143,6 +143,7 @@ describe.skipIf(!DB_URL)("cache de datos: serializacion y tags", () => {
 			expect(call?.tags, name).toEqual([
 				"teams",
 				`comp:${DEFAULT_COMPETITION_KEY}`,
+				"comp:conmebol/libertadores",
 			]);
 		}
 	});

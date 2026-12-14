@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { DIA_TERMINADO, EQUIPOS, EQUIPOS_TODOS } from "./datos";
+import { DIA_TERMINADO, EQUIPOS, EQUIPOS_LISTADOS } from "./datos";
 
 /**
  * Tipografia movil: NINGUN texto visible baja de 12px a 360, 390 y 430, y el
@@ -95,7 +95,7 @@ for (const ancho of ANCHOS) {
 			await page.emulateMedia({ reducedMotion: "reduce" });
 			await page.goto("/es/equipos");
 			await expect(page.locator(".tcar > li")).toHaveCount(
-				EQUIPOS_TODOS.length,
+				EQUIPOS_LISTADOS.length,
 			);
 			await revisar(page, ancho);
 			// Ningun nombre (frente ni dorso) desborda su caja: sin recorte ni elipsis.

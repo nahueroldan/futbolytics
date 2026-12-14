@@ -6,7 +6,12 @@ import { InfoDialog } from "@/components/info-dialog";
 import { PillNav } from "@/components/pill-nav";
 import { StandingsTable } from "@/components/standings-table";
 import { qualifiersPerZone } from "@/lib/analytics/matches";
-import { competitionKey, compHref, routeCompetition } from "@/lib/competitions";
+import {
+	competitionKey,
+	compHref,
+	getCompetitionByKey,
+	routeCompetition,
+} from "@/lib/competitions";
 import {
 	getAnnualStandings,
 	getCurrentTournament,
@@ -22,6 +27,7 @@ import {
 	TOURNAMENTS,
 	type Tournament,
 } from "@/lib/tournaments";
+import { CupTables, cupTablesStaticParams } from "./cup-tables";
 
 export const revalidate = 21600;
 
@@ -62,6 +68,8 @@ export async function generateStaticParams({
 	params: { scope: string; comp: string };
 }) {
 	const compKey = `${params.scope}/${params.comp}`;
+	if (getCompetitionByKey(compKey)?.format === "cup")
+		return cupTablesStaticParams(compKey);
 	const current = zoneNames(await getZoneStandings(undefined, compKey));
 	const views: string[][] = [
 		[],
@@ -80,9 +88,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const found = routeCompetition(scope, comp, "tablas");
 	if (!found) return {};
 	const t = await getTranslations({ locale, namespace: "Meta" });
+	const cup = found.format === "cup";
+	const lang = locale === "en" ? "en" : "es";
+	const values = { competition: found.name[lang] };
 	return {
-		title: t("tablesTitle"),
-		description: t("tablesDescription"),
+		title: cup ? t("cupTablesTitle", values) : t("tablesTitle"),
+		description: cup
+			? t("cupTablesDescription", values)
+			: t("tablesDescription"),
 		alternates: seoAlternates(
 			locale,
 			compHref(competitionKey(found), "tablas", ...(view ?? [])),
@@ -96,6 +109,8 @@ export default async function TablesPage({ params }: Props) {
 	const found = routeCompetition(scope, comp, "tablas");
 	if (!found) notFound();
 	const compKey = competitionKey(found);
+	if (found.format === "cup")
+		return <CupTables competition={found} view={view} />;
 	const parsed = parseView(view);
 	if (!parsed) notFound();
 	const t = await getTranslations("Tables");

@@ -184,6 +184,31 @@ export function playoffStage(round: number): PlayoffStage | null {
 	return STAGES[round - 1] ?? null;
 }
 
+/** Instancia de un partido de playoff/eliminatoria; `previa` lleva el numero de fase (`n`). */
+export type MatchStage =
+	| { key: PlayoffStage }
+	| { key: "previa"; n: number }
+	| null;
+
+/**
+ * Instancia de un partido segun su fase y su ronda derivada. Fases de zonas
+ * (`kind` distinto de `playoff`) => null (se muestran como "Fecha N"). `final`
+ * (Libertadores: partido unico, fase propia) => final; `previa` (rondas previas)
+ * => "Fase previa N"; el resto (playoffs de la LPF y `eliminatorias`) usa
+ * `playoffStage(round)`.
+ */
+export function matchStage(
+	phaseSlug: string,
+	phaseKind: string,
+	round: number,
+): MatchStage {
+	if (phaseKind !== "playoff") return null;
+	if (phaseSlug === "final") return { key: "final" };
+	if (phaseSlug === "previa") return { key: "previa", n: round };
+	const stage = playoffStage(round);
+	return stage ? { key: stage } : null;
+}
+
 /**
  * Clasificados por zona a partir de los equipos de la primera ronda de
  * playoffs (dos zonas, mitad y mitad). Devuelve null si no hay datos.

@@ -1,14 +1,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { EQUIPOS_TODOS } from "./datos";
+import { EQUIPOS_LISTADOS } from "./datos";
 
 /**
  * Regresion: la carta ACTIVA del carrusel de /equipos queda centrada en el area
  * visible (las del medio) y solo la primera y la ultima se alinean al margen del
- * contenido (sin hueco). Usa las 30 cartas reales, como produccion. Un cambio que
+ * contenido (sin hueco). Usa todas las cartas reales como produccion (30 de la LPF y, con la Libertadores publicada, 70). Un cambio que
  * descentre la activa (como el foco lineal del PR #128) rompe este archivo.
  */
-const N = EQUIPOS_TODOS.length;
+const N = EQUIPOS_LISTADOS.length;
 const TOL = 2;
 const CAPTURAS = process.env.E2E_CAPTURAS_DIR;
 
@@ -67,7 +67,11 @@ for (const ancho of [1440, 1920, 390]) {
 	test.describe(`equipos: la activa queda centrada (${ancho})`, () => {
 		test.use({ viewport: { width: ancho, height: 900 } });
 
-		test("recorre las 30 cartas con la flecha siguiente", async ({ page }) => {
+		test("recorre todas las cartas con la flecha siguiente", async ({
+			page,
+		}) => {
+			// ~0,5 s por carta: con la Libertadores publicada son 70 (el limite por defecto es 30 s).
+			test.setTimeout(Math.max(30_000, N * 1_500));
 			await page.emulateMedia({ reducedMotion: "reduce" });
 			await page.goto("/es/equipos");
 			await expect(page.locator(".tcar > li")).toHaveCount(N);

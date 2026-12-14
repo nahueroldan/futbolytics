@@ -5,7 +5,6 @@ import { DayNav } from "@/components/day-nav";
 import { FixtureList } from "@/components/fixture-list";
 import { MatchCardGrid } from "@/components/match-card";
 import { PillNav } from "@/components/pill-nav";
-import { playoffStage } from "@/lib/analytics/matches";
 import { competitionKey, compHref, routeCompetition } from "@/lib/competitions";
 import {
 	getDayMatches,
@@ -17,7 +16,7 @@ import {
 import { adjacentDays, isDayKey } from "@/lib/fixture/days";
 import { fixtureViewItems } from "@/lib/fixture/views";
 import { formatDayKeyLong } from "@/lib/format";
-import { phaseLabel } from "@/lib/labels";
+import { matchTag, phaseLabel } from "@/lib/labels";
 import { seoAlternates } from "@/lib/seo";
 
 export const revalidate = 21600;
@@ -80,13 +79,7 @@ export default async function FixtureDayPage({ params }: Props) {
 		compKey,
 	);
 
-	const stageOf = (m: Match) => {
-		if (m.phaseKind === "playoff") {
-			const s = playoffStage(m.round);
-			if (s) return tStage(s);
-		}
-		return t("round", { n: m.round });
-	};
+	const stageOf = (m: Match) => matchTag(tStage, t, m);
 
 	// Los programados van como tarjetas destacadas; el resto, en filas.
 	const scheduled = matches.filter((m) => m.status === "scheduled");

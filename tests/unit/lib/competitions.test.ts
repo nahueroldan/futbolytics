@@ -3,14 +3,17 @@ import {
 	COMPETITION_COOKIE,
 	COMPETITIONS,
 	competitionKey,
+	competitionKeyOfLeague,
 	DEFAULT_COMPETITION_KEY,
 	getCompetition,
 	getCompetitionByKey,
 	getCompetitions,
 	getDefaultCountry,
+	getLiveCountries,
 	parseSelection,
 	readCompetitionCookie,
 	regionsFromAcceptLanguage,
+	routeCompetition,
 	serializeCompetitionCookie,
 	serializeSelection,
 } from "@/lib/competitions";
@@ -149,5 +152,67 @@ describe("catalogo de competencias", () => {
 		expect(getCompetitionByKey("xx/liga-profesional")).toBeNull();
 		expect(getCompetitionByKey("")).toBeNull();
 		expect(getCompetitionByKey(null)).toBeNull();
+	});
+});
+
+describe("Copa Libertadores en el catalogo", () => {
+	const lib = getCompetitionByKey("conmebol/libertadores");
+
+	it("esta en el catalogo como copa internacional, sin promedios", () => {
+		expect(lib).not.toBeNull();
+		expect(lib?.format).toBe("cup");
+		expect(lib?.country).toBe("CONMEBOL");
+		expect(lib?.scope).toBe("conmebol");
+		expect(lib?.leagueSlug).toBe("conmebol-libertadores");
+		expect(lib?.sections).toEqual(["tablas", "fixture", "llaves"]);
+		expect(lib?.groupQualifiers).toBe(2);
+		expect(lib?.timeZone).toBe("America/Argentina/Buenos_Aires");
+	});
+
+	it("la LPF sigue siendo una liga con sus cuatro secciones", () => {
+		const lpf = getCompetitionByKey(DEFAULT_COMPETITION_KEY);
+		expect(lpf?.format).toBe("league");
+		expect(lpf?.sections).toEqual(["tablas", "fixture", "llaves", "promedios"]);
+	});
+
+	it("el logo existe como archivo del sitio", () => {
+		expect(lib?.logo).toMatch(/^\/competitions\/.+\.(svg|webp|png)$/);
+	});
+
+	it("la deteccion de pais nunca elige CONMEBOL (no es un pais)", () => {
+		for (const al of ["es-CO", "pt-BR", "es-AR", "CONMEBOL", "en-CONMEBOL"])
+			expect(getDefaultCountry({ acceptLanguage: al, ipCountry: "CO" })).toBe(
+				"AR",
+			);
+		expect(getDefaultCountry({ ipCountry: "CONMEBOL" })).toBe("AR");
+	});
+
+	it("preview no se elige ni se sirve; live si (la cookie, el selector y las rutas)", () => {
+		const live = lib?.status === "live";
+		expect(getCompetition("CONMEBOL", "libertadores") !== null).toBe(live);
+		expect(parseSelection("CONMEBOL.libertadores") !== null).toBe(live);
+		expect(getLiveCountries().some((c) => c.code === "CONMEBOL")).toBe(live);
+		expect(
+			routeCompetition("conmebol", "libertadores", "tablas") !== null,
+		).toBe(live);
+		// La LPF siempre esta, y es la primera.
+		expect(getLiveCountries()[0].code).toBe("AR");
+	});
+
+	it("la clave sale de (scope, slug de la liga), que no es el slug del catalogo", () => {
+		expect(competitionKeyOfLeague("conmebol", "conmebol-libertadores")).toBe(
+			"conmebol/libertadores",
+		);
+		expect(competitionKeyOfLeague("ar", "liga-profesional")).toBe(
+			"ar/liga-profesional",
+		);
+		// Una liga fuera del catalogo conserva su (scope, slug).
+		expect(competitionKeyOfLeague("zz", "copa-falsa")).toBe("zz/copa-falsa");
+	});
+
+	it("rutas: la copa no habilita promedios", () => {
+		expect(
+			routeCompetition("conmebol", "libertadores", "promedios"),
+		).toBeNull();
 	});
 });
