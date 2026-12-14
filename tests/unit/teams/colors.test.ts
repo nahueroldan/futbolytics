@@ -38,17 +38,38 @@ describe("lib/teams/colors.json", () => {
 		expect(river.pattern).toBe("sash");
 	});
 
-	it("los escudos con el blanco como color de mayor area lo llevan de primario", () => {
+	it("el blanco es primario solo si la camiseta titular es predominantemente blanca", () => {
 		for (const slug of [
 			"river-plate",
 			"velez-sarsfield",
+			"huracan",
 			"platense",
-			"belgrano",
-			"central-cordoba-sde",
-			"deportivo-riestra",
-			"gimnasia-mendoza",
+			"gimnasia-la-plata",
 		])
 			expect(getTeamColors(slug).colors[0], slug).toBe("#ffffff");
+	});
+
+	it("Belgrano: primario celeste (el blanco del escudo es secundario)", () => {
+		const belgrano = getTeamColors("belgrano");
+		expect(belgrano.colors).toEqual(["#16c2f2", "#ffffff"]);
+		expect(belgrano.pattern).toBe("solid");
+	});
+
+	it("los clubes de camiseta de color no tienen blanco de primario (identidad, no area del escudo)", () => {
+		const expected: Record<string, string> = {
+			"atletico-tucuman": "#61bbf0",
+			instituto: "#e42233",
+			"argentinos-juniors": "#eb2d32",
+			"defensa-y-justicia": "#fadc02",
+			"central-cordoba-sde": "#000000",
+			"deportivo-riestra": "#000000",
+			"gimnasia-mendoza": "#000000",
+		};
+		for (const [slug, primary] of Object.entries(expected)) {
+			const c = getTeamColors(slug);
+			expect(c.colors[0], slug).toBe(primary);
+			expect(c.colors[0], slug).not.toBe("#ffffff");
+		}
 	});
 
 	it("los de rayas de dos colores no cambian de primario", () => {

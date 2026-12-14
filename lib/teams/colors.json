@@ -24,9 +24,9 @@
 		"pattern": "sash"
 	},
 	"argentinos-juniors": {
-		"colors": ["#ffffff", "#1260a5"],
-		"primary": "#ffffff",
-		"secondary": "#1260a5",
+		"colors": ["#eb2d32", "#ffffff"],
+		"primary": "#eb2d32",
+		"secondary": "#ffffff",
 		"pattern": "solid"
 	},
 	"atletico-junior": {
@@ -36,9 +36,9 @@
 		"pattern": "vertical"
 	},
 	"atletico-tucuman": {
-		"colors": ["#ffffff", "#61bbf0"],
-		"primary": "#ffffff",
-		"secondary": "#61bbf0",
+		"colors": ["#61bbf0", "#ffffff"],
+		"primary": "#61bbf0",
+		"secondary": "#ffffff",
 		"pattern": "vertical"
 	},
 	"bahia": {
@@ -66,9 +66,9 @@
 		"pattern": "vertical"
 	},
 	"belgrano": {
-		"colors": ["#ffffff", "#16c2f2"],
-		"primary": "#ffffff",
-		"secondary": "#16c2f2",
+		"colors": ["#16c2f2", "#ffffff"],
+		"primary": "#16c2f2",
+		"secondary": "#ffffff",
 		"pattern": "solid"
 	},
 	"boca-juniors": {
@@ -96,9 +96,9 @@
 		"pattern": "solid"
 	},
 	"central-cordoba-sde": {
-		"colors": ["#ffffff", "#000000"],
-		"primary": "#ffffff",
-		"secondary": "#000000",
+		"colors": ["#000000", "#ffffff"],
+		"primary": "#000000",
+		"secondary": "#ffffff",
 		"pattern": "vertical"
 	},
 	"cerro-porteno": {
@@ -132,9 +132,9 @@
 		"pattern": "solid"
 	},
 	"defensa-y-justicia": {
-		"colors": ["#007321", "#fadc02"],
-		"primary": "#007321",
-		"secondary": "#fadc02",
+		"colors": ["#fadc02", "#007321"],
+		"primary": "#fadc02",
+		"secondary": "#007321",
 		"pattern": "vertical"
 	},
 	"deportes-tolima": {
@@ -150,10 +150,10 @@
 		"pattern": "solid"
 	},
 	"deportivo-riestra": {
-		"colors": ["#ffffff", "#000000"],
-		"primary": "#ffffff",
-		"secondary": "#000000",
-		"pattern": "horizontal"
+		"colors": ["#000000", "#ffffff"],
+		"primary": "#000000",
+		"secondary": "#ffffff",
+		"pattern": "solid"
 	},
 	"deportivo-tachira": {
 		"colors": ["#e6cb01", "#000000"],
@@ -189,12 +189,12 @@
 		"colors": ["#ffffff", "#121a62"],
 		"primary": "#ffffff",
 		"secondary": "#121a62",
-		"pattern": "solid"
+		"pattern": "horizontal"
 	},
 	"gimnasia-mendoza": {
-		"colors": ["#ffffff", "#000000"],
-		"primary": "#ffffff",
-		"secondary": "#000000",
+		"colors": ["#000000", "#ffffff"],
+		"primary": "#000000",
+		"secondary": "#ffffff",
 		"pattern": "vertical"
 	},
 	"guarani": {
@@ -246,9 +246,9 @@
 		"pattern": "solid"
 	},
 	"instituto": {
-		"colors": ["#ffffff", "#e42233"],
-		"primary": "#ffffff",
-		"secondary": "#e42233",
+		"colors": ["#e42233", "#ffffff"],
+		"primary": "#e42233",
+		"secondary": "#ffffff",
 		"pattern": "vertical"
 	},
 	"juventud": {
@@ -327,7 +327,7 @@
 		"colors": ["#ffffff", "#5e3a1a"],
 		"primary": "#ffffff",
 		"secondary": "#5e3a1a",
-		"pattern": "sash"
+		"pattern": "horizontal"
 	},
 	"racing-club": {
 		"colors": ["#0ca5e2", "#ffffff"],
@@ -381,7 +381,7 @@
 		"colors": ["#00468f", "#ff0928"],
 		"primary": "#00468f",
 		"secondary": "#ff0928",
-		"pattern": "vertical"
+		"pattern": "horizontal"
 	},
 	"ucv-fc": {
 		"colors": ["#eccd03", "#012654"],
