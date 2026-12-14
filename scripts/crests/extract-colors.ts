@@ -22,7 +22,11 @@ const OUT_FILE = path.join(ROOT, "lib/teams/colors.json");
 const SAMPLE_SIZE = 96;
 
 /**
- * Overrides manuales (colores del club, ordenados por area aproximada).
+ * Overrides manuales. REGLA: el primario es el color de la camiseta TITULAR del
+ * club (la identidad que la gente reconoce), NO el color de mayor area del
+ * escudo; el secundario es el otro color de la camiseta. El blanco solo es
+ * primario cuando la camiseta titular es predominantemente blanca (River,
+ * Velez, Huracan, Platense, Gimnasia LP). Los hex salen igual del escudo.
  *
  * Motivos: el algoritmo descarta casi blancos y casi negros, asi que los
  * escudos rayados con blanco (River, Racing, Independiente...) salen sin su
@@ -30,27 +34,29 @@ const SAMPLE_SIZE = 96;
  * Cordoba, Riestra, Gimnasia de Mendoza) salen grises; y Aldosivi, Belgrano,
  * Gimnasia LP, Platense, Boca, Argentinos y Rosario Central traen manchas de sombra o detalle.
  * Los hex salen de los pixeles del propio escudo; el blanco es #ffffff y el
- * negro #000000. Los que no estan aca (Atletico Tucuman, Defensa y Justicia,
- * San Lorenzo) salen bien del algoritmo y se dejan automaticos.
+ * negro #000000. Los que no estan aca (San Lorenzo) salen bien del
+ * algoritmo y se dejan automaticos.
  */
 export const OVERRIDES: Record<string, string[]> = {
 	aldosivi: ["#eec709", "#048a40"], // amarillo y verde; sin la sombra marron
-	"argentinos-juniors": ["#ffffff", "#1260a5"], // blanco, azul y rojo; el blanco ocupa mas area que el azul y que el rojo
-	"atletico-tucuman": ["#ffffff", "#61bbf0"], // blanco y celeste; el blanco ocupa mas area (sin el dorado del borde)
+	"argentinos-juniors": ["#eb2d32", "#ffffff"], // camiseta titular roja con detalles blancos ("Bicho Rojo"); el rojo (#eb2d32 medido en el escudo) es la identidad aunque el blanco ocupe mas area
+	"atletico-tucuman": ["#61bbf0", "#ffffff"], // camiseta celeste y blanca a franjas verticales; celeste primario (sin el dorado del borde)
 	banfield: ["#01a162", "#ffffff"], // verde y blanco
 	"barracas-central": ["#e40c19", "#ffffff"], // rojo y blanco; sin rosa de antialiasing
-	belgrano: ["#ffffff", "#16c2f2"], // blanco y celeste; el aro y el fondo blancos pesan mas que el celeste
+	belgrano: ["#16c2f2", "#ffffff"], // camiseta celeste con detalles blancos (pedido del dueno); el aro y el fondo blancos del escudo pesan mas, pero no son la identidad
 	"boca-juniors": ["#07458c", "#f9b919"], // azul y amarillo; sin el oliva del antialiasing
-	"central-cordoba-sde": ["#ffffff", "#000000"], // blanco y negro; el blanco gana por poco
-	"deportivo-riestra": ["#ffffff", "#000000"], // blanco y negro; el blanco ocupa dos tercios
+	"central-cordoba-sde": ["#000000", "#ffffff"], // camiseta a rayas verticales negras y blancas; negro primario (DUDOSO: franjas iguales, el escudo tiene mas blanco)
+	"deportivo-riestra": ["#000000", "#ffffff"], // camiseta titular negra con detalles blancos (DUDOSO: el uniforme historico es blanquinegro a rayas)
+	// Defensa y Justicia: camiseta amarilla con rayas verdes (antes salia verde del algoritmo).
+	"defensa-y-justicia": ["#fadc02", "#007321"],
 	"estudiantes-de-la-plata": ["#ed1e27", "#ffffff"], // rojo y blanco; sin dorado de la estrella
 	"estudiantes-rio-cuarto": ["#038dd5", "#ffffff"], // azul y blanco; sin grises
 	"gimnasia-la-plata": ["#ffffff", "#121a62"], // blanco y azul marino; el laurel verde es detalle
-	"gimnasia-mendoza": ["#ffffff", "#000000"], // blanco y negro; el blanco ocupa dos tercios
+	"gimnasia-mendoza": ["#000000", "#ffffff"], // blanco y negro a rayas verticales; negro primario (DUDOSO: sin fuente de la titular 2026)
 	huracan: ["#ffffff", "#ff0606"], // blanco y rojo; el blanco gana al rojo del globo
 	independiente: ["#ed1c24", "#ffffff"], // rojo del escudo y blanco
 	"independiente-rivadavia": ["#2a1b72", "#ffffff"], // azul oscuro y blanco
-	instituto: ["#ffffff", "#e42233"], // blanco y rojo; el blanco ocupa mas area
+	instituto: ["#e42233", "#ffffff"], // camiseta a rayas verticales rojas y blancas; rojo primario aunque el blanco ocupe mas area del escudo
 	lanus: ["#9e2a56", "#ffffff"], // granate del escudo (#9e2a56 medido) y blanco
 	"newells-old-boys": ["#c8151a", "#000000"], // rojo y negro
 	platense: ["#ffffff", "#5e3a1a"], // blanco y marron (#5e3a1a medido)
@@ -103,6 +109,20 @@ export const OVERRIDES: Record<string, string[]> = {
 	"universidad-catolica-chile": ["#1655a7", "#ffffff"], // azul y blanco
 	"universidad-catolica-quito": ["#3799cc", "#ffffff"], // celeste y blanco
 	universitario: ["#8c1619", "#ffffff"], // granate y blanco
+};
+
+/**
+ * Patron de la camiseta titular de los clubes de la Liga cuando difiere de lo
+ * guardado (gana a colors.json). Fuente: Wikipedia ES, seccion Uniforme.
+ */
+export const LIGA_PATTERNS: Record<string, string> = {
+	"argentinos-juniors": "solid", // roja con detalles blancos
+	belgrano: "solid", // celeste con detalles blancos
+	"defensa-y-justicia": "vertical", // amarilla con rayas verdes
+	"deportivo-riestra": "solid", // negra con detalles blancos
+	"gimnasia-la-plata": "horizontal", // blanca con franja horizontal azul marino
+	platense: "horizontal", // blanca con franja horizontal marron
+	tigre: "horizontal", // azul con franja horizontal roja
 };
 
 /**
@@ -180,7 +200,10 @@ async function main() {
 			colors,
 			primary: colors[0],
 			secondary: colors[1] ?? colors[0],
-			pattern: previous[slug]?.pattern ?? LIBERTADORES_PATTERNS[slug],
+			pattern:
+				LIGA_PATTERNS[slug] ??
+				previous[slug]?.pattern ??
+				LIBERTADORES_PATTERNS[slug],
 		};
 		console.log(
 			`${slug.padEnd(26)} ${colors.join(" ")}${OVERRIDES[slug] ? "  (override)" : ""}`,
