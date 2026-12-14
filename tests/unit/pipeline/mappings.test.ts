@@ -1,9 +1,29 @@
 import { describe, expect, it } from "vitest";
 import {
 	loadTeamMappings,
+	selectMappingFiles,
 	TEAM_MAPPING_FILES,
 	teamMappingsSchema,
 } from "../../../scripts/seed-mappings";
+
+describe("selectMappingFiles (--competition del seed)", () => {
+	it("sin flag carga todos los archivos (db:seed)", () => {
+		expect(selectMappingFiles([])).toEqual(TEAM_MAPPING_FILES);
+	});
+	it("con la competencia carga solo su archivo", () => {
+		expect(selectMappingFiles(["--competition=conmebol/libertadores"])).toEqual(
+			["db/seeds/team_mappings_conmebol.json"],
+		);
+		expect(selectMappingFiles(["--competition=ar/liga-profesional"])).toEqual([
+			"db/seeds/team_mappings.json",
+		]);
+	});
+	it("rechaza una competencia desconocida", () => {
+		expect(() => selectMappingFiles(["--competition=zz/nada"])).toThrow(
+			/--competition invalida/,
+		);
+	});
+});
 
 describe("db/seeds/team_mappings.json", () => {
 	const { teams } = loadTeamMappings();

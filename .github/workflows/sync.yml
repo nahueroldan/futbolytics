@@ -9,8 +9,13 @@ on:
       mode:
         description: Modo de sincronizacion
         type: choice
-        options: [results, full, backfill, backfill-totals]
+        options: [results, full, backfill, backfill-totals, seed-mappings]
         default: results
+      competition:
+        description: "Competencia (clave de catalogo). Con results/full/backfill corre solo esa (aunque su perfil este deshabilitado); con seed-mappings carga solo sus equipos y mappings; con backfill-totals no aplica"
+        type: choice
+        options: ["ar/liga-profesional", "conmebol/libertadores"]
+        default: "ar/liga-profesional"
       totals_season:
         description: "Solo backfill-totals: temporada de la que se cargan los totales de promedios (2024, 2025 o all)"
         type: choice
@@ -46,6 +51,9 @@ jobs:
       SOURCE_PROMIEDOS_ENABLED: 'false'
       # Excepcion --espn-bootstrap: solo backfill manual (workflow_dispatch).
       SYNC_BOOTSTRAP: ${{ github.event.inputs.bootstrap == 'true' && '1' || '' }}
+      # Competencia explicita: SOLO en workflow_dispatch. El cron no trae inputs, queda
+      # vacia y `npm run sync` sigue recorriendo los perfiles HABILITADOS (la LPF).
+      SYNC_COMPETITION: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.competition || '' }}
       # Solo backfill-totals (manual): temporada de los totales de promedios.
       TOTALS_SEASON: ${{ github.event.inputs.totals_season || 'all' }}
     steps:
@@ -62,8 +70,8 @@ jobs:
         run: npm ci
 
       - name: Sync
-        if: env.SYNC_MODE != 'backfill-totals'
-        run: npm run sync -- --mode="$SYNC_MODE" ${SYNC_BOOTSTRAP:+--espn-bootstrap}
+        if: env.SYNC_MODE != 'backfill-totals' && env.SYNC_MODE != 'seed-mappings'
+        run: npm run sync -- --mode="$SYNC_MODE" ${SYNC_COMPETITION:+--competition="$SYNC_COMPETITION"} ${SYNC_BOOTSTRAP:+--espn-bootstrap}
         env:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_MAIN_UNPOOLED }}
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
@@ -74,6 +82,16 @@ jobs:
       - name: Backfill de totales de promedios
         if: env.SYNC_MODE == 'backfill-totals'
         run: npm run backfill:totals -- --season="$TOTALS_SEASON"
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_MAIN_UNPOOLED }}
+
+      # Solo manual (workflow_dispatch, modo seed-mappings): el cron nunca lo dispara
+      # porque SYNC_MODE es results o full. Idempotente (upsert por slug y por mapping);
+      # escribe en countries, teams y source_mappings. Con `competition` carga solo los
+      # equipos de esa competencia (no re-toca los de las demas).
+      - name: Cargar equipos y mappings
+        if: env.SYNC_MODE == 'seed-mappings'
+        run: npm run db:seed:mappings -- --competition="$SYNC_COMPETITION"
         env:
           DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_MAIN_UNPOOLED }}
 
