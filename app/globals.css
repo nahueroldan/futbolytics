@@ -2112,29 +2112,6 @@
 			font-size: 12px;
 			line-height: 1.3;
 		}
-		/* Campeon de torneo: la cifra es el marcador de la final y el detalle (penales,
-		   rival) es mas largo que "en N partidos": la cifra y la unidad van en una linea,
-		   el detalle abajo a todo el ancho, y la carta es un poco mas alta. */
-		.bn-flip.bn-tourn {
-			--bn-h: 14rem;
-		}
-		.bn-tourn .bn-back-data {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			column-gap: 0.5rem;
-		}
-		.bn-tourn .bn-back .bn-pts {
-			display: contents;
-		}
-		.bn-tourn .bn-back .bn-unit {
-			flex: 1 1 0;
-			min-width: 0;
-			line-height: 1.25;
-		}
-		.bn-tourn .bn-back .bn-detail {
-			flex: 1 0 100%;
-		}
 		.bn-back-link {
 			display: inline-flex;
 			align-items: center;

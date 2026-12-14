@@ -3,18 +3,18 @@ import { expect, type Page, test } from "@playwright/test";
 import { CAMPEONES } from "./datos-campeones";
 
 /**
- * Inicio con la temporada terminada: primero un banner por cada torneo con su
- * campeon de playoffs (Apertura, Clausura) y despues el campeon de Liga (tabla
- * anual). Este spec corre en su propio proyecto de Playwright ("campeones"): otra
- * base (seed con E2E_ESTADO=campeones, ver tests/e2e/datos-campeones.ts), otro
- * build y otro servidor, porque el inicio es ISR y el estado "en curso" de las
- * demas specs no tiene campeones.
+ * Inicio con la temporada terminada: tres banners de campeon IGUALES (Apertura,
+ * Clausura y Liga, en ese orden), sin cifras ni resultados y sin ninguno mas
+ * grande o destacado que los otros. Este spec corre en su propio proyecto de
+ * Playwright ("campeones"): otra base (seed con E2E_ESTADO=campeones, ver
+ * tests/e2e/datos-campeones.ts), otro build y otro servidor, porque el inicio es
+ * ISR y el estado "en curso" de las demas specs no tiene campeones.
  *
- * Estado: campeon Apertura = EQUIPOS[4] (final 2-2, penales 5-4), campeon
- * Clausura = EQUIPOS[0] (final 1-0) y campeon de Liga = EQUIPOS[0]. EQUIPOS[5] no
- * figura en ningun banner. Con campeon de liga no hay lideres de zona.
+ * Estado: campeon Apertura = EQUIPOS[4], campeon Clausura = EQUIPOS[0] y campeon
+ * de Liga = EQUIPOS[0]. EQUIPOS[5] no figura en ningun banner. Con campeon de
+ * liga no hay lideres de zona.
  */
-const ORDEN = ["torneo-apertura", "torneo-clausura", "hero"];
+const ORDEN = ["torneo-apertura", "torneo-clausura", "liga"];
 const PISO = 12;
 
 async function favorito(page: Page, slug: string) {
@@ -79,6 +79,22 @@ async function sinScrollHorizontal(page: Page) {
 	expect(sobra.lista).toBeLessThanOrEqual(0);
 }
 
+/** Todos los banners miden lo mismo (ancho y alto, a 1 px). */
+function iguales(b: Awaited<ReturnType<typeof banners>>) {
+	for (const x of b) {
+		expect(Math.abs(x.width - b[0].width)).toBeLessThan(1);
+		expect(Math.abs(x.height - b[0].height)).toBeLessThan(1);
+	}
+}
+
+/** Sin cifras de resultado en los banners: ningun digito fuera del ano de la temporada. */
+async function sinCifras(page: Page) {
+	const banner = page.locator("ul.bnr > li[data-banner]");
+	await expect(banner.locator(".bn-num, .bn-unit, .bn-detail")).toHaveCount(0);
+	for (const t of await banner.allTextContents())
+		expect(t.replaceAll("2026", "")).not.toMatch(/\d/);
+}
+
 test.describe("inicio con campeones de torneo (1440px)", () => {
 	test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -86,7 +102,7 @@ test.describe("inicio con campeones de torneo (1440px)", () => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
 	});
 
-	test("orden: Apertura, Clausura y despues el campeon anual; sin lideres de zona", async ({
+	test("orden: Apertura, Clausura y Liga, tres cartas iguales en una fila; sin lideres de zona", async ({
 		page,
 	}) => {
 		await page.goto("/es");
@@ -97,49 +113,37 @@ test.describe("inicio con campeones de torneo (1440px)", () => {
 			CAMPEONES.clausura.campeon.slug,
 			CAMPEONES.liga.slug,
 		]);
-		// De izquierda a derecha, en una sola fila, y el campeon anual es el mas ancho.
+		// De izquierda a derecha, en una sola fila y del mismo ancho y alto (ninguno destaca).
 		expect(b[1].x).toBeGreaterThan(b[0].x);
 		expect(b[2].x).toBeGreaterThan(b[1].x);
 		expect(Math.abs(b[0].y - b[1].y)).toBeLessThan(1);
 		expect(Math.abs(b[1].y - b[2].y)).toBeLessThan(1);
-		expect(b[2].width).toBeGreaterThan(b[0].width);
+		iguales(b);
+		// Los tres son la misma variante de banner: ninguno es el "hero" grande.
+		await expect(page.locator("ul.bnr .bn-hero")).toHaveCount(0);
+		await expect(page.locator("ul.bnr .bn-champ")).toHaveCount(3);
 		await expect(page.locator("[data-banner^='zone-']")).toHaveCount(0);
 		await sinScrollHorizontal(page);
+		expect(await textosChicos(page)).toEqual([]);
 	});
 
-	test("textos: titulos, marcador de la final con penales y sin puntos en los de torneo", async ({
+	test("textos: solo etiqueta, escudo y club; sin marcador, penales, rival, puntos ni cifras", async ({
 		page,
 	}) => {
 		await page.goto("/es");
-		await expect(
-			page.getByRole("heading", { level: 3, name: "Campeón Apertura 2026" }),
-		).toBeVisible();
-		await expect(
-			page.getByRole("heading", { level: 3, name: "Campeón Clausura 2026" }),
-		).toBeVisible();
-		await expect(
-			page.getByRole("heading", { level: 3, name: "Campeón de Liga 2026" }),
-		).toBeVisible();
-
-		const apertura = page.locator("li[data-banner='torneo-apertura']");
-		await expect(apertura.locator(".bn-num:visible")).toHaveText("2-2");
-		await expect(apertura.locator(".bn-unit:visible")).toHaveText(
-			"Final · pen. 5-4",
+		for (const name of [
+			"Campeón Apertura 2026",
+			"Campeón Clausura 2026",
+			"Campeón de Liga 2026",
+		])
+			await expect(page.getByRole("heading", { level: 3, name })).toBeVisible();
+		await sinCifras(page);
+		const todo = page.locator("ul.bnr");
+		await expect(todo).not.toContainText(
+			/puntos?|pen\.|contra |sobre |partidos/i,
 		);
-		await expect(apertura.locator(".bn-detail:visible")).toContainText(
-			`contra ${CAMPEONES.apertura.rival.name}`,
-		);
-		const clausura = page.locator("li[data-banner='torneo-clausura']");
-		await expect(clausura.locator(".bn-num:visible")).toHaveText("1-0");
-		await expect(clausura.locator(".bn-unit:visible")).toHaveText("Final");
-		// Sin puntos: la cifra de un campeon de torneo es el marcador, nunca "N puntos".
-		await expect(apertura).not.toContainText(/puntos?/i);
-		await expect(clausura).not.toContainText(/puntos?/i);
-		// El campeon anual conserva sus puntos.
-		await expect(
-			page.locator("li[data-banner='hero'] .bn-unit:visible"),
-		).toHaveText(/puntos/i);
 		// El escudo enlaza a la ficha del campeon.
+		const apertura = page.locator("li[data-banner='torneo-apertura']");
 		await expect(
 			apertura.getByRole("link", { name: CAMPEONES.apertura.campeon.name }),
 		).toHaveAttribute("href", `/es/equipos/${CAMPEONES.apertura.campeon.slug}`);
@@ -154,11 +158,13 @@ test.describe("inicio con campeones de torneo (1440px)", () => {
 			page.getByRole("heading", { level: 3, name: "Clausura 2026 Champion" }),
 		).toBeVisible();
 		await expect(
-			page.locator("li[data-banner='torneo-apertura'] .bn-detail:visible"),
-		).toContainText("vs ");
+			page.getByRole("heading", { level: 3, name: "League Champion 2026" }),
+		).toBeVisible();
+		await sinCifras(page);
+		await expect(page.locator("ul.bnr")).not.toContainText(/ vs |pens/i);
 	});
 
-	test("favorito campeon de Apertura: ese banner se oculta y quedan Clausura y el anual", async ({
+	test("favorito campeon de Apertura: ese banner se oculta y quedan Clausura y Liga", async ({
 		page,
 	}) => {
 		await favorito(page, CAMPEONES.apertura.campeon.slug);
@@ -167,10 +173,10 @@ test.describe("inicio con campeones de torneo (1440px)", () => {
 		await expect(
 			page.locator("li[data-banner='torneo-apertura']"),
 		).toBeHidden();
-		expect((await banners(page)).map((x) => x.key)).toEqual([
-			"torneo-clausura",
-			"hero",
-		]);
+		const b = await banners(page);
+		expect(b.map((x) => x.key)).toEqual(["torneo-clausura", "liga"]);
+		// Quedan dos apilados junto a la carta, del mismo ancho y alto.
+		iguales(b);
 		await expect(page.locator("ul.bnr")).toHaveCSS("--bnr-rest", "2");
 		await sinScrollHorizontal(page);
 	});
@@ -189,6 +195,7 @@ test.describe("inicio con campeones de torneo (1440px)", () => {
 		expect(b[0].x).toBeGreaterThan((fav?.x ?? 0) + (fav?.width ?? 0) - 1);
 		expect(b[0].height).toBeGreaterThan(200);
 		await sinScrollHorizontal(page);
+		expect(await textosChicos(page)).toEqual([]);
 	});
 
 	test("favorito sin banner: quedan los tres junto a la carta", async ({
@@ -197,7 +204,9 @@ test.describe("inicio con campeones de torneo (1440px)", () => {
 		await favorito(page, CAMPEONES.ninguno.slug);
 		await page.goto("/es");
 		await expect(page.locator("li.bnr-fav .bn-hero")).toBeVisible();
-		expect((await banners(page)).map((x) => x.key)).toEqual(ORDEN);
+		const b = await banners(page);
+		expect(b.map((x) => x.key)).toEqual(ORDEN);
+		iguales(b);
 		await expect(page.locator("ul.bnr")).toHaveCSS("--bnr-rest", "3");
 		await sinScrollHorizontal(page);
 	});
@@ -217,7 +226,7 @@ test.describe("inicio con campeones de torneo (390px)", () => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
 	});
 
-	test("Apertura y Clausura lado a lado y el campeon anual abajo, a todo el ancho", async ({
+	test("tres cartas iguales: Apertura y Clausura lado a lado y la Liga centrada abajo, mismo ancho y alto", async ({
 		page,
 	}) => {
 		await page.goto("/es");
@@ -228,12 +237,16 @@ test.describe("inicio con campeones de torneo (390px)", () => {
 		expect(Math.abs(b[0].y - b[1].y)).toBeLessThan(1);
 		expect(b[1].x).toBeGreaterThan(b[0].x + b[0].width - 1);
 		expect(b[0].width).toBeLessThan(ancho / 2 + 1);
-		expect(b[2].width).toBeGreaterThan(ancho - 2);
 		expect(b[2].y).toBeGreaterThan(b[0].y + b[0].height - 1);
+		// La tercera no se estira ni se destaca: mismo ancho y alto, centrada.
+		iguales(b);
+		expect(
+			Math.abs(b[2].x + b[2].width / 2 - (lista?.x ?? 0) - ancho / 2),
+		).toBeLessThan(2);
 		await sinScrollHorizontal(page);
 	});
 
-	test("ningun texto baja de 12px y el frente solo lleva etiqueta corta", async ({
+	test("ningun texto baja de 12px, el frente solo lleva etiqueta corta y no hay cifras", async ({
 		page,
 	}) => {
 		await page.goto("/es");
@@ -243,20 +256,20 @@ test.describe("inicio con campeones de torneo (390px)", () => {
 		await expect(carta.locator(".bn-front .bn-t-short")).toHaveText(
 			"Campeón Apertura",
 		);
-		await expect(carta.locator(".bn-front .bn-num")).toBeHidden();
+		await sinCifras(page);
 	});
 
-	test("la carta gira: el dorso trae el marcador de la final y el enlace de 44px", async ({
+	test("la carta gira: el dorso trae la etiqueta y el enlace de 44px, sin cifras", async ({
 		page,
 	}) => {
 		await page.goto("/es");
 		const carta = page.locator("li[data-banner='torneo-apertura'] .bn-flip");
 		await carta.locator(".bn-front").click({ position: { x: 70, y: 90 } });
 		await expect(carta).toHaveAttribute("data-flipped", "true");
-		await expect(carta.locator(".bn-back .bn-num")).toHaveText("2-2");
-		await expect(carta.locator(".bn-back .bn-unit")).toHaveText(
-			"Final · pen. 5-4",
+		await expect(carta.locator(".bn-back .bn-back-title")).toHaveText(
+			"Campeón Apertura",
 		);
+		await expect(carta.locator(".bn-back")).not.toContainText(/\d/);
 		const enlace = carta.getByRole("link", { name: /^Ver equipo/ });
 		expect((await enlace.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 		const boton = carta.locator(".bn-back .bn-flip-btn");
@@ -271,22 +284,21 @@ test.describe("inicio con campeones de torneo (390px)", () => {
 		expect(await textosChicos(page)).toEqual([]);
 	});
 
-	test("favorito campeon de Apertura: la carta arriba y Clausura sola ocupa las dos columnas", async ({
+	test("favorito campeon de Apertura: la carta arriba y Clausura y Liga lado a lado, iguales", async ({
 		page,
 	}) => {
 		await favorito(page, CAMPEONES.apertura.campeon.slug);
 		await page.goto("/es");
 		await expect(page.locator("li.bnr-fav .bn-hero")).toBeVisible();
 		const b = await banners(page);
-		expect(b.map((x) => x.key)).toEqual(["torneo-clausura", "hero"]);
-		const ancho = (await page.locator("ul.bnr").boundingBox())?.width ?? 0;
-		expect(b[0].width).toBeGreaterThan(ancho - 2);
-		expect(b[1].width).toBeGreaterThan(ancho - 2);
+		expect(b.map((x) => x.key)).toEqual(["torneo-clausura", "liga"]);
+		expect(Math.abs(b[0].y - b[1].y)).toBeLessThan(1);
+		iguales(b);
 		await sinScrollHorizontal(page);
 		expect(await textosChicos(page)).toEqual([]);
 	});
 
-	test("favorito campeon de Clausura y de Liga: queda Apertura sola, a todo el ancho", async ({
+	test("favorito campeon de Clausura y de Liga: queda Apertura sola, del mismo tamano y centrada", async ({
 		page,
 	}) => {
 		await favorito(page, CAMPEONES.liga.slug);
@@ -294,8 +306,13 @@ test.describe("inicio con campeones de torneo (390px)", () => {
 		await expect(page.locator("li.bnr-fav .bn-hero")).toBeVisible();
 		const b = await banners(page);
 		expect(b.map((x) => x.key)).toEqual(["torneo-apertura"]);
-		const ancho = (await page.locator("ul.bnr").boundingBox())?.width ?? 0;
-		expect(b[0].width).toBeGreaterThan(ancho - 2);
+		const lista = await page.locator("ul.bnr").boundingBox();
+		const ancho = lista?.width ?? 0;
+		// Mismo ancho que una columna de las otras (no se estira a las dos).
+		expect(Math.abs(b[0].width - (ancho - 12) / 2)).toBeLessThan(1);
+		expect(
+			Math.abs(b[0].x + b[0].width / 2 - (lista?.x ?? 0) - ancho / 2),
+		).toBeLessThan(2);
 		await sinScrollHorizontal(page);
 	});
 
