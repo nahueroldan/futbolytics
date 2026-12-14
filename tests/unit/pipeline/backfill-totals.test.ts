@@ -20,10 +20,16 @@ import { loadFixture } from "./helpers";
 
 const sb = (year: 2024 | 2025) =>
 	espnScoreboardSchema.parse(loadFixture(`espn-scoreboard-${year}.json`));
+const sb2026 = () =>
+	espnScoreboardSchema.parse(loadFixture("espn-scoreboard-2026-completo.json"));
 const st2024 = () => [loadFixture("espn-standings-2024.json")];
 const st2025 = () => [
 	loadFixture("espn-standings-2025-apertura.json"),
 	loadFixture("espn-standings-2025-clausura.json"),
+];
+const st2026 = () => [
+	loadFixture("espn-standings-2026-apertura.json"),
+	loadFixture("espn-standings-2026-clausura.json"),
 ];
 const cfg = AR_LIGA_PROFESIONAL.relegationTotals ?? {};
 
@@ -51,6 +57,31 @@ describe("backfill de totales: capturas reales de ESPN", () => {
 			"clausura---final",
 		]);
 		expect(compareTotals(standings, all).length).toBeGreaterThan(0);
+	});
+
+	it("2026 (pase a 2027): Apertura (type 1) + Clausura (type 6) suman 32 PJ por equipo y coinciden con los partidos; los playoffs no cuentan", () => {
+		expect(cfg[2026].standingsTypes).toEqual([1, 6]);
+		const standings = sumStandings(st2026(), 2026);
+		expect(standings.size).toBe(30);
+		for (const t of standings.values()) expect(t.played).toBe(32);
+		const games = sumScoreboard(sb2026(), 2026, cfg[2026].scoreboardSlugs);
+		expect(compareTotals(standings, games)).toEqual([]);
+		// Con los playoffs (octavos a final) el total de PJ cambiaria: el filtro por slug los deja afuera.
+		const all = sumScoreboard(sb2026(), 2026, [
+			...cfg[2026].scoreboardSlugs,
+			"apertura---round-of-16",
+			"clausura---final",
+		]);
+		expect(compareTotals(standings, all).length).toBeGreaterThan(0);
+	});
+
+	it("2026: una tabla de otro anio se rechaza y una discrepancia con los partidos aborta", () => {
+		expect(() => sumStandings(st2025(), 2026)).toThrow(/2025/);
+		const standings = sumStandings(st2026(), 2026);
+		const [first] = standings.values();
+		first.points += 1;
+		const games = sumScoreboard(sb2026(), 2026, cfg[2026].scoreboardSlugs);
+		expect(compareTotals(standings, games)).toHaveLength(1);
 	});
 
 	it("incluye a Godoy Cruz (2024 y 2025) y San Martin SJ (2025), que no estan en la LPF 2026", () => {
@@ -166,7 +197,10 @@ describe("backfillSeasonTotals: aborta antes de escribir", () => {
 describe("parseBackfillArgs", () => {
 	it("acepta un anio configurado o all", () => {
 		expect(parseBackfillArgs(["--season=2024"]).seasons).toEqual([2024]);
-		expect(parseBackfillArgs(["--season=all"]).seasons).toEqual([2024, 2025]);
+		expect(parseBackfillArgs(["--season=2026"]).seasons).toEqual([2026]);
+		expect(parseBackfillArgs(["--season=all"]).seasons).toEqual([
+			2024, 2025, 2026,
+		]);
 	});
 	it("rechaza sin --season, anio no configurado o competencia desconocida", () => {
 		expect(() => parseBackfillArgs([])).toThrow(/--season/);
@@ -180,20 +214,42 @@ describe("parseBackfillArgs", () => {
 describe("datos de referencia de promedios", () => {
 	const root = path.resolve(__dirname, "../../..");
 	const read = (f: string) => readFileSync(path.join(root, f), "utf8");
-	it("el seed es la migracion sin el prefijo public. (no se separan)", () => {
-		const up = read(
+	// Criterio explicito: la migracion 20261206120000 (datos de referencia) y la
+	// 20261214120000 (reglas 2026 verificadas, un UPDATE) corren en ese orden en produccion;
+	// el seed es las dos juntas, sin `public.`, para bases locales y de prueba.
+	const upOf = (f: string) =>
+		read(f).split("-- migrate:up")[1].split("-- migrate:down")[0];
+	const strip = (s: string) =>
+		s
+			.replaceAll("public.", "")
+			.split("\n")
+			.filter((l) => !l.trim().startsWith("--"))
+			.join("\n")
+			.replace(/\s+/g, " ")
+			.trim();
+	it("el seed es la migracion de datos de referencia + la de reglas verificadas, sin el prefijo public. (no se separan)", () => {
+		const m1 = upOf(
 			"db/migrations/20261206120000_promedios_datos_historicos.sql",
-		)
-			.split("-- migrate:up")[1]
-			.split("-- migrate:down")[0];
-		const strip = (s: string) =>
-			s
-				.replaceAll("public.", "")
-				.split("\n")
-				.filter((l) => !l.trim().startsWith("--"))
-				.join("\n")
-				.replace(/\s+/g, " ")
-				.trim();
-		expect(strip(read("db/seeds/lpf-promedios.sql"))).toBe(strip(up));
+		);
+		const m2 = upOf(
+			"db/migrations/20261214120000_promedios_reglas_verificadas.sql",
+		);
+		expect(strip(read("db/seeds/lpf-promedios.sql"))).toBe(
+			`${strip(m1)} ${strip(m2)}`,
+		);
+	});
+	it("la migracion de reglas verificadas es idempotente, solo toca 2026 y no afirma lo que no tiene articulo", () => {
+		const sql = strip(
+			upOf("db/migrations/20261214120000_promedios_reglas_verificadas.sql"),
+		);
+		expect(sql).toMatch(/verified_at IS NULL/);
+		expect(sql).toMatch(/s\.name = '2026'/);
+		expect(sql).toContain("2026-12-14");
+		expect(sql).toContain("art. 93 del Reglamento General AFA");
+		expect(sql).toContain("art. 26.2 del Reglamento de la LPF");
+		expect(sql).toContain("art. 111 del Reglamento General AFA");
+		expect(sql).not.toMatch(
+			/cancha neutral|72 horas|alargue|diferencia de gol/i,
+		);
 	});
 });

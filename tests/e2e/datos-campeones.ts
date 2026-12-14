@@ -1,4 +1,9 @@
-import { EQUIPOS, type FaseSeed, type PartidoSeed } from "./datos";
+import {
+	EQUIPOS,
+	type FaseSeed,
+	type PartidoSeed,
+	PROMEDIOS_TOTALES,
+} from "./datos";
 
 /**
  * Estado "temporada terminada" de la base de prueba (E2E_ESTADO=campeones), que
@@ -100,3 +105,16 @@ export const PARTIDOS_CAMPEONES: PartidoSeed[] = [
 		[0, 2, [1, 0]],
 	),
 ];
+
+/**
+ * Totales de promedios del estado cerrado (/promedios con la temporada terminada).
+ * Como PROMEDIOS_TOTALES, pero EQUIPOS[5] (san-lorenzo) trae 2024 y 2025 muy malos: queda
+ * ULTIMO EN AMBAS TABLAS (promedio 22/63 = 0,349 y ultimo de la anual con 2 pts, DG -4 y 0 GF).
+ * Entonces baja por promedio y el segundo cupo (tabla anual) pasa al siguiente de la anual:
+ * EQUIPOS[1] (estudiantes: 2 pts, DG -4 y 2 GF, quinto). Es el caso Estudiantes de Rio Cuarto
+ * / Aldosivi de 2026.
+ */
+export const PROMEDIOS_TOTALES_CERRADA: typeof PROMEDIOS_TOTALES = {
+	...PROMEDIOS_TOTALES,
+	[EQUIPOS[5].slug]: { 2024: [10, 27], 2025: [10, 32] },
+};
