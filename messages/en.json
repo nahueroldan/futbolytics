@@ -392,15 +392,23 @@
 		"relegationRow": "relegation zone by average",
 		"cutline": "Relegation by average: bottom {n}",
 		"cutlineUndecided": "Relegation by average: bottom {n} (tie at the cut)",
+		"cutlineClosed": "Relegated by average",
+		"relegatedAverage": "Relegated by average",
+		"relegatedAnnual": "Relegated by annual table",
 		"legendAvgTerm": "Average",
 		"legendAvg": "Points ÷ matches played over the last {n} seasons. Each cell shows the season's points/matches.",
 		"legendRelegationTerm": "Relegation by average",
-		"legendRelegation": "The bottom {n} of this table (red box, arrow and cut line).",
+		"legendRelegation": "{n, plural, one {The last team in this table} other {The bottom # of this table}} (red box, arrow and cut line).",
+		"legendRelegatedAverageTerm": "Relegated by average",
+		"legendRelegatedAverage": "{n, plural, one {The last team in this table} other {The bottom # of this table}} (red box, arrow and cut line).",
+		"legendRelegatedAnnualTerm": "Relegated by annual table",
+		"legendRelegatedAnnual": "The worst team in the annual table among those not already relegated by average: if the last team of the annual table is already relegated by average, the spot goes to the next team with the fewest annual points.",
 		"legendTie": "Level on average: teams share a position.",
 		"legendPromotedTerm": "PRO",
 		"legendPromoted": "Promoted: only what they played in the window counts.",
 		"rulesLine": "Rulebook: {promedio, plural, one {# relegation} other {# relegations}} by average and {annual} by annual table.",
 		"rulesSource": "Source",
+		"rulesVerifiedNote": "Rules confirmed with press sources; still to be checked against the official AFA rulebook. The tiebreak for the average follows the cited rule: if teams are level on points in the relegation places, tiebreaker matches are played (art. 26.2 of the LPF rulebook and art. 111 of the AFA General Rulebook).",
 		"rulesUnverifiedTitle": "Rules under verification",
 		"rulesUnverifiedBody": "We have not confirmed the official rulebook text yet: it may change.",
 		"dataNote": "Data: ESPN results (unofficial source) and our own calculations.",
@@ -533,6 +541,7 @@
 		"squadSummary": "Derived from the loaded line-ups.",
 		"averagesLabel": "How to read the averages",
 		"averagesSummary": "Red: relegation by average. =: level. PRO: promoted.",
-		"tablesSummaryCup": "Green: the top {n} of each group advance to the round of 16."
+		"tablesSummaryCup": "Green: the top {n} of each group advance to the round of 16.",
+		"averagesSummaryClosed": "Red: relegated (by average or by annual table). =: level. PRO: promoted."
 	}
 }

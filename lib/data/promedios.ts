@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { ZonePhaseProgress } from "@/lib/analytics/champion";
 import type { SeasonTotals } from "@/lib/analytics/promedios";
 import {
 	buildPromediosTable,
@@ -88,8 +89,30 @@ export const getPromedios = cache(
 					team_id: string;
 					points: number;
 					played: number;
+					position: number;
 				}>(
-					`SELECT team_id, points, played FROM v_annual_standings WHERE season_id = $1`,
+					`SELECT team_id, points, played, "position" FROM v_annual_standings WHERE season_id = $1`,
+					[seasonId],
+				);
+				// Avance de la temporada para decidir si cerro (`isSeasonClosed`, puro):
+				// fases de zonas con todos sus partidos y playoffs/desempates sin pendientes.
+				const { data: zones } = await query<ZonePhaseProgress>(
+					`SELECT p.slug, count(f.id)::int AS total,
+					        (count(*) FILTER (WHERE f.status = 'finished'))::int AS finished
+					   FROM season_phases p
+					   JOIN fixtures f ON f.phase_id = p.id
+					  WHERE p.season_id = $1 AND p.kind = 'regular' AND p.counts_for_annual
+					  GROUP BY p.slug
+					  ORDER BY p.slug`,
+					[seasonId],
+				);
+				const { data: pending } = await query<{ n: number }>(
+					`SELECT count(*)::int AS n
+					   FROM fixtures f
+					   JOIN season_phases p ON p.id = f.phase_id
+					  WHERE p.season_id = $1
+					    AND NOT (p.kind = 'regular' AND p.counts_for_annual)
+					    AND f.status NOT IN ('finished', 'cancelled')`,
 					[seasonId],
 				);
 				const { data: participants } = await query<{ team_id: string }>(
@@ -137,6 +160,14 @@ export const getPromedios = cache(
 					})),
 					participantIds: (participants ?? []).map((p) => p.team_id),
 					teams: mapped,
+					annual: (current ?? []).map((c) => ({
+						teamId: c.team_id,
+						position: Number(c.position),
+					})),
+					progress: {
+						zones: zones ?? [],
+						pendingOther: Number(pending?.[0]?.n ?? 0),
+					},
 				});
 			},
 		);

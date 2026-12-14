@@ -3,8 +3,10 @@ import { formatPromedio } from "@/lib/analytics/promedios";
 import {
 	buildPromediosTable,
 	DEFAULT_PROMEDIO_SEASONS,
+	isSeasonClosed,
 	type PromediosInput,
 	type PromedioTeam,
+	type SeasonProgress,
 } from "@/lib/analytics/promedios-table";
 
 const team = (id: string): PromedioTeam => ({
@@ -186,10 +188,182 @@ describe("buildPromediosTable", () => {
 });
 
 describe("formato del promedio en la tabla", () => {
-	it("3 decimales con coma en es y punto en en; sin partidos, raya", () => {
-		expect(formatPromedio(140 / 74, { separator: "," })).toBe("1,892");
-		expect(formatPromedio(140 / 74, { separator: "." })).toBe("1.892");
+	it("3 decimales TRUNCADOS con coma en es y punto en en; sin partidos, raya", () => {
+		// 140/74 = 1,8918...: truncado 1,891 (redondeado seria 1,892).
+		expect(formatPromedio(140 / 74, { separator: "," })).toBe("1,891");
+		expect(formatPromedio(140 / 74, { separator: "." })).toBe("1.891");
 		expect(formatPromedio(1, { separator: "," })).toBe("1,000");
 		expect(formatPromedio(null)).toBe("-");
+	});
+});
+
+const ZONES_DONE = [
+	{ slug: "apertura", total: 15, finished: 15 },
+	{ slug: "clausura", total: 15, finished: 15 },
+];
+const CLOSED: SeasonProgress = { zones: ZONES_DONE, pendingOther: 0 };
+/** Tabla anual por puntos de `currentTotals` de `input()`: a 30, c 25, b 20, d 10. */
+const ANNUAL = [
+	{ teamId: "a", position: 1 },
+	{ teamId: "c", position: 2 },
+	{ teamId: "b", position: 3 },
+	{ teamId: "d", position: 4 },
+];
+
+describe("isSeasonClosed (puro, sin depender de la hora)", () => {
+	it("cerrada: ambas fases de zonas terminadas y sin playoffs pendientes", () => {
+		expect(isSeasonClosed(CLOSED)).toBe(true);
+	});
+	it("en curso: falta un partido de zonas", () => {
+		expect(
+			isSeasonClosed({
+				zones: [ZONES_DONE[0], { slug: "clausura", total: 15, finished: 14 }],
+				pendingOther: 0,
+			}),
+		).toBe(false);
+	});
+	it("en curso: una sola fase de zonas cargada (Clausura todavia sin fixture)", () => {
+		expect(isSeasonClosed({ zones: [ZONES_DONE[0]], pendingOther: 0 })).toBe(
+			false,
+		);
+	});
+	it("en curso: zonas terminadas pero hay un partido de playoffs pendiente", () => {
+		expect(isSeasonClosed({ zones: ZONES_DONE, pendingOther: 1 })).toBe(false);
+	});
+	it("sin datos de zonas: no esta cerrada", () => {
+		expect(isSeasonClosed({ zones: [], pendingOther: 0 })).toBe(false);
+	});
+});
+
+describe("buildPromediosTable: temporada cerrada vs en curso", () => {
+	const kinds = (data: ReturnType<typeof buildPromediosTable>) => {
+		if (data.status !== "ok") throw new Error("esperaba ok");
+		return Object.fromEntries(
+			data.rows.map((r) => [r.team.slug, r.closedRelegation]),
+		);
+	};
+
+	it("en curso (o sin datos de avance): nada se marca como descendido, el comportamiento no cambia", () => {
+		const sinAvance = buildPromediosTable(input({ annual: ANNUAL }));
+		const enCurso = buildPromediosTable(
+			input({
+				annual: ANNUAL,
+				progress: { zones: ZONES_DONE, pendingOther: 2 },
+			}),
+		);
+		for (const data of [sinAvance, enCurso]) {
+			if (data.status !== "ok") throw new Error("esperaba ok");
+			expect(data.closed).toBe(false);
+			expect(data.annualUndecided).toBe(false);
+			expect(Object.values(kinds(data)).every((k) => k === null)).toBe(true);
+			// La zona por promedio sigue marcada como siempre.
+			expect(data.rows.filter((r) => r.inRelegationZone)).toHaveLength(1);
+		}
+	});
+
+	it("cerrada y ultimo en AMBAS tablas: baja por promedio y el cupo anual pasa al siguiente de la anual", () => {
+		const data = buildPromediosTable(
+			input({ annual: ANNUAL, progress: CLOSED }),
+		);
+		if (data.status !== "ok") throw new Error("esperaba ok");
+		expect(data.closed).toBe(true);
+		// "d" es el peor promedio Y el ultimo de la anual; el segundo cupo es de "b" (siguiente de la anual).
+		expect(kinds(data)).toEqual({
+			a: null,
+			b: "annual",
+			c: null,
+			d: "promedio",
+		});
+		expect(data.rows.find((r) => r.team.slug === "d")?.inRelegationZone).toBe(
+			true,
+		);
+	});
+
+	it("cerrada con el ultimo de la anual distinto del ultimo del promedio: cada uno por su via", () => {
+		// Ahora "a" es el ultimo de la anual; "d" sigue siendo el peor promedio.
+		const annual = [
+			{ teamId: "d", position: 1 },
+			{ teamId: "c", position: 2 },
+			{ teamId: "b", position: 3 },
+			{ teamId: "a", position: 4 },
+		];
+		expect(
+			kinds(buildPromediosTable(input({ annual, progress: CLOSED }))),
+		).toEqual({ a: "annual", b: null, c: null, d: "promedio" });
+	});
+
+	it("cerrada: un empate de la anual con quien ya bajo por promedio no bloquea el cupo anual", () => {
+		const annual = [
+			{ teamId: "a", position: 1 },
+			{ teamId: "c", position: 2 },
+			{ teamId: "b", position: 3 },
+			{ teamId: "d", position: 3 },
+		];
+		const data = buildPromediosTable(input({ annual, progress: CLOSED }));
+		if (data.status !== "ok") throw new Error("esperaba ok");
+		// d (ultimo en promedio) baja y empata con b en la anual: excluido d, b queda solo en el cupo.
+		expect(kinds(data).d).toBe("promedio");
+		expect(data.annualUndecided).toBe(false);
+		expect(kinds(data).b).toBe("annual");
+	});
+
+	it("cerrada pero con empate exacto en el corte del promedio: no se marca a nadie", () => {
+		const data = buildPromediosTable(
+			input({
+				annual: ANNUAL,
+				progress: CLOSED,
+				closedTotals: [
+					{ teamId: "a", seasonYear: 2024, points: 50, played: 27 },
+					{ teamId: "a", seasonYear: 2025, points: 60, played: 32 },
+					{ teamId: "b", seasonYear: 2024, points: 40, played: 27 },
+					{ teamId: "b", seasonYear: 2025, points: 40, played: 32 },
+					{ teamId: "c", seasonYear: 2024, points: 25, played: 27 },
+					{ teamId: "c", seasonYear: 2025, points: 25, played: 32 },
+					{ teamId: "d", seasonYear: 2024, points: 25, played: 27 },
+					{ teamId: "d", seasonYear: 2025, points: 25, played: 32 },
+				],
+				currentTotals: ["a", "b", "c", "d"].map((teamId) => ({
+					teamId,
+					points: teamId === "a" ? 30 : teamId === "b" ? 20 : 10,
+					played: 15,
+				})),
+			}),
+		);
+		if (data.status !== "ok") throw new Error("esperaba ok");
+		expect(data.undecided).toBe(true);
+		expect(Object.values(kinds(data)).every((k) => k === null)).toBe(true);
+		expect(data.annualUndecided).toBe(true);
+	});
+
+	it("cerrada sin reglamento: no se marca a nadie (no hay regla que aplicar)", () => {
+		const data = buildPromediosTable(
+			input({
+				rules: null,
+				rulesInfo: null,
+				annual: ANNUAL,
+				progress: CLOSED,
+			}),
+		);
+		if (data.status !== "ok") throw new Error("esperaba ok");
+		expect(data.closed).toBe(true);
+		expect(Object.values(kinds(data)).every((k) => k === null)).toBe(true);
+	});
+
+	it("estado verificado: rulesInfo.verifiedAt llega tal cual y el resultado sigue siendo JSON plano", () => {
+		const data = buildPromediosTable(
+			input({
+				annual: ANNUAL,
+				progress: CLOSED,
+				rulesInfo: {
+					byPromedio: 1,
+					byAnnual: 1,
+					sourceUrl: "https://example.com/fuente",
+					verifiedAt: "2026-12-14",
+				},
+			}),
+		);
+		if (data.status !== "ok") throw new Error("esperaba ok");
+		expect(data.rules?.verifiedAt).toBe("2026-12-14");
+		expect(JSON.parse(JSON.stringify(data))).toEqual(data);
 	});
 });

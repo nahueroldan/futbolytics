@@ -18,18 +18,21 @@ const fx = (name: string) =>
 	);
 
 /** HTTP falso con las capturas reales (nunca sale a la red). */
-function fakeHttp(year: 2024 | 2025) {
+function fakeHttp(year: 2024 | 2025 | 2026) {
 	const calls: string[] = [];
 	return {
 		calls,
 		async getJson(_s: string, url: string) {
 			calls.push(url);
-			if (url.includes("scoreboard")) return fx(`espn-scoreboard-${year}.json`);
+			if (url.includes("scoreboard"))
+				return fx(
+					year === 2026
+						? "espn-scoreboard-2026-completo.json"
+						: `espn-scoreboard-${year}.json`,
+				);
 			if (year === 2024) return fx("espn-standings-2024.json");
 			return fx(
-				url.includes("seasontype=1")
-					? "espn-standings-2025-apertura.json"
-					: "espn-standings-2025-clausura.json",
+				`espn-standings-${year === 2026 ? "2026" : "2025"}-${url.includes("seasontype=1") ? "apertura" : "clausura"}.json`,
 			);
 		},
 	};
@@ -41,7 +44,7 @@ describe.skipIf(!DB_URL)(
 		let db: TestDb;
 		const q = async <T = Record<string, unknown>>(sql: string, p?: unknown[]) =>
 			(await db.pool.query(sql, p)).rows as T[];
-		const run = (year: 2024 | 2025) =>
+		const run = (year: 2024 | 2025 | 2026) =>
 			backfillSeasonTotals(
 				{ pool: db.pool, http: fakeHttp(year), log: () => undefined },
 				AR_LIGA_PROFESIONAL,
@@ -131,14 +134,14 @@ describe.skipIf(!DB_URL)(
 			expect(await count()).toBe(before);
 		});
 
-		it("season_rules 2026 y 2027 validan con el schema y marcan lo pendiente", async () => {
+		it("season_rules 2026 (verificado con fuentes secundarias) y 2027 (sin verificar) validan con el schema", async () => {
 			const rows = await q<{
 				name: string;
 				rules: unknown;
 				source_url: string;
 				verified_at: string | null;
 			}>(
-				`SELECT s.name, r.rules, r.source_url, r.verified_at FROM season_rules r
+				`SELECT s.name, r.rules, r.source_url, r.verified_at::text AS verified_at FROM season_rules r
 				   JOIN seasons s ON s.id = r.season_id ORDER BY s.name`,
 			);
 			expect(rows.map((r) => r.name)).toEqual(["2026", "2027"]);
@@ -149,10 +152,76 @@ describe.skipIf(!DB_URL)(
 					by_promedio: 1,
 					by_annual: 1,
 				});
-				expect(rules.relegation?.overlap).toMatch(/PENDIENTE/);
 				expect(r.source_url).toMatch(/^https:\/\//);
-				expect(r.verified_at).toBeNull();
+				if (r.name === "2026") {
+					expect(rules.relegation?.overlap).toContain(
+						"el segundo cupo es del siguiente con menos puntos en la tabla anual (art. 93 del Reglamento General AFA",
+					);
+					expect(rules.relegation?.tie).toContain(
+						"art. 26.2 del Reglamento de la LPF, que remite al art. 111",
+					);
+					expect(rules.relegation?.tie).not.toMatch(
+						/cancha neutral|72 horas|alargue|diferencia de gol/i,
+					);
+					expect(r.source_url).toBe(
+						"https://espndeportes.espn.com/futbol/argentina/nota/_/id/12190419/liga-de-argentina-como-quedo-tabla-descenso-promedios",
+					);
+					expect(r.verified_at).toBe("2026-12-14");
+				} else {
+					// 2027: la ventana 2025-2027 no esta confirmada, no se marca.
+					expect(rules.relegation?.overlap).toMatch(/PENDIENTE/);
+					expect(r.verified_at).toBeNull();
+				}
 			}
+		});
+
+		it("la migracion de reglas verificadas: pasa de sin verificar a verificado, es idempotente y no toca 2027", async () => {
+			const up = readFileSync(
+				path.resolve(
+					"db/migrations/20261214120000_promedios_reglas_verificadas.sql",
+				),
+				"utf8",
+			)
+				.split("-- migrate:up")[1]
+				.split("-- migrate:down")[0]
+				.replaceAll("public.", `${db.schema}.`);
+			// Estado de produccion antes de la migracion: 2026 con el texto PENDIENTE y sin verificar.
+			await db.pool.query(
+				`UPDATE season_rules r
+				    SET verified_at = NULL,
+				        source_url = 'https://example.com/prensa',
+				        rules = jsonb_set(r.rules, '{relegation,overlap}', '"PENDIENTE"'::jsonb)
+				   FROM seasons s WHERE s.id = r.season_id AND s.name = '2026'`,
+			);
+			const read = async () =>
+				q<{
+					name: string;
+					verified_at: string | null;
+					updated_at: string;
+					overlap: string;
+					source_url: string;
+				}>(
+					`SELECT s.name, r.verified_at::text AS verified_at, r.updated_at::text AS updated_at,
+					        r.rules #>> '{relegation,overlap}' AS overlap, r.source_url
+					   FROM season_rules r JOIN seasons s ON s.id = r.season_id ORDER BY s.name`,
+				);
+			const before = await read();
+			expect(before[0]).toMatchObject({ name: "2026", verified_at: null });
+			await db.pool.query(up);
+			const once = await read();
+			expect(once[0].verified_at).toBe("2026-12-14");
+			expect(once[0].overlap).toMatch(
+				/^Si un club es último en promedio y en tabla anual/,
+			);
+			expect(once[0].source_url).toMatch(
+				/^https:\/\/espndeportes\.espn\.com\//,
+			);
+			// 2027 intacto.
+			expect(once[1]).toEqual(before[1]);
+			expect(once[1].verified_at).toBeNull();
+			// Repetirla no cambia nada (ni updated_at): WHERE verified_at IS NULL.
+			await db.pool.query(up);
+			expect(await read()).toEqual(once);
 		});
 
 		it("los equipos historicos quedan con su mapping de ESPN (sin entrar en season_teams)", async () => {
@@ -201,6 +270,27 @@ describe.skipIf(!DB_URL)(
 				`SELECT count(*) AS n FROM fixtures`,
 			);
 			expect(after).toBe(before);
+		});
+
+		it("2026 (pase a 2027): Apertura + Clausura suman 32 PJ, coinciden con los partidos y no tocan fixtures; repetir no cambia nada", async () => {
+			const [{ n: before }] = await q<{ n: string }>(
+				`SELECT count(*) AS n FROM fixtures`,
+			);
+			const first = await run(2026);
+			expect(first).toMatchObject({ teams: 30, inserted: 30, unmapped: [] });
+			expect((await total("boca-juniors", "2026")).played).toBe(32);
+			expect(await total("boca-juniors", "2026")).toMatchObject({
+				source: "espn-standings",
+			});
+			const [{ n: after }] = await q<{ n: string }>(
+				`SELECT count(*) AS n FROM fixtures`,
+			);
+			expect(after).toBe(before);
+			expect(await run(2026)).toMatchObject({
+				inserted: 0,
+				updated: 0,
+				unchanged: 30,
+			});
 		});
 
 		it("no pisa un total cargado a mano (source distinto) y lo reporta como protegido", async () => {

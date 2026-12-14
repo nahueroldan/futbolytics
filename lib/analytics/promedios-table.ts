@@ -1,4 +1,10 @@
 import {
+	type ZonePhaseProgress,
+	zonePhasesComplete,
+} from "@/lib/analytics/champion";
+import {
+	type AnnualPosition,
+	combineRelegation,
 	computePromedios,
 	type PromedioRelegationRules,
 	type PromedioRow,
@@ -26,8 +32,34 @@ export interface PromedioTeam {
 	shortCode: string | null;
 }
 
+/** Como descendio un equipo (solo con la temporada cerrada y el descenso decidido). */
+export type ClosedRelegationKind = "promedio" | "annual";
+
 export interface PromedioTableRow extends PromedioRow {
 	team: PromedioTeam;
+	/** null mientras la temporada sigue en curso o si el descenso no esta decidido. */
+	closedRelegation: ClosedRelegationKind | null;
+}
+
+/**
+ * Avance de la temporada vigente para decidir si cerro: las fases de zonas
+ * (`counts_for_annual`) y los partidos YA CARGADOS de playoffs/desempate sin terminar.
+ */
+export interface SeasonProgress {
+	zones: readonly ZonePhaseProgress[];
+	/** Partidos de playoffs o desempate cargados que todavia no terminaron. */
+	pendingOther: number;
+}
+
+/**
+ * La temporada cerro: todas las fases de zonas con todos sus partidos terminados y
+ * ningun partido de playoffs pendiente. Funcion pura, sin depender de la hora: solo de
+ * los datos cargados. El descenso se decide con las zonas (los playoffs no suman a
+ * promedios ni a la anual); se exige ademas que no haya playoffs pendientes para no
+ * mostrar "descendido" con la temporada todavia en juego.
+ */
+export function isSeasonClosed(progress: SeasonProgress): boolean {
+	return zonePhasesComplete(progress.zones) && progress.pendingOther === 0;
 }
 
 /** Reglamento cargado en `season_rules` (solo lo que la pagina muestra). */
@@ -57,6 +89,10 @@ export type PromediosData =
 			rules: PromediosRulesInfo | null;
 			/** Algun empate cruza el limite de la zona de descenso. */
 			undecided: boolean;
+			/** La temporada vigente termino (ver `isSeasonClosed`). */
+			closed: boolean;
+			/** Temporada cerrada pero el cupo de la tabla anual cae en un empate: no se marca. */
+			annualUndecided: boolean;
 	  };
 
 export interface PromediosInput {
@@ -72,6 +108,10 @@ export interface PromediosInput {
 	/** Equipos de la temporada actual (`season_teams`). */
 	participantIds: readonly string[];
 	teams: readonly PromedioTeam[];
+	/** Posiciones de la tabla anual de la temporada actual (solo se usan si cerro). */
+	annual?: readonly AnnualPosition[];
+	/** Avance de la temporada; sin el, se asume en curso. */
+	progress?: SeasonProgress;
 }
 
 export function buildPromediosTable(input: PromediosInput): PromediosData {
@@ -145,10 +185,28 @@ export function buildPromediosTable(input: PromediosInput): PromediosData {
 	}
 
 	const byId = new Map(input.teams.map((t) => [t.id, t]));
-	const rows = computed.flatMap((r) => {
+	const base = computed.flatMap((r) => {
 		const team = byId.get(r.teamId);
 		return team ? [{ ...r, team }] : [];
 	});
+	const seasonClosed = input.progress ? isSeasonClosed(input.progress) : false;
+	let byPromedio = new Set<string>();
+	let byAnnual = new Set<string>();
+	let annualUndecided = false;
+	if (seasonClosed && rules?.relegation) {
+		const res = combineRelegation(base, input.annual ?? [], rules.relegation);
+		byPromedio = new Set(res.byPromedio);
+		byAnnual = new Set(res.byAnnual);
+		annualUndecided = res.annualUndecided;
+	}
+	const rows: PromedioTableRow[] = base.map((r) => ({
+		...r,
+		closedRelegation: byPromedio.has(r.teamId)
+			? "promedio"
+			: byAnnual.has(r.teamId)
+				? "annual"
+				: null,
+	}));
 	return {
 		status: "ok",
 		seasonYear,
@@ -156,5 +214,7 @@ export function buildPromediosTable(input: PromediosInput): PromediosData {
 		rows,
 		rules: rulesInfo,
 		undecided: rows.some((r) => r.relegationUndecided),
+		closed: seasonClosed,
+		annualUndecided,
 	};
 }

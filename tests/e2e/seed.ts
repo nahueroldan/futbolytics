@@ -26,7 +26,10 @@ import {
 	PROMEDIOS_TOTALES,
 	ZONA,
 } from "./datos";
-import { PARTIDOS_CAMPEONES } from "./datos-campeones";
+import {
+	PARTIDOS_CAMPEONES,
+	PROMEDIOS_TOTALES_CERRADA,
+} from "./datos-campeones";
 import { ALINEACIONES, PLANTELES } from "./plantel-datos";
 
 /**
@@ -262,11 +265,28 @@ async function seedPlantel(c: PoolClient, leagueId: string): Promise<void> {
  * (db/seeds/lpf-promedios.sql, misma sentencia que la migracion de produccion) y
  * los totales de 2024 y 2025 de PROMEDIOS_TOTALES en `relegation_season_totals`.
  */
-async function seedPromedios(c: PoolClient): Promise<void> {
+async function seedPromedios(
+	c: PoolClient,
+	opciones: {
+		totales?: typeof PROMEDIOS_TOTALES;
+		/** false = deja el reglamento 2026 sin verificar (estado previo a la verificacion). */
+		verificado: boolean;
+	},
+): Promise<void> {
 	await c.query(
 		readFileSync(path.resolve("db/seeds/lpf-promedios.sql"), "utf8"),
 	);
-	for (const [slug, porAnio] of Object.entries(PROMEDIOS_TOTALES)) {
+	// El seed trae el reglamento 2026 verificado (como produccion). El estado `curso` de
+	// siempre lo deja SIN verificar para seguir cubriendo el aviso "Reglas en verificacion";
+	// el estado `campeones` (temporada cerrada) lo deja verificado.
+	if (!opciones.verificado)
+		await c.query(
+			`UPDATE season_rules r SET verified_at = NULL
+			   FROM seasons s WHERE s.id = r.season_id AND s.name = '2026'`,
+		);
+	for (const [slug, porAnio] of Object.entries(
+		opciones.totales ?? PROMEDIOS_TOTALES,
+	)) {
 		for (const [anio, [puntos, pj]] of Object.entries(porAnio)) {
 			const r = await c.query(
 				`INSERT INTO relegation_season_totals (team_id, season_id, points, played, source)
@@ -376,8 +396,14 @@ async function seedE2E(pool: Pool, estado: Estado): Promise<void> {
 		);
 		if (estado === "curso") {
 			await seedPlantel(c, leagueId);
-			await seedPromedios(c);
+			await seedPromedios(c, { verificado: false });
 			await seedLibertadores(c);
+		} else {
+			// Temporada cerrada: promedios con EL ULTIMO EN AMBAS TABLAS (ver PROMEDIOS_TOTALES_CERRADA).
+			await seedPromedios(c, {
+				totales: PROMEDIOS_TOTALES_CERRADA,
+				verificado: true,
+			});
 		}
 		if (r.inserted !== partidos.length || r.skippedInvalid > 0)
 			throw new Error(`seed E2E incompleto: ${JSON.stringify(r)}`);
