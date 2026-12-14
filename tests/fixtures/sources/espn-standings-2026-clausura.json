@@ -1,0 +1,483 @@
+{
+	"name": "Argentine Liga Profesional de Fútbol",
+	"season": {
+		"year": 2026,
+		"startDate": "2026-01-01T05:00Z",
+		"endDate": "2026-12-31T05:00Z",
+		"displayName": "2026 Argentine Liga Profesional de Fútbol"
+	},
+	"children": [
+		{
+			"name": "Group A",
+			"standings": {
+				"name": "overall",
+				"season": 2026,
+				"seasonType": 6,
+				"seasonDisplayName": "2026 Argentine Liga Profesional de Fútbol",
+				"entries": [
+					{
+						"team": {
+							"id": "5",
+							"displayName": "Boca Juniors",
+							"abbreviation": "CABJ"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 1.0 },
+							{ "name": "points", "value": 33.0 },
+							{ "name": "ties", "value": 6.0 },
+							{ "name": "wins", "value": 9.0 },
+							{ "name": "rank", "value": 2.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "8",
+							"displayName": "Estudiantes de La Plata",
+							"abbreviation": "EST"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 8.0 },
+							{ "name": "points", "value": 16.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 4.0 },
+							{ "name": "rank", "value": 12.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "11",
+							"displayName": "Independiente",
+							"abbreviation": "IND"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 5.0 },
+							{ "name": "points", "value": 23.0 },
+							{ "name": "ties", "value": 5.0 },
+							{ "name": "wins", "value": 6.0 },
+							{ "name": "rank", "value": 7.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "12",
+							"displayName": "Lanús",
+							"abbreviation": "LAN"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 4.0 },
+							{ "name": "points", "value": 26.0 },
+							{ "name": "ties", "value": 5.0 },
+							{ "name": "wins", "value": 7.0 },
+							{ "name": "rank", "value": 5.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "14",
+							"displayName": "Newell's Old Boys",
+							"abbreviation": "NOB"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 3.0 },
+							{ "name": "points", "value": 23.0 },
+							{ "name": "ties", "value": 8.0 },
+							{ "name": "wins", "value": 5.0 },
+							{ "name": "rank", "value": 6.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "18",
+							"displayName": "San Lorenzo",
+							"abbreviation": "SLO"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 7.0 },
+							{ "name": "points", "value": 19.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 5.0 },
+							{ "name": "rank", "value": 11.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "19",
+							"displayName": "Talleres (Córdoba)",
+							"abbreviation": "TALL"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 9.0 },
+							{ "name": "points", "value": 13.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 3.0 },
+							{ "name": "rank", "value": 13.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "20",
+							"displayName": "Unión (Santa Fe)",
+							"abbreviation": "USF"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 7.0 },
+							{ "name": "points", "value": 21.0 },
+							{ "name": "ties", "value": 3.0 },
+							{ "name": "wins", "value": 6.0 },
+							{ "name": "rank", "value": 9.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "21",
+							"displayName": "Vélez Sarsfield",
+							"abbreviation": "VEL"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 2.0 },
+							{ "name": "points", "value": 28.0 },
+							{ "name": "ties", "value": 7.0 },
+							{ "name": "wins", "value": 7.0 },
+							{ "name": "rank", "value": 3.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "2975",
+							"displayName": "Instituto (Córdoba)",
+							"abbreviation": "IACC"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 2.0 },
+							{ "name": "points", "value": 34.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 10.0 },
+							{ "name": "rank", "value": 1.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "7764",
+							"displayName": "Platense",
+							"abbreviation": "PLA"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 6.0 },
+							{ "name": "points", "value": 20.0 },
+							{ "name": "ties", "value": 5.0 },
+							{ "name": "wins", "value": 5.0 },
+							{ "name": "rank", "value": 10.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "8950",
+							"displayName": "Defensa y Justicia",
+							"abbreviation": "DYJ"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 4.0 },
+							{ "name": "points", "value": 28.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 8.0 },
+							{ "name": "rank", "value": 4.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "11972",
+							"displayName": "Gimnasia (Mendoza)",
+							"abbreviation": "GMZ"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 6.0 },
+							{ "name": "points", "value": 22.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 6.0 },
+							{ "name": "rank", "value": 8.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "11989",
+							"displayName": "Central Córdoba (Santiago del Estero)",
+							"abbreviation": "CTR"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 9.0 },
+							{ "name": "points", "value": 11.0 },
+							{ "name": "ties", "value": 5.0 },
+							{ "name": "wins", "value": 2.0 },
+							{ "name": "rank", "value": 15.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "17702",
+							"displayName": "Deportivo Riestra",
+							"abbreviation": "RIE"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 8.0 },
+							{ "name": "points", "value": 12.0 },
+							{ "name": "ties", "value": 6.0 },
+							{ "name": "wins", "value": 2.0 },
+							{ "name": "rank", "value": 14.0 }
+						]
+					}
+				]
+			}
+		},
+		{
+			"name": "Group B",
+			"standings": {
+				"name": "overall",
+				"season": 2026,
+				"seasonType": 6,
+				"seasonDisplayName": "2026 Argentine Liga Profesional de Fútbol",
+				"entries": [
+					{
+						"team": {
+							"id": "3",
+							"displayName": "Argentinos Juniors",
+							"abbreviation": "ARGJ"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 3.0 },
+							{ "name": "points", "value": 31.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 9.0 },
+							{ "name": "rank", "value": 2.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "4",
+							"displayName": "Belgrano (Córdoba)",
+							"abbreviation": "BEL"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 5.0 },
+							{ "name": "points", "value": 23.0 },
+							{ "name": "ties", "value": 5.0 },
+							{ "name": "wins", "value": 6.0 },
+							{ "name": "rank", "value": 6.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "9",
+							"displayName": "Gimnasia La Plata",
+							"abbreviation": "GLP"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 3.0 },
+							{ "name": "points", "value": 31.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 9.0 },
+							{ "name": "rank", "value": 3.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "10",
+							"displayName": "Huracán",
+							"abbreviation": "HUR"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 6.0 },
+							{ "name": "points", "value": 22.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 6.0 },
+							{ "name": "rank", "value": 8.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "15",
+							"displayName": "Racing Club",
+							"abbreviation": "RAC"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 9.0 },
+							{ "name": "points", "value": 15.0 },
+							{ "name": "ties", "value": 3.0 },
+							{ "name": "wins", "value": 4.0 },
+							{ "name": "rank", "value": 13.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "16",
+							"displayName": "River Plate",
+							"abbreviation": "RIV"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 6.0 },
+							{ "name": "points", "value": 26.0 },
+							{ "name": "ties", "value": 2.0 },
+							{ "name": "wins", "value": 8.0 },
+							{ "name": "rank", "value": 4.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "17",
+							"displayName": "Rosario Central",
+							"abbreviation": "ROS"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 2.0 },
+							{ "name": "points", "value": 34.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 10.0 },
+							{ "name": "rank", "value": 1.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "235",
+							"displayName": "Banfield",
+							"abbreviation": "BAN"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 7.0 },
+							{ "name": "points", "value": 15.0 },
+							{ "name": "ties", "value": 6.0 },
+							{ "name": "wins", "value": 3.0 },
+							{ "name": "rank", "value": 12.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "7767",
+							"displayName": "Tigre",
+							"abbreviation": "TIG"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 7.0 },
+							{ "name": "points", "value": 19.0 },
+							{ "name": "ties", "value": 4.0 },
+							{ "name": "wins", "value": 5.0 },
+							{ "name": "rank", "value": 10.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "9739",
+							"displayName": "Aldosivi",
+							"abbreviation": "ALDO"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 11.0 },
+							{ "name": "points", "value": 11.0 },
+							{ "name": "ties", "value": 2.0 },
+							{ "name": "wins", "value": 3.0 },
+							{ "name": "rank", "value": 14.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "9744",
+							"displayName": "Independiente Rivadavia",
+							"abbreviation": "RIV"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 5.0 },
+							{ "name": "points", "value": 23.0 },
+							{ "name": "ties", "value": 5.0 },
+							{ "name": "wins", "value": 6.0 },
+							{ "name": "rank", "value": 7.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "9785",
+							"displayName": "Atlético Tucumán",
+							"abbreviation": "CAT"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 6.0 },
+							{ "name": "points", "value": 18.0 },
+							{ "name": "ties", "value": 6.0 },
+							{ "name": "wins", "value": 4.0 },
+							{ "name": "rank", "value": 11.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "10060",
+							"displayName": "Barracas Central",
+							"abbreviation": "BAR"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 4.0 },
+							{ "name": "points", "value": 26.0 },
+							{ "name": "ties", "value": 5.0 },
+							{ "name": "wins", "value": 7.0 },
+							{ "name": "rank", "value": 5.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "10158",
+							"displayName": "Sarmiento (Junín)",
+							"abbreviation": "SARM"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 7.0 },
+							{ "name": "points", "value": 21.0 },
+							{ "name": "ties", "value": 3.0 },
+							{ "name": "wins", "value": 6.0 },
+							{ "name": "rank", "value": 9.0 }
+						]
+					},
+					{
+						"team": {
+							"id": "19685",
+							"displayName": "Estudiantes de Río Cuarto",
+							"abbreviation": "AAE"
+						},
+						"stats": [
+							{ "name": "gamesPlayed", "value": 16.0 },
+							{ "name": "losses", "value": 11.0 },
+							{ "name": "points", "value": 9.0 },
+							{ "name": "ties", "value": 3.0 },
+							{ "name": "wins", "value": 2.0 },
+							{ "name": "rank", "value": 15.0 }
+						]
+					}
+				]
+			}
+		}
+	]
+}

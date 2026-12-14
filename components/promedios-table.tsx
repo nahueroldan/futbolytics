@@ -28,6 +28,7 @@ export function PromediosTable({
 	years,
 	separator,
 	undecided,
+	closed,
 	footer,
 }: {
 	caption: string;
@@ -36,11 +37,17 @@ export function PromediosTable({
 	separator: "." | ",";
 	/** Algun empate cruza el limite de la zona de descenso. */
 	undecided: boolean;
+	/** La temporada vigente termino: se marca quien descendio y por cual via. */
+	closed: boolean;
 	footer?: ReactNode;
 }) {
 	const t = useTranslations("Averages");
 	const tTables = useTranslations("Tables");
 	const zoneSize = rows.filter((r) => r.inRelegationZone).length;
+	/** El descenso por promedio ya esta decidido (temporada cerrada y sin empate en el corte). */
+	const decided = closed && rows.some((r) => r.closedRelegation === "promedio");
+	const isDown = (r: PromedioTableRow) =>
+		r.closedRelegation !== null || r.inRelegationZone;
 
 	const columns: Column<PromedioTableRow>[] = [
 		{
@@ -85,7 +92,7 @@ export function PromediosTable({
 						/>
 						<span className="team-name">{r.team.name}</span>
 						<FavoriteMark slug={r.team.slug} />
-						{r.inRelegationZone ? (
+						{isDown(r) ? (
 							<ArrowDown aria-hidden="true" className="size-4 shrink-0" />
 						) : null}
 						{r.ascendido ? (
@@ -97,6 +104,14 @@ export function PromediosTable({
 							</>
 						) : null}
 					</Link>
+					{r.closedRelegation ? (
+						// Texto visible (nunca solo color); los lectores lo oyen en `toneLabel`.
+						<div aria-hidden="true" className="avg-status">
+							{r.closedRelegation === "annual"
+								? t("relegatedAnnual")
+								: t("relegatedAverage")}
+						</div>
+					) : null}
 					<div className="avg-years sm:hidden">
 						{r.seasons.map((c) => (
 							<span key={c.seasonYear}>
@@ -139,7 +154,7 @@ export function PromediosTable({
 			title: t("avgLong"),
 			align: "right",
 			className: "font-bold max-sm:px-1",
-			cell: (r) => formatPromedio(r.promedio, { separator }),
+			cell: (r) => formatPromedio(r, { separator }),
 		},
 	];
 
@@ -152,13 +167,21 @@ export function PromediosTable({
 			rowTeam={(r) => r.team.slug}
 			rowPaint={(r) => barPaint(getTeamColors(r.team.slug).colors)}
 			footer={footer}
-			rowTone={(r) => (r.inRelegationZone ? "relegation" : null)}
-			toneLabel={() => t("relegationRow")}
+			rowTone={(r) => (isDown(r) ? "relegation" : null)}
+			toneLabel={(_tone, r) =>
+				r.closedRelegation === "annual"
+					? t("relegatedAnnual")
+					: r.closedRelegation === "promedio"
+						? t("relegatedAverage")
+						: t("relegationRow")
+			}
 			separatorAfter={(_r, i) =>
 				zoneSize > 0 && i === rows.length - zoneSize - 1
-					? undecided
-						? t("cutlineUndecided", { n: zoneSize })
-						: t("cutline", { n: zoneSize })
+					? decided
+						? t("cutlineClosed", { n: zoneSize })
+						: undecided
+							? t("cutlineUndecided", { n: zoneSize })
+							: t("cutline", { n: zoneSize })
 					: null
 			}
 			separatorClass={() => "cut-relegation"}

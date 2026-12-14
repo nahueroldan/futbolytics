@@ -582,6 +582,14 @@
 			display: none;
 		}
 	}
+	/* Texto visible del descenso decidido ("Descendido por ..."): nunca solo color. */
+	.avg-status {
+		margin-top: 0.125rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		line-height: 1.35;
+		white-space: normal;
+	}
 	.avg-tag {
 		display: inline-block;
 		flex: none;

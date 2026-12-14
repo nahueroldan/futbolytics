@@ -71,6 +71,10 @@ export default async function Page({ params }: Props) {
 
 	const { rules, rows } = data;
 	const zoneSize = rows.filter((r) => r.inRelegationZone).length;
+	// Descenso decidido: temporada cerrada y alguien marcado por promedio.
+	const decided =
+		data.closed && rows.some((r) => r.closedRelegation === "promedio");
+	const hasAnnual = rows.some((r) => r.closedRelegation === "annual");
 	const verified = rules?.verifiedAt != null;
 	const separator = locale === "es" ? "," : ".";
 
@@ -89,9 +93,29 @@ export default async function Page({ params }: Props) {
 						>
 							{rows.length}
 						</span>
-						{t("legendRelegationTerm")}
+						{decided
+							? t("legendRelegatedAverageTerm")
+							: t("legendRelegationTerm")}
 					</dt>
-					<dd>{t("legendRelegation", { n: zoneSize })}</dd>
+					<dd>
+						{decided
+							? t("legendRelegatedAverage", { n: zoneSize })
+							: t("legendRelegation", { n: zoneSize })}
+					</dd>
+				</div>
+			) : null}
+			{hasAnnual ? (
+				<div>
+					<dt>
+						<span
+							aria-hidden="true"
+							className="pos-chip legend-chip legend-chip-relegation"
+						>
+							{rows.length}
+						</span>
+						{t("legendRelegatedAnnualTerm")}
+					</dt>
+					<dd>{t("legendRelegatedAnnual")}</dd>
 				</div>
 			) : null}
 			<div>
@@ -111,7 +135,7 @@ export default async function Page({ params }: Props) {
 			title={tInfo("averagesLabel")}
 			label={tInfo("averagesLabel")}
 			closeLabel={tInfo("close")}
-			summary={tInfo("averagesSummary")}
+			summary={tInfo(decided ? "averagesSummaryClosed" : "averagesSummary")}
 		>
 			{legendList}
 		</InfoDialog>
@@ -143,7 +167,9 @@ export default async function Page({ params }: Props) {
 									{t("rulesSource")}
 								</a>
 							</p>
-							{verified ? null : (
+							{verified ? (
+								<p>{t("rulesVerifiedNote")}</p>
+							) : (
 								<p>
 									<strong>{t("rulesUnverifiedTitle")}.</strong>{" "}
 									{t("rulesUnverifiedBody")}
@@ -158,6 +184,7 @@ export default async function Page({ params }: Props) {
 					years={data.years}
 					separator={separator}
 					undecided={data.undecided}
+					closed={data.closed}
 					footer={legend}
 				/>
 				<p className="text-sm text-muted">{t("dataNote")}</p>

@@ -141,13 +141,18 @@ describe.skipIf(!DB_URL)("promedios (Postgres real)", () => {
 		// by_promedio = 1 (season_rules 2026): desciende el ultimo.
 		expect(data.rows.filter((r) => r.inRelegationZone)).toHaveLength(1);
 		expect(lanus.inRelegationZone).toBe(true);
-		// Reglamento cargado pero sin verificar.
+		// Reglamento 2026 verificado con fuentes secundarias (seed = migracion 20261214120000).
 		expect(data.rules).toMatchObject({
 			byPromedio: 1,
 			byAnnual: 1,
-			verifiedAt: null,
+			verifiedAt: "2026-12-14",
 		});
-		expect(data.rules?.sourceUrl).toMatch(/^https:\/\//);
+		expect(data.rules?.sourceUrl).toMatch(
+			/^https:\/\/espndeportes\.espn\.com\//,
+		);
+		// La temporada sigue en curso: nada se marca como descendido.
+		expect(data.closed).toBe(false);
+		expect(data.rows.every((r) => r.closedRelegation === null)).toBe(true);
 	});
 
 	it("la lectura sobrevive el JSON y lleva la clave y el tag de la competencia", async () => {
@@ -172,9 +177,71 @@ describe.skipIf(!DB_URL)("promedios (Postgres real)", () => {
 		const data = await getPromedios();
 		expect(data.status).toBe("ok");
 		if (data.status === "ok") expect(data.rules?.verifiedAt).toBe("2026-12-07");
-		await q(`UPDATE season_rules SET verified_at = NULL WHERE season_id = $1`, [
-			seasonId,
-		]);
+		await q(
+			`UPDATE season_rules SET verified_at = '2026-12-14' WHERE season_id = $1`,
+			[seasonId],
+		);
+	});
+
+	describe("temporada cerrada (zonas terminadas y sin playoffs pendientes)", () => {
+		let clausuraFixtureId: string;
+		beforeAll(async () => {
+			const [clausura] = await q(
+				`SELECT id FROM season_phases WHERE season_id = $1 AND slug = 'clausura'`,
+				[seasonId],
+			);
+			// Boca le gana a Lanus en la Clausura: ambas fases de zonas quedan terminadas.
+			const [f] = await q(
+				`INSERT INTO fixtures (season_id, phase_id, home_team_id, away_team_id,
+				   match_date, round, status, home_score, away_score)
+				 VALUES ($1, $2, $3, $4, '2026-08-01T20:00:00Z', 1, 'finished', 1, 0)
+				 RETURNING id`,
+				[seasonId, clausura.id, ids["boca-juniors"], ids.lanus],
+			);
+			clausuraFixtureId = f.id as string;
+		});
+		afterAll(async () => {
+			await q(`DELETE FROM fixtures WHERE id = $1`, [clausuraFixtureId]);
+		});
+
+		it("cerro: el ultimo del promedio baja por promedio y el cupo anual es del peor de la tabla anual que no bajo", async () => {
+			const data = await getPromedios();
+			if (data.status !== "ok") throw new Error("esperaba ok");
+			expect(data.closed).toBe(true);
+			const kind = Object.fromEntries(
+				data.rows.map((r) => [r.team.slug, r.closedRelegation]),
+			);
+			// Promedio: Lanus ultimo (20/33). Anual: Boca 6, Lanus 0 (GD -1), River 0 (GD -2):
+			// el peor de la anual que no bajo por promedio es River.
+			expect(kind).toEqual({
+				"boca-juniors": null,
+				"river-plate": "annual",
+				lanus: "promedio",
+			});
+			expect(data.annualUndecided).toBe(false);
+		});
+
+		it("un playoff cargado y sin terminar la reabre (no se marca a nadie)", async () => {
+			const [po] = await q(
+				`SELECT id FROM season_phases WHERE season_id = $1 AND slug = 'apertura-playoffs'`,
+				[seasonId],
+			);
+			const [f] = await q(
+				`INSERT INTO fixtures (season_id, phase_id, home_team_id, away_team_id,
+				   match_date, round, status)
+				 VALUES ($1, $2, $3, $4, '2026-12-20T20:00:00Z', 1, 'scheduled')
+				 RETURNING id`,
+				[seasonId, po.id, ids["boca-juniors"], ids["river-plate"]],
+			);
+			try {
+				const data = await getPromedios();
+				if (data.status !== "ok") throw new Error("esperaba ok");
+				expect(data.closed).toBe(false);
+				expect(data.rows.every((r) => r.closedRelegation === null)).toBe(true);
+			} finally {
+				await q(`DELETE FROM fixtures WHERE id = $1`, [f.id]);
+			}
+		});
 	});
 
 	it("sin reglamento muestra la tabla sin zona de descenso", async () => {

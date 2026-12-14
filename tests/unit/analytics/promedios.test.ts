@@ -44,7 +44,7 @@ describe("computePromedios", () => {
 		expect(rows[1].position).toBe(2);
 	});
 
-	it("ascendido con solo 2026: Estudiantes 14 pts en 31 PJ = 0,452", () => {
+	it("ascendido con solo 2026: Estudiantes 14 pts en 31 PJ = 0,451 (truncado)", () => {
 		const rows = computePromedios(
 			[...full("a", 30, 35, 40), t("estudiantes", 2026, 14, 31)],
 			rules,
@@ -54,9 +54,10 @@ describe("computePromedios", () => {
 		expect(e?.ascendido).toBe(true);
 		expect(e?.played).toBe(31);
 		expect(e?.seasons.map((s) => s.played)).toEqual([0, 0, 31]);
-		expect(formatPromedio(e?.promedio ?? null)).toBe("0.452");
+		// 14/31 = 0,4516...: truncado a 3 decimales es 0,451 (redondeado seria 0,452).
+		expect(formatPromedio(e?.promedio ?? null)).toBe("0.451");
 		expect(formatPromedio(e?.promedio ?? null, { separator: "," })).toBe(
-			"0,452",
+			"0,451",
 		);
 	});
 
@@ -186,54 +187,152 @@ describe("computePromedios", () => {
 	});
 });
 
-describe("formatPromedio", () => {
+describe("formatPromedio (truncado, no redondeado)", () => {
 	it("usa 3 decimales y punto sin depender del locale", () => {
 		expect(formatPromedio(1)).toBe("1.000");
-		expect(formatPromedio(105 / 86)).toBe("1.221");
+		expect(formatPromedio(105 / 86)).toBe("1.220");
 		expect(formatPromedio(0.5, { separator: "," })).toBe("0,500");
 		expect(formatPromedio(null, { empty: "—" })).toBe("—");
 	});
+
+	it("trunca los valores de borde: 0,4375 -> 0,437 y 0,8125 -> 0,812 (no 0,438 ni 0,813)", () => {
+		expect(formatPromedio(0.4375, { separator: "," })).toBe("0,437");
+		expect(formatPromedio(0.8125, { separator: "," })).toBe("0,812");
+		expect(formatPromedio({ points: 7, played: 16 }, { separator: "," })).toBe(
+			"0,437",
+		);
+		expect(formatPromedio({ points: 13, played: 16 }, { separator: "," })).toBe(
+			"0,812",
+		);
+		// 0,9999... no sube a 1,000.
+		expect(formatPromedio(0.9996)).toBe("0.999");
+		expect(formatPromedio({ points: 3999, played: 4000 })).toBe("0.999");
+	});
+
+	it("un cociente exacto en milesimos no baja por error de flotante", () => {
+		// 437/1000 en flotante es 0.43699999999999994: debe mostrarse 0.437.
+		expect(437 / 1000).toBeLessThan(0.437 + 1e-15);
+		expect(formatPromedio(437 / 1000)).toBe("0.437");
+		expect(formatPromedio(0.29 * 1)).toBe("0.290");
+		for (let played = 1; played <= 120; played++)
+			for (let points = 0; points <= played * 3; points += 7)
+				expect(formatPromedio(points / played)).toBe(
+					formatPromedio({ points, played }),
+				);
+	});
+
+	it("sin partidos o no finito: valor vacio", () => {
+		expect(formatPromedio({ points: 0, played: 0 })).toBe("-");
+		expect(formatPromedio(Number.NaN)).toBe("-");
+	});
+
+	it("el orden y los empates usan la comparacion exacta, no el texto truncado", () => {
+		// 7/16 = 0,4375 y 437/1000 muestran "0,437" pero no son iguales.
+		const rows = computePromedios(
+			[t("x", 2026, 7, 16), t("y", 2026, 437, 1000)],
+			{ promedio_seasons: 1, by_promedio: 1 },
+			2026,
+		);
+		expect(rows.map((r) => r.teamId)).toEqual(["x", "y"]);
+		expect(rows.every((r) => !r.tied)).toBe(true);
+		expect(formatPromedio(rows[0].promedio)).toBe(
+			formatPromedio(rows[1].promedio),
+		);
+	});
 });
 
-describe("combineRelegation (PENDIENTE art. 93.1)", () => {
+describe("combineRelegation (art. 93: el cupo pasa al siguiente de la tabla ANUAL)", () => {
+	// Promedio (mejor a peor): a, b, c, d, e. Con by_promedio 1 baja "e".
 	const rows = computePromedios(
 		[
-			t("a", 2026, 40, 30),
-			t("b", 2026, 30, 30),
-			t("c", 2026, 20, 30),
-			t("d", 2026, 10, 30),
+			t("a", 2026, 50, 30),
+			t("b", 2026, 40, 30),
+			t("c", 2026, 30, 30),
+			t("d", 2026, 20, 30),
+			t("e", 2026, 10, 30),
 		],
-		rules,
+		{ promedio_seasons: 1, by_promedio: 1 },
 		2026,
 	);
-	const r = { by_promedio: 2 };
+	const r = { by_promedio: 1, by_annual: 1 };
+	const annual = (order: string[]) =>
+		order.map((teamId, i) => ({ teamId, position: i + 1 }));
 
-	it("sin superposicion: union de ambas vias", () => {
-		const out = combineRelegation(rows, ["a"], r, "reduce_total");
-		expect(out.relegated.map((x) => [x.teamId, x.via]).sort()).toEqual([
-			["a", "annual"],
-			["c", "promedio"],
-			["d", "promedio"],
-		]);
-		expect(out.pendingVerification).toBe(true);
+	it("el ultimo de la anual no es el ultimo del promedio: bajan dos equipos, cada uno por su via", () => {
+		// Anual (mejor a peor): e, d, c, b, a -> el ultimo de la anual es "a".
+		const out = combineRelegation(rows, annual(["e", "d", "c", "b", "a"]), r);
+		expect(out.byPromedio).toEqual(["e"]);
+		expect(out.byAnnual).toEqual(["a"]);
 	});
 
-	it("reduce_total: el doble descenso no se reemplaza", () => {
-		const out = combineRelegation(rows, ["d"], r, "reduce_total");
-		expect(out.overlapTeamIds).toEqual(["d"]);
-		expect(out.relegated.map((x) => x.teamId).sort()).toEqual(["c", "d"]);
-		expect(out.relegated.find((x) => x.teamId === "d")?.via).toBe("both");
+	it("ultimo en ambas tablas: baja por promedio y el cupo anual pasa al SIGUIENTE de la anual", () => {
+		// Anual (mejor a peor): a, b, c, d, e. Anual-ultimo e baja ya por promedio.
+		const out = combineRelegation(rows, annual(["a", "b", "c", "d", "e"]), r);
+		expect(out.byPromedio).toEqual(["e"]);
+		expect(out.byAnnual).toEqual(["d"]);
+		expect(out.promedioUndecided).toBe(false);
+		expect(out.annualUndecided).toBe(false);
 	});
 
-	it("next_by_promedio: el cupo pasa al siguiente peor promedio", () => {
-		const out = combineRelegation(rows, ["d"], r, "next_by_promedio");
-		expect(out.relegated.map((x) => x.teamId).sort()).toEqual(["b", "c", "d"]);
+	it("el cupo sigue a la tabla ANUAL, no al siguiente peor promedio", () => {
+		// Anual (mejor a peor): a, d, c, b, e. Siguiente de la anual tras e = b; el siguiente peor promedio seria d.
+		const out = combineRelegation(rows, annual(["a", "d", "c", "b", "e"]), r);
+		expect(out.byPromedio).toEqual(["e"]);
+		expect(out.byAnnual).toEqual(["b"]);
+		expect(rows[3].teamId).toBe("d");
 	});
 
-	it("throw: error si hay superposicion, nada si no la hay", () => {
-		expect(() => combineRelegation(rows, ["d"], r, "throw")).toThrow(
-			/ambas vias/,
+	it("ignora de la anual a quien no esta entre los participantes", () => {
+		const out = combineRelegation(
+			rows,
+			[
+				...annual(["a", "b", "c", "d", "e"]),
+				{ teamId: "fantasma", position: 9 },
+			],
+			r,
 		);
-		expect(() => combineRelegation(rows, ["a"], r, "throw")).not.toThrow();
+		expect(out.byAnnual).toEqual(["d"]);
+	});
+
+	it("empate de posicion en el cupo anual: no se marca a nadie por esa via", () => {
+		// e baja por promedio; entre los restantes c y d comparten el peor puesto (4).
+		const out = combineRelegation(
+			rows,
+			[
+				{ teamId: "a", position: 1 },
+				{ teamId: "b", position: 2 },
+				{ teamId: "c", position: 4 },
+				{ teamId: "d", position: 4 },
+				{ teamId: "e", position: 5 },
+			],
+			r,
+		);
+		expect(out.byPromedio).toEqual(["e"]);
+		expect(out.byAnnual).toEqual([]);
+		expect(out.annualUndecided).toBe(true);
+	});
+
+	it("empate exacto en el corte del promedio: no se decide ninguno de los dos cupos", () => {
+		const tied = computePromedios(
+			[t("a", 2026, 30, 30), t("b", 2026, 10, 30), t("c", 2026, 10, 30)],
+			{ promedio_seasons: 1, by_promedio: 1 },
+			2026,
+		);
+		const out = combineRelegation(tied, annual(["a", "b", "c"]), r);
+		expect(out).toEqual({
+			byPromedio: [],
+			byAnnual: [],
+			promedioUndecided: true,
+			annualUndecided: true,
+		});
+	});
+
+	it("sin cupo anual (by_annual 0) solo baja el del promedio", () => {
+		const out = combineRelegation(rows, annual(["a", "b", "c", "d", "e"]), {
+			by_promedio: 1,
+			by_annual: 0,
+		});
+		expect(out.byPromedio).toEqual(["e"]);
+		expect(out.byAnnual).toEqual([]);
 	});
 });

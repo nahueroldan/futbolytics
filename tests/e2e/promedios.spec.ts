@@ -3,8 +3,8 @@ import { EQUIPOS, rutaComp } from "./datos";
 
 /**
  * /promedios con la base E2E (ver PROMEDIOS_TOTALES en datos.ts). De mejor a
- * peor promedio: boca 1,717; lanus 1,267; san-lorenzo 1,030 (ascendido);
- * estudiantes e independiente 1,000 (EMPATE, posicion 4); newells 0,820
+ * peor promedio: boca 1,716 (103/60, truncado); lanus 1,267; san-lorenzo 1,030 (ascendido);
+ * estudiantes e independiente 1,000 (EMPATE, posicion 4); newells 0,819 (50/61 = 0,8196: truncado)
  * (zona de descenso, by_promedio = 1). Godoy Cruz tiene totales pero no juega
  * 2026: no aparece.
  */
@@ -34,10 +34,10 @@ test.describe("promedios", () => {
 		);
 		expect(slugs[5]).toBe(NEWELLS);
 		expect(slugs).toHaveLength(6);
-		await expect(fila(page, BOCA)).toContainText("1,717");
+		await expect(fila(page, BOCA)).toContainText("1,716");
 		await expect(fila(page, BOCA)).toContainText("103");
 		await expect(fila(page, BOCA)).toContainText("45/27");
-		await expect(fila(page, NEWELLS)).toContainText("0,820");
+		await expect(fila(page, NEWELLS)).toContainText("0,819");
 		await expect(page.locator("tbody")).not.toContainText("Godoy Cruz");
 	});
 
@@ -53,7 +53,7 @@ test.describe("promedios", () => {
 			"zona de descenso por promedio",
 		);
 		const corte = page.locator("tr.cutline .cutline-label");
-		await expect(corte).toHaveText("Descenso por promedio: últimos 1");
+		await expect(corte).toHaveText("Descenso por promedio: último");
 		await expect(fila(page, BOCA)).not.toHaveClass(/tone-relegation/);
 	});
 
@@ -104,7 +104,7 @@ test.describe("promedios", () => {
 		await expect(page.getByRole("note")).toContainText(
 			"Rules under verification",
 		);
-		await expect(fila(page, BOCA)).toContainText("1.717");
+		await expect(fila(page, BOCA)).toContainText("1.716");
 		await expect(page.locator("tr.cutline .cutline-label")).toHaveText(
 			"Relegation by average: bottom 1",
 		);

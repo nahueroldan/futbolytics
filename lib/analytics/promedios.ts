@@ -64,7 +64,8 @@ export interface PromediosOptions {
 	/**
 	 * Politica de empate en el promedio. Por ahora solo "flag": se comparte
 	 * posicion y se marca `tied`, sin inventar un criterio. El reglamento
-	 * define un partido de desempate en cancha neutral, no diferencia de gol
+	 * define partidos de desempate (art. 26.2 del Reglamento de la LPF, que remite
+	 * al art. 111 del Reglamento General AFA; verificado con fuentes secundarias)
 	 * (`rules.relegation.tie` lo describe en texto libre; no se interpreta).
 	 */
 	tiePolicy?: "flag";
@@ -200,81 +201,101 @@ export function computePromedios(
 	return result;
 }
 
-/** Promedio con 3 decimales, independiente de locale (separador decimal configurable). */
+/**
+ * Promedio TRUNCADO (no redondeado) a 3 decimales, independiente de locale
+ * (separador decimal configurable). Decision a confirmar por el dueño: la prensa
+ * y Wikipedia publican los promedios truncados (Estudiantes de Río Cuarto 0,437
+ * y Aldosivi 0,812; redondeados serian 0,438 y 0,813), asi que mostramos lo mismo.
+ * Solo afecta lo que se muestra: el orden y los empates usan la comparacion exacta
+ * (producto cruzado, `compareAvg`), nunca este texto.
+ *
+ * Acepta el promedio como numero o como `{ points, played }`. La segunda forma es
+ * exacta (division entera, sin flotantes); la primera suma 1e-9 antes de truncar para
+ * que un cociente como 437/1000 (0.43699999...) no baje un milesimo por error
+ * (con PJ acotados la distancia real a un limite es de ~1e-6, mucho mayor).
+ */
 export function formatPromedio(
-	value: number | null,
+	value: number | { points: number; played: number } | null,
 	options: { separator?: "." | ","; empty?: string } = {},
 ): string {
 	const { separator = ".", empty = "-" } = options;
-	if (value === null || !Number.isFinite(value)) return empty;
-	const s = value.toFixed(3);
-	return separator === "." ? s : s.replace(".", separator);
+	if (value === null) return empty;
+	let milli: number;
+	if (typeof value === "number") {
+		if (!Number.isFinite(value)) return empty;
+		milli = Math.floor(value * 1000 + 1e-9);
+	} else {
+		if (value.played <= 0) return empty;
+		milli = Math.floor((value.points * 1000) / value.played);
+	}
+	const int = Math.floor(milli / 1000);
+	const frac = String(milli % 1000).padStart(3, "0");
+	return `${int}${separator}${frac}`;
+}
+
+/** Posicion de un equipo en la tabla anual (1 = mejor; empates comparten posicion). */
+export interface AnnualPosition {
+	teamId: string;
+	position: number;
+}
+
+export interface ClosedRelegation {
+	/** Descendidos por promedio (vacio si el empate en el corte no esta resuelto). */
+	byPromedio: string[];
+	/** Descendidos por tabla anual (vacio si no se puede decidir). */
+	byAnnual: string[];
+	/** Empate exacto en el corte del promedio: hace falta el partido de desempate. */
+	promedioUndecided: boolean;
+	/** El cupo de la tabla anual cae en un empate de posicion (o depende de uno del promedio). */
+	annualUndecided: boolean;
 }
 
 /**
- * Que hacer si un equipo cae por promedio Y por tabla anual.
- * PENDIENTE de verificar con el texto del art. 93.1 del reglamento: no hay
- * default; quien llama debe elegir explicitamente.
- *  - "next_by_promedio": el cupo por promedio pasa al siguiente peor promedio
- *    que no descienda por tabla anual.
- *  - "reduce_total": no se reemplaza; desciende un equipo menos.
- *  - "throw": se lanza un error si hay superposicion.
+ * Descensos de una temporada cerrada. Regla verificada con fuentes secundarias
+ * (art. 93 del Reglamento General AFA; verificacion contra el PDF oficial pendiente):
+ * los `by_promedio` peores promedios bajan por promedio; los `by_annual` cupos de la
+ * tabla anual son de los peores de la anual QUE NO HAYAN BAJADO YA por promedio. Si el
+ * ultimo de la anual ya baja por promedio, el cupo pasa al siguiente con menos puntos
+ * en la tabla ANUAL (no al siguiente peor promedio). Solo cuentan los equipos de
+ * `promedios` (los participantes de la temporada).
+ *
+ * No se inventa un desempate: si el corte del promedio o el cupo anual caen en un
+ * empate de posicion, no se marca a nadie por ese cupo (`*Undecided`).
  */
-export type OverlapPolicy = "next_by_promedio" | "reduce_total" | "throw";
-
-export interface CombinedRelegation {
-	relegated: { teamId: string; via: "promedio" | "annual" | "both" }[];
-	/** Equipos que caian por ambas vias antes de aplicar la politica. */
-	overlapTeamIds: string[];
-	policy: OverlapPolicy;
-	/** Siempre true hasta verificar el art. 93.1. */
-	pendingVerification: true;
-}
-
 export function combineRelegation(
 	promedios: readonly PromedioRow[],
-	annualRelegatedTeamIds: readonly string[],
-	rules: Pick<SeasonRules["relegation"], "by_promedio">,
-	policy: OverlapPolicy,
-): CombinedRelegation {
-	const annual = new Set(annualRelegatedTeamIds);
-	const byPromedio = promedios.filter((r) => r.inRelegationZone);
-	const overlapTeamIds = byPromedio
-		.filter((r) => annual.has(r.teamId))
+	annual: readonly AnnualPosition[],
+	rules: Pick<SeasonRules["relegation"], "by_promedio" | "by_annual">,
+): ClosedRelegation {
+	if (promedios.some((r) => r.relegationUndecided)) {
+		return {
+			byPromedio: [],
+			byAnnual: [],
+			promedioUndecided: true,
+			annualUndecided: rules.by_annual > 0,
+		};
+	}
+	const byPromedio = promedios
+		.filter((r) => r.inRelegationZone)
 		.map((r) => r.teamId);
-
-	if (overlapTeamIds.length > 0 && policy === "throw") {
-		throw new Error(
-			`Equipos en ambas vias de descenso: ${overlapTeamIds.join(", ")}`,
+	const skip = new Set(byPromedio);
+	const participants = new Set(promedios.map((r) => r.teamId));
+	// Peor primero; a igual posicion, por teamId solo para ser determinista.
+	const candidates = annual
+		.filter((a) => participants.has(a.teamId) && !skip.has(a.teamId))
+		.sort(
+			(a, b) => b.position - a.position || a.teamId.localeCompare(b.teamId),
 		);
-	}
-
-	let promedioIds: string[];
-	if (policy === "next_by_promedio") {
-		// De peor a mejor, saltando a los que ya bajan por tabla anual.
-		promedioIds = [...promedios]
-			.reverse()
-			.filter((r) => !annual.has(r.teamId))
-			.slice(0, rules.by_promedio)
-			.map((r) => r.teamId);
-	} else {
-		promedioIds = byPromedio.map((r) => r.teamId);
-	}
-
-	const promedioSet = new Set(promedioIds);
-	const ids = new Set([...annual, ...promedioSet]);
-	const relegated = [...ids].map((teamId) => ({
-		teamId,
-		via: (annual.has(teamId) && promedioSet.has(teamId)
-			? "both"
-			: annual.has(teamId)
-				? "annual"
-				: "promedio") as "promedio" | "annual" | "both",
-	}));
+	const picked = candidates.slice(0, rules.by_annual);
+	const next = candidates[picked.length];
+	const annualUndecided =
+		picked.length > 0 &&
+		next !== undefined &&
+		next.position === picked[picked.length - 1].position;
 	return {
-		relegated,
-		overlapTeamIds,
-		policy,
-		pendingVerification: true,
+		byPromedio,
+		byAnnual: annualUndecided ? [] : picked.map((c) => c.teamId),
+		promedioUndecided: false,
+		annualUndecided,
 	};
 }

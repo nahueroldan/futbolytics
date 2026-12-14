@@ -1,8 +1,10 @@
 -- Seed idempotente de los datos de referencia de promedios (equipos historicos, temporadas
 -- 2024 y 2027, reglamento 2026/2027). En produccion lo aplica la migracion
 -- 20261206120000_promedios_datos_historicos.sql (los seeds no corren en prod); este archivo
--- es la misma sentencia sin el prefijo `public.` para bases locales. Un test unitario
--- verifica que no se separen.
+-- es la misma sentencia sin el prefijo `public.` para bases locales, MAS el UPDATE de
+-- 20261214120000_promedios_reglas_verificadas.sql (al final; en una base nueva la migracion
+-- corre antes de que exista la temporada 2026, asi que el seed tiene que aplicarla despues
+-- del INSERT). Un test unitario verifica que seed = migracion 1 + migracion 2.
 
 -- 1) Equipos que descendieron antes de 2026 y solo hacen falta para el historial de
 --    promedios (no estan en la LPF 2026, asi que no aparecen en /equipos: ese listado
@@ -57,3 +59,23 @@ FROM seasons s
 JOIN leagues l ON l.id = s.league_id AND l.slug = 'liga-profesional'
 WHERE s.name IN ('2026', '2027')
 ON CONFLICT (season_id) DO NOTHING;
+
+-- 4) Reglamento 2026 verificado con fuentes secundarias (ver la migracion
+--    20261214120000_promedios_reglas_verificadas.sql). 2027 queda sin verificar.
+UPDATE season_rules r
+   SET rules = jsonb_set(
+         jsonb_set(
+           r.rules,
+           '{relegation,overlap}',
+           to_jsonb('Si un club es último en promedio y en tabla anual, desciende por promedio y el segundo cupo es del siguiente con menos puntos en la tabla anual (art. 93 del Reglamento General AFA; aplicado en 2026: Estudiantes de Río Cuarto por promedio y Aldosivi por tabla anual)'::text)
+         ),
+         '{relegation,tie}',
+         to_jsonb('Si hay igualdad de puntos en posiciones de descenso se juegan partidos de desempate (art. 26.2 del Reglamento de la LPF, que remite al art. 111 del Reglamento General AFA)'::text)
+       ),
+       source_url = 'https://espndeportes.espn.com/futbol/argentina/nota/_/id/12190419/liga-de-argentina-como-quedo-tabla-descenso-promedios',
+       verified_at = DATE '2026-12-14'
+  FROM seasons s
+  JOIN leagues l ON l.id = s.league_id AND l.slug = 'liga-profesional'
+ WHERE s.id = r.season_id
+   AND s.name = '2026'
+   AND r.verified_at IS NULL;

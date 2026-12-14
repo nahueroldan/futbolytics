@@ -12,9 +12,9 @@ on:
         options: [results, full, backfill, backfill-totals]
         default: results
       totals_season:
-        description: "Solo backfill-totals: temporada de la que se cargan los totales de promedios (2024, 2025 o all)"
+        description: "Solo backfill-totals: temporada de la que se cargan los totales de promedios (2024, 2025, 2026 o all)"
         type: choice
-        options: ["all", "2024", "2025"]
+        options: ["all", "2024", "2025", "2026"]
         default: "all"
       bootstrap:
         description: "Solo backfill: ESPN crea partidos (--espn-bootstrap); excepcion para la carga inicial"

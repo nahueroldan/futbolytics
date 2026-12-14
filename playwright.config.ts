@@ -16,14 +16,15 @@ const E2E_DATABASE_URL =
  * Segundo estado de la base de prueba: temporada terminada con campeones de torneo y de
  * liga (seed con E2E_ESTADO=campeones). El inicio es ISR y se prerenderiza en el build,
  * asi que ese estado necesita su propia base, su propio build (NEXT_DIST_DIR) y su propio
- * servidor: lo usa SOLO tests/e2e/inicio-campeones.spec.ts (proyecto "campeones").
+ * servidor: lo usan SOLO tests/e2e/inicio-campeones.spec.ts y tests/e2e/promedios-cerrada.spec.ts
+ * (proyecto "campeones"; esta ultima prueba /promedios con la temporada cerrada).
  */
 const CAMPEONES_PORT = Number(process.env.E2E_CAMPEONES_PORT ?? 3100);
 const CAMPEONES_URL = `http://localhost:${CAMPEONES_PORT}`;
 const CAMPEONES_DATABASE_URL =
 	process.env.E2E_CAMPEONES_DATABASE_URL ??
 	"postgres://postgres:postgres@localhost:5432/futbolytics_e2e_campeones?sslmode=disable";
-const CAMPEONES_SPEC = /\/inicio-campeones\.spec\.ts$/;
+const CAMPEONES_SPEC = /\/(inicio-campeones|promedios-cerrada)\.spec\.ts$/;
 
 /**
  * Specs "core": lo que no puede romperse nunca (humo, accesibilidad con axe, redirecciones,

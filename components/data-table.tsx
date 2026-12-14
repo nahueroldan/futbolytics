@@ -55,8 +55,8 @@ export function DataTable<T>({
 	rows: T[];
 	rowKey: (row: T) => string;
 	rowTone?: (row: T, index: number) => RowTone;
-	/** Texto para lectores de pantalla de cada tono. */
-	toneLabel?: (tone: Exclude<RowTone, null>) => string;
+	/** Texto para lectores de pantalla de cada tono (recibe tambien la fila). */
+	toneLabel?: (tone: Exclude<RowTone, null>, row: T) => string;
 	/** Fila separadora con etiqueta visible despues de la fila indicada. */
 	separatorAfter?: (row: T, index: number) => string | null;
 	/** Clase extra de esa fila separadora (p. ej. `cut-relegation` para el descenso). */
@@ -141,7 +141,10 @@ export function DataTable<T>({
 													c.cell(row, i)
 												)}
 												{ci === 0 && tone && toneLabel ? (
-													<span className="sr-only"> ({toneLabel(tone)})</span>
+													<span className="sr-only">
+														{" "}
+														({toneLabel(tone, row)})
+													</span>
 												) : null}
 											</Cell>
 										);
