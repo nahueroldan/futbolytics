@@ -63,8 +63,8 @@ export function BannerCard({
 	/** Insignia ya armada (`<Trophy />`): un componente servidor no puede pasar funciones. */
 	icon: ReactNode;
 	team: TeamRef;
-	/** Cifra grande de la placa: puntos, o un texto como el marcador de la final ("2-1"). Sin ella (p. ej. campeon del cuadro de llaves) no se dibuja. */
-	points?: number | string;
+	/** Cifra grande de la placa (puntos). Sin ella (campeones, campeon del cuadro de llaves) no se dibuja. */
+	points?: number;
 	unit?: string;
 	detail?: ReactNode;
 	champion?: boolean;
@@ -189,10 +189,12 @@ export function BannerCard({
 						</p>
 					</div>
 					<div className="bn-plate bn-back-plate">
-						<div className="bn-back-data">
-							{pts}
-							{detailText}
-						</div>
+						{pts || detailText ? (
+							<div className="bn-back-data">
+								{pts}
+								{detailText}
+							</div>
+						) : null}
 						<Link
 							href={`/equipos/${team.slug}`}
 							className="bn-back-link font-card-mono"

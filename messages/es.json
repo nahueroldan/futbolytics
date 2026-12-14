@@ -81,13 +81,10 @@
 		"championPoints": "{n, plural, one {punto} other {puntos}}",
 		"championIn": "en {n} partidos",
 		"championAhead": "+{n} sobre {team}",
-		"championShort": "Campeón",
+		"championShort": "Campeón de Liga",
 		"annualShort": "Líder anual",
 		"tournamentChampion": "Campeón {tournament} {season}",
 		"tournamentShort": "Campeón {tournament}",
-		"tournamentFinal": "Final",
-		"tournamentFinalPens": "Final · pen. {f}-{a}",
-		"tournamentVs": "contra {rival}",
 		"tournaments": {
 			"apertura": "Apertura",
 			"clausura": "Clausura"

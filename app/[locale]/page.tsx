@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ChampionBanner } from "@/components/champion-banner";
 import { ChampionCard } from "@/components/champion-card";
 import { CompetitionHeading } from "@/components/competition-heading";
 import { EmptyState } from "@/components/empty-state";
@@ -11,7 +12,6 @@ import { MatchRow } from "@/components/match-row";
 import { ResultCard } from "@/components/result-card";
 import { ResultsGrid } from "@/components/results-grid";
 import { StandingsTable } from "@/components/standings-table";
-import { TournamentChampionCard } from "@/components/tournament-champion-card";
 import { buildBracket } from "@/lib/analytics/bracket";
 import { playoffProgress } from "@/lib/analytics/playoff-progress";
 import {
@@ -152,28 +152,40 @@ export default async function HomePage({ params }: Props) {
 					<li className="bnr-fav">
 						<FavoriteBanner stats={favorites} />
 					</li>
-					{champions.map((c) => (
-						<li
-							key={c.tournament}
-							data-banner={`torneo-${c.tournament}`}
-							data-team={c.champion.team.slug}
-						>
-							<TournamentChampionCard
-								tournament={c.tournament}
-								season={ctx.season.name}
-								champion={c.champion}
+					{champions.map((c) => {
+						const name = t(`tournaments.${c.tournament}`);
+						return (
+							<li
+								key={c.tournament}
+								data-banner={`torneo-${c.tournament}`}
+								data-team={c.champion.team.slug}
+							>
+								<ChampionBanner
+									label={t("tournamentChampion", {
+										tournament: name,
+										season: ctx.season.name,
+									})}
+									short={t("tournamentShort", { tournament: name })}
+									titleId={`torneo-${c.tournament}-title`}
+									team={c.champion.team}
+								/>
+							</li>
+						);
+					})}
+					{hero?.kind === "champion" ? (
+						<li data-banner="liga" data-team={hero.team.slug}>
+							<ChampionBanner
+								label={t("champion", { season: ctx.season.name })}
+								short={t("championShort")}
+								titleId="champion-title"
+								team={hero.team}
 							/>
 						</li>
-					))}
-					{hero ? (
+					) : null}
+					{hero?.kind === "annual" ? (
 						<li data-banner="hero" data-team={hero.team.slug}>
 							<ChampionCard
-								champion={hero.kind === "champion"}
-								label={
-									hero.kind === "champion"
-										? t("champion", { season: ctx.season.name })
-										: t("annualLeader")
-								}
+								label={t("annualLeader")}
 								team={hero.team}
 								points={hero.points}
 								played={hero.played}
