@@ -4,6 +4,7 @@
 			"**/*.{css,js,jsx,json,jsonc,ts,tsx}",
 			"!node_modules/**/*",
 			"!.next/**/*",
+			"!.next-*/**/*",
 			"!coverage/**/*",
 			"!.claude",
 			"!app/team-themes.css"

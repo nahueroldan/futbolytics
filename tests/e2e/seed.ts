@@ -13,9 +13,11 @@ import {
 	EQUIPOS,
 	EQUIPOS_TODOS,
 	PARTIDOS,
+	type PartidoSeed,
 	PROMEDIOS_TOTALES,
 	ZONA,
 } from "./datos";
+import { PARTIDOS_CAMPEONES } from "./datos-campeones";
 import { ALINEACIONES, PLANTELES } from "./plantel-datos";
 
 /**
@@ -38,9 +40,9 @@ function urlLocal(): string {
 	return url;
 }
 
-function snapshot(): SourceSnapshot {
+function snapshot(partidos: readonly PartidoSeed[]): SourceSnapshot {
 	const ext = (i: number) => EQUIPOS[i].espnId;
-	const fixtures: NormalizedFixture[] = PARTIDOS.map((p, i) => ({
+	const fixtures: NormalizedFixture[] = partidos.map((p, i) => ({
 		externalId: `e2e-fx-${i}`,
 		homeTeamExtId: ext(p.local),
 		awayTeamExtId: ext(p.visitante),
@@ -69,35 +71,45 @@ function snapshot(): SourceSnapshot {
 			: {}),
 	}));
 
-	// Posiciones de la fase de zonas, calculadas desde los partidos terminados.
-	const filas = EQUIPOS.map((_, i) => ({ i, pj: 0, pts: 0, gf: 0, gc: 0 }));
-	for (const p of PARTIDOS) {
-		if (p.fase !== "apertura" || !p.resultado) continue;
-		const [h, a] = p.resultado;
-		for (const [t, gf, gc] of [
-			[p.local, h, a],
-			[p.visitante, a, h],
-		] as const) {
-			const f = filas[t];
-			f.pj++;
-			f.gf += gf;
-			f.gc += gc;
-			f.pts += gf > gc ? 3 : gf === gc ? 1 : 0;
+	// Posiciones de cada fase de zonas presente, calculadas desde los partidos terminados.
+	const standings: NormalizedStanding[] = [];
+	const zonas = [
+		...new Set(
+			partidos.map((p) => p.fase).filter((f) => !f.endsWith("-playoffs")),
+		),
+	];
+	for (const fase of zonas) {
+		const filas = EQUIPOS.map((_, i) => ({ i, pj: 0, pts: 0, gf: 0, gc: 0 }));
+		for (const p of partidos) {
+			if (p.fase !== fase || !p.resultado) continue;
+			const [h, a] = p.resultado;
+			for (const [t, gf, gc] of [
+				[p.local, h, a],
+				[p.visitante, a, h],
+			] as const) {
+				const f = filas[t];
+				f.pj++;
+				f.gf += gf;
+				f.gc += gc;
+				f.pts += gf > gc ? 3 : gf === gc ? 1 : 0;
+			}
 		}
+		standings.push(
+			...filas.map((f) => ({
+				phaseHint: fase,
+				group: ZONA(f.i),
+				teamExtId: ext(f.i),
+				position: null,
+				played: f.pj,
+				points: f.pts,
+				won: null,
+				drawn: null,
+				lost: null,
+				goalsFor: f.gf,
+				goalsAgainst: f.gc,
+			})),
+		);
 	}
-	const standings: NormalizedStanding[] = filas.map((f) => ({
-		phaseHint: "apertura",
-		group: ZONA(f.i),
-		teamExtId: ext(f.i),
-		position: null,
-		played: f.pj,
-		points: f.pts,
-		won: null,
-		drawn: null,
-		lost: null,
-		goalsFor: f.gf,
-		goalsAgainst: f.gc,
-	}));
 
 	return {
 		source: "espn",
@@ -264,13 +276,23 @@ async function seedPromedios(c: PoolClient): Promise<void> {
 	}
 }
 
-async function seedE2E(pool: Pool): Promise<void> {
+/**
+ * Estados de la base de prueba. `curso` (el de siempre): Apertura en fase de zonas,
+ * con plantel y promedios. `campeones`: temporada terminada (ambas fases de zonas y
+ * ambos playoffs con final decidida); lo usa tests/e2e/inicio-campeones.spec.ts en
+ * su propia base y su propio servidor (ver playwright.config.ts). Se elige con
+ * `E2E_ESTADO=campeones`.
+ */
+type Estado = "curso" | "campeones";
+
+async function seedE2E(pool: Pool, estado: Estado): Promise<void> {
+	const partidos = estado === "campeones" ? PARTIDOS_CAMPEONES : PARTIDOS;
 	await withTransaction(pool, async (c) => {
 		await c.query(
 			readFileSync(path.resolve("db/seeds/lpf-phases.sql"), "utf8"),
 		);
 		await seedMappings(c, { teams: EQUIPOS_TODOS });
-		const snap = snapshot();
+		const snap = snapshot(partidos);
 		const { rows } = await c.query(
 			`SELECT id FROM leagues WHERE scope = 'ar' AND slug = 'liga-profesional'`,
 		);
@@ -290,9 +312,11 @@ async function seedE2E(pool: Pool): Promise<void> {
 			 ON CONFLICT DO NOTHING`,
 			[leagueId, EQUIPOS_TODOS.map((e) => e.slug)],
 		);
-		await seedPlantel(c, leagueId);
-		await seedPromedios(c);
-		if (r.inserted !== PARTIDOS.length || r.skippedInvalid > 0)
+		if (estado === "curso") {
+			await seedPlantel(c, leagueId);
+			await seedPromedios(c);
+		}
+		if (r.inserted !== partidos.length || r.skippedInvalid > 0)
 			throw new Error(`seed E2E incompleto: ${JSON.stringify(r)}`);
 	});
 }
@@ -300,9 +324,11 @@ async function seedE2E(pool: Pool): Promise<void> {
 async function main() {
 	const pool = new Pool({ connectionString: urlLocal(), max: 2 });
 	try {
-		await seedE2E(pool);
+		const estado: Estado =
+			process.env.E2E_ESTADO === "campeones" ? "campeones" : "curso";
+		await seedE2E(pool, estado);
 		console.log(
-			`seed E2E ok: ${EQUIPOS_TODOS.length} equipos (${EQUIPOS.length} con partidos), ${PARTIDOS.length} partidos`,
+			`seed E2E (${estado}) ok: ${EQUIPOS_TODOS.length} equipos (${EQUIPOS.length} con partidos)`,
 		);
 	} finally {
 		await pool.end();

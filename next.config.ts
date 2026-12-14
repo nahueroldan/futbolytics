@@ -15,6 +15,9 @@ const STATIC_CACHE = [
 ];
 
 const nextConfig = {
+	// Carpeta de salida del build. Solo la cambia el E2E para levantar un segundo
+	// servidor (otra base, otro estado) sin pisar el `.next` del primero.
+	distDir: process.env.NEXT_DIST_DIR || ".next",
 	// La pagina de estadisticas se quito: se conservan las URLs viejas.
 	async redirects() {
 		return [

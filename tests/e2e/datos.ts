@@ -36,11 +36,17 @@ export const DIA_SIGUIENTE = "2026-01-27";
 /** Dia programado a futuro, para que siga "programado" cuando corra el CI. */
 export const DIA_PROGRAMADO = "2099-01-10";
 
+export type FaseSeed =
+	| "apertura"
+	| "apertura-playoffs"
+	| "clausura"
+	| "clausura-playoffs";
+
 export interface PartidoSeed {
 	/** Indices en EQUIPOS. */
 	local: number;
 	visitante: number;
-	fase: "apertura" | "apertura-playoffs";
+	fase: FaseSeed;
 	ronda: number;
 	kickoffUtc: string;
 	/** null = programado. */

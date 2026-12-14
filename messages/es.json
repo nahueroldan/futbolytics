@@ -83,6 +83,15 @@
 		"championAhead": "+{n} sobre {team}",
 		"championShort": "Campeón",
 		"annualShort": "Líder anual",
+		"tournamentChampion": "Campeón {tournament} {season}",
+		"tournamentShort": "Campeón {tournament}",
+		"tournamentFinal": "Final",
+		"tournamentFinalPens": "Final · pen. {f}-{a}",
+		"tournamentVs": "contra {rival}",
+		"tournaments": {
+			"apertura": "Apertura",
+			"clausura": "Clausura"
+		},
 		"zoneShort": "Zona {zone}",
 		"bannerFlip": "Ver datos de {team}",
 		"bannerBack": "Volver",
