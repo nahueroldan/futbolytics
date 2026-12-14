@@ -73,10 +73,13 @@ const check = (fixtures: NormalizedFixture[], phase: string) => {
 };
 
 describe("perfil de la Copa Libertadores", () => {
-	it("esta registrado pero DESHABILITADO: el job programado no lo recorre", () => {
+	it("esta registrado y HABILITADO (competencia publicada): el job programado la recorre despues de la LPF", () => {
 		expect(getProfile("conmebol/libertadores")).toBe(P);
-		expect(P.enabled).toBe(false);
-		expect(enabledProfiles().map((p) => p.key)).not.toContain(P.key);
+		expect(P.enabled).toBe(true);
+		expect(enabledProfiles().map((p) => p.key)).toEqual([
+			"ar/liga-profesional",
+			"conmebol/libertadores",
+		]);
 	});
 
 	it("declara liga, fuente, reglamento y zona horaria de visualizacion", () => {

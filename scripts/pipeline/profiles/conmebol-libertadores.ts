@@ -1,10 +1,11 @@
 import type { CompetitionProfile } from "./types";
 
 /**
- * CONMEBOL Libertadores (ESPN `conmebol.libertadores`). DESHABILITADO: el job
- * programado no la recorre y la competencia no esta en el catalogo publico
- * (`lib/competitions.ts`); solo corre a mano con `--competition=conmebol/libertadores`.
- * Habilitarla (y publicarla) es un cambio posterior, despues de la reestructura de URLs.
+ * CONMEBOL Libertadores (ESPN `conmebol.libertadores`). HABILITADO desde que la
+ * competencia se publica (`status: "live"` en `lib/competitions.ts`): el job
+ * programado la recorre despues de la Liga Profesional. Antes de publicarla estaba
+ * deshabilitada y solo corria a mano con `--competition=conmebol/libertadores`
+ * (sigue pudiendo hacerlo).
  *
  * Estructura de una edicion (medida sobre la edicion 2026 de ESPN, 155 partidos):
  * - Rondas previas (`first-stage`, `second-stage`, `third-stage`): cruces de ida y
@@ -26,7 +27,7 @@ export const CONMEBOL_LIBERTADORES: CompetitionProfile = {
 	scope: "conmebol",
 	leagueSlug: "conmebol-libertadores",
 	syncSource: "libertadores",
-	enabled: false,
+	enabled: true,
 	// Decision por defecto (a confirmar con el dueño): horarios en hora de Argentina,
 	// como la Liga Profesional, porque el publico es argentino.
 	displayTimeZone: {

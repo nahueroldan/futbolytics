@@ -80,8 +80,7 @@ export const COMPETITIONS: readonly Competition[] = [
 		// Decision por defecto (a confirmar con el dueño): hora de Argentina, como la LPF.
 		timeZone: "America/Argentina/Buenos_Aires",
 		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
-		// `preview` hasta que los datos esten cargados en produccion (ver AGENTS.md).
-		status: "preview",
+		status: "live",
 		format: "cup",
 		// 8 grupos de 4: pasan los 2 primeros a octavos de final.
 		groupQualifiers: 2,

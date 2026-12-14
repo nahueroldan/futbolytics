@@ -247,10 +247,11 @@ describe.skipIf(!DB_URL)(
 				expect(after.rows[0]).toEqual(before.rows[0]);
 			});
 
-			it("el perfil esta deshabilitado: el job programado solo recorre la LPF", () => {
-				expect(CONMEBOL_LIBERTADORES.enabled).toBe(false);
+			it("el perfil esta habilitado (publicada): el job programado recorre la LPF y despues la copa", () => {
+				expect(CONMEBOL_LIBERTADORES.enabled).toBe(true);
 				expect(enabledProfiles().map((p) => p.key)).toEqual([
 					"ar/liga-profesional",
+					"conmebol/libertadores",
 				]);
 			});
 		});
@@ -370,10 +371,14 @@ describe.skipIf(!DB_URL)(
 
 				// La LPF no cambio en nada (partidos, participantes, zonas, fases, log, equipos).
 				expect(await lpfState(lpf)).toEqual(before);
-				// Y el sitio publicado tampoco: la copa no esta en el catalogo, asi que ni sus
-				// equipos exclusivos ni su temporada aparecen.
-				expect((await getTeams()).map((t) => t.slug)).toEqual(teamsBefore);
-				expect(await getCurrentSeasonIds()).toEqual(seasonsBefore);
+				// Con la copa publicada (`live`), el sitio suma sus clubes exclusivos (30 + 40 =
+				// 70) y no pierde ninguno de la LPF. Su temporada ya contaba desde la migracion.
+				const teamsAfter = (await getTeams()).map((t) => t.slug);
+				expect(teamsAfter).toHaveLength(70);
+				expect(teamsAfter).toEqual(expect.arrayContaining(teamsBefore));
+				const seasonsAfter = await getCurrentSeasonIds();
+				expect(seasonsBefore).toHaveLength(2);
+				expect(seasonsAfter).toEqual(seasonsBefore);
 			});
 
 			it("carga la edicion 2026 con ida y vuelta, penales, grupos y los 47 participantes", async () => {

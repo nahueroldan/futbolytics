@@ -62,7 +62,11 @@ describe("readCached*", () => {
 
 	it("readCachedGlobal lleva teams y las competencias live, y solo cachea con el catalogo real", async () => {
 		await readCachedGlobal("t", COMPETITIONS, [], async () => 1);
-		expect(cacheCalls[0].tags).toEqual(["teams", "comp:ar/liga-profesional"]);
+		expect(cacheCalls[0].tags).toEqual([
+			"teams",
+			"comp:ar/liga-profesional",
+			"comp:conmebol/libertadores",
+		]);
 		resetCacheStub();
 		await readCachedGlobal("t", [...COMPETITIONS], [], async () => 1);
 		expect(cacheCalls).toHaveLength(0);

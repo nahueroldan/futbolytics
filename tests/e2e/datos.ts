@@ -271,6 +271,42 @@ export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 	},
 	{ nombre: "llaves", ruta: rutaComp("es", "llaves"), status: 200 },
 	{ nombre: "equipos", ruta: "/es/equipos", status: 200 },
+	// Copa Libertadores (solo con la competencia publicada): grupos, fixture, ida y vuelta,
+	// llaves y la ficha de un club extranjero. Pasan por humo y axe como el resto.
+	...(LIBERTADORES_LIVE
+		? [
+				{
+					nombre: "libertadores-tablas",
+					ruta: rutaLib("es", "tablas"),
+					status: 200,
+				},
+				{
+					nombre: "libertadores-grupo-h-en",
+					ruta: rutaLib("en", "tablas", "grupo-h"),
+					status: 200,
+				},
+				{
+					nombre: "libertadores-fixture",
+					ruta: rutaLib("es", "fixture"),
+					status: 200,
+				},
+				{
+					nombre: "libertadores-octavos",
+					ruta: rutaLib("es", "fixture", "eliminatorias", 1),
+					status: 200,
+				},
+				{
+					nombre: "libertadores-llaves",
+					ruta: rutaLib("es", "llaves"),
+					status: 200,
+				},
+				{
+					nombre: "libertadores-equipo",
+					ruta: "/es/equipos/flamengo",
+					status: 200,
+				},
+			]
+		: []),
 	{
 		nombre: "equipo",
 		ruta: `/es/equipos/${EQUIPOS[0].slug}`,
