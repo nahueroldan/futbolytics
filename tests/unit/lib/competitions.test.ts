@@ -164,7 +164,7 @@ describe("Copa Libertadores en el catalogo", () => {
 		expect(lib?.country).toBe("CONMEBOL");
 		expect(lib?.scope).toBe("conmebol");
 		expect(lib?.leagueSlug).toBe("conmebol-libertadores");
-		expect(lib?.sections).toEqual(["tablas", "fixture", "llaves"]);
+		expect(lib?.sections).toEqual(["tablas", "fixture", "llaves", "equipos"]);
 		expect(lib?.groupQualifiers).toBe(2);
 		expect(lib?.timeZone).toBe("America/Argentina/Buenos_Aires");
 	});
@@ -172,7 +172,13 @@ describe("Copa Libertadores en el catalogo", () => {
 	it("la LPF sigue siendo una liga con sus cuatro secciones", () => {
 		const lpf = getCompetitionByKey(DEFAULT_COMPETITION_KEY);
 		expect(lpf?.format).toBe("league");
-		expect(lpf?.sections).toEqual(["tablas", "fixture", "llaves", "promedios"]);
+		expect(lpf?.sections).toEqual([
+			"tablas",
+			"fixture",
+			"llaves",
+			"promedios",
+			"equipos",
+		]);
 	});
 
 	it("el logo existe como archivo del sitio", () => {

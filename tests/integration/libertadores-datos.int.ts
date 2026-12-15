@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildBracket } from "@/lib/analytics/bracket";
 import {
+	getCompetitionTeams,
 	getCupKnockoutMatches,
 	getDayMatches,
 	getFixtureDays,
@@ -92,6 +93,16 @@ describe.skipIf(!DB_URL)("Libertadores: capa de datos para la UI", () => {
 		]);
 		// La tabla a mostrar es siempre la de grupos, aunque la fase vigente sea otra.
 		expect(ctx?.standingsPhase?.slug).toBe("grupos");
+	});
+
+	it("equipos de la competencia: los de season_teams de su temporada, sin los de otras ligas", async () => {
+		const teams = await getCompetitionTeams(KEY);
+		// Solo clubes de la copa (ninguno de la LPF sembrada aparte: aca no hay LPF cargada).
+		expect(teams.length).toBeGreaterThanOrEqual(32);
+		expect(teams.map((t) => t.slug)).toContain("flamengo");
+		expect(new Set(teams.map((t) => t.id)).size).toBe(teams.length);
+		// Competencia inexistente o sin datos: lista vacia, no error.
+		expect(await getCompetitionTeams("zz/nada")).toEqual([]);
 	});
 
 	it("tablas: 8 grupos A-H de 4 equipos, con posiciones", async () => {

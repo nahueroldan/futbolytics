@@ -63,7 +63,7 @@ test.describe("barra inferior movil (390px)", () => {
 			expect(await href("Tablas")).toBe("/es/ar/liga-profesional/tablas");
 			expect(await href("Fixture")).toBe("/es/ar/liga-profesional/fixture");
 			expect(await href("Llaves")).toBe("/es/ar/liga-profesional/llaves");
-			expect(await href("Equipos")).toBe("/es/equipos");
+			expect(await href("Equipos")).toBe("/es/ar/liga-profesional/equipos");
 			expect(await href("Inicio")).toBe("/es");
 		});
 	}
@@ -95,7 +95,7 @@ test.describe("barra inferior movil (390px)", () => {
 			nav.getByRole("link", { name: "Fixture", exact: true }),
 		).toHaveAttribute("aria-current", "page");
 		await nav.getByRole("link", { name: "Equipos", exact: true }).click();
-		await expect(page).toHaveURL(/\/es\/equipos$/);
+		await expect(page).toHaveURL(/\/es\/ar\/liga-profesional\/equipos$/);
 		await expect(
 			nav.getByRole("link", { name: "Equipos", exact: true }),
 		).toHaveAttribute("aria-current", "page");

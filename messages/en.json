@@ -9,8 +9,8 @@
 		"tablesDescription": "Liga Profesional tables by tournament and zone, with last-5 form and the playoff qualification line.",
 		"fixtureTitle": "Fixtures and results by matchday",
 		"fixtureDescription": "Liga Profesional results and upcoming matchdays by phase and round, including round of 16, quarter-finals, semi-finals and final.",
-		"teamsTitle": "Liga Profesional teams",
-		"teamsDescription": "All 30 Liga Profesional teams with their zone and annual table positions.",
+		"teamsTitle": "All teams",
+		"teamsDescription": "Clubs from every published competition (Liga Profesional and Copa Libertadores) with their profile.",
 		"teamDescription": "Form, home and away record, latest and upcoming matches for {team} in the Liga Profesional.",
 		"h2hTitle": "{a} vs {b}: 2026 head-to-head",
 		"h2hDescription": "Wins, draws and goals between {a} and {b} in the 2026 Liga Profesional season.",
@@ -28,7 +28,9 @@
 		"cupBracketTitle": "{competition} bracket",
 		"cupBracketDescription": "{competition} knockout bracket: two-legged round of 16, quarter-finals and semi-finals plus the final, showing who advanced in each tie.",
 		"cupHomeTitle": "{competition}: groups, results and upcoming matches",
-		"cupHomeDescription": "{competition} home: champion, group tables, knockout bracket in progress, latest results and upcoming matches."
+		"cupHomeDescription": "{competition} home: champion, group tables, knockout bracket in progress, latest results and upcoming matches.",
+		"compTeamsTitle": "{competition} teams",
+		"compTeamsDescription": "The teams of the {competition} with their position and season numbers."
 	},
 	"Nav": {
 		"label": "Main",
@@ -268,7 +270,10 @@
 		"statGa": "GA",
 		"statsLabel": "Season {year}: {played} played, {won} won, {drawn} drawn, {lost} lost, {gf} goals for, {ga} against",
 		"noStats": "No season data",
-		"annualRank": "Annual table position: {n}"
+		"annualRank": "Annual table position: {n}",
+		"sortGroup": "By group",
+		"statsLabelCup": "Group stage {year}: {played} played, {won} won, {drawn} drawn, {lost} lost, {gf} goals for, {ga} against",
+		"groupRank": "Position in group {zone}: {n}"
 	},
 	"Team": {
 		"last5": "Last 5",

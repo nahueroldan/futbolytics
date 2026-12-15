@@ -165,6 +165,25 @@ describe("competitionRootRedirect", () => {
 	});
 });
 
+describe("equipos por competencia", () => {
+	it("cada competencia del catalogo habilita su seccion equipos", () => {
+		for (const c of COMPETITIONS) {
+			expect(routeCompetition(c.scope, c.slug, "equipos")).toBe(c);
+		}
+	});
+	it("equipos no es una seccion migrada: /{locale}/equipos no redirige", () => {
+		expect(COMPETITION_SECTIONS).not.toContain("equipos");
+		expect(legacyRedirects().some((r) => r.source.includes("equipos"))).toBe(
+			false,
+		);
+	});
+	it("compHref arma /{scope}/{comp}/equipos", () => {
+		expect(compHref("conmebol/libertadores", "equipos")).toBe(
+			"/conmebol/libertadores/equipos",
+		);
+	});
+});
+
 describe("compHomeHref", () => {
 	it("la LPF vive en / y las demas en /{scope}/{comp}", () => {
 		expect(compHomeHref("ar/liga-profesional")).toBe("/");

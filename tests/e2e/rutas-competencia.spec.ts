@@ -253,7 +253,7 @@ test.describe("navegacion de escritorio (1280px)", () => {
 			expect(await href("Fixture")).toBe(`/es${BASE}/fixture`);
 			expect(await href("Llaves")).toBe(`/es${BASE}/llaves`);
 			expect(await href("Promedios")).toBe(`/es${BASE}/promedios`);
-			expect(await href("Equipos")).toBe("/es/equipos");
+			expect(await href("Equipos")).toBe(`/es${BASE}/equipos`);
 		});
 	}
 

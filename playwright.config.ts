@@ -42,6 +42,7 @@ export const CORE_SPECS = [
 	"ajustes-pais-competencia",
 	"libertadores",
 	"inicio-libertadores",
+	"equipos-por-competencia",
 	"equipos-centrado",
 	"equipos",
 	"bottom-nav",
