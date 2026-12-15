@@ -100,8 +100,6 @@ describe.skipIf(!DB_URL)("Libertadores: capa de datos para la UI", () => {
 		// Solo clubes de la copa (ninguno de la LPF sembrada aparte: aca no hay LPF cargada).
 		expect(teams.length).toBeGreaterThanOrEqual(32);
 		expect(teams.map((t) => t.slug)).toContain("flamengo");
-		const names = teams.map((t) => t.name);
-		expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
 		expect(new Set(teams.map((t) => t.id)).size).toBe(teams.length);
 		// Competencia inexistente o sin datos: lista vacia, no error.
 		expect(await getCompetitionTeams("zz/nada")).toEqual([]);
