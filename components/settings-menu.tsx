@@ -16,6 +16,7 @@ import {
 	type CountryCode,
 	getCompetitions,
 	getLiveCountries,
+	stripCompetitionPrefix,
 } from "@/lib/competitions";
 import { usePathname, useRouter } from "@/lib/i18n";
 import { browserStorage } from "@/lib/storage";
@@ -135,7 +136,7 @@ export function SettingsMenu() {
 	const [favorite, setFavorite] = useFavorite();
 	const [teamColors, setTeamColors] = useTeamColors();
 	const sections = visibleSections({
-		home: pathname === "/" && wide,
+		home: stripCompetitionPrefix(pathname) === "/" && wide,
 		team: favorite !== null,
 	});
 	const countries = getLiveCountries();

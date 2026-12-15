@@ -1,10 +1,20 @@
 {
-	"_comment": "Logo de cada competencia. Fuente: sitio oficial de la Liga Profesional (cabecera de https://www.ligaprofesional.ar/, emblema LPF sin texto). Es marca de la liga: se usa solo para identificar la competencia en un sitio no comercial.",
+	"_comment": "Logo de cada competencia, solo para identificarla en un sitio no comercial (son marcas de sus organizadores). `url` es la fuente principal y `darkUrl` (opcional) la variante para fondos oscuros. `date` es el dia de la descarga y `note` la procedencia.",
 	"competitions": {
 		"ar-liga-profesional": {
 			"url": "https://www.ligaprofesional.ar/wp-content/uploads/2026/01/Logo-solo-2026-derecha.png",
 			"source": "ligaprofesional.ar",
-			"page": "https://www.ligaprofesional.ar/"
+			"page": "https://www.ligaprofesional.ar/",
+			"date": "2026-11-25",
+			"note": "Emblema LPF de la cabecera del sitio oficial, sin texto."
+		},
+		"conmebol-libertadores": {
+			"url": "https://a.espncdn.com/i/leaguelogos/soccer/500/58.png",
+			"darkUrl": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/58.png",
+			"source": "espncdn.com",
+			"page": "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.libertadores/scoreboard",
+			"date": "2026-12-14",
+			"note": "Logo de la liga que sirve ESPN (leagues[0].logos, id 58, PNG 500x500, default y dark). El robots.txt de a.espncdn.com no prohibe /i/. Marca de CONMEBOL."
 		}
 	}
 }

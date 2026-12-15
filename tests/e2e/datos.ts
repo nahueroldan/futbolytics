@@ -276,6 +276,16 @@ export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 	...(LIBERTADORES_LIVE
 		? [
 				{
+					nombre: "libertadores-inicio",
+					ruta: rutaLib("es"),
+					status: 200,
+				},
+				{
+					nombre: "libertadores-inicio-en",
+					ruta: rutaLib("en"),
+					status: 200,
+				},
+				{
 					nombre: "libertadores-tablas",
 					ruta: rutaLib("es", "tablas"),
 					status: 200,

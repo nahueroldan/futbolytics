@@ -25,8 +25,11 @@ import { BannerCard } from "./banner-card";
  */
 export function FavoriteBanner({
 	stats,
+	placeKind = "zone",
 }: {
 	stats: Record<string, FavoriteStats>;
+	/** Como se llama el lugar en la tabla: "Zona A" (liga) o "Grupo A" (copa). */
+	placeKind?: "zone" | "group";
 }) {
 	const t = useTranslations("Home");
 	const [favorite] = useFavorite();
@@ -48,7 +51,9 @@ export function FavoriteBanner({
 	const { team, zone } = data;
 	const place = zone
 		? t("favoriteZone", {
-				zone: t("zoneShort", { zone: zone.name }),
+				zone: t(placeKind === "group" ? "groupShort" : "zoneShort", {
+					zone: zone.name,
+				}),
 				n: zone.position,
 			})
 		: data.annualPosition !== null

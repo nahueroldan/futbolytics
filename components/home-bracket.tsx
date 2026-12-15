@@ -18,10 +18,14 @@ import { BracketTie } from "./bracket-tie";
 export function HomeBracket({
 	progress,
 	tournament,
+	label,
 	compKey = DEFAULT_COMPETITION_KEY,
 }: {
 	progress: PlayoffProgress<Match>;
-	tournament: Tournament;
+	/** Torneo de la liga (Apertura/Clausura); una copa no lo lleva y pasa `label`. */
+	tournament?: Tournament;
+	/** Nombre mostrado en el titulo en lugar del torneo (p. ej. el de la copa). */
+	label?: string;
 	compKey?: string;
 }) {
 	const t = useTranslations("Home");
@@ -30,7 +34,7 @@ export function HomeBracket({
 	const isFinal = progress.current.stage === "final";
 	const title = t("bracketTitle", {
 		round: t(`bracketRound.${progress.current.stage}`),
-		torneo: tb(tournament),
+		torneo: label ?? (tournament ? tb(tournament) : ""),
 	});
 
 	return (
