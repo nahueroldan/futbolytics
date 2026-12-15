@@ -17,7 +17,12 @@ export type Country = {
 };
 
 /** Secciones de la app que una competencia puede habilitar. */
-export type CompetitionSection = "tablas" | "fixture" | "llaves" | "promedios";
+export type CompetitionSection =
+	| "tablas"
+	| "fixture"
+	| "llaves"
+	| "promedios"
+	| "equipos";
 
 export type CompetitionStatus = "live" | "preview";
 
@@ -73,7 +78,7 @@ export const COMPETITIONS: readonly Competition[] = [
 		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
 		status: "live",
 		format: "league",
-		sections: ["tablas", "fixture", "llaves", "promedios"],
+		sections: ["tablas", "fixture", "llaves", "promedios", "equipos"],
 		name: { es: "Liga Profesional", en: "Liga Profesional" },
 		logo: "/competitions/ar-liga-profesional.webp",
 		logoWidth: 94,
@@ -92,7 +97,7 @@ export const COMPETITIONS: readonly Competition[] = [
 		// 8 grupos de 4: pasan los 2 primeros a octavos de final.
 		groupQualifiers: 2,
 		// Sin promedios (no hay descenso).
-		sections: ["tablas", "fixture", "llaves"],
+		sections: ["tablas", "fixture", "llaves", "equipos"],
 		name: { es: "Copa Libertadores", en: "Copa Libertadores" },
 		shortName: { es: "Libertadores", en: "Libertadores" },
 		// Logo que sirve ESPN para la liga (id 58): default (texto oscuro) y dark (texto blanco).
@@ -306,7 +311,12 @@ export function readCompetitionCookie(
 
 // --- Rutas por competencia: /{locale}/{scope}/{comp}/{seccion}/... ---
 
-/** Todas las secciones que existen como carpeta bajo `/{scope}/{comp}`. */
+/**
+ * Secciones que MIGRARON a `/{scope}/{comp}/...` y tienen redireccion desde su URL
+ * vieja (`/{locale}/tablas`...). `equipos` tambien es una seccion de competencia
+ * (`/{scope}/{comp}/equipos`) pero NO figura aca: `/{locale}/equipos` sigue
+ * siendo valida (todos los clubes) y no redirige.
+ */
 export const COMPETITION_SECTIONS: readonly CompetitionSection[] = [
 	"tablas",
 	"fixture",

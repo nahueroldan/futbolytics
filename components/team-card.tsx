@@ -41,6 +41,7 @@ export function TeamCard({
 	onFlipChange,
 	priority = false,
 	active = true,
+	kind = "league",
 }: {
 	tile: TeamTile;
 	season: string;
@@ -50,6 +51,8 @@ export function TeamCard({
 	priority?: boolean;
 	/** Carta activa (centrada) del carrusel: tocar el cuerpo de una carta lateral no la gira, solo la centra (lo hace el carrusel). */
 	active?: boolean;
+	/** `cup`: las cifras son de la fase de grupos y la posicion es la del grupo. */
+	kind?: "league" | "cup";
 }) {
 	const t = useTranslations("Teams");
 	const { team, zone, annual } = tile;
@@ -147,7 +150,7 @@ export function TeamCard({
 						className="tc-stats font-card-mono"
 						aria-label={
 							annual
-								? t("statsLabel", {
+								? t(kind === "cup" ? "statsLabelCup" : "statsLabel", {
 										year: season,
 										played: annual.played,
 										won: annual.won,
@@ -170,7 +173,12 @@ export function TeamCard({
 						<span className="tc-num font-card-display">
 							{annual ? (
 								<span className="sr-only">
-									{t("annualRank", { n: annual.position })}
+									{kind === "cup"
+										? t("groupRank", {
+												zone: zone?.group ?? "",
+												n: annual.position,
+											})
+										: t("annualRank", { n: annual.position })}
 								</span>
 							) : null}
 							<span aria-hidden="true">{padPosition(annual?.position)}</span>

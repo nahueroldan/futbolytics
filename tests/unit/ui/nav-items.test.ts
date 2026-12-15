@@ -24,14 +24,14 @@ describe("destinos de la navegacion", () => {
 		expect(MORE_ITEMS.map((i) => i.key)).toEqual(["averages"]);
 		expect([...BAR_ITEMS, ...MORE_ITEMS]).toHaveLength(NAV_ITEMS.length);
 	});
-	it("inicio y equipos son globales; el resto cuelga de la competencia", () => {
+	it("solo el inicio es global; el resto cuelga de la competencia", () => {
 		const scoped = Object.fromEntries(NAV_ITEMS.map((i) => [i.key, i.scoped]));
 		expect(scoped).toEqual({
 			home: false,
 			tables: true,
 			fixture: true,
 			bracket: true,
-			teams: false,
+			teams: true,
 			averages: true,
 		});
 		for (const i of NAV_ITEMS.filter((x) => x.scoped)) {
@@ -50,20 +50,20 @@ describe("navHref", () => {
 			tables: "/ar/liga-profesional/tablas",
 			fixture: "/ar/liga-profesional/fixture",
 			bracket: "/ar/liga-profesional/llaves",
-			teams: "/equipos",
+			teams: "/ar/liga-profesional/equipos",
 			averages: "/ar/liga-profesional/promedios",
 		});
 	});
 });
 
 describe("navHref con la Libertadores", () => {
-	it("Inicio va al inicio de la competencia actual; Equipos sigue global", () => {
+	it("Inicio y Equipos van a los de la competencia actual", () => {
 		const byKey = Object.fromEntries(
 			NAV_ITEMS.map((i) => [i.key, navHref(i, "conmebol/libertadores")]),
 		);
 		expect(byKey.home).toBe("/conmebol/libertadores");
 		expect(byKey.tables).toBe("/conmebol/libertadores/tablas");
-		expect(byKey.teams).toBe("/equipos");
+		expect(byKey.teams).toBe("/conmebol/libertadores/equipos");
 	});
 	it("el inicio de la copa esta activo en su raiz, no en sus secciones", () => {
 		expect(isActivePath("/conmebol/libertadores", "/")).toBe(true);
@@ -76,7 +76,9 @@ describe("visibleNavItems", () => {
 		expect(visibleNavItems(NAV_ITEMS, LPF)).toHaveLength(NAV_ITEMS.length);
 	});
 	it("Promedios solo si la competencia lo habilita", () => {
-		const sinPromedios = { sections: ["tablas", "fixture", "llaves"] as const };
+		const sinPromedios = {
+			sections: ["tablas", "fixture", "llaves", "equipos"] as const,
+		};
 		const keys = visibleNavItems(NAV_ITEMS, sinPromedios).map((i) => i.key);
 		expect(keys).not.toContain("averages");
 		expect(keys).toEqual(["home", "tables", "fixture", "bracket", "teams"]);
@@ -84,7 +86,6 @@ describe("visibleNavItems", () => {
 	it("sin competencia quedan solo los globales", () => {
 		expect(visibleNavItems(NAV_ITEMS, null).map((i) => i.key)).toEqual([
 			"home",
-			"teams",
 		]);
 	});
 });
@@ -94,6 +95,12 @@ describe("isActivePath", () => {
 		expect(isActivePath("/", "/")).toBe(true);
 		expect(isActivePath("/tablas", "/")).toBe(false);
 		expect(isActivePath("/ar/liga-profesional/tablas", "/")).toBe(false);
+	});
+	it("Equipos de una competencia y las fichas cuentan como Equipos", () => {
+		expect(isActivePath("/ar/liga-profesional/equipos", "/equipos")).toBe(true);
+		expect(isActivePath("/conmebol/libertadores/equipos", "/equipos")).toBe(
+			true,
+		);
 	});
 	it("las secciones coinciden por segmento", () => {
 		expect(isActivePath("/equipos", "/equipos")).toBe(true);

@@ -105,12 +105,16 @@ export function TeamsGrid({
 	tiles,
 	locale,
 	season,
+	kind = "league",
 }: {
 	tiles: TeamTile[];
 	locale: string;
 	season: string;
+	/** `cup`: sin tabla anual; el orden "por zona" es "por grupo" y las cifras son de la fase de grupos. */
+	kind?: "league" | "cup";
 }) {
 	const t = useTranslations("Teams");
+	const sorts = SORTS.filter((s) => kind === "league" || s.key !== "annual");
 	const [sort, setSort] = useState<Sort>("az");
 	const [active, setActive] = useState(0);
 	const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set());
@@ -308,11 +312,13 @@ export function TeamsGrid({
 		>
 			<div className="tcar-controls flex items-center justify-between gap-2 lg:justify-center lg:gap-8">
 				<fieldset className="flex gap-2" aria-label={t("sortLabel")}>
-					{SORTS.map((s) => (
+					{sorts.map((s) => (
 						<IconButton
 							key={s.key}
 							icon={s.icon}
-							label={t(s.label)}
+							label={t(
+								kind === "cup" && s.key === "zone" ? "sortGroup" : s.label,
+							)}
 							side="bottom"
 							pressed={sort === s.key}
 							onClick={() => setSort(s.key)}
@@ -374,6 +380,7 @@ export function TeamsGrid({
 							onFlipChange={onFlipChange}
 							priority={i < PRIORITY_CARDS}
 							active={i === active}
+							kind={kind}
 						/>
 					</li>
 				))}

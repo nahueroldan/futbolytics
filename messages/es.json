@@ -9,8 +9,8 @@
 		"tablesDescription": "Tablas de la Liga Profesional por torneo y zona, con forma de los últimos 5 partidos y la línea de clasificación a playoffs.",
 		"fixtureTitle": "Fixture y resultados por fecha",
 		"fixtureDescription": "Resultados y próximas fechas de la Liga Profesional por fase y fecha, con octavos, cuartos, semifinal y final.",
-		"teamsTitle": "Equipos de la Liga Profesional",
-		"teamsDescription": "Los 30 equipos de la Liga Profesional con su posición en la zona y en la tabla anual.",
+		"teamsTitle": "Todos los equipos",
+		"teamsDescription": "Los clubes de todas las competencias publicadas (Liga Profesional y Copa Libertadores) con su ficha.",
 		"teamDescription": "Forma, rendimiento de local y visitante, últimos y próximos partidos de {team} en la Liga Profesional.",
 		"h2hTitle": "{a} vs {b}: historial 2026",
 		"h2hDescription": "Balance de victorias, empates y goles entre {a} y {b} en la temporada 2026 de la Liga Profesional.",
@@ -28,7 +28,9 @@
 		"cupBracketTitle": "Llaves de la {competition}",
 		"cupBracketDescription": "Cuadro de eliminatorias de la {competition}: octavos, cuartos y semifinales de ida y vuelta y final, con quién avanzó en cada cruce.",
 		"cupHomeTitle": "{competition}: grupos, resultados y próximos partidos",
-		"cupHomeDescription": "Inicio de la {competition}: campeón, tablas de los grupos, llaves en curso, últimos resultados y próximos partidos."
+		"cupHomeDescription": "Inicio de la {competition}: campeón, tablas de los grupos, llaves en curso, últimos resultados y próximos partidos.",
+		"compTeamsTitle": "Equipos de la {competition}",
+		"compTeamsDescription": "Los equipos de la {competition} con su posición y sus números de la temporada."
 	},
 	"Nav": {
 		"label": "Principal",
@@ -268,7 +270,10 @@
 		"statGa": "GC",
 		"statsLabel": "Temporada {year}: {played} jugados, {won} ganados, {drawn} empatados, {lost} perdidos, {gf} goles a favor, {ga} en contra",
 		"noStats": "Sin datos de la temporada",
-		"annualRank": "Posición en la tabla anual: {n}"
+		"annualRank": "Posición en la tabla anual: {n}",
+		"sortGroup": "Por grupo",
+		"statsLabelCup": "Fase de grupos {year}: {played} jugados, {won} ganados, {drawn} empatados, {lost} perdidos, {gf} goles a favor, {ga} en contra",
+		"groupRank": "Posición en el grupo {zone}: {n}"
 	},
 	"Team": {
 		"last5": "Últimos 5",

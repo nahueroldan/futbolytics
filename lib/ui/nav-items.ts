@@ -32,7 +32,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 	{ href: "/tablas", key: "tables", scoped: true, section: "tablas" },
 	{ href: "/fixture", key: "fixture", scoped: true, section: "fixture" },
 	{ href: "/llaves", key: "bracket", scoped: true, section: "llaves" },
-	{ href: "/equipos", key: "teams", scoped: false },
+	{ href: "/equipos", key: "teams", scoped: true, section: "equipos" },
 	{ href: "/promedios", key: "averages", scoped: true, section: "promedios" },
 ];
 
