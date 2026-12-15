@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useLocale } from "next-intl";
+import { CompetitionLogo } from "./competition-logo";
 import { useCompetition } from "./competition-provider";
 
 /**
@@ -14,13 +14,10 @@ export function CompetitionHeading() {
 	if (!competition) return null;
 	return (
 		<div className="flex items-center gap-4 sm:gap-5">
-			<Image
-				src={competition.logo}
-				alt=""
-				width={competition.logoWidth}
-				height={competition.logoHeight}
+			<CompetitionLogo
+				competition={competition}
+				surface="page"
 				priority
-				unoptimized
 				className="h-16 w-auto shrink-0 sm:h-20"
 			/>
 			<h1 className="display t-hero min-w-0 text-balance">

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import {
 	competitionKey,
+	compHomeHref,
 	compHref,
 	getLiveCompetitions,
 } from "@/lib/competitions";
@@ -33,9 +34,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
 	// Secciones de cada competencia publica, con sus alternates por idioma. Solo
 	// las rutas nuevas: ninguna URL vieja (`/es/tablas`...) entra al sitemap.
+	// Y el inicio de cada competencia que no sea la por defecto (el de la LPF es `/{locale}`,
+	// ya listado en GLOBAL_PATHS: no se duplica).
 	const sections = getLiveCompetitions().flatMap((comp) =>
-		comp.sections.flatMap((section) => {
-			const path = compHref(competitionKey(comp), section);
+		[
+			...(compHomeHref(competitionKey(comp)) === "/"
+				? []
+				: [compHomeHref(competitionKey(comp))]),
+			...comp.sections.map((section) =>
+				compHref(competitionKey(comp), section),
+			),
+		].flatMap((path) => {
 			const languages = {
 				...Object.fromEntries(locales.map((l) => [l, `${site}/${l}${path}`])),
 				"x-default": `${site}/${defaultLocale}${path}`,

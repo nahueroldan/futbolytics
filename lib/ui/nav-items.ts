@@ -3,6 +3,7 @@
 import {
 	type Competition,
 	type CompetitionSection,
+	compHomeHref,
 	compHref,
 	stripCompetitionPrefix,
 } from "@/lib/competitions";
@@ -45,8 +46,12 @@ export const MORE_ITEMS: readonly NavItem[] = NAV_ITEMS.filter(
 	(i) => !BAR_ITEMS.includes(i),
 );
 
-/** Enlace de un destino para la competencia indicada (sin idioma). */
+/**
+ * Enlace de un destino para la competencia indicada (sin idioma). "Inicio" va al
+ * inicio de ESA competencia (`/` la LPF, `/{scope}/{comp}` las demas).
+ */
 export function navHref(item: NavItem, compKey: string): string {
+	if (item.key === "home") return compHomeHref(compKey);
 	return item.scoped && item.section
 		? compHref(compKey, item.section)
 		: item.href;

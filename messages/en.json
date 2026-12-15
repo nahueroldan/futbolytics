@@ -26,7 +26,9 @@
 		"cupFixtureTitle": "{competition} fixtures and results",
 		"cupFixtureDescription": "{competition} results and upcoming matches by phase and round: qualifying rounds, group stage, round of 16, quarter-finals, semi-finals and final.",
 		"cupBracketTitle": "{competition} bracket",
-		"cupBracketDescription": "{competition} knockout bracket: two-legged round of 16, quarter-finals and semi-finals plus the final, showing who advanced in each tie."
+		"cupBracketDescription": "{competition} knockout bracket: two-legged round of 16, quarter-finals and semi-finals plus the final, showing who advanced in each tie.",
+		"cupHomeTitle": "{competition}: groups, results and upcoming matches",
+		"cupHomeDescription": "{competition} home: champion, group tables, knockout bracket in progress, latest results and upcoming matches."
 	},
 	"Nav": {
 		"label": "Main",
@@ -123,7 +125,14 @@
 		"favoriteZone": "{zone} · {n}th",
 		"favoriteAnnual": "Annual · {n}th",
 		"favoriteRecord": "P {p} · W {w} · D {d} · L {l}",
-		"favoriteGoals": "GF {gf} · GA {ga}"
+		"favoriteGoals": "GF {gf} · GA {ga}",
+		"cupKpiHeading": "Champion and my team",
+		"cupChampion": "{competition} {season} Champion",
+		"cupChampionShort": "{competition} champion",
+		"groupsHeading": "The groups",
+		"groupTitle": "Group {zone}",
+		"groupCaption": "Group {zone}: top {n} qualify",
+		"groupShort": "Group {zone}"
 	},
 	"Tables": {
 		"title": "Tables",

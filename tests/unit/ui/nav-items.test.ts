@@ -56,6 +56,21 @@ describe("navHref", () => {
 	});
 });
 
+describe("navHref con la Libertadores", () => {
+	it("Inicio va al inicio de la competencia actual; Equipos sigue global", () => {
+		const byKey = Object.fromEntries(
+			NAV_ITEMS.map((i) => [i.key, navHref(i, "conmebol/libertadores")]),
+		);
+		expect(byKey.home).toBe("/conmebol/libertadores");
+		expect(byKey.tables).toBe("/conmebol/libertadores/tablas");
+		expect(byKey.teams).toBe("/equipos");
+	});
+	it("el inicio de la copa esta activo en su raiz, no en sus secciones", () => {
+		expect(isActivePath("/conmebol/libertadores", "/")).toBe(true);
+		expect(isActivePath("/conmebol/libertadores/tablas", "/")).toBe(false);
+	});
+});
+
 describe("visibleNavItems", () => {
 	it("con la LPF se ven todos", () => {
 		expect(visibleNavItems(NAV_ITEMS, LPF)).toHaveLength(NAV_ITEMS.length);

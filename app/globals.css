@@ -4408,3 +4408,41 @@ html[data-team-theme] .bn {
 	position: absolute;
 	inset: -15px -4px;
 }
+
+/* Bloque de banners del inicio de una copa sin campeon: no ocupa lugar salvo que haya
+   carta del favorito (data-fav; el script de FavoriteGate lo quita si el equipo no juega). */
+.bnr-section[data-empty] {
+	display: none;
+}
+html[data-fav] .bnr-section[data-empty] {
+	display: block;
+}
+
+/* Logo de competencia con variante oscura (Libertadores): placa oscura fija en el
+   encabezado y, en el titulo de pagina, la variante que corresponde al tema. */
+.logo-plate {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	padding: 0.25rem 0.5rem;
+	border-radius: 8px;
+	background: var(--plate);
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+.logo-for-dark {
+	display: none;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .logo-for-light {
+		display: none;
+	}
+	:root:not([data-theme="light"]) .logo-for-dark {
+		display: revert;
+	}
+}
+:root[data-theme="dark"] .logo-for-light {
+	display: none;
+}
+:root[data-theme="dark"] .logo-for-dark {
+	display: revert;
+}
