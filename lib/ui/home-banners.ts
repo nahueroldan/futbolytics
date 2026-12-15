@@ -96,6 +96,19 @@ export function tournamentBanners(
 	});
 }
 
+/**
+ * Banner del campeon de una copa (el ganador de la final): uno solo, igual al de
+ * los campeones de torneo de la liga (`kind: "champion"`, sin cifras). Sin final
+ * decidida (`tournamentChampion` devuelve null) no hay banner.
+ */
+export function cupBannerRefs(
+	champion: TournamentChampion | null,
+): BannerRef[] {
+	return champion
+		? [{ key: "copa", kind: "champion", slug: champion.team.slug }]
+		: [];
+}
+
 /** Un banner del inicio que muestra a un equipo (para decidir si se repite con el favorito). */
 export interface BannerRef {
 	/** `torneo-<torneo>`, `liga` (campeon de Liga), `hero` (lider anual) o `zone-<zona>`: va en `data-banner` del `<li>`. */
@@ -225,7 +238,10 @@ function oddRunEnds(
  * que dejaron de ser el ultimo de una tira impar. Sin favorito, o con uno que no
  * figura en los banners, no rige ninguna regla de ocultar.
  */
-export function favoriteBannerCss(refs: readonly BannerRef[]): string {
+export function favoriteBannerCss(
+	refs: readonly BannerRef[],
+	options: { cols?: string } = {},
+): string {
 	const safe = refs.filter((r) => SAFE.test(r.key) && SAFE.test(r.slug));
 	const total = Math.max(1, safe.length);
 	// Un campeon suelto no se estira: centrado a ancho de una columna (el mismo de los otros dos).
@@ -242,7 +258,9 @@ export function favoriteBannerCss(refs: readonly BannerRef[]): string {
 		`@media (max-width:639px){${scope}.bnr>li[data-banner="${r.key}"]{grid-column:auto;justify-self:auto;width:auto;}}`;
 	const rules = [
 		`.bnr{--bnr-rest:${total};--bnr-k:${bannerScale(total)};}`,
-		...(safe.length ? [`.bnr{--bnr-cols:${bannerColumns(safe)};}`] : []),
+		...(safe.length
+			? [`.bnr{--bnr-cols:${options.cols ?? bannerColumns(safe)};}`]
+			: []),
 		...baseEnds.map((r) => span("", r)),
 	];
 	for (const slug of new Set(safe.map((r) => r.slug))) {
@@ -290,6 +308,19 @@ export function bannerNameSize(name: string, max: number, budget = 86): number {
  */
 export function bannerNameSizeMobile(name: string, hero: boolean): number {
 	return bannerNameSize(name, hero ? 6.2 : 9, hero ? 86 : 70);
+}
+
+/**
+ * Script (texto) que quita `data-fav` de <html> cuando el favorito no esta entre
+ * `slugs` (los equipos con fila en las tablas del inicio mostrado). Los slugs
+ * se filtran con la misma regla que `favoriteBannerCss` (solo `[A-Za-z0-9_-]`):
+ * lo que no la cumple no entra al script.
+ */
+export function favoriteGateScript(slugs: readonly string[]): string {
+	const safe = slugs.filter((s) => SAFE.test(s));
+	return `try{var e=document.documentElement,t=e.getAttribute("data-fav-team");if(t&&!${JSON.stringify(
+		Object.fromEntries(safe.map((s) => [s, 1])),
+	)}.hasOwnProperty(t))e.removeAttribute("data-fav")}catch(x){}`;
 }
 
 /** Datos de la carta "Mi equipo" del inicio (un equipo, serializable al cliente). */

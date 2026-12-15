@@ -5,6 +5,7 @@ import {
 	type Competition,
 	competitionFromPathname,
 	competitionRootRedirect,
+	compHomeHref,
 	compHref,
 	getLiveCompetitions,
 	LEGACY_REDIRECT_STATUS,
@@ -151,24 +152,24 @@ describe("legacyRedirects", () => {
 });
 
 describe("competitionRootRedirect", () => {
-	it("la raiz de una competencia va a sus tablas con 307", () => {
+	it("la raiz de la competencia por defecto va a su inicio /{locale} con 307", () => {
 		const r = competitionRootRedirect();
-		expect(r.destination).toBe("/:locale/:scope/:comp/tablas");
+		expect(r.source).toBe("/:locale(es|en)/ar/liga-profesional");
+		expect(r.destination).toBe("/:locale");
 		expect(r.statusCode).toBe(307);
-		expect(r.source.startsWith("/:locale(es|en)/:scope(")).toBe(true);
-		expect(r.source.endsWith("/:comp")).toBe(true);
 	});
-	it("el scope excluye los segmentos globales y las secciones viejas", () => {
-		const { source } = competitionRootRedirect();
-		for (const reservado of [
-			"equipos",
-			"estadisticas",
-			"tablas",
-			"fixture",
-			"llaves",
-			"promedios",
-		]) {
-			expect(source).toContain(reservado);
-		}
+	it("las demas competencias NO redirigen: su raiz es su inicio", () => {
+		// Un solo redirect de raiz y solo para la LPF (la Libertadores tiene pagina propia).
+		expect(competitionRootRedirect().source).not.toContain("libertadores");
+		expect(competitionRootRedirect().source).not.toContain(":scope");
+	});
+});
+
+describe("compHomeHref", () => {
+	it("la LPF vive en / y las demas en /{scope}/{comp}", () => {
+		expect(compHomeHref("ar/liga-profesional")).toBe("/");
+		expect(compHomeHref("conmebol/libertadores")).toBe(
+			"/conmebol/libertadores",
+		);
 	});
 });

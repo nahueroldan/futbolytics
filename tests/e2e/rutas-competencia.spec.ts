@@ -70,10 +70,12 @@ test.describe("URLs viejas: redirigen a la LPF con 307", () => {
 
 test.describe("raiz de competencia, 404 y rutas globales", () => {
 	for (const locale of LOCALES) {
-		test(`/${locale}${BASE} -> 307 a las tablas`, async ({ request }) => {
+		test(`/${locale}${BASE} -> 307 al inicio /${locale} (una sola URL por inicio)`, async ({
+			request,
+		}) => {
 			const res = await request.get(`/${locale}${BASE}`, { maxRedirects: 0 });
 			expect(res.status()).toBe(307);
-			expect(destino(res.headers().location)).toBe(`/${locale}${BASE}/tablas`);
+			expect(destino(res.headers().location)).toBe(`/${locale}`);
 		});
 	}
 

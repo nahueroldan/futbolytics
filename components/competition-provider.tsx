@@ -16,7 +16,9 @@ import {
 	type CompetitionSection,
 	type CountryCode,
 	competitionKey,
+	compHomeHref,
 	compHref,
+	DEFAULT_COMPETITION_KEY,
 	DEFAULT_SELECTION,
 	defaultSelectionFor,
 	getCompetition,
@@ -80,15 +82,21 @@ function persist(sel: Selection) {
  *   hidratacion usan la por defecto; despues de montar se lee lo guardado y solo
  *   se cambia el estado si difiere.
  * - `setCompetition` dentro de una ruta de competencia navega a LA MISMA seccion
- *   de la otra competencia (o a sus tablas si no la tiene); fuera de ellas solo
+ *   de la otra competencia (o a sus tablas si no la tiene); desde un inicio
+ *   (`/` o `/{scope}/{comp}`), al inicio de la otra; fuera de ellas solo
  *   guarda la preferencia. El middleware no redirige por cookie.
  */
 export function CompetitionProvider({ children }: { children: ReactNode }) {
 	const params = useParams<{ scope?: string; comp?: string }>();
 	const pathname = usePathname();
 	const router = useRouter();
+	// El inicio `/` es el de la competencia por defecto (la LPF): cuenta como su ruta.
 	const routeCompetition = getCompetitionByKey(
-		params?.scope && params?.comp ? `${params.scope}/${params.comp}` : null,
+		params?.scope && params?.comp
+			? `${params.scope}/${params.comp}`
+			: pathname === "/"
+				? DEFAULT_COMPETITION_KEY
+				: null,
 	);
 	const routeSlug = routeCompetition?.slug;
 	const routeCountry = routeCompetition?.country;
@@ -129,10 +137,16 @@ export function CompetitionProvider({ children }: { children: ReactNode }) {
 		persist(next);
 	}, []);
 
-	// Misma seccion de otra competencia (o tablas si no la tiene).
+	// Inicio -> inicio de la otra competencia; otra seccion -> la misma seccion
+	// de la otra competencia (o tablas si no la tiene).
 	const goTo = useCallback(
 		(target: Competition) => {
-			const section = stripCompetitionPrefix(pathname).split("/")[1];
+			const rest = stripCompetitionPrefix(pathname);
+			if (rest === "/") {
+				router.push(compHomeHref(competitionKey(target)));
+				return;
+			}
+			const section = rest.split("/")[1];
 			const sameSection = (target.sections as readonly string[]).includes(
 				section,
 			)
@@ -148,9 +162,9 @@ export function CompetitionProvider({ children }: { children: ReactNode }) {
 			const next = getDefaultCompetition(country);
 			if (!next) return;
 			update(defaultSelectionFor(country));
-			if (routeSlug) goTo(next);
+			if (routeCompetition) goTo(next);
 		},
-		[update, routeSlug, goTo],
+		[update, routeCompetition, goTo],
 	);
 
 	const setCompetition = useCallback(
@@ -158,9 +172,9 @@ export function CompetitionProvider({ children }: { children: ReactNode }) {
 			const next = getCompetition(selection.country, slug);
 			if (!next) return;
 			update({ country: selection.country, competition: slug });
-			if (routeSlug) goTo(next);
+			if (routeCompetition) goTo(next);
 		},
-		[selection.country, update, routeSlug, goTo],
+		[selection.country, update, routeCompetition, goTo],
 	);
 
 	const value = useMemo(

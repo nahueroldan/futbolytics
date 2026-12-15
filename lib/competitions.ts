@@ -43,10 +43,17 @@ export type Competition = {
 	groupQualifiers?: number;
 	sections: readonly CompetitionSection[];
 	name: { es: string; en: string };
-	/** Logo en /public; `logoWidth`/`logoHeight` evitan layout shift. */
+	/** Nombre corto para etiquetas ("Campeon Libertadores 2026"); sin el, se usa `name`. */
+	shortName?: { es: string; en: string };
+	/** Logo en /public (el de fondos claros); `logoWidth`/`logoHeight` evitan layout shift. */
 	logo: string;
 	logoWidth: number;
 	logoHeight: number;
+	/**
+	 * Variante para fondos oscuros (opcional): si la tiene, el encabezado la pone
+	 * sobre una placa oscura y el titulo de pagina alterna con el tema.
+	 */
+	logoDark?: { src: string; width: number; height: number };
 };
 
 export type Selection = { country: CountryCode; competition: string };
@@ -87,10 +94,16 @@ export const COMPETITIONS: readonly Competition[] = [
 		// Sin promedios (no hay descenso).
 		sections: ["tablas", "fixture", "llaves"],
 		name: { es: "Copa Libertadores", en: "Copa Libertadores" },
-		// Emblema generico propio (copa); no se usa el logo oficial de CONMEBOL.
-		logo: "/competitions/conmebol-libertadores.svg",
-		logoWidth: 128,
+		shortName: { es: "Libertadores", en: "Libertadores" },
+		// Logo que sirve ESPN para la liga (id 58): default (texto oscuro) y dark (texto blanco).
+		logo: "/competitions/conmebol-libertadores.webp",
+		logoWidth: 174,
 		logoHeight: 160,
+		logoDark: {
+			src: "/competitions/conmebol-libertadores-dark.webp",
+			width: 204,
+			height: 160,
+		},
 	},
 ];
 
@@ -123,6 +136,15 @@ export function competitionKeyOfLeague(
 		(c) => c.scope === scope && c.leagueSlug === leagueSlug,
 	);
 	return found ? competitionKey(found) : `${scope}/${leagueSlug}`;
+}
+
+/**
+ * Ruta (sin idioma) del INICIO de una competencia: `/` para la competencia por
+ * defecto (la LPF, el inicio de siempre) y `/{scope}/{comp}` para las demas.
+ * La raiz de la LPF (`/ar/liga-profesional`) redirige a `/`: una sola URL por inicio.
+ */
+export function compHomeHref(compKey: string): string {
+	return compKey === DEFAULT_COMPETITION_KEY ? "/" : `/${compKey}`;
 }
 
 /** Competencia por clave "{scope}/{slug}", o null si no existe. */
@@ -397,18 +419,16 @@ export function legacyRedirects(): RedirectRule[] {
 }
 
 /**
- * Raiz de una competencia (`/{locale}/{scope}/{comp}`) -> sus tablas. El scope
- * excluye los segmentos globales (`/equipos/<slug>` tiene la misma forma) y las
- * secciones viejas. Una raiz inexistente redirige igual y la ruta destino
- * responde 404 (el layout de competencia valida el catalogo).
+ * Raiz de la competencia por defecto (`/{locale}/ar/liga-profesional`) -> el
+ * inicio `/{locale}` (307): el inicio de la LPF vive en `/{locale}` y no se
+ * duplica. Las demas competencias (`/{locale}/{scope}/{comp}`) NO redirigen:
+ * la raiz es su inicio (`app/[locale]/[scope]/[comp]/page.tsx`); una raiz
+ * inexistente o `preview` da 404 (el layout de competencia valida el catalogo).
  */
 export function competitionRootRedirect(): RedirectRule {
-	const reserved = ["equipos", "estadisticas", ...COMPETITION_SECTIONS].join(
-		"|",
-	);
 	return {
-		source: `/:locale(es|en)/:scope((?!(?:${reserved})(?:/|$))[a-z0-9-]+)/:comp`,
-		destination: "/:locale/:scope/:comp/tablas",
+		source: `/:locale(es|en)/${DEFAULT_COMPETITION_KEY}`,
+		destination: "/:locale",
 		statusCode: 307,
 	};
 }

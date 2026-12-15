@@ -7,7 +7,11 @@
  * /robots.txt primero, pausa >= 2 s entre requests, sin reintentos ante 403/429.
  * Los originales se guardan fuera del repo (COMPETITIONS_SRC_DIR).
  *
+ * Una entrada con `darkUrl` genera tambien <id>-dark.webp (variante para fondos
+ * oscuros). `--only id1,id2` regenera solo esas competencias.
+ *
  *   npm run competitions:logos
+ *   npm run competitions:logos -- --only conmebol-libertadores
  */
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -28,7 +32,14 @@ const SRC_DIR =
 	process.env.COMPETITIONS_SRC_DIR ??
 	path.join(tmpdir(), "futbolytics-competitions-src");
 
-type Source = { url: string; source: string; page?: string };
+type Source = {
+	url: string;
+	darkUrl?: string;
+	source: string;
+	page?: string;
+	date?: string;
+	note?: string;
+};
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -67,24 +78,33 @@ async function download(id: string, url: string): Promise<Buffer> {
 	return buf;
 }
 
+async function render(buf: Buffer, file: string) {
+	const out = await sharp(buf)
+		.ensureAlpha()
+		.trim({ threshold: 5 })
+		.resize({ height: HEIGHT, withoutEnlargement: true })
+		.webp({ quality: 88, effort: 6, alphaQuality: 90 })
+		.toBuffer();
+	await writeFile(path.join(OUT_DIR, file), out);
+	const meta = await sharp(out).metadata();
+	console.log(
+		`${file} ${meta.width}x${meta.height} ${(out.length / 1024).toFixed(1)} KB`,
+	);
+}
+
 async function main() {
 	const { competitions } = JSON.parse(await readFile(SOURCES, "utf8")) as {
 		competitions: Record<string, Source>;
 	};
+	const onlyArg = process.argv.find((a) => a.startsWith("--only="));
+	const only = onlyArg ? onlyArg.slice("--only=".length).split(",") : null;
 	await mkdir(SRC_DIR, { recursive: true });
 	await mkdir(OUT_DIR, { recursive: true });
-	for (const [id, { url }] of Object.entries(competitions)) {
-		const out = await sharp(await download(id, url))
-			.ensureAlpha()
-			.trim({ threshold: 5 })
-			.resize({ height: HEIGHT, withoutEnlargement: true })
-			.webp({ quality: 88, effort: 6, alphaQuality: 90 })
-			.toBuffer();
-		await writeFile(path.join(OUT_DIR, `${id}.webp`), out);
-		const meta = await sharp(out).metadata();
-		console.log(
-			`${id}.webp ${meta.width}x${meta.height} ${(out.length / 1024).toFixed(1)} KB`,
-		);
+	for (const [id, { url, darkUrl }] of Object.entries(competitions)) {
+		if (only && !only.includes(id)) continue;
+		await render(await download(id, url), `${id}.webp`);
+		if (darkUrl)
+			await render(await download(`${id}-dark`, darkUrl), `${id}-dark.webp`);
 	}
 }
 

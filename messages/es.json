@@ -26,7 +26,9 @@
 		"cupFixtureTitle": "Fixture y resultados de la {competition}",
 		"cupFixtureDescription": "Resultados y próximos partidos de la {competition} por fase y fecha: fases previas, grupos, octavos, cuartos, semifinales y final.",
 		"cupBracketTitle": "Llaves de la {competition}",
-		"cupBracketDescription": "Cuadro de eliminatorias de la {competition}: octavos, cuartos y semifinales de ida y vuelta y final, con quién avanzó en cada cruce."
+		"cupBracketDescription": "Cuadro de eliminatorias de la {competition}: octavos, cuartos y semifinales de ida y vuelta y final, con quién avanzó en cada cruce.",
+		"cupHomeTitle": "{competition}: grupos, resultados y próximos partidos",
+		"cupHomeDescription": "Inicio de la {competition}: campeón, tablas de los grupos, llaves en curso, últimos resultados y próximos partidos."
 	},
 	"Nav": {
 		"label": "Principal",
@@ -123,7 +125,14 @@
 		"favoriteZone": "{zone} · {n}.º",
 		"favoriteAnnual": "Anual · {n}.º",
 		"favoriteRecord": "PJ {p} · G {w} · E {d} · P {l}",
-		"favoriteGoals": "GF {gf} · GC {ga}"
+		"favoriteGoals": "GF {gf} · GC {ga}",
+		"cupKpiHeading": "Campeón y mi equipo",
+		"cupChampion": "Campeón {competition} {season}",
+		"cupChampionShort": "Campeón {competition}",
+		"groupsHeading": "Los grupos",
+		"groupTitle": "Grupo {zone}",
+		"groupCaption": "Grupo {zone}: clasifican los {n} primeros",
+		"groupShort": "Grupo {zone}"
 	},
 	"Tables": {
 		"title": "Tablas",

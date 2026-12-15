@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import { competitionKey, compHomeHref } from "@/lib/competitions";
 import { Link } from "@/lib/i18n";
+import { CompetitionLogo } from "./competition-logo";
 import { useCompetition } from "./competition-provider";
 
 /**
@@ -17,17 +18,14 @@ export function CompetitionBadge() {
 	if (!competition) return null;
 	return (
 		<Link
-			href="/"
+			href={compHomeHref(competitionKey(competition))}
 			className="brand-link on-dark min-w-0 gap-3 no-underline"
 			aria-label={t("homeLink", { competition: competition.name[locale] })}
 		>
-			<Image
-				src={competition.logo}
-				alt=""
-				width={competition.logoWidth}
-				height={competition.logoHeight}
+			<CompetitionLogo
+				competition={competition}
+				surface="bar"
 				priority
-				unoptimized
 				className="h-9 w-auto shrink-0"
 			/>
 			<span className="min-w-0 truncate text-base font-bold text-chalk sm:text-lg">

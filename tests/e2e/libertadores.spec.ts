@@ -68,10 +68,9 @@ test.describe("Libertadores en preview: invisible", () => {
 test.describe("Libertadores live", () => {
 	test.skip(!LIBERTADORES_LIVE, "la competencia esta en preview");
 
-	test("la raiz redirige a las tablas", async ({ request }) => {
+	test("la raiz es el inicio de la copa (no redirige)", async ({ request }) => {
 		const res = await request.get(rutaLib("es"), { maxRedirects: 0 });
-		expect(res.status()).toBe(307);
-		expect(res.headers().location).toContain(rutaLib("es", "tablas"));
+		expect(res.status()).toBe(200);
 	});
 
 	test.describe("tablas: 8 grupos de 4", () => {
@@ -220,6 +219,8 @@ test.describe("Libertadores live", () => {
 				dialogo.getByText("Más competencias próximamente"),
 			).toHaveCount(0);
 			await pais.getByRole("radio", { name: "CONMEBOL" }).click();
+			// Desde el inicio, elegir otra competencia lleva a SU inicio.
+			await page.waitForURL(`**${rutaLib("es")}`);
 			await expect(
 				dialogo.getByRole("radio", { name: "Copa Libertadores" }),
 			).toHaveAttribute("aria-checked", "true");
