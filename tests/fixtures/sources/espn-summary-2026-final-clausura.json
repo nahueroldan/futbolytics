@@ -1,0 +1,1527 @@
+{
+	"header": {
+		"id": "401938808",
+		"competitions": [
+			{
+				"id": "401938808",
+				"date": "2026-12-12T22:00Z",
+				"status": {
+					"type": {
+						"id": "47",
+						"name": "STATUS_FINAL_PEN",
+						"state": "post",
+						"completed": true
+					}
+				},
+				"competitors": [
+					{
+						"id": "17",
+						"homeAway": "home",
+						"score": "0",
+						"team": { "id": "17" }
+					},
+					{
+						"id": "16",
+						"homeAway": "away",
+						"score": "0",
+						"team": { "id": "16" }
+					}
+				]
+			}
+		]
+	},
+	"rosters": [
+		{
+			"homeAway": "home",
+			"winner": false,
+			"team": {
+				"id": "17",
+				"abbreviation": "ROS",
+				"displayName": "Rosario Central"
+			},
+			"formation": "4-2-3-1",
+			"roster": [
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "1",
+					"athlete": {
+						"id": "176808",
+						"fullName": "Axel Werner",
+						"displayName": "Axel Werner",
+						"shortName": "A. Werner"
+					},
+					"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "1",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 2.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "saves", "value": 8.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "13",
+					"athlete": {
+						"id": "285885",
+						"fullName": "Gastón Ávila",
+						"displayName": "Gastón Ávila",
+						"shortName": "G. Ávila"
+					},
+					"position": {
+						"displayName": "Center Left Defender",
+						"abbreviation": "CD-L"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "6",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 1.0 },
+						{ "name": "foulsSuffered", "value": 5.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "46",
+					"athlete": {
+						"id": "400123",
+						"fullName": "Ignacio Ovando",
+						"displayName": "Ignacio Ovando",
+						"shortName": "I. Ovando"
+					},
+					"position": {
+						"displayName": "Center Right Defender",
+						"abbreviation": "CD-R"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "5",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 1.0 },
+						{ "name": "foulsSuffered", "value": 1.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 1.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 1.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "3",
+					"athlete": {
+						"id": "307599",
+						"fullName": "Agustín Sández",
+						"displayName": "Agustín Sández",
+						"shortName": "A. Sández"
+					},
+					"position": { "displayName": "Left Back", "abbreviation": "LB" },
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "3",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 1.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 1.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "32",
+					"athlete": {
+						"id": "262567",
+						"fullName": "Emanuel Coronel",
+						"displayName": "Emanuel Coronel",
+						"shortName": "E. Coronel"
+					},
+					"position": { "displayName": "Right Back", "abbreviation": "RB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "2",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 2.0 },
+						{ "name": "foulsSuffered", "value": 4.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "11",
+					"athlete": {
+						"id": "108223",
+						"fullName": "Ángel Di María",
+						"displayName": "Ángel Di María",
+						"shortName": "Á. Di María"
+					},
+					"position": {
+						"displayName": "Attacking Midfielder",
+						"abbreviation": "AM"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "10",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 1.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 3.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "20",
+					"athlete": {
+						"id": "289076",
+						"fullName": "Vicente Pizarro",
+						"displayName": "Vicente Pizarro",
+						"shortName": "V. Pizarro"
+					},
+					"position": {
+						"displayName": "Left Midfielder",
+						"abbreviation": "LM"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "4",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 2.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 1.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "5",
+					"athlete": {
+						"id": "300115",
+						"fullName": "Franco Ibarra",
+						"displayName": "Franco Ibarra",
+						"shortName": "F. Ibarra"
+					},
+					"position": {
+						"displayName": "Right Midfielder",
+						"abbreviation": "RM"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "8",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 1.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "22",
+					"athlete": {
+						"id": "241544",
+						"fullName": "Enzo Copetti",
+						"displayName": "Enzo Copetti",
+						"shortName": "E. Copetti"
+					},
+					"position": { "displayName": "Forward", "abbreviation": "F" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "9",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 5.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 1.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "26",
+					"athlete": {
+						"id": "383012",
+						"fullName": "Giovanni Cantizano",
+						"displayName": "Giovanni Cantizano",
+						"shortName": "G. Cantizano"
+					},
+					"position": {
+						"displayName": "Attacking Midfielder Left",
+						"abbreviation": "AM-L"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "11",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "18",
+					"athlete": {
+						"id": "335238",
+						"fullName": "Julián Fernández",
+						"displayName": "Julián Fernández",
+						"shortName": "J. Fernández"
+					},
+					"position": {
+						"displayName": "Attacking Midfielder Right",
+						"abbreviation": "AM-R"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "7",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 1.0 },
+						{ "name": "foulsSuffered", "value": 1.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 1.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "28",
+					"athlete": {
+						"id": "172427",
+						"fullName": "Guillermo Fernández",
+						"displayName": "Guillermo Fernández",
+						"shortName": "G. Fernández"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 1.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "24",
+					"athlete": {
+						"id": "338923",
+						"fullName": "Juan Gimenez",
+						"displayName": "Juan Gimenez",
+						"shortName": "J. Gimenez"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 2.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "2",
+					"athlete": {
+						"id": "270968",
+						"fullName": "Sebastian Zaracho",
+						"displayName": "Sebastian Zaracho",
+						"shortName": "S. Zaracho"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "15",
+					"athlete": {
+						"id": "255382",
+						"fullName": "Facundo Mallo",
+						"displayName": "Facundo Mallo",
+						"shortName": "F. Mallo"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "88",
+					"athlete": {
+						"id": "363477",
+						"fullName": "Alan Rodríguez",
+						"displayName": "Alan Rodríguez",
+						"shortName": "A. Rodríguez"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 1.0 },
+						{ "name": "foulsSuffered", "value": 1.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "23",
+					"athlete": {
+						"id": "195621",
+						"fullName": "Jeremias Ledesma",
+						"displayName": "Jeremias Ledesma",
+						"shortName": "J. Ledesma"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "saves", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "6",
+					"athlete": {
+						"id": "199960",
+						"fullName": "Juan Komar",
+						"displayName": "Juan Komar",
+						"shortName": "J. Komar"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "16",
+					"athlete": {
+						"id": "271226",
+						"fullName": "Tomas Badaloni",
+						"displayName": "Tomas Badaloni",
+						"shortName": "T. Badaloni"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "8",
+					"athlete": {
+						"id": "255295",
+						"fullName": "Jáminton Campaz",
+						"displayName": "Jáminton Campaz",
+						"shortName": "J. Campaz"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 3.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 2.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 3.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "42",
+					"athlete": {
+						"id": "414503",
+						"fullName": "Elías Verón",
+						"displayName": "Elías Verón",
+						"shortName": "E. Verón"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "33",
+					"athlete": {
+						"id": "202499",
+						"fullName": "Alexis Soto",
+						"displayName": "Alexis Soto",
+						"shortName": "A. Soto"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 1.0 },
+						{ "name": "foulsSuffered", "value": 1.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "9",
+					"athlete": {
+						"id": "114906",
+						"fullName": "Marco Ruben",
+						"displayName": "Marco Ruben",
+						"shortName": "M. Ruben"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				}
+			]
+		},
+		{
+			"homeAway": "away",
+			"winner": true,
+			"team": {
+				"id": "16",
+				"abbreviation": "RIV",
+				"displayName": "River Plate"
+			},
+			"formation": "4-2-3-1",
+			"roster": [
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "41",
+					"athlete": {
+						"id": "361402",
+						"fullName": "Santiago Beltrán",
+						"displayName": "Santiago Beltrán",
+						"shortName": "S. Beltrán"
+					},
+					"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "1",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "saves", "value": 2.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "13",
+					"athlete": {
+						"id": "382912",
+						"fullName": "Lautaruo Rivero",
+						"displayName": "Lautaruo Rivero",
+						"shortName": "L. Rivero"
+					},
+					"position": {
+						"displayName": "Center Left Defender",
+						"abbreviation": "CD-L"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "6",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 2.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 1.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 3.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "30",
+					"athlete": {
+						"id": "119289",
+						"fullName": "Nicolás Otamendi",
+						"displayName": "Nicolás Otamendi",
+						"shortName": "N. Otamendi"
+					},
+					"position": {
+						"displayName": "Center Right Defender",
+						"abbreviation": "CD-R"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "5",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 1.0 },
+						{ "name": "foulsSuffered", "value": 2.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 2.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "21",
+					"athlete": {
+						"id": "157557",
+						"fullName": "Marcos Acuña",
+						"displayName": "Marcos Acuña",
+						"shortName": "M. Acuña"
+					},
+					"position": { "displayName": "Left Back", "abbreviation": "LB" },
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "3",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 3.0 },
+						{ "name": "foulsSuffered", "value": 2.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 1.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "29",
+					"athlete": {
+						"id": "228262",
+						"fullName": "Gonzalo Montiel",
+						"displayName": "Gonzalo Montiel",
+						"shortName": "G. Montiel"
+					},
+					"position": { "displayName": "Right Back", "abbreviation": "RB" },
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "2",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "10",
+					"athlete": {
+						"id": "195681",
+						"fullName": "Ángel Correa",
+						"displayName": "Ángel Correa",
+						"shortName": "Á. Correa"
+					},
+					"position": {
+						"displayName": "Attacking Midfielder",
+						"abbreviation": "AM"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "10",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 2.0 },
+						{ "name": "foulsSuffered", "value": 2.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 1.0 },
+						{ "name": "shotsOnTarget", "value": 1.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 4.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "27",
+					"athlete": {
+						"id": "413765",
+						"fullName": "Santiago Espíndola",
+						"displayName": "Santiago Espíndola",
+						"shortName": "S. Espíndola"
+					},
+					"position": {
+						"displayName": "Left Midfielder",
+						"abbreviation": "LM"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "4",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 1.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 1.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 2.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "50",
+					"athlete": {
+						"id": "402601",
+						"fullName": "Tobías Andrada",
+						"displayName": "Tobías Andrada",
+						"shortName": "T. Andrada"
+					},
+					"position": {
+						"displayName": "Right Midfielder",
+						"abbreviation": "RM"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "8",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 1.0 },
+						{ "name": "foulsSuffered", "value": 2.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 3.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "9",
+					"athlete": {
+						"id": "195334",
+						"fullName": "Sebastián Driussi",
+						"displayName": "Sebastián Driussi",
+						"shortName": "S. Driussi"
+					},
+					"position": { "displayName": "Forward", "abbreviation": "F" },
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "9",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 3.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 1.0 },
+						{ "name": "shotsOnTarget", "value": 1.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 2.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "23",
+					"athlete": {
+						"id": "277208",
+						"fullName": "Thiago Almada",
+						"displayName": "Thiago Almada",
+						"shortName": "T. Almada"
+					},
+					"position": {
+						"displayName": "Attacking Midfielder Left",
+						"abbreviation": "AM-L"
+					},
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "11",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 1.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 2.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": true,
+					"jersey": "26",
+					"athlete": {
+						"id": "307332",
+						"fullName": "Tomás Galván",
+						"displayName": "Tomás Galván",
+						"shortName": "T. Galván"
+					},
+					"position": {
+						"displayName": "Attacking Midfielder Right",
+						"abbreviation": "AM-R"
+					},
+					"subbedIn": false,
+					"subbedOut": true,
+					"formationPlace": "7",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 2.0 },
+						{ "name": "foulsSuffered", "value": 2.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 1.0 },
+						{ "name": "shotsOnTarget", "value": 3.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 3.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "44",
+					"athlete": {
+						"id": "421516",
+						"fullName": "Lucas Silva",
+						"displayName": "Lucas Silva",
+						"shortName": "L. Silva"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "25",
+					"athlete": {
+						"id": "421410",
+						"fullName": "Lautaro Pereyra",
+						"displayName": "Lautaro Pereyra",
+						"shortName": "L. Pereyra"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 2.0 },
+						{ "name": "foulsSuffered", "value": 1.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 1.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "2",
+					"athlete": {
+						"id": "371487",
+						"fullName": "Tobías Palacio",
+						"displayName": "Tobías Palacio",
+						"shortName": "T. Palacio"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "18",
+					"athlete": {
+						"id": "280381",
+						"fullName": "Lucas Beltrán",
+						"displayName": "Lucas Beltrán",
+						"shortName": "L. Beltrán"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 4.0 },
+						{ "name": "foulsSuffered", "value": 1.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "3",
+					"athlete": {
+						"id": "268525",
+						"fullName": "Francisco Ortega",
+						"displayName": "Francisco Ortega",
+						"shortName": "F. Ortega"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "19",
+					"athlete": {
+						"id": "197052",
+						"fullName": "Rafael Borré",
+						"displayName": "Rafael Borré",
+						"shortName": "R. Borré"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 2.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "24",
+					"athlete": {
+						"id": "164158",
+						"fullName": "Juan Meza",
+						"displayName": "Juan Meza",
+						"shortName": "J. Meza"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "28",
+					"athlete": {
+						"id": "219086",
+						"fullName": "Lucas Martínez Quarta",
+						"displayName": "Lucas Martínez Quarta",
+						"shortName": "L. Martínez Quarta"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "8",
+					"athlete": {
+						"id": "199775",
+						"fullName": "Mauro Arambarri",
+						"displayName": "Mauro Arambarri",
+						"shortName": "M. Arambarri"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "15",
+					"athlete": {
+						"id": "272319",
+						"fullName": "Fausto Vera",
+						"displayName": "Fausto Vera",
+						"shortName": "F. Vera"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "33",
+					"athlete": {
+						"id": "254324",
+						"fullName": "Ezequiel Centuríon",
+						"displayName": "Ezequiel Centuríon",
+						"shortName": "E. Centuríon"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": false,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 0.0 },
+						{ "name": "foulsCommitted", "value": 0.0 },
+						{ "name": "foulsSuffered", "value": 0.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 0.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "saves", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				},
+				{
+					"active": true,
+					"starter": false,
+					"jersey": "20",
+					"athlete": {
+						"id": "208642",
+						"fullName": "Giovanni González",
+						"displayName": "Giovanni González",
+						"shortName": "G. González"
+					},
+					"position": { "displayName": "Substitute", "abbreviation": "SUB" },
+					"subbedIn": true,
+					"subbedOut": false,
+					"formationPlace": "0",
+					"stats": [
+						{ "name": "appearances", "value": 1.0 },
+						{ "name": "foulsCommitted", "value": 2.0 },
+						{ "name": "foulsSuffered", "value": 2.0 },
+						{ "name": "ownGoals", "value": 0.0 },
+						{ "name": "redCards", "value": 0.0 },
+						{ "name": "subIns", "value": 1.0 },
+						{ "name": "yellowCards", "value": 0.0 },
+						{ "name": "goalsConceded", "value": 0.0 },
+						{ "name": "shotsFaced", "value": 0.0 },
+						{ "name": "goalAssists", "value": 0.0 },
+						{ "name": "offsides", "value": 1.0 },
+						{ "name": "shotsOnTarget", "value": 0.0 },
+						{ "name": "totalGoals", "value": 0.0 },
+						{ "name": "totalShots", "value": 0.0 }
+					]
+				}
+			]
+		}
+	]
+}

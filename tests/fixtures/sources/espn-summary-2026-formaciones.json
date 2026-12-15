@@ -1,0 +1,3891 @@
+[
+	{
+		"header": {
+			"id": "401841659",
+			"competitions": [
+				{
+					"id": "401841659",
+					"date": "2026-11-05T18:00Z",
+					"status": {
+						"type": {
+							"id": "28",
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"id": "9739",
+							"homeAway": "home",
+							"score": "0",
+							"team": { "id": "9739" }
+						},
+						{
+							"id": "16",
+							"homeAway": "away",
+							"score": "2",
+							"team": { "id": "16" }
+						}
+					]
+				}
+			]
+		},
+		"rosters": [
+			{
+				"homeAway": "home",
+				"winner": false,
+				"team": {
+					"id": "9739",
+					"abbreviation": "ALDO",
+					"displayName": "Aldosivi"
+				},
+				"formation": "4-2-3-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "42",
+						"athlete": {
+							"id": "84273",
+							"fullName": "Lucas Acosta",
+							"displayName": "Lucas Acosta",
+							"shortName": "L. Acosta"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "32",
+						"athlete": {
+							"id": "312192",
+							"fullName": "Joaquin Pombo",
+							"displayName": "Joaquin Pombo",
+							"shortName": "J. Pombo"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "25",
+						"athlete": {
+							"id": "206619",
+							"fullName": "Néstor Breitenbruch",
+							"displayName": "Néstor Breitenbruch",
+							"shortName": "N. Breitenbruch"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "13",
+						"athlete": {
+							"id": "227931",
+							"fullName": "Braian Cufré",
+							"displayName": "Braian Cufré",
+							"shortName": "B. Cufré"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "28",
+						"athlete": {
+							"id": "257734",
+							"fullName": "Santiago Moyano",
+							"displayName": "Santiago Moyano",
+							"shortName": "S. Moyano"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "149621",
+							"fullName": "Nicolás Gaitán",
+							"displayName": "Nicolás Gaitán",
+							"shortName": "N. Gaitán"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder",
+							"abbreviation": "AM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "8",
+						"athlete": {
+							"id": "387408",
+							"fullName": "Martín García",
+							"displayName": "Martín García",
+							"shortName": "M. García"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "19",
+						"athlete": {
+							"id": "130004",
+							"fullName": "Lucas Castro",
+							"displayName": "Lucas Castro",
+							"shortName": "L. Castro"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "29",
+						"athlete": {
+							"id": "212843",
+							"fullName": "Andrés Vombergar",
+							"displayName": "Andrés Vombergar",
+							"shortName": "A. Vombergar"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "22",
+						"athlete": {
+							"id": "204737",
+							"fullName": "Alan Sosa",
+							"displayName": "Alan Sosa",
+							"shortName": "A. Sosa"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Left",
+							"abbreviation": "AM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "11",
+						"athlete": {
+							"id": "329754",
+							"fullName": "Blas Palavecino",
+							"displayName": "Blas Palavecino",
+							"shortName": "B. Palavecino"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Right",
+							"abbreviation": "AM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "7"
+					}
+				]
+			},
+			{
+				"homeAway": "away",
+				"winner": true,
+				"team": {
+					"id": "16",
+					"abbreviation": "RIV",
+					"displayName": "River Plate"
+				},
+				"formation": "4-3-1-2",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "41",
+						"athlete": {
+							"id": "361402",
+							"fullName": "Santiago Beltrán",
+							"displayName": "Santiago Beltrán",
+							"shortName": "S. Beltrán"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "13",
+						"athlete": {
+							"id": "382912",
+							"fullName": "Lautaruo Rivero",
+							"displayName": "Lautaruo Rivero",
+							"shortName": "L. Rivero"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "30",
+						"athlete": {
+							"id": "119289",
+							"fullName": "Nicolás Otamendi",
+							"displayName": "Nicolás Otamendi",
+							"shortName": "N. Otamendi"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "21",
+						"athlete": {
+							"id": "157557",
+							"fullName": "Marcos Acuña",
+							"displayName": "Marcos Acuña",
+							"shortName": "M. Acuña"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "20",
+						"athlete": {
+							"id": "208642",
+							"fullName": "Giovanni González",
+							"displayName": "Giovanni González",
+							"shortName": "G. González"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "18",
+						"athlete": {
+							"id": "280381",
+							"fullName": "Lucas Beltrán",
+							"displayName": "Lucas Beltrán",
+							"shortName": "L. Beltrán"
+						},
+						"position": { "displayName": "Midfielder", "abbreviation": "M" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "27",
+						"athlete": {
+							"id": "413765",
+							"fullName": "Santiago Espíndola",
+							"displayName": "Santiago Espíndola",
+							"shortName": "S. Espíndola"
+						},
+						"position": {
+							"displayName": "Center Midfielder",
+							"abbreviation": "CM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "277208",
+							"fullName": "Thiago Almada",
+							"displayName": "Thiago Almada",
+							"shortName": "T. Almada"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder",
+							"abbreviation": "AM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "26",
+						"athlete": {
+							"id": "307332",
+							"fullName": "Tomás Galván",
+							"displayName": "Tomás Galván",
+							"shortName": "T. Galván"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "50",
+						"athlete": {
+							"id": "402601",
+							"fullName": "Tobías Andrada",
+							"displayName": "Tobías Andrada",
+							"shortName": "T. Andrada"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "195681",
+							"fullName": "Ángel Correa",
+							"displayName": "Ángel Correa",
+							"shortName": "Á. Correa"
+						},
+						"position": {
+							"displayName": "Center Right Forward",
+							"abbreviation": "CF-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "9"
+					}
+				]
+			}
+		]
+	},
+	{
+		"header": {
+			"id": "401841662",
+			"competitions": [
+				{
+					"id": "401841662",
+					"date": "2026-11-06T22:15Z",
+					"status": {
+						"type": {
+							"id": "28",
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"id": "18",
+							"homeAway": "home",
+							"score": "0",
+							"team": { "id": "18" }
+						},
+						{
+							"id": "7764",
+							"homeAway": "away",
+							"score": "2",
+							"team": { "id": "7764" }
+						}
+					]
+				}
+			]
+		},
+		"rosters": [
+			{
+				"homeAway": "home",
+				"winner": false,
+				"team": {
+					"id": "18",
+					"abbreviation": "SLO",
+					"displayName": "San Lorenzo"
+				},
+				"formation": "3-4-2-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "25",
+						"athlete": {
+							"id": "195679",
+							"fullName": "José Devecchi",
+							"displayName": "José Devecchi",
+							"shortName": "J. Devecchi"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "2",
+						"athlete": {
+							"id": "215932",
+							"fullName": "Danilo Arboleda",
+							"displayName": "Danilo Arboleda",
+							"shortName": "D. Arboleda"
+						},
+						"position": {
+							"displayName": "Center Defender",
+							"abbreviation": "CD"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "42",
+						"athlete": {
+							"id": "336434",
+							"fullName": "Franco Lorenzón",
+							"displayName": "Franco Lorenzón",
+							"shortName": "F. Lorenzón"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "16",
+						"athlete": {
+							"id": "254142",
+							"fullName": "Guzmán Corujo",
+							"displayName": "Guzmán Corujo",
+							"shortName": "G. Corujo"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "406931",
+							"fullName": "Facundo Gulli",
+							"displayName": "Facundo Gulli",
+							"shortName": "F. Gulli"
+						},
+						"position": {
+							"displayName": "Center Left Midfielder",
+							"abbreviation": "CM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "27",
+						"athlete": {
+							"id": "318333",
+							"fullName": "Martin Rio",
+							"displayName": "Martin Rio",
+							"shortName": "M. Rio"
+						},
+						"position": {
+							"displayName": "Center Right Midfielder",
+							"abbreviation": "CM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "3",
+						"athlete": {
+							"id": "401538",
+							"fullName": "Teo Rodríguez",
+							"displayName": "Teo Rodríguez",
+							"shortName": "T. Rodríguez"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "24",
+						"athlete": {
+							"id": "195337",
+							"fullName": "Nicolas Tripichio",
+							"displayName": "Nicolas Tripichio",
+							"shortName": "N. Tripichio"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "9",
+						"athlete": {
+							"id": "283675",
+							"fullName": "Alexis Cuello",
+							"displayName": "Alexis Cuello",
+							"shortName": "A. Cuello"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "38",
+						"athlete": {
+							"id": "298592",
+							"fullName": "Facundo Farías",
+							"displayName": "Facundo Farías",
+							"shortName": "F. Farías"
+						},
+						"position": {
+							"displayName": "Center Left Forward",
+							"abbreviation": "CF-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "14",
+						"athlete": {
+							"id": "396010",
+							"fullName": "Agustín Ladstatter",
+							"displayName": "Agustín Ladstatter",
+							"shortName": "A. Ladstatter"
+						},
+						"position": {
+							"displayName": "Center Right Forward",
+							"abbreviation": "CF-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "10"
+					}
+				]
+			},
+			{
+				"homeAway": "away",
+				"winner": true,
+				"team": {
+					"id": "7764",
+					"abbreviation": "PLA",
+					"displayName": "Platense"
+				},
+				"formation": "4-2-3-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "30",
+						"athlete": {
+							"id": "271254",
+							"fullName": "Juan Pablo Cozzani",
+							"displayName": "Juan Pablo Cozzani",
+							"shortName": "J. Cozzani"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "31",
+						"athlete": {
+							"id": "200303",
+							"fullName": "Víctor Cuesta",
+							"displayName": "Víctor Cuesta",
+							"shortName": "V. Cuesta"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "34",
+						"athlete": {
+							"id": "382974",
+							"fullName": "Mateo Mendia",
+							"displayName": "Mateo Mendia",
+							"shortName": "M. Mendia"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "3",
+						"athlete": {
+							"id": "335100",
+							"fullName": "Tomas Silva",
+							"displayName": "Tomas Silva",
+							"shortName": "T. Silva"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "4",
+						"athlete": {
+							"id": "292394",
+							"fullName": "Agustín Lagos",
+							"displayName": "Agustín Lagos",
+							"shortName": "A. Lagos"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "322911",
+							"fullName": "Franco Zapiola",
+							"displayName": "Franco Zapiola",
+							"shortName": "F. Zapiola"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder",
+							"abbreviation": "AM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "15",
+						"athlete": {
+							"id": "379729",
+							"fullName": "Maximiliano Amarfil",
+							"displayName": "Maximiliano Amarfil",
+							"shortName": "M. Amarfil"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "26",
+						"athlete": {
+							"id": "274441",
+							"fullName": "Pablo Thomaz",
+							"displayName": "Pablo Thomaz",
+							"shortName": "P. Thomaz"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "99",
+						"athlete": {
+							"id": "285380",
+							"fullName": "Gonzalo Lencina",
+							"displayName": "Gonzalo Lencina",
+							"shortName": "G. Lencina"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "33",
+						"athlete": {
+							"id": "285245",
+							"fullName": "Juan Gauto",
+							"displayName": "Juan Gauto",
+							"shortName": "J. Gauto"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Left",
+							"abbreviation": "AM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "43",
+						"athlete": {
+							"id": "310736",
+							"fullName": "Nicolas Retamar",
+							"displayName": "Nicolas Retamar",
+							"shortName": "N. Retamar"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Right",
+							"abbreviation": "AM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					}
+				]
+			}
+		]
+	},
+	{
+		"header": {
+			"id": "401841663",
+			"competitions": [
+				{
+					"id": "401841663",
+					"date": "2026-11-07T20:30Z",
+					"status": {
+						"type": {
+							"id": "28",
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"id": "17",
+							"homeAway": "home",
+							"score": "2",
+							"team": { "id": "17" }
+						},
+						{
+							"id": "19685",
+							"homeAway": "away",
+							"score": "0",
+							"team": { "id": "19685" }
+						}
+					]
+				}
+			]
+		},
+		"rosters": [
+			{
+				"homeAway": "home",
+				"winner": true,
+				"team": {
+					"id": "17",
+					"abbreviation": "ROS",
+					"displayName": "Rosario Central"
+				},
+				"formation": "4-2-3-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "195621",
+							"fullName": "Jeremias Ledesma",
+							"displayName": "Jeremias Ledesma",
+							"shortName": "J. Ledesma"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "13",
+						"athlete": {
+							"id": "285885",
+							"fullName": "Gastón Ávila",
+							"displayName": "Gastón Ávila",
+							"shortName": "G. Ávila"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "46",
+						"athlete": {
+							"id": "400123",
+							"fullName": "Ignacio Ovando",
+							"displayName": "Ignacio Ovando",
+							"shortName": "I. Ovando"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "3",
+						"athlete": {
+							"id": "307599",
+							"fullName": "Agustín Sández",
+							"displayName": "Agustín Sández",
+							"shortName": "A. Sández"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "32",
+						"athlete": {
+							"id": "262567",
+							"fullName": "Emanuel Coronel",
+							"displayName": "Emanuel Coronel",
+							"shortName": "E. Coronel"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "88",
+						"athlete": {
+							"id": "363477",
+							"fullName": "Alan Rodríguez",
+							"displayName": "Alan Rodríguez",
+							"shortName": "A. Rodríguez"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder",
+							"abbreviation": "AM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "20",
+						"athlete": {
+							"id": "289076",
+							"fullName": "Vicente Pizarro",
+							"displayName": "Vicente Pizarro",
+							"shortName": "V. Pizarro"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "5",
+						"athlete": {
+							"id": "300115",
+							"fullName": "Franco Ibarra",
+							"displayName": "Franco Ibarra",
+							"shortName": "F. Ibarra"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "22",
+						"athlete": {
+							"id": "241544",
+							"fullName": "Enzo Copetti",
+							"displayName": "Enzo Copetti",
+							"shortName": "E. Copetti"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "8",
+						"athlete": {
+							"id": "255295",
+							"fullName": "Jáminton Campaz",
+							"displayName": "Jáminton Campaz",
+							"shortName": "J. Campaz"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Left",
+							"abbreviation": "AM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "18",
+						"athlete": {
+							"id": "335238",
+							"fullName": "Julián Fernández",
+							"displayName": "Julián Fernández",
+							"shortName": "J. Fernández"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Right",
+							"abbreviation": "AM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					}
+				]
+			},
+			{
+				"homeAway": "away",
+				"winner": false,
+				"team": {
+					"id": "19685",
+					"abbreviation": "AAE",
+					"displayName": "Estudiantes de Río Cuarto"
+				},
+				"formation": "4-4-1-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "12",
+						"athlete": {
+							"id": "318303",
+							"fullName": "Francisco Gualtieri",
+							"displayName": "Francisco Gualtieri",
+							"shortName": "F. Gualtieri"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "29",
+						"athlete": {
+							"id": "361259",
+							"fullName": "Agustin Quiroga",
+							"displayName": "Agustin Quiroga",
+							"shortName": "A. Quiroga"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "30",
+						"athlete": {
+							"id": "200271",
+							"fullName": "Sergio Ojeda",
+							"displayName": "Sergio Ojeda",
+							"shortName": "S. Ojeda"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "309477",
+							"fullName": "Fernando Rodríguez",
+							"displayName": "Fernando Rodríguez",
+							"shortName": "F. Rodríguez"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "14",
+						"athlete": {
+							"id": "341980",
+							"fullName": "Gonzalo Gonzalez",
+							"displayName": "Gonzalo Gonzalez",
+							"shortName": "G. Gonzalez"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "5",
+						"athlete": {
+							"id": "287690",
+							"fullName": "Alejandro Cabrera",
+							"displayName": "Alejandro Cabrera",
+							"shortName": "A. Cabrera"
+						},
+						"position": {
+							"displayName": "Center Left Midfielder",
+							"abbreviation": "CM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "15",
+						"athlete": {
+							"id": "403440",
+							"fullName": "Lautaro Cepeha",
+							"displayName": "Lautaro Cepeha",
+							"shortName": "L. Cepeha"
+						},
+						"position": {
+							"displayName": "Center Right Midfielder",
+							"abbreviation": "CM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "99",
+						"athlete": {
+							"id": "3100397",
+							"fullName": "Juan Camilo Chala Castillo",
+							"displayName": "Juan Camilo Chala Castillo",
+							"shortName": "J. Chala Castillo"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "35",
+						"athlete": {
+							"id": "421206",
+							"fullName": "Benjamin Moyano",
+							"displayName": "Benjamin Moyano",
+							"shortName": "Benjamin Moyano"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "77",
+						"athlete": {
+							"id": "287691",
+							"fullName": "Ibrahim Hesar",
+							"displayName": "Ibrahim Hesar",
+							"shortName": "I. Hesar"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "379699",
+							"fullName": "Tomás González",
+							"displayName": "Tomás González",
+							"shortName": "T. González"
+						},
+						"position": {
+							"displayName": "Rear Center Forward",
+							"abbreviation": "RCF"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					}
+				]
+			}
+		]
+	},
+	{
+		"header": {
+			"id": "401937453",
+			"competitions": [
+				{
+					"id": "401937453",
+					"date": "2026-12-06T22:00Z",
+					"status": {
+						"type": {
+							"id": "28",
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"id": "16",
+							"homeAway": "home",
+							"score": "6",
+							"team": { "id": "16" }
+						},
+						{
+							"id": "11",
+							"homeAway": "away",
+							"score": "1",
+							"team": { "id": "11" }
+						}
+					]
+				}
+			]
+		},
+		"rosters": [
+			{
+				"homeAway": "home",
+				"winner": true,
+				"team": {
+					"id": "16",
+					"abbreviation": "RIV",
+					"displayName": "River Plate"
+				},
+				"formation": "4-2-3-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "41",
+						"athlete": {
+							"id": "361402",
+							"fullName": "Santiago Beltrán",
+							"displayName": "Santiago Beltrán",
+							"shortName": "S. Beltrán"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "13",
+						"athlete": {
+							"id": "382912",
+							"fullName": "Lautaruo Rivero",
+							"displayName": "Lautaruo Rivero",
+							"shortName": "L. Rivero"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "30",
+						"athlete": {
+							"id": "119289",
+							"fullName": "Nicolás Otamendi",
+							"displayName": "Nicolás Otamendi",
+							"shortName": "N. Otamendi"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "21",
+						"athlete": {
+							"id": "157557",
+							"fullName": "Marcos Acuña",
+							"displayName": "Marcos Acuña",
+							"shortName": "M. Acuña"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "29",
+						"athlete": {
+							"id": "228262",
+							"fullName": "Gonzalo Montiel",
+							"displayName": "Gonzalo Montiel",
+							"shortName": "G. Montiel"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "195681",
+							"fullName": "Ángel Correa",
+							"displayName": "Ángel Correa",
+							"shortName": "Á. Correa"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder",
+							"abbreviation": "AM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "27",
+						"athlete": {
+							"id": "413765",
+							"fullName": "Santiago Espíndola",
+							"displayName": "Santiago Espíndola",
+							"shortName": "S. Espíndola"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "50",
+						"athlete": {
+							"id": "402601",
+							"fullName": "Tobías Andrada",
+							"displayName": "Tobías Andrada",
+							"shortName": "T. Andrada"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "9",
+						"athlete": {
+							"id": "195334",
+							"fullName": "Sebastián Driussi",
+							"displayName": "Sebastián Driussi",
+							"shortName": "S. Driussi"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "277208",
+							"fullName": "Thiago Almada",
+							"displayName": "Thiago Almada",
+							"shortName": "T. Almada"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Left",
+							"abbreviation": "AM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "26",
+						"athlete": {
+							"id": "307332",
+							"fullName": "Tomás Galván",
+							"displayName": "Tomás Galván",
+							"shortName": "T. Galván"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Right",
+							"abbreviation": "AM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "7"
+					}
+				]
+			},
+			{
+				"homeAway": "away",
+				"winner": false,
+				"team": {
+					"id": "11",
+					"abbreviation": "IND",
+					"displayName": "Independiente"
+				},
+				"formation": "4-1-4-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "77",
+						"athlete": {
+							"id": "203067",
+							"fullName": "Santiago Mele",
+							"displayName": "Santiago Mele",
+							"shortName": "S. Mele"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "35",
+						"athlete": {
+							"id": "3112633",
+							"fullName": "Juan Migue Arrayago",
+							"displayName": "Juan Migue Arrayago",
+							"shortName": "J. Arrayago"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "36",
+						"athlete": {
+							"id": "236681",
+							"fullName": "Sebastián Valdez",
+							"displayName": "Sebastián Valdez",
+							"shortName": "S. Valdez"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "127893",
+							"fullName": "Iván Marcone",
+							"displayName": "Iván Marcone",
+							"shortName": "I. Marcone"
+						},
+						"position": {
+							"displayName": "Defensive Midfielder",
+							"abbreviation": "DM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "5",
+						"athlete": {
+							"id": "292059",
+							"fullName": "Nahuel Banegas",
+							"displayName": "Nahuel Banegas",
+							"shortName": "N. Banegas"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "29",
+						"athlete": {
+							"id": "187848",
+							"fullName": "Leonardo Godoy",
+							"displayName": "Leonardo Godoy",
+							"shortName": "L. Godoy"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "8",
+						"athlete": {
+							"id": "172539",
+							"fullName": "Maximiliano Meza",
+							"displayName": "Maximiliano Meza",
+							"shortName": "M. Meza"
+						},
+						"position": {
+							"displayName": "Center Left Midfielder",
+							"abbreviation": "CM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "16",
+						"athlete": {
+							"id": "317219",
+							"fullName": "Mateo Pérez",
+							"displayName": "Mateo Pérez",
+							"shortName": "M. Pérez"
+						},
+						"position": {
+							"displayName": "Center Right Midfielder",
+							"abbreviation": "CM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "24",
+						"athlete": {
+							"id": "414360",
+							"fullName": "Josias Palais",
+							"displayName": "Josias Palais",
+							"shortName": "J. Palais"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "7",
+						"athlete": {
+							"id": "307331",
+							"fullName": "Santiago Montiel",
+							"displayName": "Santiago Montiel",
+							"shortName": "S. Montiel"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "34",
+						"athlete": {
+							"id": "420706",
+							"fullName": "Felipe Tempone",
+							"displayName": "Felipe Tempone",
+							"shortName": "F. Tempone"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					}
+				]
+			}
+		]
+	},
+	{
+		"header": {
+			"id": "401936657",
+			"competitions": [
+				{
+					"id": "401936657",
+					"date": "2026-11-29T23:30Z",
+					"status": {
+						"type": {
+							"id": "45",
+							"name": "STATUS_FINAL_AET",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"id": "5",
+							"homeAway": "home",
+							"score": "1",
+							"team": { "id": "5" }
+						},
+						{
+							"id": "9",
+							"homeAway": "away",
+							"score": "0",
+							"team": { "id": "9" }
+						}
+					]
+				}
+			]
+		},
+		"rosters": [
+			{
+				"homeAway": "home",
+				"winner": true,
+				"team": {
+					"id": "5",
+					"abbreviation": "CABJ",
+					"displayName": "Boca Juniors"
+				},
+				"formation": "4-3-3",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "1",
+						"athlete": {
+							"id": "166323",
+							"fullName": "Álvaro Montero",
+							"displayName": "Álvaro Montero",
+							"shortName": "Á. Montero"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "42",
+						"athlete": {
+							"id": "400357",
+							"fullName": "Facundo Herrera",
+							"displayName": "Facundo Herrera",
+							"shortName": "F. Herrera"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "2",
+						"athlete": {
+							"id": "341457",
+							"fullName": "Lautaro Di Lollo",
+							"displayName": "Lautaro Di Lollo",
+							"shortName": "L. Di Lollo"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "3",
+						"athlete": {
+							"id": "290542",
+							"fullName": "Lautaro Blanco",
+							"displayName": "Lautaro Blanco",
+							"shortName": "L. Blanco"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "17",
+						"athlete": {
+							"id": "338991",
+							"fullName": "Leandro Lozano",
+							"displayName": "Leandro Lozano",
+							"shortName": "L. Lozano"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "5",
+						"athlete": {
+							"id": "153115",
+							"fullName": "Leandro Paredes",
+							"displayName": "Leandro Paredes",
+							"shortName": "L. Paredes"
+						},
+						"position": {
+							"displayName": "Center Midfielder",
+							"abbreviation": "CM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "8",
+						"athlete": {
+							"id": "256199",
+							"fullName": "Tomás Belmonte",
+							"displayName": "Tomás Belmonte",
+							"shortName": "T. Belmonte"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "25",
+						"athlete": {
+							"id": "233734",
+							"fullName": "Santiago Ascacibar",
+							"displayName": "Santiago Ascacibar",
+							"shortName": "S. Ascacibar"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "7"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "16",
+						"athlete": {
+							"id": "260812",
+							"fullName": "Miguel Merentiel",
+							"displayName": "Miguel Merentiel",
+							"shortName": "M. Merentiel"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "22",
+						"athlete": {
+							"id": "141790",
+							"fullName": "Sebastián Villa",
+							"displayName": "Sebastián Villa",
+							"shortName": "S. Villa"
+						},
+						"position": { "displayName": "Left Forward", "abbreviation": "LF" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "400359",
+							"fullName": "Tomás Aranda",
+							"displayName": "Tomás Aranda",
+							"shortName": "T. Aranda"
+						},
+						"position": {
+							"displayName": "Right Forward",
+							"abbreviation": "RF"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					}
+				]
+			},
+			{
+				"homeAway": "away",
+				"winner": false,
+				"team": {
+					"id": "9",
+					"abbreviation": "GLP",
+					"displayName": "Gimnasia La Plata"
+				},
+				"formation": "5-3-2",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "255403",
+							"fullName": "Nelson Insfran",
+							"displayName": "Nelson Insfran",
+							"shortName": "N. Insfran"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "13",
+						"athlete": {
+							"id": "185458",
+							"fullName": "Germán Conti",
+							"displayName": "Germán Conti",
+							"shortName": "G. Conti"
+						},
+						"position": {
+							"displayName": "Center Defender",
+							"abbreviation": "CD"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "21",
+						"athlete": {
+							"id": "173742",
+							"fullName": "Enzo Martínez",
+							"displayName": "Enzo Martínez",
+							"shortName": "E. Martínez"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "4",
+						"athlete": {
+							"id": "307598",
+							"fullName": "Renzo Giampaoli",
+							"displayName": "Renzo Giampaoli",
+							"shortName": "R. Giampaoli"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "24",
+						"athlete": {
+							"id": "233913",
+							"fullName": "Pedro Silva Torrejón",
+							"displayName": "Pedro Silva Torrejón",
+							"shortName": "P. Silva Torrejón"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "25",
+						"athlete": {
+							"id": "346867",
+							"fullName": "Alexis Steimbach",
+							"displayName": "Alexis Steimbach",
+							"shortName": "A. Steimbach"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "8",
+						"athlete": {
+							"id": "106583",
+							"fullName": "Ignacio Fernández",
+							"displayName": "Ignacio Fernández",
+							"shortName": "I. Fernández"
+						},
+						"position": {
+							"displayName": "Center Midfielder",
+							"abbreviation": "CM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "18",
+						"athlete": {
+							"id": "336537",
+							"fullName": "Mateo Seoane",
+							"displayName": "Mateo Seoane",
+							"shortName": "M. Seoane"
+						},
+						"position": {
+							"displayName": "Center Left Midfielder",
+							"abbreviation": "CM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "5",
+						"athlete": {
+							"id": "310476",
+							"fullName": "Ignacio Miramon",
+							"displayName": "Ignacio Miramon",
+							"shortName": "I. Miramon"
+						},
+						"position": {
+							"displayName": "Center Right Midfielder",
+							"abbreviation": "CM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "29",
+						"athlete": {
+							"id": "334165",
+							"fullName": "Agustín Auzmendi",
+							"displayName": "Agustín Auzmendi",
+							"shortName": "A. Auzmendi"
+						},
+						"position": {
+							"displayName": "Center Left Forward",
+							"abbreviation": "CF-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "32",
+						"athlete": {
+							"id": "85513",
+							"fullName": "Marcelo Torres",
+							"displayName": "Marcelo Torres",
+							"shortName": "M. Torres"
+						},
+						"position": {
+							"displayName": "Center Right Forward",
+							"abbreviation": "CF-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					}
+				]
+			}
+		]
+	},
+	{
+		"header": {
+			"id": "401841673",
+			"competitions": [
+				{
+					"id": "401841673",
+					"date": "2026-11-07T01:00Z",
+					"status": {
+						"type": {
+							"id": "28",
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"id": "7767",
+							"homeAway": "home",
+							"score": "1",
+							"team": { "id": "7767" }
+						},
+						{
+							"id": "10158",
+							"homeAway": "away",
+							"score": "0",
+							"team": { "id": "10158" }
+						}
+					]
+				}
+			]
+		},
+		"rosters": [
+			{
+				"homeAway": "home",
+				"winner": true,
+				"team": { "id": "7767", "abbreviation": "TIG", "displayName": "Tigre" },
+				"formation": "4-4-2",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "12",
+						"athlete": {
+							"id": "292055",
+							"fullName": "Felipe Zenobio",
+							"displayName": "Felipe Zenobio",
+							"shortName": "F. Zenobio"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "20",
+						"athlete": {
+							"id": "315722",
+							"fullName": "Alan Barrionuevo",
+							"displayName": "Alan Barrionuevo",
+							"shortName": "A. Barrionuevo"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "360436",
+							"fullName": "Gonzalo Requena",
+							"displayName": "Gonzalo Requena",
+							"shortName": "G. Requena"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "24",
+						"athlete": {
+							"id": "186572",
+							"fullName": "Federico Álvarez",
+							"displayName": "Federico Álvarez",
+							"shortName": "F. Álvarez"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "50",
+						"athlete": {
+							"id": "412975",
+							"fullName": "Ignacio Peluffo",
+							"displayName": "Ignacio Peluffo",
+							"shortName": "I. Peluffo"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "351815",
+							"fullName": "Jabes Saralegui",
+							"displayName": "Jabes Saralegui",
+							"shortName": "J. Saralegui"
+						},
+						"position": {
+							"displayName": "Center Left Midfielder",
+							"abbreviation": "CM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "8",
+						"athlete": {
+							"id": "292042",
+							"fullName": "Hector Garay",
+							"displayName": "Hector Garay",
+							"shortName": "H. Garay"
+						},
+						"position": {
+							"displayName": "Center Right Midfielder",
+							"abbreviation": "CM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "11",
+						"athlete": {
+							"id": "380193",
+							"fullName": "Tiago Serrago",
+							"displayName": "Tiago Serrago",
+							"shortName": "T. Serrago"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "22",
+						"athlete": {
+							"id": "362880",
+							"fullName": "Santiago López",
+							"displayName": "Santiago López",
+							"shortName": "S. López"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "30",
+						"athlete": {
+							"id": "339007",
+							"fullName": "Jerónimo Domina",
+							"displayName": "Jerónimo Domina",
+							"shortName": "J. Domina"
+						},
+						"position": {
+							"displayName": "Center Left Forward",
+							"abbreviation": "CF-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "28",
+						"athlete": {
+							"id": "146941",
+							"fullName": "Gonzalo Martínez",
+							"displayName": "Gonzalo Martínez",
+							"shortName": "G. Martínez"
+						},
+						"position": {
+							"displayName": "Center Right Forward",
+							"abbreviation": "CF-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					}
+				]
+			},
+			{
+				"homeAway": "away",
+				"winner": false,
+				"team": {
+					"id": "10158",
+					"abbreviation": "SARM",
+					"displayName": "Sarmiento (Junín)"
+				},
+				"formation": "4-2-3-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "12",
+						"athlete": {
+							"id": "365450",
+							"fullName": "Thyago Ayala",
+							"displayName": "Thyago Ayala",
+							"shortName": "T. Ayala"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "3",
+						"athlete": {
+							"id": "202225",
+							"fullName": "Lucas Suarez",
+							"displayName": "Lucas Suarez",
+							"shortName": "L. Suarez"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "6",
+						"athlete": {
+							"id": "301960",
+							"fullName": "Gastón Arturia",
+							"displayName": "Gastón Arturia",
+							"shortName": "G. Arturia"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "33",
+						"athlete": {
+							"id": "338816",
+							"fullName": "Gabriel Díaz",
+							"displayName": "Gabriel Díaz",
+							"shortName": "G. Díaz"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "29",
+						"athlete": {
+							"id": "335361",
+							"fullName": "Thiago Santamaría",
+							"displayName": "Thiago Santamaría",
+							"shortName": "T. Santamaría"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "5",
+						"athlete": {
+							"id": "200174",
+							"fullName": "Manuel Garcia",
+							"displayName": "Manuel Garcia",
+							"shortName": "M. Garcia"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder",
+							"abbreviation": "AM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "16",
+						"athlete": {
+							"id": "188476",
+							"fullName": "Mauricio Martínez",
+							"displayName": "Mauricio Martínez",
+							"shortName": "M. Martínez"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "399171",
+							"fullName": "Elián Giménez",
+							"displayName": "Elián Giménez",
+							"shortName": "E. Giménez"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "27",
+						"athlete": {
+							"id": "253308",
+							"fullName": "Junior Marabel",
+							"displayName": "Junior Marabel",
+							"shortName": "J. Marabel"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "11",
+						"athlete": {
+							"id": "288430",
+							"fullName": "Gastón González",
+							"displayName": "Gastón González",
+							"shortName": "G. González"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Left",
+							"abbreviation": "AM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "21",
+						"athlete": {
+							"id": "379769",
+							"fullName": "Julián Mavilla",
+							"displayName": "Julián Mavilla",
+							"shortName": "J. Mavilla"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Right",
+							"abbreviation": "AM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					}
+				]
+			}
+		]
+	},
+	{
+		"header": {
+			"id": "401933759",
+			"competitions": [
+				{
+					"id": "401933759",
+					"date": "2026-11-22T19:00Z",
+					"status": {
+						"type": {
+							"id": "28",
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"id": "17",
+							"homeAway": "home",
+							"score": "3",
+							"team": { "id": "17" }
+						},
+						{
+							"id": "11972",
+							"homeAway": "away",
+							"score": "1",
+							"team": { "id": "11972" }
+						}
+					]
+				}
+			]
+		},
+		"rosters": [
+			{
+				"homeAway": "home",
+				"winner": true,
+				"team": {
+					"id": "17",
+					"abbreviation": "ROS",
+					"displayName": "Rosario Central"
+				},
+				"formation": "4-2-3-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "195621",
+							"fullName": "Jeremias Ledesma",
+							"displayName": "Jeremias Ledesma",
+							"shortName": "J. Ledesma"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "24",
+						"athlete": {
+							"id": "338923",
+							"fullName": "Juan Gimenez",
+							"displayName": "Juan Gimenez",
+							"shortName": "J. Gimenez"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "46",
+						"athlete": {
+							"id": "400123",
+							"fullName": "Ignacio Ovando",
+							"displayName": "Ignacio Ovando",
+							"shortName": "I. Ovando"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "3",
+						"athlete": {
+							"id": "307599",
+							"fullName": "Agustín Sández",
+							"displayName": "Agustín Sández",
+							"shortName": "A. Sández"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "32",
+						"athlete": {
+							"id": "262567",
+							"fullName": "Emanuel Coronel",
+							"displayName": "Emanuel Coronel",
+							"shortName": "E. Coronel"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "204014",
+							"fullName": "Franco Cervi",
+							"displayName": "Franco Cervi",
+							"shortName": "F. Cervi"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder",
+							"abbreviation": "AM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "20",
+						"athlete": {
+							"id": "289076",
+							"fullName": "Vicente Pizarro",
+							"displayName": "Vicente Pizarro",
+							"shortName": "V. Pizarro"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "5",
+						"athlete": {
+							"id": "300115",
+							"fullName": "Franco Ibarra",
+							"displayName": "Franco Ibarra",
+							"shortName": "F. Ibarra"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "22",
+						"athlete": {
+							"id": "241544",
+							"fullName": "Enzo Copetti",
+							"displayName": "Enzo Copetti",
+							"shortName": "E. Copetti"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "8",
+						"athlete": {
+							"id": "255295",
+							"fullName": "Jáminton Campaz",
+							"displayName": "Jáminton Campaz",
+							"shortName": "J. Campaz"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Left",
+							"abbreviation": "AM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "18",
+						"athlete": {
+							"id": "335238",
+							"fullName": "Julián Fernández",
+							"displayName": "Julián Fernández",
+							"shortName": "J. Fernández"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Right",
+							"abbreviation": "AM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					}
+				]
+			},
+			{
+				"homeAway": "away",
+				"winner": false,
+				"team": {
+					"id": "11972",
+					"abbreviation": "GMZ",
+					"displayName": "Gimnasia (Mendoza)"
+				},
+				"formation": "4-2-2-2",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "122884",
+							"fullName": "César Rigamonti",
+							"displayName": "César Rigamonti",
+							"shortName": "C. Rigamonti"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "4",
+						"athlete": {
+							"id": "117843",
+							"fullName": "Ezequiel Muñoz",
+							"displayName": "Ezequiel Muñoz",
+							"shortName": "E. Muñoz"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "42",
+						"athlete": {
+							"id": "379599",
+							"fullName": "Lautaro Carrera",
+							"displayName": "Lautaro Carrera",
+							"shortName": "L. Carrera"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "3",
+						"athlete": {
+							"id": "319190",
+							"fullName": "Matías Recalde",
+							"displayName": "Matías Recalde",
+							"shortName": "M. Recalde"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "32",
+						"athlete": {
+							"id": "339037",
+							"fullName": "Luciano Paredes",
+							"displayName": "Luciano Paredes",
+							"shortName": "L. Paredes"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "21",
+						"athlete": {
+							"id": "234996",
+							"fullName": "Fermín Antonini",
+							"displayName": "Fermín Antonini",
+							"shortName": "F. Antonini"
+						},
+						"position": {
+							"displayName": "Center Left Midfielder",
+							"abbreviation": "CM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "5",
+						"athlete": {
+							"id": "358523",
+							"fullName": "Nahuel Barboza",
+							"displayName": "Nahuel Barboza",
+							"shortName": "N. Barboza"
+						},
+						"position": {
+							"displayName": "Center Right Midfielder",
+							"abbreviation": "CM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "17",
+						"athlete": {
+							"id": "312136",
+							"fullName": "Ignacio Charparin",
+							"displayName": "Ignacio Charparin",
+							"shortName": "I. Charparin"
+						},
+						"position": {
+							"displayName": "Center Left Forward",
+							"abbreviation": "CF-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "9",
+						"athlete": {
+							"id": "371423",
+							"fullName": "Agustín Módica",
+							"displayName": "Agustín Módica",
+							"shortName": "A. Módica"
+						},
+						"position": {
+							"displayName": "Center Right Forward",
+							"abbreviation": "CF-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "26",
+						"athlete": {
+							"id": "318398",
+							"fullName": "Facundo Lencioni",
+							"displayName": "Facundo Lencioni",
+							"shortName": "F. Lencioni"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Left",
+							"abbreviation": "AM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "30",
+						"athlete": {
+							"id": "307334",
+							"fullName": "Esteban Fernández",
+							"displayName": "Esteban Fernández",
+							"shortName": "E. Fernández"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Right",
+							"abbreviation": "AM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "7"
+					}
+				]
+			}
+		]
+	},
+	{
+		"header": {
+			"id": "401933762",
+			"competitions": [
+				{
+					"id": "401933762",
+					"date": "2026-11-23T01:00Z",
+					"status": {
+						"type": {
+							"id": "28",
+							"name": "STATUS_FULL_TIME",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"id": "2975",
+							"homeAway": "home",
+							"score": "2",
+							"team": { "id": "2975" }
+						},
+						{
+							"id": "10",
+							"homeAway": "away",
+							"score": "1",
+							"team": { "id": "10" }
+						}
+					]
+				}
+			]
+		},
+		"rosters": [
+			{
+				"homeAway": "home",
+				"winner": true,
+				"team": {
+					"id": "2975",
+					"abbreviation": "IACC",
+					"displayName": "Instituto (Córdoba)"
+				},
+				"formation": "3-4-3",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "29",
+						"athlete": {
+							"id": "213108",
+							"fullName": "Marcos Ledesma",
+							"displayName": "Marcos Ledesma",
+							"shortName": "M. Ledesma"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "26",
+						"athlete": {
+							"id": "229641",
+							"fullName": "Leonel Mosevich",
+							"displayName": "Leonel Mosevich",
+							"shortName": "L. Mosevich"
+						},
+						"position": {
+							"displayName": "Center Defender",
+							"abbreviation": "CD"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "6",
+						"athlete": {
+							"id": "157910",
+							"fullName": "Fernando Alarcón",
+							"displayName": "Fernando Alarcón",
+							"shortName": "F. Alarcón"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "30",
+						"athlete": {
+							"id": "157500",
+							"fullName": "Jonathan Galván",
+							"displayName": "Jonathan Galván",
+							"shortName": "J. Galván"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "15",
+						"athlete": {
+							"id": "361003",
+							"fullName": "Matías Gallardo",
+							"displayName": "Matías Gallardo",
+							"shortName": "M. Gallardo"
+						},
+						"position": {
+							"displayName": "Center Left Midfielder",
+							"abbreviation": "CM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "55",
+						"athlete": {
+							"id": "242672",
+							"fullName": "Gustavo Abregú",
+							"displayName": "Gustavo Abregú",
+							"shortName": "G. Abregú"
+						},
+						"position": {
+							"displayName": "Center Right Midfielder",
+							"abbreviation": "CM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "7"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "3",
+						"athlete": {
+							"id": "76156",
+							"fullName": "Diego Sosa",
+							"displayName": "Diego Sosa",
+							"shortName": "D. Sosa"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "44",
+						"athlete": {
+							"id": "335865",
+							"fullName": "Giuliano Cerato",
+							"displayName": "Giuliano Cerato",
+							"shortName": "G. Cerato"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "9",
+						"athlete": {
+							"id": "292010",
+							"fullName": "Facundo Suárez",
+							"displayName": "Facundo Suárez",
+							"shortName": "F. Suárez"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "70912",
+							"fullName": "Alex Luna",
+							"displayName": "Alex Luna",
+							"shortName": "A. Luna"
+						},
+						"position": {
+							"displayName": "Center Left Forward",
+							"abbreviation": "CF-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "21",
+						"athlete": {
+							"id": "379598",
+							"fullName": "Jeremías Lázaro",
+							"displayName": "Jeremías Lázaro",
+							"shortName": "J. Lázaro"
+						},
+						"position": {
+							"displayName": "Center Right Forward",
+							"abbreviation": "CF-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					}
+				]
+			},
+			{
+				"homeAway": "away",
+				"winner": false,
+				"team": { "id": "10", "abbreviation": "HUR", "displayName": "Huracán" },
+				"formation": "4-2-3-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "1",
+						"athlete": {
+							"id": "207921",
+							"fullName": "Hernán Galíndez",
+							"displayName": "Hernán Galíndez",
+							"shortName": "H. Galíndez"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "35",
+						"athlete": {
+							"id": "396513",
+							"fullName": "Máximo Palazzo",
+							"displayName": "Máximo Palazzo",
+							"shortName": "M. Palazzo"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "21",
+						"athlete": {
+							"id": "133922",
+							"fullName": "Hugo Nervo",
+							"displayName": "Hugo Nervo",
+							"shortName": "H. Nervo"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "25",
+						"athlete": {
+							"id": "289737",
+							"fullName": "Cesar Ibañez",
+							"displayName": "Cesar Ibañez",
+							"shortName": "C. Ibañez"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "4",
+						"athlete": {
+							"id": "288431",
+							"fullName": "Federico Vera",
+							"displayName": "Federico Vera",
+							"shortName": "F. Vera"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "33",
+						"athlete": {
+							"id": "301553",
+							"fullName": "Bruno Barticciotto",
+							"displayName": "Bruno Barticciotto",
+							"shortName": "B. Barticciotto"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder",
+							"abbreviation": "AM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "15",
+						"athlete": {
+							"id": "241479",
+							"fullName": "Facundo Waller",
+							"displayName": "Facundo Waller",
+							"shortName": "F. Waller"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "2",
+						"athlete": {
+							"id": "241547",
+							"fullName": "Lucas Blondel",
+							"displayName": "Lucas Blondel",
+							"shortName": "L. Blondel"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "9",
+						"athlete": {
+							"id": "217079",
+							"fullName": "Jordy Caicedo",
+							"displayName": "Jordy Caicedo",
+							"shortName": "J. Caicedo"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "24",
+						"athlete": {
+							"id": "402652",
+							"fullName": "Facundo Kalinger",
+							"displayName": "Facundo Kalinger",
+							"shortName": "F. Kalinger"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Left",
+							"abbreviation": "AM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "7",
+						"athlete": {
+							"id": "334106",
+							"fullName": "Oscar Cortés",
+							"displayName": "Oscar Cortés",
+							"shortName": "O. Cortés"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Right",
+							"abbreviation": "AM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					}
+				]
+			}
+		]
+	},
+	{
+		"header": {
+			"id": "401938808",
+			"competitions": [
+				{
+					"id": "401938808",
+					"date": "2026-12-12T22:00Z",
+					"status": {
+						"type": {
+							"id": "47",
+							"name": "STATUS_FINAL_PEN",
+							"state": "post",
+							"completed": true
+						}
+					},
+					"competitors": [
+						{
+							"id": "17",
+							"homeAway": "home",
+							"score": "0",
+							"team": { "id": "17" }
+						},
+						{
+							"id": "16",
+							"homeAway": "away",
+							"score": "0",
+							"team": { "id": "16" }
+						}
+					]
+				}
+			]
+		},
+		"rosters": [
+			{
+				"homeAway": "home",
+				"winner": false,
+				"team": {
+					"id": "17",
+					"abbreviation": "ROS",
+					"displayName": "Rosario Central"
+				},
+				"formation": "4-2-3-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "1",
+						"athlete": {
+							"id": "176808",
+							"fullName": "Axel Werner",
+							"displayName": "Axel Werner",
+							"shortName": "A. Werner"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "13",
+						"athlete": {
+							"id": "285885",
+							"fullName": "Gastón Ávila",
+							"displayName": "Gastón Ávila",
+							"shortName": "G. Ávila"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "46",
+						"athlete": {
+							"id": "400123",
+							"fullName": "Ignacio Ovando",
+							"displayName": "Ignacio Ovando",
+							"shortName": "I. Ovando"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "3",
+						"athlete": {
+							"id": "307599",
+							"fullName": "Agustín Sández",
+							"displayName": "Agustín Sández",
+							"shortName": "A. Sández"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "32",
+						"athlete": {
+							"id": "262567",
+							"fullName": "Emanuel Coronel",
+							"displayName": "Emanuel Coronel",
+							"shortName": "E. Coronel"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "11",
+						"athlete": {
+							"id": "108223",
+							"fullName": "Ángel Di María",
+							"displayName": "Ángel Di María",
+							"shortName": "Á. Di María"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder",
+							"abbreviation": "AM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "20",
+						"athlete": {
+							"id": "289076",
+							"fullName": "Vicente Pizarro",
+							"displayName": "Vicente Pizarro",
+							"shortName": "V. Pizarro"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "5",
+						"athlete": {
+							"id": "300115",
+							"fullName": "Franco Ibarra",
+							"displayName": "Franco Ibarra",
+							"shortName": "F. Ibarra"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "22",
+						"athlete": {
+							"id": "241544",
+							"fullName": "Enzo Copetti",
+							"displayName": "Enzo Copetti",
+							"shortName": "E. Copetti"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "26",
+						"athlete": {
+							"id": "383012",
+							"fullName": "Giovanni Cantizano",
+							"displayName": "Giovanni Cantizano",
+							"shortName": "G. Cantizano"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Left",
+							"abbreviation": "AM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "18",
+						"athlete": {
+							"id": "335238",
+							"fullName": "Julián Fernández",
+							"displayName": "Julián Fernández",
+							"shortName": "J. Fernández"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Right",
+							"abbreviation": "AM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					}
+				]
+			},
+			{
+				"homeAway": "away",
+				"winner": true,
+				"team": {
+					"id": "16",
+					"abbreviation": "RIV",
+					"displayName": "River Plate"
+				},
+				"formation": "4-2-3-1",
+				"roster": [
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "41",
+						"athlete": {
+							"id": "361402",
+							"fullName": "Santiago Beltrán",
+							"displayName": "Santiago Beltrán",
+							"shortName": "S. Beltrán"
+						},
+						"position": { "displayName": "Goalkeeper", "abbreviation": "G" },
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "1"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "13",
+						"athlete": {
+							"id": "382912",
+							"fullName": "Lautaruo Rivero",
+							"displayName": "Lautaruo Rivero",
+							"shortName": "L. Rivero"
+						},
+						"position": {
+							"displayName": "Center Left Defender",
+							"abbreviation": "CD-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "6"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "30",
+						"athlete": {
+							"id": "119289",
+							"fullName": "Nicolás Otamendi",
+							"displayName": "Nicolás Otamendi",
+							"shortName": "N. Otamendi"
+						},
+						"position": {
+							"displayName": "Center Right Defender",
+							"abbreviation": "CD-R"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "5"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "21",
+						"athlete": {
+							"id": "157557",
+							"fullName": "Marcos Acuña",
+							"displayName": "Marcos Acuña",
+							"shortName": "M. Acuña"
+						},
+						"position": { "displayName": "Left Back", "abbreviation": "LB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "3"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "29",
+						"athlete": {
+							"id": "228262",
+							"fullName": "Gonzalo Montiel",
+							"displayName": "Gonzalo Montiel",
+							"shortName": "G. Montiel"
+						},
+						"position": { "displayName": "Right Back", "abbreviation": "RB" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "2"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "10",
+						"athlete": {
+							"id": "195681",
+							"fullName": "Ángel Correa",
+							"displayName": "Ángel Correa",
+							"shortName": "Á. Correa"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder",
+							"abbreviation": "AM"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "10"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "27",
+						"athlete": {
+							"id": "413765",
+							"fullName": "Santiago Espíndola",
+							"displayName": "Santiago Espíndola",
+							"shortName": "S. Espíndola"
+						},
+						"position": {
+							"displayName": "Left Midfielder",
+							"abbreviation": "LM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "4"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "50",
+						"athlete": {
+							"id": "402601",
+							"fullName": "Tobías Andrada",
+							"displayName": "Tobías Andrada",
+							"shortName": "T. Andrada"
+						},
+						"position": {
+							"displayName": "Right Midfielder",
+							"abbreviation": "RM"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "8"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "9",
+						"athlete": {
+							"id": "195334",
+							"fullName": "Sebastián Driussi",
+							"displayName": "Sebastián Driussi",
+							"shortName": "S. Driussi"
+						},
+						"position": { "displayName": "Forward", "abbreviation": "F" },
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "9"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "23",
+						"athlete": {
+							"id": "277208",
+							"fullName": "Thiago Almada",
+							"displayName": "Thiago Almada",
+							"shortName": "T. Almada"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Left",
+							"abbreviation": "AM-L"
+						},
+						"subbedIn": false,
+						"subbedOut": false,
+						"formationPlace": "11"
+					},
+					{
+						"active": true,
+						"starter": true,
+						"jersey": "26",
+						"athlete": {
+							"id": "307332",
+							"fullName": "Tomás Galván",
+							"displayName": "Tomás Galván",
+							"shortName": "T. Galván"
+						},
+						"position": {
+							"displayName": "Attacking Midfielder Right",
+							"abbreviation": "AM-R"
+						},
+						"subbedIn": false,
+						"subbedOut": true,
+						"formationPlace": "7"
+					}
+				]
+			}
+		]
+	}
+]
