@@ -11,6 +11,7 @@ import {
 	perspectiveWidth,
 	perspectiveX,
 	positionLabel,
+	rowPositionCode,
 } from "@/lib/ui/lineup-layout";
 import { barPaint, patternPaint } from "@/lib/ui/pattern-paint";
 import { displayName, type SquadGroupKey } from "@/lib/ui/squad";
@@ -240,7 +241,11 @@ export async function TeamLineupSection({
 	const cards: LineupCardData[] = spots.flatMap((spot) => {
 		const p = byId.get(spot.id);
 		if (!p) return [];
-		const label = positionLabel(p.positionCode, p.group, lang);
+		const label = positionLabel(
+			rowPositionCode(p.positionCode, spot),
+			p.group,
+			lang,
+		);
 		const position = `${groupName(p.group)} (${label})`;
 		const base =
 			p.shirt === null

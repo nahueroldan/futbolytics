@@ -57,6 +57,60 @@ test.describe("ficha: ultima formacion", () => {
 		expect(filas).toBe(4); // arquero + 3 filas
 	});
 
+	// Bug del 2026-12-14: ESPN numera `formation_place` con la plantilla fija de la
+	// formacion (el seed de Boca usa esa numeracion real), no fila por fila.
+	for (const vista of [
+		{ ancho: 390, alto: 844 },
+		{ ancho: 1440, alto: 900 },
+	]) {
+		test(`4-2-3-1 a ${vista.ancho}px: cada jugador cae en la fila de su posicion (numeracion real de ESPN)`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: vista.ancho, height: vista.alto });
+			await page.goto(BOCA);
+			const cartas = await page
+				.locator(".pitch-players > li")
+				.evaluateAll((els) =>
+					els.map((e) => {
+						const caja = e.getBoundingClientRect();
+						return {
+							nombre: e.querySelector(".pc-name")?.textContent?.trim() ?? "",
+							pos: e.querySelector(".pc-front .pc-pos")?.textContent?.trim(),
+							top: Math.round(caja.top),
+							centro: caja.left + caja.width / 2,
+						};
+					}),
+				);
+			expect(cartas).toHaveLength(11);
+			// Filas de abajo hacia arriba (mayor top = mas cerca del arquero).
+			const tops = [...new Set(cartas.map((c) => c.top))].sort((a, b) => b - a);
+			const filas = tops.map((t) =>
+				cartas
+					.filter((c) => c.top === t)
+					.sort((a, b) => a.centro - b.centro)
+					.map((c) => c.nombre),
+			);
+			expect(filas).toEqual([
+				["Jugador1"], // arquero
+				["Jugador5", "Jugador4", "Jugador3", "Jugador2"], // LB, CD-L, CD-R, RB
+				["Jugador6", "Jugador7"], // doble pivote (LM y RM de ESPN)
+				["Jugador10", "Jugador9", "Jugador8"], // AM-L, AM, AM-R
+				["Jugador11"], // punta
+			]);
+			// Etiquetas segun la fila: el pivote LM/RM es MC, no EI/ED.
+			const pos = Object.fromEntries(cartas.map((c) => [c.nombre, c.pos]));
+			expect(pos).toMatchObject({
+				Jugador5: "LI",
+				Jugador6: "MC",
+				Jugador7: "MC",
+				Jugador8: "ED",
+				Jugador9: "MCO",
+				Jugador10: "EI",
+				Jugador11: "DC",
+			});
+		});
+	}
+
 	for (const ancho of [360, 390]) {
 		test(`3-5-2 a ${ancho}px: las etiquetas de la fila de 5 no se tocan`, async ({
 			page,
