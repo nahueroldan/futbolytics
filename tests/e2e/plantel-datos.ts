@@ -98,7 +98,12 @@ export const PLANTELES: Record<number, JugadorSeed[]> = {
 export interface TitularSeed {
 	/** Indice en el plantel del equipo. */
 	jugador: number;
-	/** formation_place 1..11. */
+	/**
+	 * formation_place 1..11 con la numeracion REAL de ESPN: no va fila por fila,
+	 * es la plantilla fija de cada formacion (4-2-3-1: defensa 2, 3, 5, 6; doble
+	 * pivote 4 y 8; linea de tres 7, 10, 11; punta 9; verificado el 2026-12-14
+	 * con el evento 401938808, ver AGENTS.md).
+	 */
 	lugar: number;
 	/** Codigo fino de ESPN. */
 	codigo: string;
@@ -149,15 +154,15 @@ export const ALINEACIONES: AlineacionSeed[] = [
 		titulares: [
 			{ jugador: 0, lugar: 1, codigo: "G", atajadas: 3 },
 			{ jugador: 1, lugar: 2, codigo: "RB" },
-			{ jugador: 2, lugar: 3, codigo: "CD-R" },
-			{ jugador: 3, lugar: 4, codigo: "CD-L", amarillas: 1 },
-			{ jugador: 4, lugar: 5, codigo: "LB" },
-			{ jugador: 5, lugar: 6, codigo: "RM" },
-			{ jugador: 6, lugar: 7, codigo: "CM-R" },
+			{ jugador: 2, lugar: 5, codigo: "CD-R" },
+			{ jugador: 3, lugar: 6, codigo: "CD-L", amarillas: 1 },
+			{ jugador: 4, lugar: 3, codigo: "LB" },
+			{ jugador: 5, lugar: 7, codigo: "RM" },
+			{ jugador: 6, lugar: 4, codigo: "CM-R" },
 			{ jugador: 7, lugar: 8, codigo: "CM-L" },
-			{ jugador: 8, lugar: 9, codigo: "LM", asistencias: 1 },
+			{ jugador: 8, lugar: 11, codigo: "LM", asistencias: 1 },
 			{ jugador: 9, lugar: 10, codigo: "CF-R", goles: 1, remates: 3 },
-			{ jugador: 10, lugar: 11, codigo: "CF-L", goles: 1, salioMin: 70 },
+			{ jugador: 10, lugar: 9, codigo: "CF-L", goles: 1, salioMin: 70 },
 		],
 		suplentes: [{ jugador: 13, codigo: "SUB", entroMin: 70 }],
 	},
@@ -169,15 +174,16 @@ export const ALINEACIONES: AlineacionSeed[] = [
 		titulares: [
 			{ jugador: 0, lugar: 1, codigo: "G", atajadas: 4 },
 			{ jugador: 1, lugar: 2, codigo: "RB" },
-			{ jugador: 2, lugar: 3, codigo: "CD-R", amarillas: 1 },
-			{ jugador: 3, lugar: 4, codigo: "CD-L" },
-			{ jugador: 4, lugar: 5, codigo: "LB", salioMin: 80 },
-			{ jugador: 5, lugar: 6, codigo: "CM-R" },
-			{ jugador: 6, lugar: 7, codigo: "CM-L" },
-			{ jugador: 7, lugar: 8, codigo: "AM-R", asistencias: 1 },
-			{ jugador: 8, lugar: 9, codigo: "AM", goles: 1 },
-			{ jugador: 9, lugar: 10, codigo: "AM-L", rojas: 1, salioMin: 55 },
-			{ jugador: 10, lugar: 11, codigo: "F", goles: 1, remates: 4 },
+			{ jugador: 2, lugar: 5, codigo: "CD-R", amarillas: 1 },
+			{ jugador: 3, lugar: 6, codigo: "CD-L" },
+			{ jugador: 4, lugar: 3, codigo: "LB", salioMin: 80 },
+			// ESPN rotula el doble pivote del 4-2-3-1 como LM (4) y RM (8).
+			{ jugador: 5, lugar: 4, codigo: "LM" },
+			{ jugador: 6, lugar: 8, codigo: "RM" },
+			{ jugador: 7, lugar: 7, codigo: "AM-R", asistencias: 1 },
+			{ jugador: 8, lugar: 10, codigo: "AM", goles: 1 },
+			{ jugador: 9, lugar: 11, codigo: "AM-L", rojas: 1, salioMin: 55 },
+			{ jugador: 10, lugar: 9, codigo: "F", goles: 1, remates: 4 },
 		],
 		suplentes: [
 			{ jugador: 11, codigo: "SUB", entroMin: 55 },
@@ -191,15 +197,17 @@ export const ALINEACIONES: AlineacionSeed[] = [
 		formacion: "3-5-2",
 		titulares: [
 			{ jugador: 0, lugar: 1, codigo: "G", atajadas: 5 },
-			{ jugador: 1, lugar: 2, codigo: "CD-R" },
-			{ jugador: 2, lugar: 3, codigo: "CD" },
+			// Numeracion del 3-5-2 NO observada en ESPN: se mezcla a proposito (no va fila
+			// por fila) para probar que la fila sale del codigo fino y los conteos.
+			{ jugador: 1, lugar: 6, codigo: "CD-R" },
+			{ jugador: 2, lugar: 5, codigo: "CD" },
 			{ jugador: 3, lugar: 4, codigo: "CD-L" },
-			{ jugador: 4, lugar: 5, codigo: "RM" },
-			{ jugador: 5, lugar: 6, codigo: "CM-R" },
-			{ jugador: 6, lugar: 7, codigo: "DM" },
-			{ jugador: 7, lugar: 8, codigo: "CM-L" },
-			{ jugador: 8, lugar: 9, codigo: "LM", asistencias: 1 },
-			{ jugador: 9, lugar: 10, codigo: "CF-R", goles: 1 },
+			{ jugador: 4, lugar: 2, codigo: "RM" },
+			{ jugador: 5, lugar: 8, codigo: "CM-R" },
+			{ jugador: 6, lugar: 10, codigo: "DM" },
+			{ jugador: 7, lugar: 7, codigo: "CM-L" },
+			{ jugador: 8, lugar: 3, codigo: "LM", asistencias: 1 },
+			{ jugador: 9, lugar: 9, codigo: "CF-R", goles: 1 },
 			{ jugador: 10, lugar: 11, codigo: "CF-L" },
 		],
 		suplentes: [{ jugador: 12, codigo: "SUB", entroMin: 65 }],
