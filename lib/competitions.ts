@@ -394,13 +394,12 @@ export function competitionFromPathname(
 
 /**
  * Codigo HTTP de las redirecciones de las URLs viejas (`/{locale}/tablas`...).
- * Es 307 (temporal) durante las primeras 72 h para poder deshacer el cambio sin
- * que los navegadores ni los buscadores guarden el destino. CAMBIO SUGERIDO A
- * 301 (permanente): 72 h despues del deploy (el merge se hace tras la final del
- * Clausura), en un PR de una sola linea: `LEGACY_REDIRECT_STATUS = 301`.
- * Un test fija el valor vigente; actualizarlo en el mismo PR.
+ * Fue 307 (temporal) durante las primeras 72 h del deploy de las rutas por
+ * competencia, para poder deshacer el cambio; desde entonces es 301
+ * (permanente). No volver a 307: los navegadores y buscadores cachean el 301.
+ * Un test fija el valor vigente.
  */
-export const LEGACY_REDIRECT_STATUS: 301 | 307 = 307;
+export const LEGACY_REDIRECT_STATUS: 301 | 307 = 301;
 
 export type RedirectRule = {
 	source: string;
