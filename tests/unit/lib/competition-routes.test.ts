@@ -122,9 +122,9 @@ describe("stripCompetitionPrefix y competitionFromPathname", () => {
 describe("legacyRedirects", () => {
 	const rules = legacyRedirects();
 
-	it("es temporal (307) durante las primeras 72 h", () => {
-		// Al pasar a 301 (un PR de una linea) se actualiza este valor a proposito.
-		expect(LEGACY_REDIRECT_STATUS).toBe(307);
+	it("es permanente (301)", () => {
+		// No volver a 307: los navegadores cachean el 301.
+		expect(LEGACY_REDIRECT_STATUS).toBe(301);
 		expect(rules.every((r) => r.statusCode === LEGACY_REDIRECT_STATUS)).toBe(
 			true,
 		);
@@ -135,12 +135,12 @@ describe("legacyRedirects", () => {
 			expect(rules).toContainEqual({
 				source: `/:locale(es|en)/${sec}`,
 				destination: `/:locale/ar/liga-profesional/${sec}`,
-				statusCode: 307,
+				statusCode: 301,
 			});
 			expect(rules).toContainEqual({
 				source: `/:locale(es|en)/${sec}/:path*`,
 				destination: `/:locale/ar/liga-profesional/${sec}/:path*`,
-				statusCode: 307,
+				statusCode: 301,
 			});
 		}
 	});

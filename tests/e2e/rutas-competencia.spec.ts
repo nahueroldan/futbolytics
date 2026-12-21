@@ -29,7 +29,7 @@ async function hidratado(el: Locator) {
 		.toBe(true);
 }
 
-test.describe("URLs viejas: redirigen a la LPF con 307", () => {
+test.describe("URLs viejas: redirigen a la LPF con 301", () => {
 	for (const locale of LOCALES) {
 		const casos: [string, string][] = [
 			...SECCIONES.map((s): [string, string] => [`/${s}`, `/${s}`]),
@@ -41,13 +41,13 @@ test.describe("URLs viejas: redirigen a la LPF con 307", () => {
 			["/llaves/clausura", "/llaves/clausura"],
 		];
 		for (const [vieja, nueva] of casos) {
-			test(`/${locale}${vieja} -> 307 /${locale}${BASE}${nueva}`, async ({
+			test(`/${locale}${vieja} -> 301 /${locale}${BASE}${nueva}`, async ({
 				request,
 			}) => {
 				const res = await request.get(`/${locale}${vieja}`, {
 					maxRedirects: 0,
 				});
-				expect(res.status()).toBe(307);
+				expect(res.status()).toBe(301);
 				expect(destino(res.headers().location)).toBe(
 					`/${locale}${BASE}${nueva}`,
 				);
@@ -57,7 +57,7 @@ test.describe("URLs viejas: redirigen a la LPF con 307", () => {
 
 	test("conserva la query", async ({ request }) => {
 		const res = await request.get("/es/tablas?x=1", { maxRedirects: 0 });
-		expect(res.status()).toBe(307);
+		expect(res.status()).toBe(301);
 		expect(destino(res.headers().location)).toBe(`/es${BASE}/tablas?x=1`);
 	});
 
