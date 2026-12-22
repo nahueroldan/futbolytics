@@ -132,6 +132,7 @@
 		"cupChampion": "Campeón {competition} {season}",
 		"cupChampionShort": "Campeón {competition}",
 		"groupsHeading": "Los grupos",
+		"zonesKpiHeading": "Mi equipo",
 		"groupTitle": "Grupo {zone}",
 		"groupCaption": "Grupo {zone}: clasifican los {n} primeros",
 		"groupShort": "Grupo {zone}"
@@ -185,6 +186,8 @@
 		"group": "Grupo {zone}",
 		"groupsLabel": "Elegir grupo",
 		"captionGroup": "Tabla del Grupo {zone}, fase de grupos",
+		"captionZoneOnly": "Tabla de la Zona {zone}",
+		"captionSingle": "Tabla de posiciones",
 		"legendQualifiesCup": "Clasifica a octavos de final (primeros {n} de cada grupo)."
 	},
 	"Fixture": {
@@ -229,6 +232,8 @@
 		"final": "Final"
 	},
 	"Stage": {
+		"treintaidosavos": "Treintaidosavos",
+		"dieciseisavos": "Dieciseisavos",
 		"octavos": "Octavos",
 		"cuartos": "Cuartos",
 		"semifinal": "Semifinal",
@@ -273,7 +278,8 @@
 		"annualRank": "Posición en la tabla anual: {n}",
 		"sortGroup": "Por grupo",
 		"statsLabelCup": "Fase de grupos {year}: {played} jugados, {won} ganados, {drawn} empatados, {lost} perdidos, {gf} goles a favor, {ga} en contra",
-		"groupRank": "Posición en el grupo {zone}: {n}"
+		"groupRank": "Posición en el grupo {zone}: {n}",
+		"zoneRank": "Posición en la zona {zone}: {n}"
 	},
 	"Team": {
 		"last5": "Últimos 5",

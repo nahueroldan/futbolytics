@@ -13,8 +13,13 @@ import type { Competition } from "@/lib/competitions";
 /**
  * - `league-with-playoffs`: torneos con zonas, tabla anual y playoffs (la LPF).
  * - `cup-groups-knockout`: fase de grupos y eliminatorias (la Libertadores).
+ * - `zones-knockout`: zonas y reducido (divisiones: Primera Nacional, etc.), sin
+ *   campeon de torneo ni de copa: el ganador del reducido asciende.
  */
-export type HomeFormat = "league-with-playoffs" | "cup-groups-knockout";
+export type HomeFormat =
+	| "league-with-playoffs"
+	| "cup-groups-knockout"
+	| "zones-knockout";
 
 /** Bloques del inicio, en el orden en que se ven. */
 export type HomeSectionId =
@@ -67,11 +72,24 @@ export const HOME_PROFILES: Record<HomeFormat, HomeProfile> = {
 		},
 		standings: "groups",
 	},
+	"zones-knockout": {
+		format: "zones-knockout",
+		sections: ["banners", "bracket", "standings", "upcoming", "recent"],
+		banners: {
+			tournamentChampions: false,
+			leagueHero: false,
+			zoneLeaders: false,
+			cupChampion: false,
+		},
+		standings: "zones",
+	},
 };
 
-/** Formato del inicio de una competencia (`Competition.format`: `league` | `cup`). */
+/** Formato del inicio de una competencia (`Competition.format`: `league` | `cup` | `division`). */
 export function homeFormatOf(c: Pick<Competition, "format">): HomeFormat {
-	return c.format === "cup" ? "cup-groups-knockout" : "league-with-playoffs";
+	if (c.format === "cup") return "cup-groups-knockout";
+	if (c.format === "division") return "zones-knockout";
+	return "league-with-playoffs";
 }
 
 export function homeProfileOf(c: Pick<Competition, "format">): HomeProfile {

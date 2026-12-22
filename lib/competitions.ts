@@ -28,9 +28,11 @@ export type CompetitionStatus = "live" | "preview";
 
 /**
  * Formato: `league` = torneos con zonas, tabla anual y playoffs (Apertura/Clausura
- * de la LPF); `cup` = fase de grupos y eliminatorias (Copa Libertadores).
+ * de la LPF); `cup` = fase de grupos y eliminatorias (Copa Libertadores);
+ * `division` = liga de zonas con reducido (sin Apertura/Clausura, tabla anual,
+ * promedios ni descenso; el ganador del reducido asciende).
  */
-export type CompetitionFormat = "league" | "cup";
+export type CompetitionFormat = "league" | "cup" | "division";
 
 export type Competition = {
 	slug: string;
@@ -46,6 +48,16 @@ export type Competition = {
 	format: CompetitionFormat;
 	/** Solo `cup`: clasificados por grupo a las eliminatorias (reglamento). */
 	groupQualifiers?: number;
+	/**
+	 * Fases (`season_phases.slug`) que forman el cuadro de llaves. Sin el campo:
+	 * `["eliminatorias", "final"]` (`DEFAULT_BRACKET_PHASES`).
+	 */
+	bracketPhases?: string[];
+	/**
+	 * Desplazamiento por fase (slug) que se suma a la ronda guardada para obtener
+	 * la etapa del cuadro (p. ej. `{ final: 3 }` lleva la final a la ronda 4).
+	 */
+	stageOffsets?: Record<string, number>;
 	sections: readonly CompetitionSection[];
 	name: { es: string; en: string };
 	/** Nombre corto para etiquetas ("Campeon Libertadores 2026"); sin el, se usa `name`. */
@@ -60,6 +72,14 @@ export type Competition = {
 	 */
 	logoDark?: { src: string; width: number; height: number };
 };
+
+/**
+ * Formatos que usan las vistas de copa (una sola tabla por grupo/zona, un solo
+ * cuadro, sin Apertura/Clausura ni anual): `cup` y `division`.
+ */
+export function usesCupLayout(c: Pick<Competition, "format">): boolean {
+	return c.format !== "league";
+}
 
 export type Selection = { country: CountryCode; competition: string };
 
@@ -110,6 +130,12 @@ export const COMPETITIONS: readonly Competition[] = [
 			height: 160,
 		},
 	},
+];
+
+/** Fases del cuadro cuando la competencia no declara `bracketPhases`. */
+export const DEFAULT_BRACKET_PHASES: readonly string[] = [
+	"eliminatorias",
+	"final",
 ];
 
 export const DEFAULT_COUNTRY: CountryCode = "AR";

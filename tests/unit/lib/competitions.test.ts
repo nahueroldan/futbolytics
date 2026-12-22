@@ -16,6 +16,7 @@ import {
 	routeCompetition,
 	serializeCompetitionCookie,
 	serializeSelection,
+	usesCupLayout,
 } from "@/lib/competitions";
 
 describe("regionsFromAcceptLanguage", () => {
@@ -220,5 +221,20 @@ describe("Copa Libertadores en el catalogo", () => {
 		expect(
 			routeCompetition("conmebol", "libertadores", "promedios"),
 		).toBeNull();
+	});
+});
+
+describe("formato division", () => {
+	it("usa las vistas de copa; la liga no", () => {
+		expect(usesCupLayout({ format: "league" })).toBe(false);
+		expect(usesCupLayout({ format: "cup" })).toBe(true);
+		expect(usesCupLayout({ format: "division" })).toBe(true);
+	});
+	it("el catalogo actual no declara bracketPhases ni stageOffsets", () => {
+		for (const c of COMPETITIONS) {
+			expect(c.bracketPhases).toBeUndefined();
+			expect(c.stageOffsets).toBeUndefined();
+			expect(c.format).not.toBe("division");
+		}
 	});
 });

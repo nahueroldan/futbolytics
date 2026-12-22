@@ -7,8 +7,15 @@ import { StandingsTable } from "@/components/standings-table";
 import { type Competition, competitionKey, compHref } from "@/lib/competitions";
 import { getSeasonContext, getZoneStandings, zoneNames } from "@/lib/data";
 
-/** `grupo-a`: segmento de URL del grupo. */
-export const groupSlug = (z: string) => `grupo-${z.toLowerCase()}`;
+export type CupUnit = "group" | "zone";
+
+/** Subdivision de la tabla: grupos (copas) o zonas (divisiones con reducido). */
+export const cupUnit = (c: Pick<Competition, "format">): CupUnit =>
+	c.format === "division" ? "zone" : "group";
+
+/** `grupo-a` / `zona-a`: segmento de URL del grupo o la zona. */
+export const groupSlug = (z: string, unit: CupUnit = "group") =>
+	`${unit === "zone" ? "zona" : "grupo"}-${z.toLowerCase()}`;
 
 /**
  * Vistas de las tablas de una copa: `/tablas` (primer grupo) y `/tablas/grupo-b`.
@@ -16,17 +23,23 @@ export const groupSlug = (z: string) => `grupo-${z.toLowerCase()}`;
  */
 export function parseCupView(
 	view: string[] | undefined,
+	unit: CupUnit = "group",
 ): { sel: string | null } | null {
 	if (!view || view.length === 0) return { sel: null };
-	if (view.length === 1 && /^grupo-[a-z0-9]+$/.test(view[0]))
-		return { sel: view[0] };
+	const re = unit === "zone" ? /^zona-[a-z0-9]+$/ : /^grupo-[a-z0-9]+$/;
+	if (view.length === 1 && re.test(view[0])) return { sel: view[0] };
 	return null;
 }
 
 /** Paginas de tablas a generar de una copa: la raiz y un grupo por pagina. */
-export async function cupTablesStaticParams(compKey: string) {
+export async function cupTablesStaticParams(
+	compKey: string,
+	unit: CupUnit = "group",
+) {
 	const groups = zoneNames(await getZoneStandings(undefined, compKey));
-	return [[], ...groups.map((g) => [groupSlug(g)])].map((view) => ({ view }));
+	return [[], ...groups.map((g) => [groupSlug(g, unit)])].map((view) => ({
+		view,
+	}));
 }
 
 /**
@@ -42,7 +55,8 @@ export async function CupTables({
 	view: string[] | undefined;
 }) {
 	const compKey = competitionKey(competition);
-	const parsed = parseCupView(view);
+	const unit = cupUnit(competition);
+	const parsed = parseCupView(view, unit);
 	if (!parsed) notFound();
 	const t = await getTranslations("Tables");
 	const tInfo = await getTranslations("Info");
@@ -52,8 +66,9 @@ export async function CupTables({
 		getZoneStandings(undefined, compKey),
 	]);
 	const groups = zoneNames(rows);
-	const selected = parsed.sel ?? (groups[0] ? groupSlug(groups[0]) : null);
-	const group = groups.find((g) => groupSlug(g) === selected) ?? null;
+	const selected =
+		parsed.sel ?? (groups[0] ? groupSlug(groups[0], unit) : null);
+	const group = groups.find((g) => groupSlug(g, unit) === selected) ?? null;
 	if (parsed.sel && !group) notFound();
 
 	if (!ctx || rows.length === 0 || !group) {
@@ -65,11 +80,15 @@ export async function CupTables({
 		);
 	}
 
-	const qualifiers = competition.groupQualifiers ?? null;
+	// Divisiones: sin chips de clasificados (el reducido no sale de la tabla por zona).
+	const qualifiers =
+		unit === "zone" ? null : (competition.groupQualifiers ?? null);
+	const single = unit === "zone" && groups.length === 1;
+	const unitKey = unit === "zone" ? "zone" : "group";
 	const groupItems = groups.map((g) => ({
-		href: compHref(compKey, "tablas", groupSlug(g)),
-		label: t("group", { zone: g }),
-		current: selected === groupSlug(g),
+		href: compHref(compKey, "tablas", groupSlug(g, unit)),
+		label: t(unitKey, { zone: g }),
+		current: selected === groupSlug(g, unit),
 	}));
 
 	const legend = (
@@ -115,10 +134,23 @@ export async function CupTables({
 		<>
 			<h1 className="sr-only">{t("title")}</h1>
 			<div className="space-y-4">
-				<PillNav label={t("groupsLabel")} items={groupItems} />
-				<h2 className="display t-h2">{t("group", { zone: group })}</h2>
+				{single ? null : (
+					<>
+						<PillNav
+							label={t(unit === "zone" ? "zonesLabel" : "groupsLabel")}
+							items={groupItems}
+						/>
+						<h2 className="display t-h2">{t(unitKey, { zone: group })}</h2>
+					</>
+				)}
 				<StandingsTable
-					caption={t("captionGroup", { zone: group })}
+					caption={
+						single
+							? t("captionSingle")
+							: unit === "zone"
+								? t("captionZoneOnly", { zone: group })
+								: t("captionGroup", { zone: group })
+					}
 					rows={rows.filter((r) => r.group === group)}
 					qualifiers={qualifiers}
 					qualifiesTo="octavos"

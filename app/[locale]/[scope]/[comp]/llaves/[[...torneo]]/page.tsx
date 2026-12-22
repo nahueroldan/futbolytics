@@ -11,6 +11,7 @@ import {
 	compHref,
 	getCompetitionByKey,
 	routeCompetition,
+	usesCupLayout,
 } from "@/lib/competitions";
 import { getCurrentTournament, getPlayoffMatches } from "@/lib/data";
 import { seoAlternates } from "@/lib/seo";
@@ -41,7 +42,8 @@ export function generateStaticParams({
 	params: { scope: string; comp: string };
 }) {
 	// Una copa tiene un solo cuadro (sin Apertura/Clausura): solo `/llaves`.
-	if (getCompetitionByKey(`${params.scope}/${params.comp}`)?.format === "cup")
+	const catalogEntry = getCompetitionByKey(`${params.scope}/${params.comp}`);
+	if (catalogEntry && usesCupLayout(catalogEntry))
 		return [{ torneo: [] as string[] }];
 	const views: string[][] = [[], ...TOURNAMENTS.map((t) => [t])];
 	return views.map((torneo) => ({ torneo }));
@@ -52,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const found = routeCompetition(scope, comp, "llaves");
 	if (!found) return {};
 	const compKey = competitionKey(found);
-	if (found.format === "cup") {
+	if (usesCupLayout(found)) {
 		if (torneo && torneo.length > 0) return {};
 		const tc = await getTranslations({ locale, namespace: "Meta" });
 		const values = { competition: found.name[locale === "en" ? "en" : "es"] };
@@ -84,7 +86,7 @@ export default async function BracketPage({ params }: Props) {
 	const found = routeCompetition(scope, comp, "llaves");
 	if (!found) notFound();
 	const compKey = competitionKey(found);
-	if (found.format === "cup") {
+	if (usesCupLayout(found)) {
 		if (torneo && torneo.length > 0) notFound();
 		return <CupBracket competition={found} />;
 	}

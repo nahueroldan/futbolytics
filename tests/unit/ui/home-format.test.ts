@@ -80,6 +80,19 @@ describe("formato del inicio por competencia", () => {
 		expect(HOME_PROFILES["league-with-playoffs"].standings).toBe("zones");
 		expect(HOME_PROFILES["cup-groups-knockout"].standings).toBe("groups");
 	});
+	it("division: zones-knockout, por zonas y sin ningun banner de campeon", () => {
+		expect(homeFormatOf({ format: "division" })).toBe("zones-knockout");
+		expect(homeProfileOf({ format: "division" })).toBe(
+			HOME_PROFILES["zones-knockout"],
+		);
+		expect(HOME_PROFILES["zones-knockout"].standings).toBe("zones");
+		expect(HOME_PROFILES["zones-knockout"].banners).toEqual({
+			tournamentChampions: false,
+			leagueHero: false,
+			zoneLeaders: false,
+			cupChampion: false,
+		});
+	});
 });
 
 describe("homeSectionsToShow", () => {

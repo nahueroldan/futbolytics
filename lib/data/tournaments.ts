@@ -1,5 +1,9 @@
 import { cache } from "react";
-import { DEFAULT_COMPETITION_KEY } from "@/lib/competitions";
+import {
+	DEFAULT_BRACKET_PHASES,
+	DEFAULT_COMPETITION_KEY,
+	getCompetitionByKey,
+} from "@/lib/competitions";
 import {
 	TOURNAMENTS,
 	type Tournament,
@@ -20,25 +24,39 @@ export const getCurrentTournament = cache(
 	},
 );
 
-/** Fases del cuadro de una copa, en orden: la final es una fase propia (partido unico). */
-const CUP_KNOCKOUT_PHASES = ["eliminatorias", "final"];
-
-/** Ronda del cuadro (octavos = 1 ... final = 4) de un partido de una fase de copa. */
-export function cupBracketRound(phaseSlug: string, round: number): number {
+/**
+ * Ronda del cuadro (octavos = 1 ... final = 4) de un partido de una fase de copa.
+ * Sin `stageOffsets` (Libertadores) la fase `final` va a la ronda 4 y el resto
+ * conserva su ronda; con `stageOffsets` se suma el desplazamiento de la fase a
+ * la ronda guardada (p. ej. `{ "dieciseisavos": -1 }`).
+ */
+export function cupBracketRound(
+	phaseSlug: string,
+	round: number,
+	stageOffsets?: Record<string, number>,
+): number {
+	if (stageOffsets) return round + (stageOffsets[phaseSlug] ?? 0);
 	return phaseSlug === "final" ? 4 : round;
 }
 
 /**
- * Partidos del cuadro de una copa (octavos, cuartos y semifinales de ida y
- * vuelta, mas la final), listos para `buildBracket`: la ronda de la final se
- * lleva a 4 (en la base la fase `final` tiene su propia fecha 1). Las rondas
- * previas no entran: no forman parte del cuadro (se ven en el fixture).
+ * Partidos del cuadro de una competencia de copa (o de una division con
+ * reducido), listos para `buildBracket`. Usa `bracketPhases` y `stageOffsets` de
+ * la competencia; sin ellos: `eliminatorias` + `final` con la final en la ronda
+ * 4 (Libertadores: ida y vuelta mas la final, que en la base tiene su propia
+ * fecha 1). Las rondas previas no entran: se ven en el fixture.
  */
 export async function getCupKnockoutMatches(compKey: string): Promise<Match[]> {
+	const comp = getCompetitionByKey(compKey);
+	const phases = comp?.bracketPhases ?? DEFAULT_BRACKET_PHASES;
+	const offsets = comp?.stageOffsets;
 	const all = await getSeasonMatches(compKey);
 	return all
-		.filter((m) => CUP_KNOCKOUT_PHASES.includes(m.phaseSlug))
-		.map((m) => ({ ...m, round: cupBracketRound(m.phaseSlug, m.round) }));
+		.filter((m) => phases.includes(m.phaseSlug))
+		.map((m) => ({
+			...m,
+			round: cupBracketRound(m.phaseSlug, m.round, offsets),
+		}));
 }
 
 /** Partidos de los playoffs de un torneo. */

@@ -18,7 +18,7 @@ import { LeagueHome } from "./league-home";
  * con el mismo formato no toca esta pagina ni sus rutas.
  */
 export function CompetitionHome({ competition }: { competition: Competition }) {
-	return homeFormatOf(competition) === "cup-groups-knockout" ? (
+	return homeFormatOf(competition) !== "league-with-playoffs" ? (
 		<CupHome competition={competition} />
 	) : (
 		<LeagueHome competition={competition} />

@@ -11,6 +11,7 @@ import {
 	compHref,
 	getCompetitionByKey,
 	routeCompetition,
+	usesCupLayout,
 } from "@/lib/competitions";
 import {
 	getAnnualStandings,
@@ -27,7 +28,7 @@ import {
 	TOURNAMENTS,
 	type Tournament,
 } from "@/lib/tournaments";
-import { CupTables, cupTablesStaticParams } from "./cup-tables";
+import { CupTables, cupTablesStaticParams, cupUnit } from "./cup-tables";
 
 export const revalidate = 21600;
 
@@ -68,8 +69,9 @@ export async function generateStaticParams({
 	params: { scope: string; comp: string };
 }) {
 	const compKey = `${params.scope}/${params.comp}`;
-	if (getCompetitionByKey(compKey)?.format === "cup")
-		return cupTablesStaticParams(compKey);
+	const catalogEntry = getCompetitionByKey(compKey);
+	if (catalogEntry && usesCupLayout(catalogEntry))
+		return cupTablesStaticParams(compKey, cupUnit(catalogEntry));
 	const current = zoneNames(await getZoneStandings(undefined, compKey));
 	const views: string[][] = [
 		[],
@@ -88,7 +90,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const found = routeCompetition(scope, comp, "tablas");
 	if (!found) return {};
 	const t = await getTranslations({ locale, namespace: "Meta" });
-	const cup = found.format === "cup";
+	const cup = usesCupLayout(found);
 	const lang = locale === "en" ? "en" : "es";
 	const values = { competition: found.name[lang] };
 	return {
@@ -109,7 +111,7 @@ export default async function TablesPage({ params }: Props) {
 	const found = routeCompetition(scope, comp, "tablas");
 	if (!found) notFound();
 	const compKey = competitionKey(found);
-	if (found.format === "cup")
+	if (usesCupLayout(found))
 		return <CupTables competition={found} view={view} />;
 	const parsed = parseView(view);
 	if (!parsed) notFound();

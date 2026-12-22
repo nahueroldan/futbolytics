@@ -6,7 +6,12 @@ import { FixtureList } from "@/components/fixture-list";
 import { MatchCardGrid } from "@/components/match-card";
 import { PillNav } from "@/components/pill-nav";
 import { matchStage } from "@/lib/analytics/matches";
-import { competitionKey, compHref, routeCompetition } from "@/lib/competitions";
+import {
+	competitionKey,
+	compHref,
+	routeCompetition,
+	usesCupLayout,
+} from "@/lib/competitions";
 import {
 	getFixtureIndex,
 	getMatchEvents,
@@ -47,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const found = routeCompetition(scope, comp, "fixture");
 	if (!found) return {};
 	const t = await getTranslations({ locale, namespace: "Meta" });
-	const cup = found.format === "cup";
+	const cup = usesCupLayout(found);
 	const values = { competition: found.name[locale === "en" ? "en" : "es"] };
 	return {
 		title: cup ? t("cupFixtureTitle", values) : t("fixtureTitle"),
@@ -100,7 +105,9 @@ export default async function FixturePage({ params }: Props) {
 	);
 
 	const stageName = (r: number) => {
-		const stage = isPlayoff ? matchStage(phaseSlug, "playoff", r) : null;
+		const stage = isPlayoff
+			? matchStage(phaseSlug, "playoff", r, found.stageOffsets)
+			: null;
 		return stage
 			? tStage(stage.key, "n" in stage ? { n: stage.n } : undefined)
 			: t("round", { n: r });

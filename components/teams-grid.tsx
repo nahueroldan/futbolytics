@@ -106,15 +106,23 @@ export function TeamsGrid({
 	locale,
 	season,
 	kind = "league",
+	unit = "group",
 }: {
 	tiles: TeamTile[];
 	locale: string;
 	season: string;
 	/** `cup`: sin tabla anual; el orden "por zona" es "por grupo" y las cifras son de la fase de grupos. */
 	kind?: "league" | "cup";
+	/** Solo `cup`: como se llama la subdivision ("group" = grupos, "zone" = zonas de una division). */
+	unit?: "group" | "zone";
 }) {
 	const t = useTranslations("Teams");
-	const sorts = SORTS.filter((s) => kind === "league" || s.key !== "annual");
+	const hasZones = tiles.some((x) => x.zone !== null);
+	const sorts = SORTS.filter(
+		(s) =>
+			kind === "league" ||
+			(s.key !== "annual" && (s.key !== "zone" || hasZones)),
+	);
 	const [sort, setSort] = useState<Sort>("az");
 	const [active, setActive] = useState(0);
 	const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set());
@@ -317,7 +325,9 @@ export function TeamsGrid({
 							key={s.key}
 							icon={s.icon}
 							label={t(
-								kind === "cup" && s.key === "zone" ? "sortGroup" : s.label,
+								kind === "cup" && unit === "group" && s.key === "zone"
+									? "sortGroup"
+									: s.label,
 							)}
 							side="bottom"
 							pressed={sort === s.key}
@@ -381,6 +391,7 @@ export function TeamsGrid({
 							priority={i < PRIORITY_CARDS}
 							active={i === active}
 							kind={kind}
+							unit={unit}
 						/>
 					</li>
 				))}
