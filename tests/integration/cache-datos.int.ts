@@ -144,6 +144,9 @@ describe.skipIf(!DB_URL)("cache de datos: serializacion y tags", () => {
 				"teams",
 				`comp:${DEFAULT_COMPETITION_KEY}`,
 				"comp:conmebol/libertadores",
+				"comp:ar/copa-argentina",
+				"comp:ar/supercopa-argentina",
+				"comp:ar/trofeo-de-campeones",
 			]);
 		}
 	});
