@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { getCompetitions } from "../../lib/competitions";
 import { LIBERTADORES_LIVE } from "./datos";
 
 async function hidratado(boton: Locator) {
@@ -83,15 +84,75 @@ for (const ancho of [390, 1280] as const) {
 			await page.keyboard.press("Space");
 			await expect(liga).toHaveAttribute("aria-checked", "true");
 			await expect(liga).toBeFocused();
-			// Argentina tiene una sola competencia: las flechas no quitan la seleccion.
-			await page.keyboard.press("ArrowDown");
-			await expect(liga).toHaveAttribute("aria-checked", "true");
 			// Objetivo de al menos 44px.
 			expect((await liga.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(
 				44,
 			);
 			await page.keyboard.press("Escape");
 			await expect(dialogo).toBeHidden();
+		});
+
+		test("las competencias van agrupadas en Ligas y Copas con filas de 44px", async ({
+			page,
+		}) => {
+			const dialogo = await abrirAjustes(page);
+			const lista = dialogo.getByRole("radiogroup", { name: "Competencias" });
+			const grupos = lista.getByRole("group");
+			await expect(grupos).toHaveCount(2);
+			await expect(grupos.nth(0)).toHaveAccessibleName("Ligas");
+			await expect(grupos.nth(1)).toHaveAccessibleName("Copas");
+			await expect(
+				grupos.nth(0).getByRole("radio", { name: "Liga Profesional" }),
+			).toBeVisible();
+			await expect(
+				grupos
+					.nth(1)
+					.getByRole("radio", { name: "Copa Argentina", exact: true }),
+			).toBeVisible();
+			const filas = lista.getByRole("radio");
+			const n = await filas.count();
+			expect(n).toBe(getCompetitions("AR").length);
+			for (let i = 0; i < n; i++) {
+				await filas.nth(i).scrollIntoViewIfNeeded();
+				expect(
+					(await filas.nth(i).boundingBox())?.height ?? 0,
+				).toBeGreaterThanOrEqual(44);
+			}
+		});
+
+		test("el chip del pais muestra el conteo y su nombre accesible es el pais", async ({
+			page,
+		}) => {
+			const dialogo = await abrirAjustes(page);
+			const argentina = dialogo
+				.getByRole("radiogroup", { name: "Países" })
+				.getByRole("radio", { name: "Argentina", exact: true });
+			await expect(argentina).toContainText(
+				`· ${getCompetitions("AR").length}`,
+			);
+			await expect(argentina).toHaveAccessibleDescription(/competencias/);
+		});
+
+		test("las flechas recorren las filas en orden visual (Ligas y despues Copas)", async ({
+			page,
+		}) => {
+			const dialogo = await abrirAjustes(page);
+			const lista = dialogo.getByRole("radiogroup", { name: "Competencias" });
+			const filas = lista.getByRole("radio");
+			const nombres = (await filas.allInnerTexts()).map((t) =>
+				t.split("\n")[0].trim(),
+			);
+			expect(nombres.slice(0, 3)).toEqual([
+				"Liga Profesional",
+				"Primera Nacional",
+				"Primera B",
+			]);
+			// End salta a la ultima fila visual, Home vuelve a la primera.
+			await filas.first().focus();
+			await page.keyboard.press("End");
+			await expect(filas.last()).toBeFocused();
+			await page.keyboard.press("Home");
+			await expect(filas.first()).toBeFocused();
 		});
 	});
 }
