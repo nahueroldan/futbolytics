@@ -723,6 +723,12 @@ export const PAIRS: Pair[] = [
 		bg: c("bar-accent"),
 	},
 	{
+		name: "ajustes: etiqueta Liga/Copa #d4d4d4 / placa + 8% blanco",
+		min: 4.5,
+		fg: () => parseHex("#d4d4d4"),
+		bg: () => mix([255, 255, 255], 8, parseHex("#1a1a1a")),
+	},
+	{
 		name: "ajustes: nota #d4d4d4 / placa #1a1a1a",
 		min: 4.5,
 		fg: () => parseHex("#d4d4d4"),

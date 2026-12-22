@@ -35,6 +35,35 @@ export function visibleSections(
 	);
 }
 
+type Grouped = { slug: string; group?: "leagues" | "cups" };
+
+/** Orden de los grupos de competencias en Ajustes (sin grupo, al final y sin encabezado). */
+const GROUP_ORDER = ["leagues", "cups"] as const;
+
+/**
+ * Agrupa las competencias de un pais por tipo (Ligas, Copas), conservando el
+ * orden del catalogo dentro de cada grupo. Con un solo grupo no hay encabezado
+ * (`heading: false`).
+ */
+export function groupCompetitions<T extends Grouped>(
+	items: readonly T[],
+): { group: "leagues" | "cups" | null; heading: boolean; items: T[] }[] {
+	const buckets = [...GROUP_ORDER, null].map((g) => ({
+		group: g,
+		items: items.filter((c) => (c.group ?? null) === g),
+	}));
+	const filled = buckets.filter((b) => b.items.length > 0);
+	return filled.map((b) => ({
+		...b,
+		heading: filled.length > 1 && b.group !== null,
+	}));
+}
+
+/** Slugs en orden visual (grupo por grupo): el que recorren las flechas. */
+export function visualOrder<T extends Grouped>(items: readonly T[]): string[] {
+	return groupCompetitions(items).flatMap((g) => g.items.map((c) => c.slug));
+}
+
 /** Nota "Mas competencias proximamente": solo con un unico pais y una unica competencia. */
 export function hasMoreSoon(countries: number, competitions: number): boolean {
 	return countries <= 1 && competitions <= 1;

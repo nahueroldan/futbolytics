@@ -4,6 +4,7 @@ import { Check, Monitor, Moon, Settings2, StarOff, Sun, X } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
+	Fragment,
 	type KeyboardEvent,
 	useCallback,
 	useEffect,
@@ -36,6 +37,7 @@ import {
 	writeHomeLayout,
 } from "@/lib/ui/home-layout";
 import {
+	groupCompetitions,
 	HOME_SECTION_MIN_WIDTH,
 	hasMoreSoon,
 	nextFabVisible,
@@ -43,6 +45,7 @@ import {
 	nextRadioIndex,
 	OPEN_SETTINGS_EVENT,
 	visibleSections,
+	visualOrder,
 } from "@/lib/ui/settings-menu";
 import { useFavorite } from "@/lib/use-favorite";
 import { useStored } from "@/lib/use-stored";
@@ -140,6 +143,7 @@ export function SettingsMenu() {
 		team: favorite !== null,
 	});
 	const countries = getLiveCountries();
+	const groups = groupCompetitions(competitions);
 	const moreSoon = hasMoreSoon(countries.length, competitions.length);
 	const chooseCountry = (code: CountryCode) => {
 		if (code === selection.country) return;
@@ -357,24 +361,40 @@ export function SettingsMenu() {
 												{countries.map((c) => {
 													const on = selection.country === c.code;
 													return (
-														// biome-ignore lint/a11y/useSemanticElements: radio de botones (patron WAI-ARIA), sin <input type="radio">
-														<button
-															key={c.code}
-															type="button"
-															role="radio"
-															aria-checked={on}
-															tabIndex={on ? 0 : -1}
-															className="settings-chip"
-															onClick={() => chooseCountry(c.code)}
-														>
-															<CountryFlag
-																code={c.code}
-																className="h-4 w-6 shrink-0 rounded-[2px]"
-															/>
-															<span className="min-w-0 truncate">
-																{c.name[locale]}
+														<Fragment key={c.code}>
+															{/* biome-ignore lint/a11y/useSemanticElements: radio de botones (patron WAI-ARIA), sin <input type="radio"> */}
+															<button
+																type="button"
+																role="radio"
+																aria-checked={on}
+																aria-describedby={`${panelId}-count-${c.code}`}
+																tabIndex={on ? 0 : -1}
+																className="settings-chip"
+																onClick={() => chooseCountry(c.code)}
+															>
+																<CountryFlag
+																	code={c.code}
+																	className="h-4 w-6 shrink-0 rounded-[2px]"
+																/>
+																<span className="min-w-0 truncate">
+																	{c.name[locale]}
+																</span>
+																<span
+																	aria-hidden="true"
+																	className="settings-count num"
+																>
+																	· {getCompetitions(c.code).length}
+																</span>
+															</button>
+															<span
+																id={`${panelId}-count-${c.code}`}
+																className="sr-only"
+															>
+																{t("competitionCount", {
+																	count: getCompetitions(c.code).length,
+																})}
 															</span>
-														</button>
+														</Fragment>
 													);
 												})}
 											</div>
@@ -386,47 +406,80 @@ export function SettingsMenu() {
 												onKeyDown={(e) =>
 													arrowSelect(
 														e,
-														competitions.map((c) => c.slug),
+														visualOrder(competitions),
 														selection.competition,
 														chooseCompetition,
 													)
 												}
 											>
-												{competitions.map((c) => {
-													const on = selection.competition === c.slug;
-													return (
-														// biome-ignore lint/a11y/useSemanticElements: radio de botones (patron WAI-ARIA), sin <input type="radio">
-														<button
-															key={c.slug}
-															type="button"
-															role="radio"
-															aria-checked={on}
-															tabIndex={on ? 0 : -1}
-															className="settings-comp"
-															onClick={() => chooseCompetition(c.slug)}
-														>
-															<span className="settings-emblem">
-																<Image
-																	src={c.logo}
-																	alt=""
-																	width={c.logoWidth}
-																	height={c.logoHeight}
-																	unoptimized
-																	className="h-7 w-auto"
-																/>
-															</span>
-															<span className="min-w-0 flex-1 truncate">
-																{c.name[locale]}
-															</span>
-															{on ? (
-																<Check
-																	aria-hidden="true"
-																	className="size-5 shrink-0"
-																/>
-															) : null}
-														</button>
-													);
-												})}
+												{groups.map((g) => (
+													// biome-ignore lint/a11y/useSemanticElements: grupo dentro del radiogroup (patron WAI-ARIA), sin <fieldset>
+													<div
+														key={g.group ?? "other"}
+														role="group"
+														aria-labelledby={
+															g.heading
+																? `${panelId}-grp-${g.group}`
+																: undefined
+														}
+														aria-label={
+															g.heading ? undefined : t("competitionList")
+														}
+														className="settings-group"
+													>
+														{g.heading && g.group ? (
+															<p
+																id={`${panelId}-grp-${g.group}`}
+																className="settings-group-title eyebrow"
+															>
+																{t(g.group)}
+															</p>
+														) : null}
+														{g.items.map((c) => {
+															const on = selection.competition === c.slug;
+															return (
+																// biome-ignore lint/a11y/useSemanticElements: radio de botones (patron WAI-ARIA), sin <input type="radio">
+																<button
+																	key={c.slug}
+																	type="button"
+																	role="radio"
+																	aria-checked={on}
+																	tabIndex={on ? 0 : -1}
+																	className="settings-comp"
+																	onClick={() => chooseCompetition(c.slug)}
+																>
+																	<span className="settings-emblem">
+																		<Image
+																			src={c.logo}
+																			alt=""
+																			width={c.logoWidth}
+																			height={c.logoHeight}
+																			unoptimized
+																			className="h-6 w-auto"
+																		/>
+																	</span>
+																	<span className="min-w-0 flex-1 truncate">
+																		{c.name[locale]}
+																	</span>
+																	{c.group ? (
+																		<span
+																			aria-hidden="true"
+																			className="settings-kind eyebrow"
+																		>
+																			{t(`${c.group}Tag`)}
+																		</span>
+																	) : null}
+																	{on ? (
+																		<Check
+																			aria-hidden="true"
+																			className="size-5 shrink-0"
+																		/>
+																	) : null}
+																</button>
+															);
+														})}
+													</div>
+												))}
 											</div>
 											{moreSoon ? (
 												<p className="settings-note">{t("moreSoon")}</p>

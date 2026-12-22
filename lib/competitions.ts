@@ -34,6 +34,12 @@ export type CompetitionStatus = "live" | "preview";
  */
 export type CompetitionFormat = "league" | "cup" | "division";
 
+/**
+ * Tipo de competencia para agrupar en Ajustes (valor explicito, no inferido del
+ * formato): `leagues` = ligas y divisiones; `cups` = copas y supercopas.
+ */
+export type CompetitionGroup = "leagues" | "cups";
+
 export type Competition = {
 	slug: string;
 	country: CountryCode;
@@ -46,6 +52,8 @@ export type Competition = {
 	timeZoneLabel: { es: string; en: string };
 	status: CompetitionStatus;
 	format: CompetitionFormat;
+	/** Grupo en el selector de Ajustes (`Ligas` / `Copas`); sin el campo, queda sin encabezado. */
+	group?: CompetitionGroup;
 	/** Solo `cup`: clasificados por grupo a las eliminatorias (reglamento). */
 	groupQualifiers?: number;
 	/**
@@ -98,6 +106,7 @@ export const COMPETITIONS: readonly Competition[] = [
 		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
 		status: "live",
 		format: "league",
+		group: "leagues",
 		sections: ["tablas", "fixture", "llaves", "promedios", "equipos"],
 		name: { es: "Liga Profesional", en: "Liga Profesional" },
 		logo: "/competitions/ar-liga-profesional.webp",
@@ -114,6 +123,7 @@ export const COMPETITIONS: readonly Competition[] = [
 		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
 		status: "live",
 		format: "cup",
+		group: "cups",
 		// 8 grupos de 4: pasan los 2 primeros a octavos de final.
 		groupQualifiers: 2,
 		// Sin promedios (no hay descenso).
@@ -139,6 +149,7 @@ export const COMPETITIONS: readonly Competition[] = [
 		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
 		status: "live",
 		format: "division",
+		group: "leagues",
 		// Torneo Reducido (fase `reducido`, rondas 1-4 = octavos ... final del reducido);
 		// la final por el campeonato (fase `final`) se ve en el fixture.
 		bracketPhases: ["reducido"],
@@ -160,6 +171,7 @@ export const COMPETITIONS: readonly Competition[] = [
 		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
 		status: "live",
 		format: "division",
+		group: "leagues",
 		// Playoffs de ascenso (fase `ascenso`, rondas 1-3 = cuartos, semifinales y final,
 		// ida y vuelta): +1 los lleva a las rondas 2-4 del cuadro y las vacias se recortan.
 		bracketPhases: ["ascenso"],
@@ -180,6 +192,7 @@ export const COMPETITIONS: readonly Competition[] = [
 		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
 		status: "live",
 		format: "cup",
+		group: "cups",
 		// 6 rondas a partido unico en la fase `eliminatorias` (1 = 64avos ... 6 = final):
 		// el cuadro muestra de octavos (ronda 3) a la final; las anteriores van al fixture.
 		bracketPhases: ["eliminatorias"],
@@ -206,6 +219,7 @@ export const COMPETITIONS: readonly Competition[] = [
 		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
 		status: "live",
 		format: "cup",
+		group: "cups",
 		// Un solo partido (fase `final`, ronda 1) que va a la ronda 4 del cuadro.
 		bracketPhases: ["final"],
 		stageOffsets: { final: 3 },
@@ -231,6 +245,7 @@ export const COMPETITIONS: readonly Competition[] = [
 		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
 		status: "live",
 		format: "cup",
+		group: "cups",
 		// Un solo partido (fase `final`, ronda 1) que va a la ronda 4 del cuadro.
 		bracketPhases: ["final"],
 		stageOffsets: { final: 3 },

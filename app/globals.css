@@ -2964,11 +2964,11 @@
 		border-color: var(--bar-accent);
 		color: var(--pitch-deep);
 	}
-	/* Lista de competencias: crece a varias ligas con scroll interno acotado (4 filas y media). */
+	/* Lista de competencias agrupada: scroll interno acotado (~5 filas con sus encabezados). */
 	.settings-comps {
 		display: grid;
 		gap: 0.5rem;
-		max-height: 14.5rem;
+		max-height: 17rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		/* aire para el anillo de foco */
@@ -2977,14 +2977,38 @@
 	}
 	.settings-comp {
 		width: 100%;
-		min-height: 3.25rem;
+		min-height: 2.75rem;
+	}
+	.settings-group {
+		display: grid;
+		gap: 0.375rem;
+	}
+	.settings-group + .settings-group {
+		margin-top: 0.5rem;
+	}
+	.settings-group-title {
+		margin: 0.25rem 0 0;
+		color: #d4d4d4;
+	}
+	/* Etiqueta Liga/Copa de la fila: mismo color que el nombre (hereda, AA tambien elegida). */
+	.settings-kind {
+		flex: none;
+		font-size: 0.75rem;
+		color: #d4d4d4;
+	}
+	.settings-comp[aria-checked="true"] .settings-kind {
+		color: inherit;
+	}
+	.settings-count {
+		flex: none;
+		font-size: 0.75rem;
 	}
 	.settings-emblem {
 		display: grid;
 		place-items: center;
 		flex: none;
-		width: 2.25rem;
-		height: 2.25rem;
+		width: 2rem;
+		height: 2rem;
 		border-radius: 8px;
 		background: #ffffff;
 	}

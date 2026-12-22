@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { COMPETITIONS, getCompetitions } from "@/lib/competitions";
 import {
+	groupCompetitions,
 	hasMoreSoon,
 	nextFabVisible,
 	nextFocusIndex,
 	nextRadioIndex,
 	SECTION_ORDER,
 	visibleSections,
+	visualOrder,
 } from "@/lib/ui/settings-menu";
 
 describe("secciones del menu", () => {
@@ -91,5 +94,43 @@ describe("nextRadioIndex", () => {
 	it("otras teclas o sin opciones: -1", () => {
 		expect(nextRadioIndex(3, 0, "a")).toBe(-1);
 		expect(nextRadioIndex(0, 0, "ArrowRight")).toBe(-1);
+	});
+});
+
+describe("agrupar competencias", () => {
+	const c = (slug: string, group?: "leagues" | "cups") => ({ slug, group });
+	it("Ligas primero, Copas despues, conservando el orden del catalogo", () => {
+		const out = groupCompetitions([
+			c("copa", "cups"),
+			c("liga-a", "leagues"),
+			c("super", "cups"),
+			c("liga-b", "leagues"),
+		]);
+		expect(out.map((g) => g.group)).toEqual(["leagues", "cups"]);
+		expect(out[0].items.map((i) => i.slug)).toEqual(["liga-a", "liga-b"]);
+		expect(out[1].items.map((i) => i.slug)).toEqual(["copa", "super"]);
+		expect(out.every((g) => g.heading)).toBe(true);
+	});
+	it("con un solo grupo no hay encabezado", () => {
+		const out = groupCompetitions([c("a", "cups"), c("b", "cups")]);
+		expect(out).toHaveLength(1);
+		expect(out[0].heading).toBe(false);
+	});
+	it("sin grupo va al final y sin encabezado; un pais vacio da []", () => {
+		const out = groupCompetitions([c("x"), c("liga", "leagues")]);
+		expect(out.map((g) => [g.group, g.heading])).toEqual([
+			["leagues", true],
+			[null, false],
+		]);
+		expect(groupCompetitions([])).toEqual([]);
+	});
+	it("visualOrder es el orden de las flechas (grupo por grupo)", () => {
+		expect(
+			visualOrder([c("copa", "cups"), c("liga", "leagues"), c("s", "cups")]),
+		).toEqual(["liga", "copa", "s"]);
+	});
+	it("el catalogo declara el grupo de cada competencia publica", () => {
+		for (const comp of COMPETITIONS) expect(comp.group).toBeDefined();
+		expect(visualOrder(getCompetitions("AR"))[0]).toBe("liga-profesional");
 	});
 });
