@@ -46,11 +46,12 @@ export const AR_PRIMERA_NACIONAL: CompetitionProfile = {
 	invariants: {
 		// 36 equipos en 2 zonas de 18.
 		teams: 36,
-		// Aproximado (17 fechas por zona de 18): pendiente calibrar con una captura real.
-		zoneRounds: 17,
+		// Medido el 2026-12-22 con el backfill real (648 partidos de zonas): las fechas
+		// derivadas llegan a 38 (la fuente no informa la fecha y los postergados
+		// corren la derivacion) y ninguna pasa de 18 partidos. Margen hasta 40.
+		zoneRounds: 40,
 		zones: 2,
-		// Pendiente calibrar con una captura real: sin fases validadas por fecha.
-		regularPhases: [],
+		regularPhases: ["zonas"],
 	},
 	// Sin descenso ni playoffs de reglamento.
 	rules: { relegation: false, playoffs: false },
