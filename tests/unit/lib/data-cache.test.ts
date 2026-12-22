@@ -66,6 +66,8 @@ describe("readCached*", () => {
 			"teams",
 			"comp:ar/liga-profesional",
 			"comp:conmebol/libertadores",
+			"comp:ar/primera-nacional",
+			"comp:ar/primera-b",
 			"comp:ar/copa-argentina",
 			"comp:ar/supercopa-argentina",
 			"comp:ar/trofeo-de-campeones",

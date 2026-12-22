@@ -230,15 +230,20 @@ describe("formato division", () => {
 		expect(usesCupLayout({ format: "cup" })).toBe(true);
 		expect(usesCupLayout({ format: "division" })).toBe(true);
 	});
-	it("solo las copas argentinas declaran bracketPhases y stageOffsets; ninguna es division", () => {
+	it("solo las divisiones y copas argentinas declaran bracketPhases y stageOffsets; solo las divisiones son division", () => {
 		const conOffsets = COMPETITIONS.filter((c) => c.stageOffsets).map(
 			(c) => `${c.scope}/${c.slug}`,
 		);
 		expect(conOffsets).toEqual([
+			"ar/primera-nacional",
+			"ar/primera-b",
 			"ar/copa-argentina",
 			"ar/supercopa-argentina",
 			"ar/trofeo-de-campeones",
 		]);
-		for (const c of COMPETITIONS) expect(c.format).not.toBe("division");
+		const divisiones = COMPETITIONS.filter((c) => c.format === "division").map(
+			(c) => `${c.scope}/${c.slug}`,
+		);
+		expect(divisiones).toEqual(["ar/primera-nacional", "ar/primera-b"]);
 	});
 });

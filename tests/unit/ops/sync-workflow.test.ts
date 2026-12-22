@@ -81,7 +81,7 @@ describe("sync.yml: modo manual revalidate", () => {
 		);
 	});
 
-	it("el job tiene 15 minutos: recorre LPF, Libertadores y 3 copas argentinas", () => {
-		expect(yml).toContain("timeout-minutes: 15");
+	it("el job tiene 20 minutos: recorre LPF, Libertadores, 2 divisiones y 3 copas argentinas", () => {
+		expect(yml).toContain("timeout-minutes: 20");
 	});
 });

@@ -252,6 +252,8 @@ describe.skipIf(!DB_URL)(
 				expect(enabledProfiles().map((p) => p.key)).toEqual([
 					"ar/liga-profesional",
 					"conmebol/libertadores",
+					"ar/primera-nacional",
+					"ar/primera-b",
 					"ar/copa-argentina",
 					"ar/supercopa-argentina",
 					"ar/trofeo-de-campeones",
@@ -380,7 +382,7 @@ describe.skipIf(!DB_URL)(
 				expect(teamsAfter).toHaveLength(70);
 				expect(teamsAfter).toEqual(expect.arrayContaining(teamsBefore));
 				const seasonsAfter = await getCurrentSeasonIds();
-				expect(seasonsBefore).toHaveLength(5);
+				expect(seasonsBefore).toHaveLength(7);
 				expect(seasonsAfter).toEqual(seasonsBefore);
 			});
 

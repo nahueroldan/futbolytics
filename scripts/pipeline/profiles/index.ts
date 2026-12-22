@@ -28,7 +28,7 @@ export {
 export const PROFILES: readonly CompetitionProfile[] = [
 	AR_LIGA_PROFESIONAL,
 	CONMEBOL_LIBERTADORES,
-	// Competencias argentinas de ESPN: solo datos, deshabilitadas (sin publicar).
+	// Competencias argentinas de ESPN (divisiones y copas), todas publicadas.
 	AR_PRIMERA_NACIONAL,
 	AR_PRIMERA_B,
 	AR_COPA_ARGENTINA,

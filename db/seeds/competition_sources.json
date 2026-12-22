@@ -16,6 +16,20 @@
 			"date": "2026-12-14",
 			"note": "Logo de la liga que sirve ESPN (leagues[0].logos, id 58, PNG 500x500, default y dark). El robots.txt de a.espncdn.com no prohibe /i/. Marca de CONMEBOL."
 		},
+		"ar-primera-nacional": {
+			"url": "https://a.espncdn.com/i/leaguelogos/soccer/500/2294.png",
+			"source": "espncdn.com",
+			"page": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/arg.2",
+			"date": "2026-12-22",
+			"note": "Logo de la liga que sirve ESPN (core API, logos de arg.2, id 2294, PNG 500x500; la variante dark es identica a la default: emblema de la AFA, igual en ambas divisiones). El robots.txt de a.espncdn.com no prohibe /i/. Marca de la AFA / organizador."
+		},
+		"ar-primera-b": {
+			"url": "https://a.espncdn.com/i/leaguelogos/soccer/500/2308.png",
+			"source": "espncdn.com",
+			"page": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/arg.3",
+			"date": "2026-12-22",
+			"note": "Logo de la liga que sirve ESPN (core API, logos de arg.3, id 2308, PNG 500x500; la variante dark es identica a la default: emblema de la AFA, igual en ambas divisiones). El robots.txt de a.espncdn.com no prohibe /i/. Marca de la AFA / organizador."
+		},
 		"ar-copa-argentina": {
 			"url": "https://a.espncdn.com/i/leaguelogos/soccer/500/2320.png",
 			"darkUrl": "https://a.espncdn.com/i/leaguelogos/soccer/500-dark/2320.png",

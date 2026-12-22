@@ -20,6 +20,7 @@ import { applyMatchEvents, applySnapshot } from "../../scripts/pipeline/write";
 import { loadTeamMappings, seedMappings } from "../../scripts/seed-mappings";
 import {
 	COPAS_AR,
+	DIVISIONES_AR,
 	EQUIPOS,
 	EQUIPOS_TODOS,
 	PARTIDOS,
@@ -409,6 +410,82 @@ async function seedCopasArgentinas(c: PoolClient): Promise<void> {
 }
 
 /**
+ * Divisiones argentinas (Primera Nacional y Primera B) con partidos SINTETICOS entre
+ * equipos de la LPF (ya mapeados): posiciones por zona (PN: A y B; B: una sola tabla,
+ * grupo "B" como en ESPN), un reducido / playoffs de ascenso a ida y vuelta. La liga,
+ * la temporada y las fases (con `legs = 2` en reducido y ascenso) salen de las migraciones.
+ */
+async function seedDivisionesArgentinas(c: PoolClient): Promise<void> {
+	for (const div of DIVISIONES_AR) {
+		const { rows } = await c.query(
+			`SELECT id FROM leagues WHERE scope = 'ar' AND slug = $1`,
+			[div.leagueSlug],
+		);
+		if (rows.length !== 1)
+			throw new Error(
+				`falta la liga ${div.leagueSlug} (correr las migraciones)`,
+			);
+		const leagueId = rows[0].id as string;
+		const filas = EQUIPOS.map((_, i) => ({ i, pj: 0, pts: 0, gf: 0, gc: 0 }));
+		for (const p of div.partidos) {
+			if (p.fase !== "zonas" || !p.resultado) continue;
+			const [h, a] = p.resultado;
+			for (const [t, gf, gc] of [
+				[p.local, h, a],
+				[p.visitante, a, h],
+			] as const) {
+				filas[t].pj += 1;
+				filas[t].gf += gf;
+				filas[t].gc += gc;
+				filas[t].pts += gf > gc ? 3 : gf === gc ? 1 : 0;
+			}
+		}
+		const snap: SourceSnapshot = {
+			source: "espn",
+			fetchedAt: new Date().toISOString(),
+			fixtures: div.partidos.map((p, i) => ({
+				externalId: `e2e-${div.leagueSlug}-${i}`,
+				homeTeamExtId: EQUIPOS[p.local].espnId,
+				awayTeamExtId: EQUIPOS[p.visitante].espnId,
+				kickoffUtc: p.kickoffUtc,
+				round: p.ronda,
+				phaseHint: p.fase,
+				status: p.resultado ? "finished" : "scheduled",
+				homeScore: p.resultado?.[0] ?? null,
+				awayScore: p.resultado?.[1] ?? null,
+				leg: p.leg,
+				tieKey: p.tieKey,
+			})),
+			standings: filas.map((f) => ({
+				phaseHint: "zonas",
+				group: div.zonas[f.i],
+				teamExtId: EQUIPOS[f.i].espnId,
+				position: null,
+				played: f.pj,
+				points: f.pts,
+				won: null,
+				drawn: null,
+				lost: null,
+				goalsFor: f.gf,
+				goalsAgainst: f.gc,
+			})),
+			relegation: [],
+			warnings: [],
+			raw: [{ synthetic: true, e2e: true }],
+		};
+		const r = await applySnapshot(c, snap, {
+			policy: "primary",
+			seasonYear: 2026,
+			leagueId,
+		});
+		if (r.inserted !== snap.fixtures.length || r.skippedInvalid > 0)
+			throw new Error(
+				`seed ${div.leagueSlug} incompleto: ${JSON.stringify(r)}`,
+			);
+	}
+}
+
+/**
  * Estados de la base de prueba. `curso` (el de siempre): Apertura en fase de zonas,
  * con plantel y promedios. `campeones`: temporada terminada (ambas fases de zonas y
  * ambos playoffs con final decidida); lo usa tests/e2e/inicio-campeones.spec.ts en
@@ -449,6 +526,7 @@ async function seedE2E(pool: Pool, estado: Estado): Promise<void> {
 			await seedPromedios(c, { verificado: false });
 			await seedLibertadores(c);
 			await seedCopasArgentinas(c);
+			await seedDivisionesArgentinas(c);
 		} else {
 			// Temporada cerrada: promedios con EL ULTIMO EN AMBAS TABLAS (ver PROMEDIOS_TOTALES_CERRADA).
 			await seedPromedios(c, {
