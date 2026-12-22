@@ -66,6 +66,9 @@ describe("readCached*", () => {
 			"teams",
 			"comp:ar/liga-profesional",
 			"comp:conmebol/libertadores",
+			"comp:ar/copa-argentina",
+			"comp:ar/supercopa-argentina",
+			"comp:ar/trofeo-de-campeones",
 		]);
 		resetCacheStub();
 		await readCachedGlobal("t", [...COMPETITIONS], [], async () => 1);

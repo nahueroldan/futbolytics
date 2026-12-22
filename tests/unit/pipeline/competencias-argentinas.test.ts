@@ -23,11 +23,22 @@ const leer = (f: string) =>
 describe("competencias argentinas (datos, sin publicar)", () => {
 	const perfiles = CLAVES.map((k) => PROFILES.find((p) => p.key === k));
 
-	it("existen los 5 perfiles, deshabilitados y fuera del catalogo", () => {
+	// Publicadas: las 3 copas (perfil habilitado y entrada live en el catalogo); las
+	// divisiones siguen solo con datos (perfil deshabilitado, fuera del catalogo).
+	const PUBLICADAS = [
+		"ar/copa-argentina",
+		"ar/supercopa-argentina",
+		"ar/trofeo-de-campeones",
+	];
+
+	it("existen los 5 perfiles; las 3 copas estan publicadas y las divisiones no", () => {
 		for (const [i, p] of perfiles.entries()) {
 			expect(p, CLAVES[i]).toBeDefined();
-			expect(p?.enabled).toBe(false);
-			expect(getCompetitionByKey(CLAVES[i])).toBeNull();
+			const publicada = PUBLICADAS.includes(CLAVES[i]);
+			expect(p?.enabled, CLAVES[i]).toBe(publicada);
+			expect(getCompetitionByKey(CLAVES[i])?.status ?? null).toBe(
+				publicada ? "live" : null,
+			);
 		}
 		expect(new Set(PROFILES.map((p) => p.key)).size).toBe(PROFILES.length);
 	});

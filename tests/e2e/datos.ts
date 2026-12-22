@@ -38,6 +38,96 @@ export function rutaLib(
 }
 
 /**
+ * Copas argentinas de eliminacion directa (sin grupos ni tablas): Copa Argentina,
+ * Supercopa y Trofeo de Campeones. Partidos sinteticos entre equipos de la LPF (ver
+ * `seedCopasArgentinas`). Solo se ven si su entrada del catalogo esta `live`.
+ */
+export const COPAS_AR_LIVE =
+	getCompetitionByKey("ar/copa-argentina")?.status === "live";
+
+export interface CopaArSeed {
+	slug: string;
+	leagueSlug: string;
+	nombre: string;
+	fase: string;
+	partidos: Pick<
+		PartidoSeed,
+		"local" | "visitante" | "ronda" | "kickoffUtc" | "resultado"
+	>[];
+}
+
+export const COPAS_AR: CopaArSeed[] = [
+	{
+		slug: "copa-argentina",
+		leagueSlug: "ar-copa-argentina",
+		nombre: "Copa Argentina",
+		fase: "eliminatorias",
+		partidos: [
+			{
+				local: 0,
+				visitante: 1,
+				ronda: 3,
+				kickoffUtc: "2026-02-10T22:00:00Z",
+				resultado: [2, 0],
+			},
+			{
+				local: 2,
+				visitante: 3,
+				ronda: 3,
+				kickoffUtc: "2026-02-11T22:00:00Z",
+				resultado: [1, 3],
+			},
+			{
+				local: 4,
+				visitante: 5,
+				ronda: 3,
+				kickoffUtc: "2099-02-12T22:00:00Z",
+				resultado: null,
+			},
+		],
+	},
+	{
+		slug: "supercopa-argentina",
+		leagueSlug: "ar-supercopa-argentina",
+		nombre: "Supercopa Argentina",
+		fase: "final",
+		partidos: [
+			{
+				local: 0,
+				visitante: 3,
+				ronda: 1,
+				kickoffUtc: "2026-02-20T22:00:00Z",
+				resultado: [1, 0],
+			},
+		],
+	},
+	{
+		slug: "trofeo-de-campeones",
+		leagueSlug: "ar-trofeo-de-campeones",
+		nombre: "Trofeo de Campeones",
+		fase: "final",
+		partidos: [
+			{
+				local: 1,
+				visitante: 4,
+				ronda: 1,
+				kickoffUtc: "2099-03-01T22:00:00Z",
+				resultado: null,
+			},
+		],
+	},
+];
+
+/** Ruta de una seccion de una copa argentina: `rutaCopaAr("es", "copa-argentina", "llaves")`. */
+export function rutaCopaAr(
+	locale: "es" | "en",
+	slug: string,
+	...partes: (string | number)[]
+): string {
+	return [`/${locale}`, "ar", slug, ...partes].join("/");
+}
+
+/**
  * Equipos que lista el carrusel de /equipos: los 30 de la LPF y, con la Libertadores
  * `live`, los 40 clubes extranjeros (70 cartas, como en produccion).
  */
@@ -313,6 +403,31 @@ export const RUTAS: { nombre: string; ruta: string; status: number }[] = [
 				{
 					nombre: "libertadores-equipo",
 					ruta: "/es/equipos/flamengo",
+					status: 200,
+				},
+			]
+		: []),
+	// Copas argentinas de eliminacion directa (sin grupos ni tablas), solo si estan live.
+	...(COPAS_AR_LIVE
+		? [
+				{
+					nombre: "copa-argentina-inicio",
+					ruta: rutaCopaAr("es", "copa-argentina"),
+					status: 200,
+				},
+				{
+					nombre: "copa-argentina-llaves",
+					ruta: rutaCopaAr("es", "copa-argentina", "llaves"),
+					status: 200,
+				},
+				{
+					nombre: "supercopa-llaves-en",
+					ruta: rutaCopaAr("en", "supercopa-argentina", "llaves"),
+					status: 200,
+				},
+				{
+					nombre: "trofeo-inicio",
+					ruta: rutaCopaAr("es", "trofeo-de-campeones"),
 					status: 200,
 				},
 			]

@@ -28,7 +28,7 @@ export type CompetitionStatus = "live" | "preview";
 
 /**
  * Formato: `league` = torneos con zonas, tabla anual y playoffs (Apertura/Clausura
- * de la LPF); `cup` = fase de grupos y eliminatorias (Copa Libertadores);
+ * de la LPF); `cup` = fase de grupos y eliminatorias (Copa Libertadores) o eliminacion directa pura (Copa Argentina);
  * `division` = liga de zonas con reducido (sin Apertura/Clausura, tabla anual,
  * promedios ni descenso; el ganador del reducido asciende).
  */
@@ -129,6 +129,77 @@ export const COMPETITIONS: readonly Competition[] = [
 			width: 204,
 			height: 160,
 		},
+	},
+	{
+		slug: "copa-argentina",
+		country: "AR",
+		scope: "ar",
+		leagueSlug: "ar-copa-argentina",
+		timeZone: "America/Argentina/Buenos_Aires",
+		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
+		status: "live",
+		format: "cup",
+		// 6 rondas a partido unico en la fase `eliminatorias` (1 = 64avos ... 6 = final):
+		// el cuadro muestra de octavos (ronda 3) a la final; las anteriores van al fixture.
+		bracketPhases: ["eliminatorias"],
+		stageOffsets: { eliminatorias: -2 },
+		// Eliminacion directa sin grupos ni tablas ni promedios.
+		sections: ["fixture", "llaves", "equipos"],
+		name: { es: "Copa Argentina", en: "Copa Argentina" },
+		shortName: { es: "Copa Argentina", en: "Copa Argentina" },
+		logo: "/competitions/ar-copa-argentina.webp",
+		logoWidth: 336,
+		logoHeight: 160,
+		logoDark: {
+			src: "/competitions/ar-copa-argentina-dark.webp",
+			width: 336,
+			height: 160,
+		},
+	},
+	{
+		slug: "supercopa-argentina",
+		country: "AR",
+		scope: "ar",
+		leagueSlug: "ar-supercopa-argentina",
+		timeZone: "America/Argentina/Buenos_Aires",
+		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
+		status: "live",
+		format: "cup",
+		// Un solo partido (fase `final`, ronda 1) que va a la ronda 4 del cuadro.
+		bracketPhases: ["final"],
+		stageOffsets: { final: 3 },
+		// Eliminacion directa sin grupos ni tablas ni promedios.
+		sections: ["fixture", "llaves", "equipos"],
+		name: { es: "Supercopa Argentina", en: "Argentine Supercopa" },
+		shortName: { es: "Supercopa Argentina", en: "Argentine Supercopa" },
+		logo: "/competitions/ar-supercopa-argentina.webp",
+		logoWidth: 118,
+		logoHeight: 160,
+		logoDark: {
+			src: "/competitions/ar-supercopa-argentina-dark.webp",
+			width: 118,
+			height: 160,
+		},
+	},
+	{
+		slug: "trofeo-de-campeones",
+		country: "AR",
+		scope: "ar",
+		leagueSlug: "ar-trofeo-de-campeones",
+		timeZone: "America/Argentina/Buenos_Aires",
+		timeZoneLabel: { es: "hora de Argentina", en: "Argentina time" },
+		status: "live",
+		format: "cup",
+		// Un solo partido (fase `final`, ronda 1) que va a la ronda 4 del cuadro.
+		bracketPhases: ["final"],
+		stageOffsets: { final: 3 },
+		// Eliminacion directa sin grupos ni tablas ni promedios.
+		sections: ["fixture", "llaves", "equipos"],
+		name: { es: "Trofeo de Campeones", en: "Trofeo de Campeones" },
+		shortName: { es: "Trofeo de Campeones", en: "Trofeo de Campeones" },
+		logo: "/competitions/ar-trofeo-de-campeones.webp",
+		logoWidth: 94,
+		logoHeight: 160,
 	},
 ];
 

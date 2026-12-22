@@ -349,3 +349,25 @@ export function buildBracket<M extends BracketMatch>(matches: M[]): Bracket<M> {
 	});
 	return { rounds };
 }
+
+/**
+ * Quita las rondas iniciales sin ningun partido cargado (p. ej. una final unica:
+ * Supercopa, Trofeo de Campeones), para no dibujar octavos y cuartos vacios. Si
+ * ninguna ronda tiene partidos devuelve el cuadro tal cual. La primera ronda que
+ * queda ya no tiene cruces anteriores, asi que pierde `hasSources`.
+ */
+export function trimEmptyLeadingRounds<M extends BracketMatch>(
+	bracket: Bracket<M>,
+): Bracket<M> {
+	const first = bracket.rounds.findIndex((r) =>
+		r.nodes.some((n) => n.match !== null),
+	);
+	if (first <= 0) return bracket;
+	const [head, ...rest] = bracket.rounds.slice(first);
+	return {
+		rounds: [
+			{ ...head, nodes: head.nodes.map((n) => ({ ...n, hasSources: false })) },
+			...rest,
+		],
+	};
+}

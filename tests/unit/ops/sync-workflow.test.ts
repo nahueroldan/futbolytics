@@ -80,4 +80,8 @@ describe("sync.yml: modo manual revalidate", () => {
 			"SYNC_MODE: ${{ github.event.schedule == '40 9 * * *' && 'full' || github.event.inputs.mode || 'results' }}",
 		);
 	});
+
+	it("el job tiene 15 minutos: recorre LPF, Libertadores y 3 copas argentinas", () => {
+		expect(yml).toContain("timeout-minutes: 15");
+	});
 });

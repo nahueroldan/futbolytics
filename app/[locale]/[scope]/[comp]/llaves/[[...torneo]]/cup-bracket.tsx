@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { BracketView } from "@/components/bracket";
 import { EmptyState } from "@/components/empty-state";
 import { InfoDialog } from "@/components/info-dialog";
-import { buildBracket } from "@/lib/analytics/bracket";
+import { buildBracket, trimEmptyLeadingRounds } from "@/lib/analytics/bracket";
 import { type Competition, competitionKey } from "@/lib/competitions";
 import { getCupKnockoutMatches } from "@/lib/data";
 
@@ -19,8 +19,8 @@ export async function CupBracket({
 	const tInfo = await getTranslations("Info");
 	const locale = (await getLocale()) === "en" ? "en" : "es";
 	const name = competition.name[locale];
-	const bracket = buildBracket(
-		await getCupKnockoutMatches(competitionKey(competition)),
+	const bracket = trimEmptyLeadingRounds(
+		buildBracket(await getCupKnockoutMatches(competitionKey(competition))),
 	);
 
 	return (
