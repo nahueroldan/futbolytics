@@ -22,11 +22,11 @@ const aa = (c: ReturnType<typeof jerseyCard>) =>
 	contrastRatio(parseHex(c.ink), parseHex(c.body));
 
 describe("jerseyCard", () => {
-	it("hay 70 equipos con colores (30 LPF + 40 Libertadores)", () => {
-		expect(teamColorSlugs()).toHaveLength(70);
+	it("hay 130 equipos con colores (30 LPF + 40 Libertadores + 60 argentinos)", () => {
+		expect(teamColorSlugs()).toHaveLength(130);
 	});
 
-	it("los 70 equipos llegan a AA (4.5:1) con su camiseta real", () => {
+	it("los 130 equipos llegan a AA (4.5:1) con su camiseta real", () => {
 		for (const slug of teamColorSlugs()) {
 			const { colors, pattern } = getTeamColors(slug);
 			expect(
@@ -36,7 +36,7 @@ describe("jerseyCard", () => {
 		}
 	});
 
-	it("los 70 equipos llegan a AA con cualquier diseno de camiseta", () => {
+	it("los 130 equipos llegan a AA con cualquier diseno de camiseta", () => {
 		for (const slug of teamColorSlugs()) {
 			const { colors } = getTeamColors(slug);
 			for (const pattern of PATTERNS) {

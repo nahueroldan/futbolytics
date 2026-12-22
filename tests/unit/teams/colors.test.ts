@@ -9,9 +9,9 @@ const entries = Object.entries(colors) as [
 ][];
 
 describe("lib/teams/colors.json", () => {
-	it("tiene los 30 equipos de la LPF y los 40 clubes no argentinos de la Libertadores", () => {
-		expect(entries).toHaveLength(70);
-		expect(teamColorSlugs()).toHaveLength(70);
+	it("tiene los 30 equipos de la LPF , los 40 clubes no argentinos de la Libertadores y los 60 de las competencias argentinas", () => {
+		expect(entries).toHaveLength(130);
+		expect(teamColorSlugs()).toHaveLength(130);
 	});
 
 	it("cada equipo tiene primario no vacio, secundario y un patron valido", () => {

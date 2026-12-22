@@ -114,8 +114,8 @@ describe("accentOnPlate", () => {
 describe("patron por club (colors.json)", () => {
 	const entries = Object.entries(colors) as [string, { pattern?: string }][];
 
-	it("los 70 clubes tienen un patron valido", () => {
-		expect(entries).toHaveLength(70);
+	it("los 130 clubes tienen un patron valido", () => {
+		expect(entries).toHaveLength(130);
 		for (const [slug, c] of entries) {
 			expect(KIT_PATTERNS as readonly string[], slug).toContain(c.pattern);
 		}
