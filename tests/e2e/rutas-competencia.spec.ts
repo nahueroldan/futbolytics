@@ -344,8 +344,11 @@ test.describe("seleccion de competencia", () => {
 		await liga.click();
 		await page.waitForTimeout(400);
 		expect(new URL(page.url()).pathname).toBe(ruta);
-		// Con un solo pais y una sola competencia ambos son un no-op visible.
-		await dialogo.getByRole("radio", { name: "Argentina" }).click();
+		// Elegir el pais ya elegido es un no-op visible (exact: las copas argentinas
+		// tambien llevan "Argentina" en su nombre).
+		await dialogo
+			.getByRole("radio", { name: "Argentina", exact: true })
+			.click();
 		await page.waitForTimeout(400);
 		expect(new URL(page.url()).pathname).toBe(ruta);
 		await expect(liga).toHaveAttribute("aria-checked", "true");
