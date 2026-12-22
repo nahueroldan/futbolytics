@@ -382,7 +382,7 @@ describe.skipIf(!DB_URL)(
 				expect(teamsAfter).toHaveLength(70);
 				expect(teamsAfter).toEqual(expect.arrayContaining(teamsBefore));
 				const seasonsAfter = await getCurrentSeasonIds();
-				expect(seasonsBefore).toHaveLength(5);
+				expect(seasonsBefore).toHaveLength(7);
 				expect(seasonsAfter).toEqual(seasonsBefore);
 			});
 
