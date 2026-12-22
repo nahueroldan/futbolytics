@@ -42,6 +42,7 @@ export function TeamCard({
 	priority = false,
 	active = true,
 	kind = "league",
+	unit = "group",
 }: {
 	tile: TeamTile;
 	season: string;
@@ -53,6 +54,8 @@ export function TeamCard({
 	active?: boolean;
 	/** `cup`: las cifras son de la fase de grupos y la posicion es la del grupo. */
 	kind?: "league" | "cup";
+	/** Solo `cup`: "group" (Libertadores) o "zone" (division). */
+	unit?: "group" | "zone";
 }) {
 	const t = useTranslations("Teams");
 	const { team, zone, annual } = tile;
@@ -150,15 +153,20 @@ export function TeamCard({
 						className="tc-stats font-card-mono"
 						aria-label={
 							annual
-								? t(kind === "cup" ? "statsLabelCup" : "statsLabel", {
-										year: season,
-										played: annual.played,
-										won: annual.won,
-										drawn: annual.drawn,
-										lost: annual.lost,
-										gf: annual.goalsFor,
-										ga: annual.goalsAgainst,
-									})
+								? t(
+										kind === "cup" && unit === "group"
+											? "statsLabelCup"
+											: "statsLabel",
+										{
+											year: season,
+											played: annual.played,
+											won: annual.won,
+											drawn: annual.drawn,
+											lost: annual.lost,
+											gf: annual.goalsFor,
+											ga: annual.goalsAgainst,
+										},
+									)
 								: t("noStats")
 						}
 					>
@@ -174,7 +182,7 @@ export function TeamCard({
 							{annual ? (
 								<span className="sr-only">
 									{kind === "cup"
-										? t("groupRank", {
+										? t(unit === "zone" ? "zoneRank" : "groupRank", {
 												zone: zone?.group ?? "",
 												n: annual.position,
 											})

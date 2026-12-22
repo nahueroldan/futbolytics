@@ -3,6 +3,7 @@ import {
 	matchStage,
 	type PlayoffStage,
 } from "@/lib/analytics/matches";
+import { getCompetitionByKey } from "@/lib/competitions";
 
 type Translator = {
 	(key: string): string;
@@ -36,9 +37,16 @@ export function matchTag(
 		phaseKind: string;
 		round: number;
 		leg?: number | null;
+		/** Clave de la competencia: aplica sus `stageOffsets` a la etapa. */
+		competitionKey?: string | null;
 	},
 ): string {
-	const stage: MatchStage = matchStage(m.phaseSlug, m.phaseKind, m.round);
+	const stage: MatchStage = matchStage(
+		m.phaseSlug,
+		m.phaseKind,
+		m.round,
+		getCompetitionByKey(m.competitionKey)?.stageOffsets,
+	);
 	const base = stage
 		? tStage(stage.key, "n" in stage ? { n: stage.n } : undefined)
 		: tFix("round", { n: m.round });

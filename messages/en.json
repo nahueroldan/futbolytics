@@ -132,6 +132,7 @@
 		"cupChampion": "{competition} {season} Champion",
 		"cupChampionShort": "{competition} champion",
 		"groupsHeading": "The groups",
+		"zonesKpiHeading": "My team",
 		"groupTitle": "Group {zone}",
 		"groupCaption": "Group {zone}: top {n} qualify",
 		"groupShort": "Group {zone}"
@@ -185,6 +186,8 @@
 		"group": "Group {zone}",
 		"groupsLabel": "Choose group",
 		"captionGroup": "Group {zone} standings, group stage",
+		"captionZoneOnly": "Zone {zone} standings",
+		"captionSingle": "Standings",
 		"legendQualifiesCup": "Advances to the round of 16 (top {n} of each group)."
 	},
 	"Fixture": {
@@ -229,6 +232,8 @@
 		"final": "Final"
 	},
 	"Stage": {
+		"treintaidosavos": "Round of 64",
+		"dieciseisavos": "Round of 32",
 		"octavos": "Round of 16",
 		"cuartos": "Quarter-finals",
 		"semifinal": "Semi-finals",
@@ -273,7 +278,8 @@
 		"annualRank": "Annual table position: {n}",
 		"sortGroup": "By group",
 		"statsLabelCup": "Group stage {year}: {played} played, {won} won, {drawn} drawn, {lost} lost, {gf} goals for, {ga} against",
-		"groupRank": "Position in group {zone}: {n}"
+		"groupRank": "Position in group {zone}: {n}",
+		"zoneRank": "Position in zone {zone}: {n}"
 	},
 	"Team": {
 		"last5": "Last 5",

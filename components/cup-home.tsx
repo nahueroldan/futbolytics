@@ -31,6 +31,10 @@ import { HomeRecent, HomeUpcoming } from "./home-matches";
 import { StandingsTable } from "./standings-table";
 
 /**
+ * Tambien sirve al formato `zones-knockout` (divisiones con reducido): mismas
+ * secciones con las posiciones por zona, sin banner de campeon ni chips de
+ * clasificados (el ganador del reducido asciende).
+ *
  * Inicio de una competencia de formato `cup-groups-knockout` (la Copa
  * Libertadores): temporada y fase, banner del campeon de la copa (el ganador de
  * la final, la misma logica pura que el campeon de las llaves), progreso de las
@@ -91,7 +95,8 @@ export async function CupHome({ competition }: { competition: Competition }) {
 		ctx.currentPhase.name,
 	);
 	const heading = [...phaseName.split(/,\s*/), ctx.season.name].join(" · ");
-	const qualifiers = competition.groupQualifiers ?? null;
+	const byZone = profile.standings === "zones";
+	const qualifiers = byZone ? null : (competition.groupQualifiers ?? null);
 
 	const blocks: Record<string, ReactNode> = {
 		banners: (
@@ -102,7 +107,7 @@ export async function CupHome({ competition }: { competition: Competition }) {
 				data-empty={refs.length === 0 ? "" : undefined}
 			>
 				<h2 id="kpis" className="sr-only">
-					{t("cupKpiHeading")}
+					{t(byZone ? "zonesKpiHeading" : "cupKpiHeading")}
 				</h2>
 				<FavoriteGate slugs={Object.keys(favorites)} />
 				{/* Contenido fijo del servidor (slugs y claves validados), no del usuario. */}
@@ -112,7 +117,10 @@ export async function CupHome({ competition }: { competition: Competition }) {
 				/>
 				<ul className="bnr">
 					<li className="bnr-fav">
-						<FavoriteBanner stats={favorites} placeKind="group" />
+						<FavoriteBanner
+							stats={favorites}
+							placeKind={byZone ? "zone" : "group"}
+						/>
 					</li>
 					{champion ? (
 						<li data-banner="copa" data-team={champion.team.slug}>
@@ -137,7 +145,7 @@ export async function CupHome({ competition }: { competition: Competition }) {
 			<section aria-labelledby="grupos" className="space-y-4">
 				<div className="flex items-end justify-between gap-4">
 					<h2 id="grupos" className="display t-h2">
-						{t("groupsHeading")}
+						{t(byZone ? "zonesHeading" : "groupsHeading")}
 					</h2>
 					<Link
 						href={compHref(compKey, "tablas")}
@@ -146,15 +154,23 @@ export async function CupHome({ competition }: { competition: Competition }) {
 						{t("fullTables")}
 					</Link>
 				</div>
-				<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+				<div
+					className={`grid grid-cols-1 gap-6 ${groups.length > 1 ? "lg:grid-cols-2" : ""}`}
+				>
 					{groups.map((g) => (
 						<div key={g} className="min-w-0">
-							<h3 className="mb-2 text-lg font-bold">
-								{t("groupTitle", { zone: g })}
-							</h3>
+							{byZone && groups.length === 1 ? null : (
+								<h3 className="mb-2 text-lg font-bold">
+									{t(byZone ? "zoneTitle" : "groupTitle", { zone: g })}
+								</h3>
+							)}
 							<StandingsTable
 								variant="compact"
-								caption={t("groupCaption", { zone: g, n: qualifiers ?? 0 })}
+								caption={
+									byZone
+										? t("zoneTitle", { zone: g })
+										: t("groupCaption", { zone: g, n: qualifiers ?? 0 })
+								}
 								rows={groupRows.filter((r) => r.group === g)}
 								qualifiers={qualifiers}
 								qualifiesTo="octavos"

@@ -147,12 +147,19 @@ export function CompetitionProvider({ children }: { children: ReactNode }) {
 				return;
 			}
 			const section = rest.split("/")[1];
-			const sameSection = (target.sections as readonly string[]).includes(
-				section,
-			)
-				? (section as CompetitionSection)
-				: "tablas";
-			router.push(compHref(competitionKey(target), sameSection));
+			const key = competitionKey(target);
+			const sections = target.sections as readonly string[];
+			if (sections.includes(section)) {
+				router.push(compHref(key, section as CompetitionSection));
+				return;
+			}
+			// Sin la seccion: tablas si la tiene (hoy el caso de la copa desde
+			// promedios); si no (copas sin tablas), el inicio de la competencia.
+			router.push(
+				sections.includes("tablas")
+					? compHref(key, "tablas")
+					: compHomeHref(key),
+			);
 		},
 		[pathname, router],
 	);

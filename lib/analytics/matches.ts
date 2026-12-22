@@ -175,9 +175,25 @@ export function headToHead<M extends MatchLite>(
 	return out;
 }
 
-export type PlayoffStage = "octavos" | "cuartos" | "semifinal" | "final";
+export type PlayoffStage =
+	| "treintaidosavos"
+	| "dieciseisavos"
+	| "octavos"
+	| "cuartos"
+	| "semifinal"
+	| "final";
 
 const STAGES: PlayoffStage[] = ["octavos", "cuartos", "semifinal", "final"];
+
+/** Etapas de las copas con mas rondas (Copa Argentina), desde la primera. */
+const LONG_STAGES: PlayoffStage[] = [
+	"treintaidosavos",
+	"dieciseisavos",
+	"octavos",
+	"cuartos",
+	"semifinal",
+	"final",
+];
 
 /** Instancia de un playoff segun su fecha derivada (1 = octavos ... 4 = final). */
 export function playoffStage(round: number): PlayoffStage | null {
@@ -201,11 +217,20 @@ export function matchStage(
 	phaseSlug: string,
 	phaseKind: string,
 	round: number,
+	stageOffsets?: Record<string, number>,
 ): MatchStage {
 	if (phaseKind !== "playoff") return null;
 	if (phaseSlug === "final") return { key: "final" };
 	if (phaseSlug === "previa") return { key: "previa", n: round };
-	const stage = playoffStage(round);
+	const offset = stageOffsets?.[phaseSlug];
+	if (offset === undefined) {
+		const stage = playoffStage(round);
+		return stage ? { key: stage } : null;
+	}
+	// Con desplazamiento, la ronda guardada + offset es la etapa del cuadro
+	// (1 = octavos ... 4 = final); antes de octavos siguen dieciseisavos y
+	// treintaidosavos (0 y -1).
+	const stage = LONG_STAGES[round + offset + 1];
 	return stage ? { key: stage } : null;
 }
 

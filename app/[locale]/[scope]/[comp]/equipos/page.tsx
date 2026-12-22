@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
 import { TeamsGrid, type TeamTile } from "@/components/teams-grid";
-import { competitionKey, compHref, routeCompetition } from "@/lib/competitions";
+import {
+	competitionKey,
+	compHref,
+	routeCompetition,
+	usesCupLayout,
+} from "@/lib/competitions";
 import {
 	getAnnualStandings,
 	getCompetitionTeams,
@@ -51,7 +56,7 @@ export default async function CompetitionTeamsPage({ params }: Props) {
 	const found = routeCompetition(scope, comp, "equipos");
 	if (!found) notFound();
 	const compKey = competitionKey(found);
-	const cup = found.format === "cup";
+	const cup = usesCupLayout(found);
 	const t = await getTranslations("Teams");
 	const [teams, zones, annual, ctx] = await Promise.all([
 		getCompetitionTeams(compKey),
@@ -94,6 +99,7 @@ export default async function CompetitionTeamsPage({ params }: Props) {
 					season={ctx?.season.name ?? ""}
 					tiles={tiles}
 					kind={cup ? "cup" : "league"}
+					unit={found.format === "division" ? "zone" : "group"}
 				/>
 			)}
 		</>
