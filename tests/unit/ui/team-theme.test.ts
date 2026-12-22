@@ -224,14 +224,14 @@ describe("contraste AA con el tema de cada equipo", () => {
 describe("cebra de las tablas con el tema del equipo", () => {
 	const slugs = Object.keys(equipos);
 
-	it("hay 70 equipos reales y los 9 extremos", () => {
-		expect(teamColorSlugs()).toHaveLength(70);
+	it("hay 130 equipos reales y los 9 extremos", () => {
+		expect(teamColorSlugs()).toHaveLength(130);
 		expect(Object.keys(EXTREMOS)).toHaveLength(9);
-		expect(slugs).toHaveLength(79);
+		expect(slugs).toHaveLength(139);
 	});
 
 	for (const mode of MODES) {
-		it(`texto y numero de cada fila dan AA sobre su fondo en ${mode} (70 equipos y 9 extremos, filas A y B)`, () => {
+		it(`texto y numero de cada fila dan AA sobre su fondo en ${mode} (130 equipos y 9 extremos, filas A y B)`, () => {
 			const malos: string[] = [];
 			for (const slug of slugs) {
 				const t = deriveTeamTheme(equipos[slug], mode);

@@ -109,6 +109,69 @@ export const OVERRIDES: Record<string, string[]> = {
 	"universidad-catolica-chile": ["#1655a7", "#ffffff"], // azul y blanco
 	"universidad-catolica-quito": ["#3799cc", "#ffffff"], // celeste y blanco
 	universitario: ["#8c1619", "#ffffff"], // granate y blanco
+	// Clubes de Primera Nacional, Primera B y Copa Argentina (2026-12-22). Primario = camiseta titular
+	// segun lo recordado del club, hex del propio escudo (blanco #ffffff, negro #000000).
+	// Los marcados DUDOSO no se pudieron cotejar con una fuente: revisar a ojo.
+	acassuso: ["#2e2e83", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	agropecuario: ["#16a859", "#ed3638"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"all-boys": ["#ffffff", "#000000"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	almagro: ["#748ec1", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"almirante-brown": ["#f8c804", "#000000"], // titular conocida
+	"argentino-de-merlo": ["#2e9ed2", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"argentino-de-quilmes": ["#0e9cf7", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"arsenal-sarandi": ["#18acd6", "#e9222b"], // titular conocida
+	atlanta: ["#194289", "#f2c105"], // titular conocida
+	"atletico-rafaela": ["#0aa0dd", "#ffffff"], // titular conocida
+	"brown-de-adrogue": ["#d00e25", "#000000"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	camioneros: ["#066120", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"central-norte": ["#000000", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"chacarita-juniors": ["#d41c21", "#000000"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"chaco-for-ever": ["#000000", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"ciudad-de-bolivar": ["#0510ff", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	claypole: ["#ffffff", "#000000"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	colegiales: ["#2b3282", "#e51815"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"colon-santa-fe": ["#cd0f1f", "#000000"], // titular conocida
+	comunicaciones: ["#f8f906", "#000000"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"defensores-de-belgrano": ["#e20f13", "#000000"], // titular conocida
+	"defensores-unidos": ["#18aee7", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"deportivo-armenio": ["#2c3383", "#e4161a"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"deportivo-laferrere": ["#076633", "#ffffff"], // titular conocida
+	"deportivo-madryn": ["#f5c503", "#000000"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"deportivo-maipu": ["#ffffff", "#fd0101"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"deportivo-merlo": ["#ffffff", "#2b1872"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"deportivo-moron": ["#ffffff", "#e30e1d"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"dock-sud": ["#fbca04", "#0504fa"], // titular conocida
+	"estudiantes-buenos-aires": ["#000000", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	excursionistas: ["#006600", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"ferro-carril-oeste": ["#00a651", "#ffffff"], // titular conocida
+	flandria: ["#f9e501", "#000000"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"gimnasia-y-esgrima-jujuy": ["#269ddc", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"gimnasia-y-tiro-salta": ["#a1dcea", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	guemes: ["#003399", "#ff0202"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	ituzaingo: ["#01812e", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	liniers: ["#04cdff", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"los-andes": ["#ed262b", "#ffffff"], // titular conocida
+	midland: ["#34368e", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"mitre-santiago-del-estero": ["#f5c407", "#000000"], // titular conocida
+	"nueva-chicago": ["#000000", "#179546"], // titular conocida
+	olimpo: ["#f8c60c", "#000000"], // titular conocida
+	patronato: ["#c51113", "#000000"], // titular conocida
+	quilmes: ["#302b75", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"racing-cordoba": ["#07a3e0", "#ffffff"], // titular conocida
+	"real-pilar": ["#000000", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"san-martin-burzaco": ["#2c1c67", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"san-martin-tucuman": ["#c3261f", "#ffffff"], // titular conocida
+	"san-miguel": ["#009933", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"san-telmo": ["#2b2865", "#02a2ec"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"sp-belgrano": ["#41a754", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"sportivo-barracas": ["#1b206c", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"sportivo-italiano": ["#2c3c91", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"talleres-de-remedios": ["#ca0e18", "#ffffff"], // titular conocida
+	temperley: ["#33bded", "#ffffff"], // titular conocida
+	"tristan-suarez": ["#2c156d", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"uai-urquiza": ["#a83647", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"villa-dalmine": ["#4a0566", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
+	"villa-san-carlos": ["#0a94d3", "#ffffff"], //(DUDOSO: sin fuente de la titular, a confirmar)
 };
 
 /**
@@ -174,6 +237,73 @@ export const LIBERTADORES_PATTERNS: Record<string, string> = {
 	universitario: "solid",
 };
 
+/**
+ * Patron de bandas de la camiseta titular de los clubes de Primera Nacional,
+ * Primera B y Copa Argentina (dato manual a revisar; los DUDOSO no tienen fuente).
+ */
+export const ARGENTINA_PATTERNS: Record<string, string> = {
+	acassuso: "vertical", // DUDOSO
+	agropecuario: "solid", // DUDOSO
+	"all-boys": "sash", // DUDOSO
+	almagro: "vertical", // DUDOSO
+	"almirante-brown": "vertical",
+	"argentino-de-merlo": "vertical", // DUDOSO
+	"argentino-de-quilmes": "sash", // DUDOSO
+	"arsenal-sarandi": "solid",
+	atlanta: "vertical",
+	"atletico-rafaela": "vertical",
+	"brown-de-adrogue": "vertical", // DUDOSO
+	camioneros: "solid", // DUDOSO
+	"central-norte": "sash", // DUDOSO
+	"chacarita-juniors": "vertical", // DUDOSO
+	"chaco-for-ever": "vertical", // DUDOSO
+	"ciudad-de-bolivar": "solid", // DUDOSO
+	claypole: "sash", // DUDOSO
+	colegiales: "vertical", // DUDOSO
+	"colon-santa-fe": "vertical",
+	comunicaciones: "solid", // DUDOSO
+	"defensores-de-belgrano": "vertical",
+	"defensores-unidos": "solid", // DUDOSO
+	"deportivo-armenio": "solid", // DUDOSO
+	"deportivo-laferrere": "vertical",
+	"deportivo-madryn": "vertical", // DUDOSO
+	"deportivo-maipu": "sash", // DUDOSO
+	"deportivo-merlo": "sash", // DUDOSO
+	"deportivo-moron": "solid", // DUDOSO
+	"dock-sud": "vertical",
+	"estudiantes-buenos-aires": "vertical", // DUDOSO
+	excursionistas: "vertical", // DUDOSO
+	"ferro-carril-oeste": "solid",
+	flandria: "solid", // DUDOSO
+	"gimnasia-y-esgrima-jujuy": "horizontal", // DUDOSO
+	"gimnasia-y-tiro-salta": "vertical", // DUDOSO
+	guemes: "vertical", // DUDOSO
+	ituzaingo: "vertical", // DUDOSO
+	liniers: "solid", // DUDOSO
+	"los-andes": "vertical",
+	midland: "solid", // DUDOSO
+	"mitre-santiago-del-estero": "vertical",
+	"nueva-chicago": "vertical",
+	olimpo: "vertical",
+	patronato: "vertical",
+	quilmes: "vertical", // DUDOSO
+	"racing-cordoba": "vertical",
+	"real-pilar": "solid", // DUDOSO
+	"san-martin-burzaco": "solid", // DUDOSO
+	"san-martin-tucuman": "vertical",
+	"san-miguel": "vertical", // DUDOSO
+	"san-telmo": "vertical", // DUDOSO
+	"sp-belgrano": "solid", // DUDOSO
+	"sportivo-barracas": "vertical", // DUDOSO
+	"sportivo-italiano": "solid", // DUDOSO
+	"talleres-de-remedios": "vertical",
+	temperley: "vertical",
+	"tristan-suarez": "vertical", // DUDOSO
+	"uai-urquiza": "solid", // DUDOSO
+	"villa-dalmine": "solid", // DUDOSO
+	"villa-san-carlos": "solid", // DUDOSO
+};
+
 async function main() {
 	const files = (await readdir(CRESTS_DIR))
 		.filter((f) => f.endsWith(".webp"))
@@ -203,7 +333,8 @@ async function main() {
 			pattern:
 				LIGA_PATTERNS[slug] ??
 				previous[slug]?.pattern ??
-				LIBERTADORES_PATTERNS[slug],
+				LIBERTADORES_PATTERNS[slug] ??
+				ARGENTINA_PATTERNS[slug],
 		};
 		console.log(
 			`${slug.padEnd(26)} ${colors.join(" ")}${OVERRIDES[slug] ? "  (override)" : ""}`,

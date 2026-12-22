@@ -10,20 +10,32 @@ import {
 } from "../../../scripts/crests/build-crests";
 
 const root = path.resolve(__dirname, "../../..");
-// Equipos con escudo: la LPF (team_mappings.json) y los clubes no argentinos de la
-// Libertadores (team_mappings_conmebol.json); los argentinos de la copa ya estan en el primero.
+// Equipos con escudo: la LPF (team_mappings.json), los clubes no argentinos de la
+// Libertadores (team_mappings_conmebol.json) y los de Primera Nacional, Primera B y
+// Copa Argentina (team_mappings_argentina.json) salvo los que ESPN no tiene (SIN_ESCUDO).
+const SIN_ESCUDO = [
+	"argentino-monte-maiz",
+	"deportivo-rincon",
+	"gimnasia-chivilcoy",
+	"san-martin-de-formosa",
+	"sarmiento-de-la-banda",
+	"sportivo-atenas",
+];
 const mappings = {
 	teams: [
 		"db/seeds/team_mappings.json",
 		"db/seeds/team_mappings_conmebol.json",
-	].flatMap(
-		(f) =>
-			(
-				JSON.parse(readFileSync(path.join(root, f), "utf8")) as {
-					teams: { slug: string }[];
-				}
-			).teams,
-	),
+		"db/seeds/team_mappings_argentina.json",
+	]
+		.flatMap(
+			(f) =>
+				(
+					JSON.parse(readFileSync(path.join(root, f), "utf8")) as {
+						teams: { slug: string }[];
+					}
+				).teams,
+		)
+		.filter((t) => !SIN_ESCUDO.includes(t.slug)),
 };
 const sources = JSON.parse(
 	readFileSync(path.join(root, "db/seeds/crest_sources.json"), "utf8"),
@@ -35,7 +47,7 @@ const sources = JSON.parse(
 };
 
 describe("escudos versionados", () => {
-	it("hay fuente, archivos (chico y HD) y colores para los 70 equipos (30 LPF + 40 Libertadores)", () => {
+	it("hay fuente, archivos (chico y HD) y colores para los 120 equipos (30 LPF + 40 Libertadores + 60 de las competencias argentinas)", () => {
 		for (const { slug } of mappings.teams) {
 			expect(sources.crests[slug], slug).toBeDefined();
 			expect(
