@@ -1,0 +1,533 @@
+{
+	"_comment": "Clubes de las competencias argentinas de ESPN fuera de la Liga Profesional vigente (Primera Nacional arg.2, Primera B arg.3 y Copa Argentina arg.copa; la Supercopa y el Trofeo de Campeones solo usan clubes de la LPF). Salen de la core API de ESPN consultada el 2026-12-21 (participantes de cada liga, temporada 2026): espnId, nombre (displayName recortado) y abreviatura (shortCode = abbr de ESPN; NO es unico, la columna short_code tampoco). Se excluyeron los espnId que ya estan en team_mappings.json (teams e historical, p. ej. Godoy Cruz 6756 y San Martin (San Juan) 7845) y en team_mappings_conmebol.json. Slug = kebab ASCII del nombre completo (con la desambiguacion entre parentesis). Sin promiedosId: estas competencias solo usan ESPN. Escudos y colores: pendientes (el equipo cae al escudo de iniciales). countryCode AR explicito.",
+	"teams": [
+		{
+			"slug": "acassuso",
+			"name": "Acassuso",
+			"shortCode": "ACA",
+			"espnId": "10145",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "agropecuario",
+			"name": "Agropecuario",
+			"shortCode": "AGR",
+			"espnId": "13913",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "all-boys",
+			"name": "All Boys",
+			"shortCode": "ALLB",
+			"espnId": "9786",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "almagro",
+			"name": "Almagro",
+			"shortCode": "ALM",
+			"espnId": "2",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "almirante-brown",
+			"name": "Almirante Brown",
+			"shortCode": "ALM",
+			"espnId": "9740",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "argentino-de-merlo",
+			"name": "Argentino de Merlo",
+			"shortCode": "ADM",
+			"espnId": "17700",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "argentino-de-quilmes",
+			"name": "Argentino de Quilmes",
+			"shortCode": "ADQ",
+			"espnId": "17693",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "argentino-monte-maiz",
+			"name": "Argentino Monte Maíz",
+			"shortCode": "AMM",
+			"espnId": "22166",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "arsenal-sarandi",
+			"name": "Arsenal Sarandi",
+			"shortCode": "ARS",
+			"espnId": "2635",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "atlanta",
+			"name": "Atlanta",
+			"shortCode": "ATL",
+			"espnId": "10146",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "atletico-rafaela",
+			"name": "Atletico Rafaela",
+			"shortCode": "RAF",
+			"espnId": "9747",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "brown-de-adrogue",
+			"name": "Brown de Adrogué",
+			"shortCode": "BRN",
+			"espnId": "10147",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "camioneros",
+			"name": "Camioneros",
+			"shortCode": "CAM",
+			"espnId": "18662",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "central-norte",
+			"name": "Central Norte",
+			"shortCode": "CNO",
+			"espnId": "11993",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "chacarita-juniors",
+			"name": "Chacarita Juniors",
+			"shortCode": "CHA",
+			"espnId": "6",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "chaco-for-ever",
+			"name": "Chaco For Ever",
+			"shortCode": "CFE",
+			"espnId": "11963",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "ciudad-de-bolivar",
+			"name": "Ciudad de Bolívar",
+			"shortCode": "CDB",
+			"espnId": "21799",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "claypole",
+			"name": "Claypole",
+			"shortCode": "CLA",
+			"espnId": "10102",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "colegiales",
+			"name": "Colegiales",
+			"shortCode": "COL",
+			"espnId": "10149",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "colon-santa-fe",
+			"name": "Colón (Santa Fe)",
+			"shortCode": "COL",
+			"espnId": "7",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "comunicaciones",
+			"name": "Comunicaciones",
+			"shortCode": "COM",
+			"espnId": "14074",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "defensores-de-belgrano",
+			"name": "Defensores de Belgrano",
+			"shortCode": "DEF",
+			"espnId": "10151",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "defensores-unidos",
+			"name": "Defensores Unidos",
+			"shortCode": "DEF",
+			"espnId": "17697",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "deportivo-armenio",
+			"name": "Deportivo Armenio",
+			"shortCode": "ARM",
+			"espnId": "10152",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "deportivo-laferrere",
+			"name": "Deportivo Laferrere",
+			"shortCode": "LAF",
+			"espnId": "17695",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "deportivo-madryn",
+			"name": "Deportivo Madryn",
+			"shortCode": "DMA",
+			"espnId": "18260",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "deportivo-maipu",
+			"name": "Deportivo Maipú",
+			"shortCode": "CDM",
+			"espnId": "11978",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "deportivo-merlo",
+			"name": "Deportivo Merlo",
+			"shortCode": "MER",
+			"espnId": "17704",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "deportivo-moron",
+			"name": "Deportivo Morón",
+			"shortCode": "MOR",
+			"espnId": "10154",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "deportivo-rincon",
+			"name": "Deportivo Rincón",
+			"shortCode": "RIN",
+			"espnId": "19144",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "dock-sud",
+			"name": "Dock Sud",
+			"shortCode": "DOC",
+			"espnId": "10103",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "estudiantes-buenos-aires",
+			"name": "Estudiantes (Buenos Aires)",
+			"shortCode": "EST",
+			"espnId": "17352",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "excursionistas",
+			"name": "Excursionistas",
+			"shortCode": "EXC",
+			"espnId": "10054",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "ferro-carril-oeste",
+			"name": "Ferro Carril Oeste",
+			"shortCode": "FCO",
+			"espnId": "9743",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "flandria",
+			"name": "Flandria",
+			"shortCode": "FLA",
+			"espnId": "10156",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "gimnasia-chivilcoy",
+			"name": "Gimnasia Chivilcoy",
+			"shortCode": "CHI",
+			"espnId": "131651",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "gimnasia-y-esgrima-jujuy",
+			"name": "Gimnasia y Esgrima (Jujuy)",
+			"shortCode": "GEJ",
+			"espnId": "5263",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "gimnasia-y-tiro-salta",
+			"name": "Gimnasia y Tiro (Salta)",
+			"shortCode": "GYT",
+			"espnId": "10743",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "guemes",
+			"name": "Güemes",
+			"shortCode": "CAG",
+			"espnId": "18284",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "ituzaingo",
+			"name": "Ituzaingó",
+			"shortCode": "ITU",
+			"espnId": "10105",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "liniers",
+			"name": "Liniers",
+			"shortCode": "LIN",
+			"espnId": "10107",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "los-andes",
+			"name": "Los Andes",
+			"shortCode": "AND",
+			"espnId": "13",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "midland",
+			"name": "Midland",
+			"shortCode": "MID",
+			"espnId": "10109",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "mitre-santiago-del-estero",
+			"name": "Mitre (Santiago del Estero)",
+			"shortCode": "MIT",
+			"espnId": "11990",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "nueva-chicago",
+			"name": "Nueva Chicago",
+			"shortCode": "NCHI",
+			"espnId": "236",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "olimpo",
+			"name": "Olimpo",
+			"shortCode": "OBB",
+			"espnId": "2636",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "patronato",
+			"name": "Patronato",
+			"shortCode": "CAP",
+			"espnId": "10374",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "quilmes",
+			"name": "Quilmes",
+			"shortCode": "QUI",
+			"espnId": "2741",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "racing-cordoba",
+			"name": "Racing (Córdoba)",
+			"shortCode": "RCO",
+			"espnId": "19145",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "real-pilar",
+			"name": "Real Pilar",
+			"shortCode": "PIL",
+			"espnId": "18844",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "san-martin-burzaco",
+			"name": "San Martín (Burzaco)",
+			"shortCode": "BUR",
+			"espnId": "17692",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "san-martin-tucuman",
+			"name": "San Martín (Tucumán)",
+			"shortCode": "SAN",
+			"espnId": "17814",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "san-martin-de-formosa",
+			"name": "San Martín de Formosa",
+			"shortCode": "SMF",
+			"espnId": "18328",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "san-miguel",
+			"name": "San Miguel",
+			"shortCode": "SAN",
+			"espnId": "10058",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "san-telmo",
+			"name": "San Telmo",
+			"shortCode": "SAN",
+			"espnId": "10157",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "sarmiento-de-la-banda",
+			"name": "Sarmiento de La Banda",
+			"shortCode": "CAS",
+			"espnId": "22521",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "sp-belgrano",
+			"name": "Sp. Belgrano",
+			"shortCode": "SPB",
+			"espnId": "11991",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "sportivo-atenas",
+			"name": "Sportivo Atenas",
+			"shortCode": "ATN",
+			"espnId": "131652",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "sportivo-barracas",
+			"name": "Sportivo Barracas",
+			"shortCode": "BAR",
+			"espnId": "17706",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "sportivo-italiano",
+			"name": "Sportivo Italiano",
+			"shortCode": "CLU",
+			"espnId": "17703",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "talleres-de-remedios",
+			"name": "Talleres de Remedios",
+			"shortCode": "REM",
+			"espnId": "10161",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "temperley",
+			"name": "Temperley",
+			"shortCode": "TEMP",
+			"espnId": "10162",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "tristan-suarez",
+			"name": "Tristán Suárez",
+			"shortCode": "TRI",
+			"espnId": "10163",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "uai-urquiza",
+			"name": "UAI Urquiza",
+			"shortCode": "UAI",
+			"espnId": "17705",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "villa-dalmine",
+			"name": "Villa Dálmine",
+			"shortCode": "VIL",
+			"espnId": "10064",
+			"promiedosId": null,
+			"countryCode": "AR"
+		},
+		{
+			"slug": "villa-san-carlos",
+			"name": "Villa San Carlos",
+			"shortCode": "VSC",
+			"espnId": "10052",
+			"promiedosId": null,
+			"countryCode": "AR"
+		}
+	]
+}

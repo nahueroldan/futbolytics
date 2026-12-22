@@ -31,12 +31,14 @@ export type TeamMappings = z.infer<typeof teamMappingsSchema>;
  * Archivos de equipos que carga `npm run db:seed:mappings`. El primero es la Liga
  * Profesional (el que usan los tests y las fixtures por defecto); el segundo suma
  * los clubes no argentinos de la Copa Libertadores (los argentinos ya estan en el
- * primero). Se mantienen separados para que `loadTeamMappings()` siga siendo "los
+ * primero); el tercero, los clubes de las competencias argentinas de ESPN fuera de la
+ * LPF (Primera Nacional, Primera B, Copa Argentina). Se mantienen separados para que `loadTeamMappings()` siga siendo "los
  * 30 equipos de la LPF".
  */
 export const TEAM_MAPPING_FILES = [
 	"db/seeds/team_mappings.json",
 	"db/seeds/team_mappings_conmebol.json",
+	"db/seeds/team_mappings_argentina.json",
 ] as const;
 
 /**
@@ -47,6 +49,14 @@ export const TEAM_MAPPING_FILES = [
 export const COMPETITION_MAPPING_FILES: Record<string, readonly string[]> = {
 	"ar/liga-profesional": ["db/seeds/team_mappings.json"],
 	"conmebol/libertadores": ["db/seeds/team_mappings_conmebol.json"],
+	// Las cinco competencias argentinas nuevas comparten un archivo (los clubes de
+	// Primera Nacional, Primera B y Copa Argentina); la Supercopa y el Trofeo solo
+	// usan clubes de la LPF, ya cargados, pero aceptan la clave igual.
+	"ar/primera-nacional": ["db/seeds/team_mappings_argentina.json"],
+	"ar/primera-b": ["db/seeds/team_mappings_argentina.json"],
+	"ar/copa-argentina": ["db/seeds/team_mappings_argentina.json"],
+	"ar/supercopa-argentina": ["db/seeds/team_mappings_argentina.json"],
+	"ar/trofeo-de-campeones": ["db/seeds/team_mappings_argentina.json"],
 };
 
 /** Archivos a cargar segun `--competition=...`; sin el flag, todos (`db:seed`). */

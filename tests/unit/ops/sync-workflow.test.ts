@@ -45,7 +45,7 @@ describe("sync.yml: modo manual seed-mappings", () => {
 	it("es una opcion de workflow_dispatch y el input competition tiene como default la LPF", () => {
 		expect(yml).toMatch(/options: \[[^\]]*seed-mappings[^\]]*\]/);
 		expect(yml).toMatch(
-			/competition:[\s\S]*?options: \["ar\/liga-profesional", "conmebol\/libertadores"\]\s+default: "ar\/liga-profesional"/,
+			/competition:[\s\S]*?options: \["ar\/liga-profesional", "conmebol\/libertadores", "ar\/primera-nacional", "ar\/primera-b", "ar\/copa-argentina", "ar\/supercopa-argentina", "ar\/trofeo-de-campeones"\]\s+default: "ar\/liga-profesional"/,
 		);
 	});
 
