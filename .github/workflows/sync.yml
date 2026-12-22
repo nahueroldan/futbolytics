@@ -14,7 +14,7 @@ on:
       competition:
         description: "Competencia (clave de catalogo). Con results/full/backfill corre solo esa (aunque su perfil este deshabilitado); con seed-mappings carga solo sus equipos y mappings; con backfill-totals no aplica"
         type: choice
-        options: ["ar/liga-profesional", "conmebol/libertadores"]
+        options: ["ar/liga-profesional", "conmebol/libertadores", "ar/primera-nacional", "ar/primera-b", "ar/copa-argentina", "ar/supercopa-argentina", "ar/trofeo-de-campeones"]
         default: "ar/liga-profesional"
       totals_season:
         description: "Solo backfill-totals: temporada de la que se cargan los totales de promedios (2024, 2025, 2026 o all)"

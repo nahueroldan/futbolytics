@@ -60,7 +60,7 @@ describe("db/seeds/team_mappings_conmebol.json", () => {
 
 	it("suma los 40 clubes no argentinos de la Libertadores 2026 sin pisar a la LPF", () => {
 		expect(conmebol.teams).toHaveLength(40);
-		expect(TEAM_MAPPING_FILES).toHaveLength(2);
+		expect(TEAM_MAPPING_FILES).toHaveLength(3);
 		for (const key of ["slug", "shortCode", "espnId"] as const)
 			expect(new Set(all.map((t) => t[key])).size, key).toBe(70);
 	});
