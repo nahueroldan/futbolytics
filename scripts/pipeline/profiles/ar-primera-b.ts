@@ -45,11 +45,11 @@ export const AR_PRIMERA_B: CompetitionProfile = {
 	invariants: {
 		// 22 equipos en una sola tabla.
 		teams: 22,
-		// Aproximado (todos contra todos, 21 fechas): pendiente calibrar con una captura real.
-		zoneRounds: 21,
+		// Medido el 2026-12-22 con el backfill real (462 partidos): todos contra todos
+		// ida y vuelta, 42 fechas de 11 partidos.
+		zoneRounds: 42,
 		zones: 1,
-		// Pendiente calibrar con una captura real: sin fases validadas por fecha.
-		regularPhases: [],
+		regularPhases: ["zonas"],
 	},
 	// Sin descenso ni playoffs de reglamento.
 	rules: { relegation: false, playoffs: false },
