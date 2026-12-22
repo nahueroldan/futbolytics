@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Fragment, type ReactNode } from "react";
-import { buildBracket } from "@/lib/analytics/bracket";
+import { buildBracket, trimEmptyLeadingRounds } from "@/lib/analytics/bracket";
 import { tournamentChampion } from "@/lib/analytics/champion";
 import { playoffProgress } from "@/lib/analytics/playoff-progress";
 import { type Competition, competitionKey, compHref } from "@/lib/competitions";
@@ -76,7 +76,7 @@ export async function CupHome({ competition }: { competition: Competition }) {
 		);
 	}
 
-	const bracket = buildBracket(knockout);
+	const bracket = trimEmptyLeadingRounds(buildBracket(knockout));
 	const progress = profile.sections.includes("bracket")
 		? playoffProgress(bracket)
 		: null;

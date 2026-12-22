@@ -1,7 +1,7 @@
 import type { CompetitionProfile } from "./types";
 
 /**
- * Supercopa Argentina (ESPN `arg.supercopa`). DESHABILITADO: solo datos. Fuente de la
+ * Supercopa Argentina (ESPN `arg.supercopa`). Publicada. Fuente de la
  * estructura: core API de ESPN consultada el 2026-12-21 (el scoreboard da 403 desde la
  * maquina del dueño, asi que NO hay captura real en `tests/fixtures`).
  *
@@ -16,9 +16,8 @@ export const AR_SUPERCOPA_ARGENTINA: CompetitionProfile = {
 	scope: "ar",
 	leagueSlug: "ar-supercopa-argentina",
 	syncSource: "supercopa-argentina",
-	// DESHABILITADO: solo datos, sin publicar. Corre a mano con
-	// `--competition=ar/supercopa-argentina` (no lo recorre el job programado).
-	enabled: false,
+	// Publicada: la recorre el job programado despues de la LPF y la Libertadores.
+	enabled: true,
 	// Decision por defecto (a confirmar con el dueño): horarios en hora de Argentina.
 	displayTimeZone: {
 		id: "America/Argentina/Buenos_Aires",

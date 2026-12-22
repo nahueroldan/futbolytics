@@ -2,7 +2,7 @@ import type { CompetitionProfile } from "./types";
 
 /**
  * Trofeo de Campeones de la Liga Profesional (ESPN `arg.trofeo_de_la_campeones`).
- * DESHABILITADO: solo datos. Fuente de la estructura: core API de ESPN consultada el
+ * Publicada. Fuente de la estructura: core API de ESPN consultada el
  * 2026-12-21 (el scoreboard da 403 desde la maquina del dueño, asi que NO hay captura
  * real en `tests/fixtures`).
  *
@@ -16,9 +16,8 @@ export const AR_TROFEO_DE_CAMPEONES: CompetitionProfile = {
 	scope: "ar",
 	leagueSlug: "ar-trofeo-de-campeones",
 	syncSource: "trofeo-de-campeones",
-	// DESHABILITADO: solo datos, sin publicar. Corre a mano con
-	// `--competition=ar/trofeo-de-campeones` (no lo recorre el job programado).
-	enabled: false,
+	// Publicada: la recorre el job programado despues de la LPF y la Libertadores.
+	enabled: true,
 	// Decision por defecto (a confirmar con el dueño): horarios en hora de Argentina.
 	displayTimeZone: {
 		id: "America/Argentina/Buenos_Aires",

@@ -19,6 +19,7 @@ import type {
 import { applyMatchEvents, applySnapshot } from "../../scripts/pipeline/write";
 import { loadTeamMappings, seedMappings } from "../../scripts/seed-mappings";
 import {
+	COPAS_AR,
 	EQUIPOS,
 	EQUIPOS_TODOS,
 	PARTIDOS,
@@ -359,6 +360,55 @@ async function seedLibertadores(c: PoolClient): Promise<void> {
 }
 
 /**
+ * Copas argentinas de eliminacion directa (Copa Argentina, Supercopa y Trofeo de
+ * Campeones) con partidos SINTETICOS entre equipos de la LPF (ya mapeados). Sin
+ * grupos ni tablas: la Copa Argentina trae dos octavos terminados y uno programado
+ * (ronda 3 de `eliminatorias`), la Supercopa una final jugada y el Trofeo una final
+ * programada. La liga, la temporada y las fases salen de la migracion de referencia.
+ */
+async function seedCopasArgentinas(c: PoolClient): Promise<void> {
+	for (const copa of COPAS_AR) {
+		const { rows } = await c.query(
+			`SELECT id FROM leagues WHERE scope = 'ar' AND slug = $1`,
+			[copa.leagueSlug],
+		);
+		if (rows.length !== 1)
+			throw new Error(
+				`falta la liga ${copa.leagueSlug} (correr las migraciones)`,
+			);
+		const leagueId = rows[0].id as string;
+		const snap: SourceSnapshot = {
+			source: "espn",
+			fetchedAt: new Date().toISOString(),
+			fixtures: copa.partidos.map((p, i) => ({
+				externalId: `e2e-${copa.leagueSlug}-${i}`,
+				homeTeamExtId: EQUIPOS[p.local].espnId,
+				awayTeamExtId: EQUIPOS[p.visitante].espnId,
+				kickoffUtc: p.kickoffUtc,
+				round: p.ronda,
+				phaseHint: copa.fase,
+				status: p.resultado ? "finished" : "scheduled",
+				homeScore: p.resultado?.[0] ?? null,
+				awayScore: p.resultado?.[1] ?? null,
+			})),
+			standings: [],
+			relegation: [],
+			warnings: [],
+			raw: [{ synthetic: true, e2e: true }],
+		};
+		const r = await applySnapshot(c, snap, {
+			policy: "primary",
+			seasonYear: 2026,
+			leagueId,
+		});
+		if (r.inserted !== snap.fixtures.length || r.skippedInvalid > 0)
+			throw new Error(
+				`seed ${copa.leagueSlug} incompleto: ${JSON.stringify(r)}`,
+			);
+	}
+}
+
+/**
  * Estados de la base de prueba. `curso` (el de siempre): Apertura en fase de zonas,
  * con plantel y promedios. `campeones`: temporada terminada (ambas fases de zonas y
  * ambos playoffs con final decidida); lo usa tests/e2e/inicio-campeones.spec.ts en
@@ -398,6 +448,7 @@ async function seedE2E(pool: Pool, estado: Estado): Promise<void> {
 			await seedPlantel(c, leagueId);
 			await seedPromedios(c, { verificado: false });
 			await seedLibertadores(c);
+			await seedCopasArgentinas(c);
 		} else {
 			// Temporada cerrada: promedios con EL ULTIMO EN AMBAS TABLAS (ver PROMEDIOS_TOTALES_CERRADA).
 			await seedPromedios(c, {
