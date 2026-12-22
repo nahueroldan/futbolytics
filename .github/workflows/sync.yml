@@ -42,7 +42,7 @@ jobs:
       issues: write
     name: Sync (${{ github.event.schedule == '40 9 * * *' && 'full' || github.event.inputs.mode || 'results' }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       SYNC_MODE: ${{ github.event.schedule == '40 9 * * *' && 'full' || github.event.inputs.mode || 'results' }}
       # Promiedos esta desactivado por defecto: todavia no hay mappings de Promiedos

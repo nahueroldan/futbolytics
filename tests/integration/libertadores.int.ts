@@ -252,6 +252,8 @@ describe.skipIf(!DB_URL)(
 				expect(enabledProfiles().map((p) => p.key)).toEqual([
 					"ar/liga-profesional",
 					"conmebol/libertadores",
+					"ar/primera-nacional",
+					"ar/primera-b",
 					"ar/copa-argentina",
 					"ar/supercopa-argentina",
 					"ar/trofeo-de-campeones",

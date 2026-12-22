@@ -118,6 +118,145 @@ export const COPAS_AR: CopaArSeed[] = [
 	},
 ];
 
+/**
+ * Divisiones argentinas (formato `division`): Primera Nacional (2 zonas y reducido) y
+ * Primera B (una sola tabla y playoffs de ascenso a ida y vuelta). Partidos sinteticos
+ * entre equipos de la LPF (ver `seedDivisionesArgentinas`). Solo se ven si su entrada del
+ * catalogo esta `live`.
+ */
+export const DIVISIONES_AR_LIVE =
+	getCompetitionByKey("ar/primera-nacional")?.status === "live";
+
+export interface PartidoDivisionSeed {
+	fase: string;
+	local: number;
+	visitante: number;
+	ronda: number;
+	kickoffUtc: string;
+	resultado: [number, number] | null;
+	leg?: 1 | 2;
+	tieKey?: string;
+}
+
+export interface DivisionArSeed {
+	slug: string;
+	leagueSlug: string;
+	nombre: string;
+	/** Zona (A/B) de cada equipo de EQUIPOS; en una tabla unica todas son "B" como en ESPN. */
+	zonas: Record<number, string>;
+	partidos: PartidoDivisionSeed[];
+}
+
+export const DIVISIONES_AR: DivisionArSeed[] = [
+	{
+		slug: "primera-nacional",
+		leagueSlug: "ar-primera-nacional",
+		nombre: "Primera Nacional",
+		zonas: { 0: "A", 1: "A", 2: "A", 3: "B", 4: "B", 5: "B" },
+		partidos: [
+			{
+				fase: "zonas",
+				local: 0,
+				visitante: 1,
+				ronda: 1,
+				kickoffUtc: "2026-02-01T22:00:00Z",
+				resultado: [2, 0],
+			},
+			{
+				fase: "zonas",
+				local: 1,
+				visitante: 2,
+				ronda: 2,
+				kickoffUtc: "2026-02-08T22:00:00Z",
+				resultado: [1, 1],
+			},
+			{
+				fase: "zonas",
+				local: 3,
+				visitante: 4,
+				ronda: 1,
+				kickoffUtc: "2026-02-01T22:00:00Z",
+				resultado: [0, 1],
+			},
+			// Reducido: cuartos (ronda 2) ida y vuelta, la vuelta sin jugar.
+			{
+				fase: "reducido",
+				local: 0,
+				visitante: 4,
+				ronda: 2,
+				kickoffUtc: "2026-11-01T22:00:00Z",
+				resultado: [1, 0],
+				leg: 1,
+				tieKey: "reducido:a:b",
+			},
+			{
+				fase: "reducido",
+				local: 4,
+				visitante: 0,
+				ronda: 2,
+				kickoffUtc: "2099-11-08T22:00:00Z",
+				resultado: null,
+				leg: 2,
+				tieKey: "reducido:a:b",
+			},
+		],
+	},
+	{
+		slug: "primera-b",
+		leagueSlug: "ar-primera-b",
+		nombre: "Primera B",
+		zonas: { 0: "B", 1: "B", 2: "B", 3: "B", 4: "B", 5: "B" },
+		partidos: [
+			{
+				fase: "zonas",
+				local: 0,
+				visitante: 1,
+				ronda: 1,
+				kickoffUtc: "2026-02-01T22:00:00Z",
+				resultado: [3, 1],
+			},
+			{
+				fase: "zonas",
+				local: 2,
+				visitante: 3,
+				ronda: 1,
+				kickoffUtc: "2026-02-01T22:00:00Z",
+				resultado: [0, 0],
+			},
+			// Playoffs de ascenso: ronda 1 = cuartos, ida y vuelta, ambos jugados.
+			{
+				fase: "ascenso",
+				local: 0,
+				visitante: 2,
+				ronda: 1,
+				kickoffUtc: "2026-11-01T22:00:00Z",
+				resultado: [1, 0],
+				leg: 1,
+				tieKey: "ascenso:a:b",
+			},
+			{
+				fase: "ascenso",
+				local: 2,
+				visitante: 0,
+				ronda: 1,
+				kickoffUtc: "2026-11-08T22:00:00Z",
+				resultado: [0, 0],
+				leg: 2,
+				tieKey: "ascenso:a:b",
+			},
+		],
+	},
+];
+
+/** Ruta de una seccion de una division argentina. */
+export function rutaDivisionAr(
+	locale: "es" | "en",
+	slug: string,
+	...partes: (string | number)[]
+): string {
+	return [`/${locale}`, "ar", slug, ...partes].join("/");
+}
+
 /** Ruta de una seccion de una copa argentina: `rutaCopaAr("es", "copa-argentina", "llaves")`. */
 export function rutaCopaAr(
 	locale: "es" | "en",

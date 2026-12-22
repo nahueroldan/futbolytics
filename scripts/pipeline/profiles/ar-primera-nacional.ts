@@ -1,7 +1,7 @@
 import type { CompetitionProfile } from "./types";
 
 /**
- * Primera Nacional (ESPN `arg.2`, segunda division). DESHABILITADO: solo datos.
+ * Primera Nacional (ESPN `arg.2`, segunda division). Publicada (habilitada).
  * Fuente de la estructura: core API de ESPN consultada el 2026-12-21 (el scoreboard da
  * 403 desde la maquina del dueño, asi que NO hay captura real en `tests/fixtures`).
  *
@@ -21,9 +21,8 @@ export const AR_PRIMERA_NACIONAL: CompetitionProfile = {
 	scope: "ar",
 	leagueSlug: "ar-primera-nacional",
 	syncSource: "primera-nacional",
-	// DESHABILITADO: solo datos, sin publicar. Corre a mano con
-	// `--competition=ar/primera-nacional` (no lo recorre el job programado).
-	enabled: false,
+	// Publicada: el job programado la recorre (despues de la LPF y la Libertadores).
+	enabled: true,
 	// Decision por defecto (a confirmar con el dueño): horarios en hora de Argentina.
 	displayTimeZone: {
 		id: "America/Argentina/Buenos_Aires",

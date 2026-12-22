@@ -20,18 +20,19 @@ const leer = (f: string) =>
 		historical?: { slug: string; espnId: string }[];
 	};
 
-describe("competencias argentinas (datos, sin publicar)", () => {
+describe("competencias argentinas (datos y publicacion)", () => {
 	const perfiles = CLAVES.map((k) => PROFILES.find((p) => p.key === k));
 
-	// Publicadas: las 3 copas (perfil habilitado y entrada live en el catalogo); las
-	// divisiones siguen solo con datos (perfil deshabilitado, fuera del catalogo).
+	// Publicadas: las 5 (perfil habilitado y entrada live en el catalogo).
 	const PUBLICADAS = [
+		"ar/primera-nacional",
+		"ar/primera-b",
 		"ar/copa-argentina",
 		"ar/supercopa-argentina",
 		"ar/trofeo-de-campeones",
 	];
 
-	it("existen los 5 perfiles; las 3 copas estan publicadas y las divisiones no", () => {
+	it("existen los 5 perfiles y todos estan publicados", () => {
 		for (const [i, p] of perfiles.entries()) {
 			expect(p, CLAVES[i]).toBeDefined();
 			const publicada = PUBLICADAS.includes(CLAVES[i]);
